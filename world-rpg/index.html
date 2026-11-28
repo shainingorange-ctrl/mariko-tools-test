@@ -318,7 +318,9 @@ function noise2(x, z) { const ix = Math.floor(x), iz = Math.floor(z); let fx = x
 /* ---------- 場所 ---------- */
 const HOTEL = { x: 0, z: 0 }, LAKE = { x: -140, z: -30 }, TRAIN = { x: 160, z: 40 }, ISLAND = { x: 40, z: -190, r: 50, h: 14 }, ARENA = { x: 0, z: 230, r: 27 };
 const WORLD_R = 340;
+const PLAZA = { x: -24, z: 16 };
 function heightAt(x, z) {
+  const pd = Math.hypot(x - PLAZA.x, z - PLAZA.z); if (pd < 7.75) return pd < 5.75 ? 0.95 : 0.5;
   const d = Math.hypot(x - ISLAND.x, z - ISLAND.z) / ISLAND.r; if (d >= 1) return 0;
   const f = 1 - d * d; return Math.max(0, f * f * ISLAND.h * (0.7 + 0.6 * noise2(x * 0.09, z * 0.09)) - 0.12);
 }
@@ -508,7 +510,7 @@ function buildWorld() {
     cols.forEach((c3, i) => { const a = i / cols.length * PI * 2, x = cx + Math.cos(a) * 4.6, z = cz + Math.sin(a) * 4.6, hh = 5 + (i % 3) * 0.7;
       ps.push(part(cyl(0.05, 0.06, hh, 6), { p: [x, 0.9 + hh / 2, z], c: 0xb8bcc2 }));
       c3.forEach((c, k) => ps.push(part(box(1.5, 0.3, 0.04), { p: [x + Math.cos(a + 0.4) * 0.8, 0.9 + hh - 0.2 - k * 0.3, z + Math.sin(a + 0.4) * 0.8], r: [0, -(a + 0.4), 0], c }))); });
-    mesh(merge(ps), vmat({ side: T.DoubleSide })); colliders.push({ x: cx, z: cz, r: 7.6 }); }
+    mesh(merge(ps), vmat({ side: T.DoubleSide })); cols.forEach((c3, i) => { const a = i / cols.length * PI * 2; colliders.push({ x: cx + Math.cos(a) * 4.6, z: cz + Math.sin(a) * 4.6, r: 0.22 }); }); }
   /* 塩の山 */
   { const g = part(cone(1.5, 1.2, 12), { p: [0, 0.6, 0], c: 0xf3f5f7, j: 0.08 }); const im = new T.InstancedMesh(g, vmat({ roughness: 0.95 }), 66); let k = 0;
     for (let r = 0; r < 6; r++) for (let c = 0; c < 11; c++) { const x = 34 + c * 5.4 + rnd(-0.8, 0.8), z = 40 + r * 6.5 + rnd(-0.8, 0.8), s = rnd(0.7, 1.25);
