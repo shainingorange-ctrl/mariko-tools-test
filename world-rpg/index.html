@@ -95,6 +95,7 @@
     background: var(--dawn); color: #2a1608; font-weight: 700; box-shadow: 0 4px 18px #0008; }
   #photoBar { position: absolute; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; justify-content: center; pointer-events: none; }
   #photoBar button { pointer-events: auto; padding: 8px 16px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); }
+  #flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen; }
   #combo { right: calc(20px + env(safe-area-inset-right, 0px)); top: 40%; font-family: var(--display); font-weight: 800; font-size: 26px; color: var(--gold); text-shadow: 0 2px 10px #000, 0 0 18px rgba(255,190,90,.6); opacity: 0; pointer-events: none; }
   #combo.on { animation: cb 2.6s ease-out forwards; }
   @keyframes cb { 0% { opacity: 1; transform: scale(1.5); } 12% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
@@ -188,6 +189,7 @@
   </div>
   <div id="photoBar" hidden><button id="bPose" type="button">ポーズ：なし</button><button id="bBack" type="button">写真モードを終える</button></div>
   <div id="combo" class="hud"></div>
+  <div id="flash"></div>
   <div id="banner" class="hud"></div>
   <div id="toasts" class="hud"></div>
   <div id="dmgs"></div>
@@ -255,9 +257,9 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 /* ---------- 保存 ---------- */
 const KEY = 'terra-route-v1';
-const LOOK0 = { skin: 1, hair: 2, bang: 0, hairC: 0, eye: 0, outfit: 0, outC: 0, accC: 0, sil: 0, build: 1, height: 1 };
+const LOOK0 = { job: 0, skin: 1, hair: 2, bang: 0, hairC: 0, eye: 0, outfit: 0, outC: 0, accC: 0, sil: 0, build: 1, height: 1 };
 function freshState() { return { name: '旅人', look: Object.assign({}, LOOK0), lv: 1, exp: 0, hp: 102, mp: 32, gold: 0, potions: 3, items: { salt: 0, flower: 0, gear: 0, star: 0 },
-  wpn: 0, arm: 0, souv: {}, feather: false, boss: false, time: 6.4, pos: [0, 0, 16], quality: 'mid', mute: false, created: false, kills: {}, qdone: {}, seen: {}, chests: {}, pet: false, autoPot: false, saved: 0 }; }
+  wpn: 0, arm: 0, souv: {}, feather: false, boss: false, time: 6.4, pos: [0, 0, 16], quality: 'mid', mute: false, created: false, kills: {}, qdone: {}, seen: {}, chests: {}, pet: false, petType: 'rabbit', autoPot: false, saved: 0 }; }
 let S = freshState();
 function applySave(j) { S = Object.assign(freshState(), j); S.look = Object.assign({}, LOOK0, j.look); S.items = Object.assign({ salt: 0, flower: 0, gear: 0, star: 0 }, j.items); ['souv', 'kills', 'qdone', 'seen', 'chests'].forEach(k => { S[k] = Object.assign({}, j[k]); }); }
 let storeOK = true; try { localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); } catch (e) { storeOK = false; }
@@ -615,6 +617,36 @@ function faceTexture(L) {
   x.fillStyle = sh(0.22); x.beginPath(); x.ellipse(cx, 177.5, 7, 1.6, 0, 0, 7); x.fill();
   const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t;
 }
+/* ---------- 鳥の羽（フラミンゴ色） ---------- */
+let featherTex = null;
+function getFeather() { if (featherTex) return featherTex; const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d');
+  x.beginPath(); x.moveTo(32, 252); x.bezierCurveTo(8, 205, 3, 80, 29, 4); x.lineTo(35, 4); x.bezierCurveTo(61, 80, 56, 205, 32, 252); x.closePath(); x.fillStyle = '#fff'; x.fill();
+  x.globalCompositeOperation = 'source-atop'; x.lineWidth = 1;
+  for (let i = 14; i < 252; i += 3) { x.strokeStyle = 'rgba(120,90,100,' + (0.08 + Math.random() * 0.08) + ')'; x.beginPath(); x.moveTo(32, i); x.lineTo(3, i - 20); x.moveTo(32, i); x.lineTo(61, i - 20); x.stroke(); }
+  const g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, 'rgba(0,0,0,.16)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.16)'); x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+  x.globalCompositeOperation = 'destination-out'; x.lineWidth = 1.6;
+  for (let i = 0; i < 10; i++) { const yy = 40 + Math.random() * 190, sd = Math.random() < 0.5 ? -1 : 1; x.beginPath(); x.moveTo(32 + sd * 5, yy); x.lineTo(32 + sd * 34, yy - 24); x.stroke(); }
+  x.globalCompositeOperation = 'source-over'; x.strokeStyle = 'rgba(255,250,248,.95)'; x.lineWidth = 2.2; x.beginPath(); x.moveTo(32, 255); x.lineTo(32, 10); x.stroke();
+  featherTex = new T.CanvasTexture(c); featherTex.encoding = T.sRGBEncoding; featherTex.anisotropy = 4; return featherTex; }
+let featherMat = null;
+function buildWing() {
+  if (!featherMat) featherMat = new T.MeshStandardMaterial({ map: getFeather(), vertexColors: true, alphaTest: 0.45, side: T.DoubleSide, roughness: 0.8, emissive: C(0xff7898), emissiveIntensity: 0.1 });
+  const root = new T.Group(), hand = new T.Group(); hand.position.x = 0.6; root.add(hand);
+  const cb = C(0xfff3f6), cm = C(0xffb4c8), ct = C(0xf27a9a), cd = C(0xd2506e), tc = new T.Color();
+  const feather = (par, x, yy, z, ang, len, w, c0, c1) => { const g = new T.PlaneGeometry(w, len, 1, 4); g.translate(0, len / 2, 0); const p = g.attributes.position, col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { tc.copy(c0).lerp(c1, p.getY(i) / len); col[i * 3] = tc.r; col[i * 3 + 1] = tc.g; col[i * 3 + 2] = tc.b; } g.setAttribute('color', new T.BufferAttribute(col, 3));
+    const m = new T.Mesh(g, featherMat); m.position.set(x, yy, z); m.rotation.set(0, (Math.random() - 0.5) * 0.12, PI + ang); m.castShadow = true; par.add(m); };
+  const edgeM = std(0xfff0f4, { roughness: 0.8 });
+  const e1 = new T.Mesh(sph(0.1, 12, 8), edgeM); e1.scale.set(3.1, 0.42, 0.42); e1.position.set(0.3, 0, 0); root.add(e1);
+  const e2 = new T.Mesh(sph(0.08, 10, 8), edgeM); e2.scale.set(2.7, 0.4, 0.4); e2.position.set(0.2, 0, 0); hand.add(e2);
+  for (let i = 0; i < 9; i++) feather(root, 0.05 + i * 0.068, -0.01, -0.004, 0.03 + i * 0.035, 0.5 + i * 0.012, 0.13, cm, ct);
+  for (let i = 0; i < 10; i++) feather(hand, 0.0 + i * 0.045, -0.01, -0.008 - i * 0.0012, 0.36 + i * 0.12, 0.6 + i * 0.038, 0.12, cm, i > 5 ? cd : ct);
+  for (let i = 0; i < 10; i++) feather(root, 0.03 + i * 0.062, 0.0, 0.01, 0.06 + i * 0.03, 0.28, 0.11, cb, cm);
+  for (let i = 0; i < 6; i++) feather(hand, 0.02 + i * 0.07, 0.0, 0.008, 0.4 + i * 0.1, 0.3, 0.1, cb, cm);
+  for (let i = 0; i < 12; i++) feather(root, 0.02 + i * 0.05, 0.01, 0.02, 0.1 + i * 0.02, 0.15, 0.09, cb, cb);
+  return { root, hand };
+}
+
 function buildHuman(L, opt) {
   opt = opt || {}; const O = OUTFITS[L.outfit] || OUTFITS[0];
   const root = new T.Group(), body = new T.Group(); root.add(body); body.position.y = HIP;
@@ -682,18 +714,32 @@ function buildHuman(L, opt) {
   let cape = null;
   if (O.cape) { const g = new T.PlaneGeometry(0.46, 0.92, 6, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const px = p.getX(i), t = 0.5 - p.getY(i) / 0.92; p.setXYZ(i, px * (1 + 0.5 * t), -t * 0.92, -px * px * 1.6 * (1 - t * 0.5) - Math.sin(t * 3) * 0.02); } g.computeVertexNormals();
     cape = new T.Group(); cape.position.set(0, y(1.41), -0.105 * (O.metal ? 1.1 : 1)); upper.add(cape); mk(g, std(ACCC[L.accC], { roughness: 0.8, side: DS }), null, cape); cape.rotation.x = 0.1; }
-  let sword = null, blade = null, wings = null;
+  let sword = null, blade = null, wings = null, wgrp = null;
   if (!opt.npc) {
-    sword = new T.Group(); sword.position.set(0, -0.29, 0); sword.rotation.x = 0.55; arms[0].el.add(sword);
-    blade = mk(box(0.045, 0.014, 0.9), std(0xcfd8e3, { metalness: 0.5, roughness: 0.28 }), [0, 0, 0.55], sword); mk(box(0.012, 0.018, 0.86), metal, [0, 0, 0.53], sword);
-    mk(box(0.19, 0.03, 0.04), acc, [0, 0, 0.09], sword); mk(cyl(0.02, 0.02, 0.16, 6), leather, [0, 0, 0], sword).rotation.x = PI / 2; mk(sph(0.026, 8, 6), acc, [0, 0, -0.09], sword);
-    wings = new T.Group(); wings.position.set(0, y(1.3), -0.12); upper.add(wings); wings.visible = false;
-    const sh2 = new T.Shape(); sh2.moveTo(0, 0); sh2.quadraticCurveTo(0.7, 0.75, 1.7, 0.5); sh2.quadraticCurveTo(1.45, 0.25, 1.5, 0.05); sh2.quadraticCurveTo(1.15, 0.0, 1.1, -0.2); sh2.quadraticCurveTo(0.8, -0.2, 0.7, -0.42); sh2.quadraticCurveTo(0.3, -0.3, 0, 0);
-    const wm = new T.MeshStandardMaterial({ color: C(0xffd0dc), emissive: C(0xff8aa8), emissiveIntensity: 0.9, side: DS, roughness: 0.6, transparent: true, opacity: 0.94 });
-    wings.L = mk(new T.ShapeGeometry(sh2, 8), wm, null, wings); wings.R = mk(new T.ShapeGeometry(sh2, 8), wm, null, wings); wings.R.scale.x = -1;
+    const job = L.job || 0, tierM = std(0xcfd8e3, { metalness: 0.5, roughness: 0.28 }), wood = std(0x6a4a30, { roughness: 0.7 });
+    wgrp = new T.Group(); wgrp.position.set(0, -0.29, 0);
+    if (job === 0) { arms[0].el.add(wgrp); wgrp.rotation.x = 0.55; sword = wgrp;
+      blade = mk(box(0.045, 0.014, 0.9), tierM, [0, 0, 0.55], wgrp); mk(box(0.012, 0.018, 0.86), metal, [0, 0, 0.53], wgrp);
+      mk(box(0.19, 0.03, 0.04), acc, [0, 0, 0.09], wgrp); mk(cyl(0.02, 0.02, 0.16, 6), leather, [0, 0, 0], wgrp).rotation.x = PI / 2; mk(sph(0.026, 8, 6), acc, [0, 0, -0.09], wgrp); }
+    else if (job === 1) { arms[1].el.add(wgrp);
+      const arcG = new T.TorusGeometry(0.46, 0.017, 6, 28, 2.3); arcG.rotateZ(PI - 1.15); arcG.translate(0.46, 0, 0);
+      blade = mk(arcG, tierM, [0, 0, 0], wgrp); blade.rotation.y = PI / 2; mk(cyl(0.024, 0.024, 0.14, 8), leather, [0, 0, 0], wgrp);
+      const str = mk(cyl(0.0035, 0.0035, 0.84, 4), std(0xf4f0e8), [0, 0, -0.272], wgrp); str.castShadow = false;
+      mk(sph(0.024, 8, 6), acc, [0, 0.42, -0.262], wgrp); mk(sph(0.024, 8, 6), acc, [0, -0.42, -0.262], wgrp);
+      const q = new T.Group(); q.position.set(0.1, 0.02, -0.13); q.rotation.set(0.25, 0, -0.35); upper.add(q); q.position.y = y(1.3);
+      mk(cyl(0.045, 0.04, 0.36, 10), leather, [0, 0, 0], q); for (let i = 0; i < 4; i++) mk(cone(0.014, 0.06, 4), std(0xffffff), [-0.02 + i * 0.013, 0.22, (i % 2) * 0.015], q); }
+    else if (job === 2) { arms[0].el.add(wgrp);
+      blade = mk(cyl(0.022, 0.026, 0.42, 12), tierM, [0, -0.24, 0.02], wgrp); mk(box(0.055, 0.17, 0.08), std(0x2b2d35, { metalness: 0.6, roughness: 0.35 }), [0, -0.06, 0.02], wgrp);
+      mk(box(0.04, 0.11, 0.06), wood, [0, 0.02, -0.04], wgrp).rotation.x = 0.5; mk(cyl(0.03, 0.03, 0.05, 10), acc, [0, -0.46, 0.02], wgrp); mk(box(0.012, 0.03, 0.012), metal, [0, -0.2, 0.06], wgrp); }
+    else { arms[0].el.add(wgrp);
+      mk(cyl(0.018, 0.022, 1.3, 8), wood, [0, 0.3, 0.06], wgrp); mk(new T.TorusGeometry(0.075, 0.012, 6, 16), acc, [0, 1.0, 0.06], wgrp);
+      blade = mk(oct(0.06), new T.MeshStandardMaterial({ color: C(0xffd090), emissive: C(0xff8030), emissiveIntensity: 0.8, roughness: 0.2, flatShading: true }), [0, 1.02, 0.06], wgrp); blade.scale.set(1, 1.6, 1); }
+    wings = new T.Group(); wings.position.set(0, y(1.32), -0.12); upper.add(wings); wings.visible = false;
+    const wl = buildWing(), wr = buildWing(), mir = new T.Group(); mir.scale.x = -1; mir.add(wr.root); wings.add(wl.root); wings.add(mir);
+    wings.L = wl.root; wings.R = wr.root; wings.LH = wl.hand; wings.RH = wr.hand; wings.scale.setScalar(1.15);
   }
   root.scale.setScalar([0.94, 1, 1.06][L.height]);
-  return { root, body, upper, head, legs, arms, sword, blade, wings, cape, tails, tex };
+  return { root, body, upper, head, legs, arms, sword, blade, wings, cape, tails, tex, wgrp };
 }
 function disposeTree(o) { o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); }
 
@@ -704,7 +750,7 @@ function rebuildHero() { if (hero) { scene.remove(hero.root); disposeTree(hero.r
 const WPN = [{ n: '旅人の剣', c: 0xcfd8e3 }, { n: '塩晶の剣', g: 60, need: ['salt', 4], c: 0xe6f6ff, e: 0x4a90c8 }, { n: '棘花の剣', g: 150, need: ['flower', 4], c: 0xa8e8a0, e: 0x2a8a3a },
   { n: '鉄路の大剣', g: 320, need: ['gear', 4], c: 0xe0a070, e: 0xa04a10 }, { n: '星屑の剣', g: 600, need: ['star', 6], c: 0xb8c4ff, e: 0x5a6aff }];
 const ITEMN = { salt: '塩の結晶', flower: 'サボテンの花', gear: 'さびた歯車', star: '星のかけら' };
-function applyWeaponLook() { if (!hero || !hero.blade) return; const w = WPN[S.wpn]; hero.blade.material.color.copy(C(w.c)); hero.blade.material.emissive.copy(C(w.e || 0)); hero.blade.material.emissiveIntensity = w.e ? 0.6 : 0; hero.blade.scale.set(1 + S.wpn * 0.12, 1, 1 + S.wpn * 0.05); slashM.material.color.copy(C(w.e || 0xffffff)).lerp(new T.Color(1, 1, 1), 0.45); }
+function applyWeaponLook() { if (!hero || !hero.blade) return; const w = WPN[S.wpn], j = jobN(); if (j !== 3) { hero.blade.material.color.copy(C(w.c)); hero.blade.material.emissive.copy(C(w.e || 0)); hero.blade.material.emissiveIntensity = w.e ? 0.6 : 0; } else { hero.blade.material.emissive.copy(C(w.e || 0xff8030)); hero.blade.material.emissiveIntensity = 0.8 + S.wpn * 0.3; hero.blade.scale.set(1 + S.wpn * 0.15, 1.6 + S.wpn * 0.2, 1 + S.wpn * 0.15); } if (j === 0) hero.blade.scale.set(1 + S.wpn * 0.12, 1, 1 + S.wpn * 0.05); slashM.material.color.copy(C(w.e || 0xffffff)).lerp(new T.Color(1, 1, 1), 0.45); }
 const maxHP = () => 90 + S.lv * 12 + S.arm * 16, maxMP = () => 30 + S.lv * 2, ATK = () => 8 + S.lv * 2 + S.wpn * 6, DEF = () => S.lv + S.arm * 3, needXP = () => Math.round(22 * Math.pow(S.lv, 1.55));
 
 const slash = new T.Group(); scene.add(slash);
@@ -792,7 +838,7 @@ function buildPickups() { SOUV.forEach(s => { if (s.boss || S.souv[s.id]) return
   scene.add(g); pickups.push({ s, g, m }); }); }
 
 /* ---------- 効果 ---------- */
-const sparks = []; { const g = oct(0.1); for (let i = 0; i < 36; i++) { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, fog: false })); m.visible = false; scene.add(m); sparks.push({ m, t: 0, vx: 0, vy: 0, vz: 0 }); } }
+const sparks = []; { const g = oct(0.1); for (let i = 0; i < 120; i++) { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, fog: false })); m.visible = false; scene.add(m); sparks.push({ m, t: 0, vx: 0, vy: 0, vz: 0 }); } }
 let sparkI = 0;
 function burst(x, y, z, color, n, pw) { for (let i = 0; i < n; i++) { const s = sparks[sparkI++ % sparks.length]; s.m.visible = true; s.m.position.set(x, y, z); s.m.material.color.set(color); s.t = rnd(0.35, 0.7); const a = rnd(0, PI * 2), p = rnd(2, pw || 6); s.vx = Math.cos(a) * p; s.vz = Math.sin(a) * p; s.vy = rnd(2, 7); s.m.scale.setScalar(rnd(0.6, 1.6)); } }
 function dmgText(x, y, z, txt, cls) { _v.set(x, y, z).project(camera); if (_v.z > 1) return; const d = document.createElement('div'); d.className = 'dmg ' + (cls || ''); d.textContent = txt;
@@ -806,7 +852,7 @@ function sfx(type) { if (S.mute) return; try { if (!ac) ac = new (window.AudioCo
   const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.connect(g); g.connect(ac.destination);
   const set = (wave, f0, f1, dur, vol) => { o.type = wave; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.start(t); o.stop(t + dur + 0.02); };
   if (type === 'swing') set('triangle', 520, 160, 0.12, 0.08); else if (type === 'hit') set('square', 220, 70, 0.1, 0.09); else if (type === 'hurt') set('sawtooth', 160, 60, 0.2, 0.1);
-  else if (type === 'get') set('sine', 660, 1320, 0.25, 0.1); else if (type === 'lv') { set('sine', 520, 1040, 0.5, 0.12); } else if (type === 'fly') set('sine', 300, 900, 0.35, 0.07); else if (type === 'ui') set('sine', 800, 600, 0.06, 0.05); else if (type === 'boss') set('sawtooth', 90, 40, 0.5, 0.12);
+  else if (type === 'get') set('sine', 660, 1320, 0.25, 0.1); else if (type === 'lv') { set('sine', 520, 1040, 0.5, 0.12); } else if (type === 'fly') set('sine', 300, 900, 0.35, 0.07); else if (type === 'ui') set('sine', 800, 600, 0.06, 0.05); else if (type === 'boom') { set('sawtooth', 140, 28, 0.7, 0.16); } else if (type === 'shot') set('square', 1100, 180, 0.07, 0.045); else if (type === 'bow') set('triangle', 700, 260, 0.12, 0.07); else if (type === 'magic') set('sine', 320, 1300, 0.32, 0.08); else if (type === 'charge') set('triangle', 180, 1200, 0.45, 0.06); else if (type === 'boss') set('sawtooth', 90, 40, 0.5, 0.12);
 } catch (e) {} }
 
 /* ---------- 入力 ---------- */
@@ -828,15 +874,19 @@ addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; key
   if (e.code === 'KeyJ') doAttack(); if (e.code === 'KeyK') doDodge(); if (e.code === 'Space') { doJump(); e.preventDefault(); } if (e.code === 'KeyL') doSkill(); if (e.code === 'KeyF') doFly(); if (e.code === 'KeyH') doPotion(); if (e.code === 'KeyE' && !$('bTalk').hidden) $('bTalk').click(); if (e.code === 'KeyM') openMap(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 function hold(id, on, off) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); on(); }); const u = () => { b.classList.remove('on'); if (off) off(); }; b.addEventListener('pointerup', u); b.addEventListener('pointercancel', u); b.addEventListener('pointerleave', u); }
-hold('bAtk', () => doAttack()); hold('bSkill', () => doSkill()); hold('bPot', () => doPotion()); hold('bFly', () => doFly());
+hold('bAtk', () => { input.atk = true; doAttack(); }, () => { input.atk = false; }); hold('bSkill', () => doSkill()); hold('bPot', () => doPotion()); hold('bFly', () => doFly());
 hold('bJump', () => { input.up = true; doJump(); }, () => { input.up = false; }); hold('bDodge', () => { input.down = true; doDodge(); }, () => { input.down = false; });
 
 /* ---------- 行動 ---------- */
 function nearestEnemy(maxD) { let best = null, bd = maxD; enemies.forEach(e => { if (e.dead) return; const d = Math.hypot(e.x - P.x, e.z - P.z) - e.def.rad; if (d < bd) { bd = d; best = e; } }); return best; }
 function doAttack() { if (P.dead || P.fly || paused) return; if (P.atk) { P.buf = true; return; } if (P.dodge > 0) return;
+  const j = jobN(); if (j > 0) { if (P.shotCd > 0) { P.buf = true; return; } const J = JOBS[j]; P.atk = { t: 0, dur: J.cd + 0.04, hitAt: Math.min(0.13, J.cd * 0.45), hit: false, ranged: true }; P.buf = false; P.lunge = 0; P.shotCd = J.cd;
+    P.tgt = nearestEnemy(J.range); if (P.tgt) P.face = Math.atan2(P.tgt.x - P.x, P.tgt.z - P.z); return; }
   P.combo = P.comboT > 0 ? (P.combo + 1) % 3 : 0; P.atk = { t: 0, dur: P.combo === 2 ? 0.42 : 0.3, hitAt: P.combo === 2 ? 0.2 : 0.12, hit: false, skill: false }; P.buf = false;
   const e = nearestEnemy(6.5); if (e) { P.face = Math.atan2(e.x - P.x, e.z - P.z); const d = Math.hypot(e.x - P.x, e.z - P.z) - e.def.rad; P.lunge = clamp(d - 1.4, 0, 3.2); } else P.lunge = 0.6; sfx('swing'); }
-function doSkill() { if (P.dead || P.fly || paused || P.atk) return; if (S.mp < 12) { toast('MPが足りない'); return; } S.mp -= 12; P.atk = { t: 0, dur: 0.5, hitAt: 0.18, hit: false, skill: true }; P.lunge = 0; sfx('swing'); }
+function doSkill() { if (P.dead || P.fly || paused || P.atk) return; const j = jobN(), J = JOBS[j]; if (S.mp < J.mp) { toast('MPが足りない'); return; } S.mp -= J.mp;
+  P.atk = [{ t: 0, dur: 0.5, hitAt: 0.18 }, { t: 0, dur: 0.6, hitAt: 0.22 }, { t: 0, dur: 0.8, hitAt: 0.48 }, { t: 0, dur: 0.75, hitAt: 0.3 }][j]; P.atk.hit = false; P.atk.skill = true; P.lunge = 0;
+  const e = nearestEnemy(j ? 24 : 6); if (e) P.face = Math.atan2(e.x - P.x, e.z - P.z); sfx(j === 2 ? 'charge' : 'swing'); }
 function doDodge() { if (P.dead || P.fly || paused || P.dodgeCd > 0 || !P.on) return; P.atk = null; P.dodge = 0.32; P.dodgeCd = 0.75; P.inv = Math.max(P.inv, 0.42);
   if (Math.hypot(input.jx, input.jy) > 0.2 || moveKeys()) P.face = moveAngle(); sfx('swing'); }
 function doJump() { if (P.dead || paused || P.fly) return; if (P.on) { P.vy = 8.2; P.on = false; } }
@@ -850,14 +900,11 @@ function moveAngle() { const v = inputVec(); const fx = -Math.sin(camYaw), fz = 
 function hurtPlayer(raw, fx, fz) { if (P.inv > 0 || P.dead) return; const d = Math.max(1, Math.round((raw - DEF() * 0.6) * rnd(0.85, 1.15))); S.hp -= d; P.inv = 0.6; P.hurtT = 0.25; P.atk = null; P.kx = fx * 7; P.kz = fz * 7;
   dmgText(P.x, P.y + 2, P.z, '-' + d, 'me'); sfx('hurt'); if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {}
   if (S.hp <= 0) { S.hp = 0; P.dead = true; P.deadT = 0; P.fly = false; toast('力尽きた… 塩のホテルで目を覚ます'); } }
-function hitEnemies(range, arc, mult) { const base = ATK(); let any = 0;
+function hitEnemies(range, arc, mult) { let n = 0;
   enemies.forEach(e => { if (e.dead) return; const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz); if (d - e.def.rad > range) return; if (Math.abs(e.y - P.y) > 3.5) return;
     if (arc < PI) { let da = Math.atan2(dx, dz) - P.face; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > arc && d > e.def.rad + 1) return; }
-    const crit = Math.random() < 0.12; const dmg = Math.max(1, Math.round(base * mult * rnd(0.9, 1.1) * (crit ? 1.8 : 1))); e.hp -= dmg; e.flash = 0.12; any++;
-    if (e.type !== 'boss') { e.kx = dx / (d || 1) * 6; e.kz = dz / (d || 1) * 6; if (e.state === 'wind' && Math.random() < 0.5) { e.state = 'chase'; } } if (e.state === 'idle') e.state = 'chase';
-    dmgText(e.x, e.y + e.def.h, e.z, dmg, crit ? 'crit' : ''); burst(e.x, e.y + e.def.h * 0.5, e.z, 0xffffff, crit ? 8 : 4);
-    if (e.hp <= 0) killEnemy(e); });
-  if (any) { sfx('hit'); shake = 0.12; hitStop = mult > 1.5 ? 0.09 : 0.05; chain += any; chainT = 2.6; spawnRing(P.x + Math.sin(P.face) * 1.6, P.y + 0.15, P.z + Math.cos(P.face) * 1.6, WPN[S.wpn].e || 0xffffff, mult > 1.5 ? 4.5 : 2.6); if (chain > 1) { const c = $('combo'); c.textContent = chain + ' HIT'; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); } } }
+    damageEnemy(e, mult, dx / (d || 1), dz / (d || 1)); n++; });
+  hitFeedback(n, mult, P.x + Math.sin(P.face) * 1.6, P.z + Math.cos(P.face) * 1.6); }
 function killEnemy(e) { e.dead = true; e.deadT = 0; e.bg.visible = e.fg.visible = false; const d = e.def; S.gold += d.gold; S.kills[e.type] = (S.kills[e.type] || 0) + 1; spawnRing(e.x, heightAt(e.x, e.z) + 0.1, e.z, e.type === 'star' ? 0x8a9cff : 0xdff2ff, d.rad * 5); let msg = '<b>' + d.n + '</b>を倒した　+' + d.gold + 'G';
   if (d.drop && Math.random() < 0.65) { S.items[d.drop]++; msg += '　' + ITEMN[d.drop]; }
   if (e.type === 'boss') { S.potions += 3; msg += '　回復薬×3'; if (!S.boss) { S.boss = true; S.souv.ticket = 1; setTimeout(() => { banner('次の国への切符', '第一章　踏破'); toast('<b>次の国への切符</b>を手に入れた。次の旅先は準備中', 7000); sfx('lv'); }, 900); } $('bossbar').hidden = true; sfx('boss'); }
@@ -899,12 +946,14 @@ function updateSky(dt) {
 function resolveCollide(o, r) { for (let i = 0; i < colliders.length; i++) { const c = colliders[i], dx = o.x - c.x, dz = o.z - c.z, d = Math.hypot(dx, dz), m = c.r + r; if (d < m && d > 0.001) { o.x = c.x + dx / d * m; o.z = c.z + dz / d * m; } } }
 function updatePlayer(dt) {
   if (P.dead) { P.deadT += dt; if (P.deadT > 2.2) { $('fade').classList.add('on'); } if (P.deadT > 3) { P.dead = false; P.x = 0; P.z = 16; P.y = 0; P.face = PI; S.hp = maxHP(); S.mp = maxMP(); P.inv = 2; camYaw = 0; $('fade').classList.remove('on'); } return; }
-  P.inv -= dt; P.dodgeCd -= dt; P.comboT -= dt; P.hurtT -= dt; S.mp = Math.min(maxMP(), S.mp + dt * 1.6);
+  P.inv -= dt; P.dodgeCd -= dt; P.comboT -= dt; P.hurtT -= dt; P.shotCd = (P.shotCd || 0) - dt; if ((input.atk || keys.KeyJ) && !P.atk && !P.fly && P.dodge <= 0) doAttack(); S.mp = Math.min(maxMP(), S.mp + dt * 1.6);
   const v = inputVec(), mag = Math.hypot(v[0], v[1]); let mx = 0, mz = 0, sp = 0;
   if (P.dodge > 0) { P.dodge -= dt; sp = 17; mx = Math.sin(P.face); mz = Math.cos(P.face); }
   else if (P.atk) { const A = P.atk; A.t += dt; if (A.t < A.hitAt && P.lunge > 0) { const st = Math.min(P.lunge, 22 * dt); P.lunge -= st; P.x += Math.sin(P.face) * st; P.z += Math.cos(P.face) * st; }
     if (!A.hit && A.t >= A.hitAt) { A.hit = true; slashT = 0; slash.position.set(P.x, P.y + 1.1, P.z); slash.rotation.set(0, P.face, 0);
-      if (A.skill) { slashM.rotation.set(PI / 2, 0, 0); slashM.scale.setScalar(1.7); hitEnemies(4.4, PI * 2, 2.3); burst(P.x, P.y + 1, P.z, 0xffe08a, 10, 8); }
+      if (A.ranged) { slashT = 9; fireShot(); }
+      else if (A.skill && jobN() > 0) { slashT = 9; castSkill(jobN()); }
+      else if (A.skill) { slashM.rotation.set(PI / 2, 0, 0); slashM.scale.setScalar(1.9); hitEnemies(4.6, PI * 2, 2.6); castSkill(0); }
       else { slashM.rotation.set(PI / 2, P.combo === 2 ? 1.2 : (P.combo ? 0.35 : -0.35), 0); slashM.scale.setScalar(P.combo === 2 ? 1.25 : 1); hitEnemies(P.combo === 2 ? 3.3 : 2.9, 1.25, [1, 1.1, 1.7][P.combo]); } }
     if (A.t >= A.dur) { P.atk = null; P.comboT = 0.5; if (P.buf) doAttack(); } }
   else if (mag > 0.12) { P.face = moveAngle(); sp = (P.fly ? 17 : 7.2) * Math.min(1, mag * 1.15); mx = Math.sin(P.face); mz = Math.cos(P.face); }
@@ -930,12 +979,19 @@ function animHero(dt) {
   else if (P.fly) { q.lean = 1.15; q.th0 = 0.25 + Math.sin(time * 3) * 0.08; q.th1 = 0.25 - Math.sin(time * 3) * 0.08; q.kn0 = q.kn1 = 0.25; q.a0 = q.a1 = 0.5; q.z0 = q.z1 = 0.75; q.e0 = q.e1 = -0.1; q.by = Math.sin(time * 2.4) * 0.12; q.hx = -0.7; }
   else if (P.dodge > 0) { q.lean = 0.8; q.th0 = -1.0; q.kn0 = 1.3; q.th1 = 0.7; q.kn1 = 0.4; q.a0 = q.a1 = 0.9; q.by = -0.2; }
   else if (P.atk) { const A = P.atk, t = A.t / A.dur, sw = smooth(0, A.hitAt / A.dur * 1.6, t);
-    if (A.skill) { q.tw = t * PI * 4; q.a0 = -1.5; q.a1 = -1.0; q.z0 = q.z1 = 1.1; q.e0 = q.e1 = -0.1; q.lean = 0.1; q.kn0 = q.kn1 = 0.3; }
+    const jb = jobN(), hf = A.hitAt / A.dur;
+    if (jb === 1) { if (A.skill) { q.a1 = -2.3; q.a0 = -2.2; q.e0 = -1.3; q.e1 = 0; q.lean = -0.2; q.tw = 0.3; } else { q.a1 = -1.55; q.z1 = 0.05; q.e1 = 0; q.a0 = -1.45; q.e0 = t < hf ? -1.95 : -0.6; q.z0 = -0.25; q.tw = 0.45; q.th0 = 0.2; q.th1 = -0.2; } }
+    else if (jb === 2) { const r = t > hf ? Math.max(0, 1 - (t - hf) * 5) : 0; q.a0 = -1.5 - r * 0.35; q.e0 = 0; q.a1 = -1.35; q.e1 = -0.5; q.z1 = -0.35; q.tw = 0.15; if (A.skill) { q.lean = 0.12; q.th0 = 0.45; q.kn1 = 0.45; q.th1 = -0.3; } }
+    else if (jb === 3) { if (A.skill) { q.a0 = -2.9; q.a1 = -2.6; q.z0 = 0.25; q.z1 = 0.35; q.e0 = -0.1; q.e1 = -0.3; q.by = Math.sin(Math.min(1, t * 1.4) * PI) * 0.18; q.hx = -0.25; } else { q.a0 = lerp(-2.3, -1.35, sw); q.e0 = -0.15; q.a1 = -0.45; q.tw = 0.2; } }
+    else if (A.skill) { q.tw = t * PI * 4; q.a0 = -1.5; q.a1 = -1.0; q.z0 = q.z1 = 1.1; q.e0 = q.e1 = -0.1; q.lean = 0.1; q.kn0 = q.kn1 = 0.3; }
     else if (P.combo === 2) { q.a0 = lerp(-3.0, -0.3, sw); q.a1 = lerp(-2.6, -0.2, sw); q.e0 = -0.1; q.lean = lerp(-0.15, 0.42, sw); q.by = Math.sin(Math.min(1, t * 2) * PI) * 0.35; q.th0 = -0.5; q.kn0 = 0.8; q.th1 = 0.3; q.kn1 = 0.3; }
     else { q.a0 = lerp(-2.7, -0.5, sw); q.e0 = lerp(-0.9, -0.05, sw); q.tw = lerp(0.7, -0.6, sw) * (P.combo ? -1 : 1); q.a1 = 0.4; q.lean = 0.2; q.th0 = 0.35; q.th1 = -0.4; q.kn1 = 0.35; q.kn0 = 0.15; } }
   else if (!P.on) { q.th0 = -0.55; q.kn0 = 1.0; q.th1 = 0.35; q.kn1 = 0.45; q.a0 = -0.6; q.a1 = -0.9; q.z1 = 0.5; }
   else if (moving) { const m = Math.min(1, P.spd / 7); q.th0 = s * 0.82 * m; q.th1 = -s * 0.82 * m; q.kn0 = (Math.max(0, -cs) * 1.15 + 0.12) * m; q.kn1 = (Math.max(0, cs) * 1.15 + 0.12) * m;
     q.a0 = -s * 0.45 * m - 0.2; q.a1 = s * 0.75 * m; q.e0 = -0.55 * m; q.e1 = -0.7 * m; q.lean = 0.14 * m; q.by = Math.abs(cs) * 0.045 * m - 0.02 * m; q.tw = -s * 0.12 * m; }
+  const jb0 = S.look.job || 0, atkNow = play && P.atk && !P.dead && !P.fly;
+  if (!atkNow && !P.fly && !(mode === 'photo' && photoPose)) { if (jb0 === 3) { q.e0 = Math.min(q.e0, -0.35); } if (jb0 === 2) { q.e0 = Math.min(q.e0, -0.3); } }
+  if (h.wgrp && jb0 !== 0 && jb0 !== 2) { const tr = atkNow ? (jb0 === 3 && P.atk.skill ? PI : PI / 2) : 0; h.wgrp.rotation.x = lerp(h.wgrp.rotation.x, tr, Math.min(1, dt * 14)); }
   const L0 = h.legs[0], L1 = h.legs[1], A0 = h.arms[0], A1 = h.arms[1];
   L0.th.rotation.x = lerp(L0.th.rotation.x, q.th0, k); L1.th.rotation.x = lerp(L1.th.rotation.x, q.th1, k); L0.kn.rotation.x = lerp(L0.kn.rotation.x, q.kn0, k); L1.kn.rotation.x = lerp(L1.kn.rotation.x, q.kn1, k);
   A0.sh.rotation.x = lerp(A0.sh.rotation.x, q.a0, k); A1.sh.rotation.x = lerp(A1.sh.rotation.x, q.a1, k); A0.sh.rotation.z = lerp(A0.sh.rotation.z, A0.s * q.z0, k); A1.sh.rotation.z = lerp(A1.sh.rotation.z, A1.s * q.z1, k);
@@ -945,7 +1001,7 @@ function animHero(dt) {
   const sp = play ? Math.min(1, P.spd / 9) : 0;
   if (h.cape) h.cape.rotation.x = lerp(h.cape.rotation.x, 0.1 + sp * 0.85 + (P.fly ? 0.3 : 0) + Math.sin(time * 5) * 0.05 * (0.3 + sp), k);
   for (let i = 0; i < h.tails.length; i++) { const g = h.tails[i]; g.rotation.x = lerp(g.rotation.x, g.userData.rx + sp * 0.75 + Math.sin(time * 6 + i) * 0.06 * (0.4 + sp), k); }
-  h.wings.visible = play && P.fly; if (h.wings.visible) { const f = Math.sin(time * 7) * 0.45; h.wings.L.rotation.y = -0.35 + f; h.wings.R.rotation.y = 0.35 - f; h.wings.rotation.x = -0.9; }
+  h.wings.visible = play && P.fly; if (h.wings.visible) { const ph = time * 6.5, f = Math.sin(ph) * 0.55, fo = Math.sin(ph - 0.9) * 0.45; h.wings.L.rotation.y = h.wings.R.rotation.y = -0.25 + f; h.wings.LH.rotation.y = h.wings.RH.rotation.y = fo * 0.6 - 0.05; h.wings.L.rotation.z = h.wings.R.rotation.z = 0.15 + Math.cos(ph) * 0.08; h.wings.rotation.x = -0.9; }
   h.root.visible = !(play && P.inv > 0 && !P.dead && P.hurtT < 0 && P.dodge <= 0 && Math.floor(time * 20) % 2 === 0);
 }
 function updateEnemies(dt) {
@@ -1015,7 +1071,7 @@ function renderReflection() {
 /* ---------- 画面表示 ---------- */
 const mapC = $('map').getContext('2d'); let hudT = 0, saveT = 0;
 function goalText() { if (!S.feather) return '西の湖でフラミンゴの羽を探す'; if (!S.boss) return '南の「結晶の環」で塩晶の巨人を倒す（めやす Lv6）'; return '第一章 踏破。おみやげを集めて、次の国を待つ'; }
-function syncButtons() { $('bFly').classList.toggle('dis', !S.feather); $('bFly').textContent = P.fly ? '降りる' : '飛ぶ'; $('bJump').textContent = P.fly ? '上昇' : 'ジャンプ'; $('bDodge').textContent = P.fly ? '下降' : '回避'; $('bAtk').classList.toggle('dis', P.fly); $('bSkill').classList.toggle('dis', P.fly); }
+function syncButtons() { $('bFly').classList.toggle('dis', !S.feather); $('bFly').textContent = P.fly ? '降りる' : '飛ぶ'; $('bJump').textContent = P.fly ? '上昇' : 'ジャンプ'; $('bDodge').textContent = P.fly ? '下降' : '回避'; $('bAtk').classList.toggle('dis', P.fly); $('bSkill').classList.toggle('dis', P.fly); $('bSkill').innerHTML = JOBS[jobN()].skl; }
 function updateHUD() {
   $('hName').textContent = S.name; $('hLv').textContent = 'Lv ' + S.lv; const mh = maxHP(), mm = maxMP();
   $('hpb').firstElementChild.style.transform = 'scaleX(' + clamp(S.hp / mh, 0, 1) + ')'; $('mpb').firstElementChild.style.transform = 'scaleX(' + clamp(S.mp / mm, 0, 1) + ')'; $('xpb').firstElementChild.style.transform = 'scaleX(' + clamp(S.exp / needXP(), 0, 1) + ')';
@@ -1034,8 +1090,10 @@ document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click',
 $('bMenu').addEventListener('click', () => { renderMenu(); openModal('menu'); });
 function renderMenu() {
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('sel', b.dataset.tab === menuTab)); const el = $('menuBody'); let h = '';
-  if (menuTab === 'st') h = '<dl class="kv"><dt>名前</dt><dd>' + esc(S.name) + '</dd><dt>レベル</dt><dd>' + S.lv + '（つぎまで ' + (needXP() - S.exp) + '）</dd><dt>HP / MP</dt><dd>' + Math.ceil(S.hp) + ' / ' + maxHP() + '　' + Math.floor(S.mp) + ' / ' + maxMP() + '</dd><dt>攻撃 / 防御</dt><dd>' + ATK() + ' / ' + DEF() + '</dd><dt>武器</dt><dd>' + WPN[S.wpn].n + '</dd><dt>服</dt><dd>' + OUTFITS[S.look.outfit].n + '（旅装 +' + S.arm + '）</dd><dt>所持金</dt><dd>' + S.gold + ' G</dd></dl>' +
+  if (menuTab === 'st') h = '<dl class="kv"><dt>名前</dt><dd>' + esc(S.name) + '</dd><dt>レベル</dt><dd>' + S.lv + '（つぎまで ' + (needXP() - S.exp) + '）</dd><dt>HP / MP</dt><dd>' + Math.ceil(S.hp) + ' / ' + maxHP() + '　' + Math.floor(S.mp) + ' / ' + maxMP() + '</dd><dt>攻撃 / 防御</dt><dd>' + ATK() + ' / ' + DEF() + '</dd><dt>職業</dt><dd>' + JOBS[jobN()].n + '</dd><dt>武器</dt><dd>' + wName(S.wpn) + '</dd><dt>服</dt><dd>' + OUTFITS[S.look.outfit].n + '（旅装 +' + S.arm + '）</dd><dt>所持金</dt><dd>' + S.gold + ' G</dd></dl>' +
     '<div class="list"><div class="item"><div>セーブ<small>' + (S.saved ? '最後のセーブ ' + new Date(S.saved).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '。12秒ごとに自動でも保存している' : 'まだセーブしていない') + '</small></div><button class="btn sm" id="oSave" type="button">セーブする</button></div>' +
+    '<div class="item"><div>職業<small>いつでも変えられる。武器の強さはそのまま　スキル：' + JOBS[jobN()].sk + '</small></div><div class="opts">' + JOBS.map((jj, i) => '<button class="chip ' + (jobN() === i ? 'sel' : '') + '" data-job="' + i + '" type="button">' + jj.n + '</button>').join('') + '</div></div>' +
+    (S.pet ? '<div class="item"><div>相棒<small>いっしょに歩く小さな仲間をえらぶ</small></div><div class="opts">' + Object.keys(PETS).map(k => '<button class="chip ' + ((S.petType || 'rabbit') === k ? 'sel' : '') + '" data-pet="' + k + '" type="button">' + PETS[k].n + '</button>').join('') + '</div></div>' : '<div class="item"><div>相棒<small>依頼「ソルトゼリーを5体倒す」で仲間ができる</small></div><span></span></div>') +
     '<div class="item"><div>着替え<small>服・色・髪型を変える。服はレベルで増える</small></div><button class="btn sm" id="oLook" type="button">ひらく</button></div>' +
     '<div class="item"><div>つぎの服<small>' + (OUTFITS.filter(o => o.lv > S.lv).map(o => 'Lv' + o.lv + ' ' + o.n).join('　') || 'ぜんぶ着られる') + '</small></div><span></span></div></div>';
   else if (menuTab === 'q') h = '<div class="list">' + QUESTS.map(q => { const n = Math.min(q.n, qProg(q)), done = S.qdone[q.id]; return '<div class="item"><div class="' + (done ? 'none' : '') + '">' + q.t + '<small>' + n + ' / ' + q.n + '　ごほうび：' + questReward(q) + '</small></div>' + (done ? '<span class="got">済</span>' : '<button class="btn sm" data-claim="' + q.id + '" type="button"' + (n >= q.n ? '' : ' disabled') + '>受け取る</button>') + '</div>'; }).join('') + '</div>' +
@@ -1054,6 +1112,8 @@ function renderMenu() {
   el.querySelectorAll('[data-wx]').forEach(b => b.addEventListener('click', () => { setWeather(b.dataset.wx, true); const k = b.dataset.wx; WX.k = { clear: 0, cloudy: 0.55, rain: 0.95, after: 0.22 }[k]; WX.rain = k === 'rain' ? 1 : 0; WX.wet = k === 'rain' || k === 'after' ? 1 : 0; closeModals(); }));
   el.querySelectorAll('[data-time]').forEach(b => b.addEventListener('click', () => { S.time = +b.dataset.time; closeModals(); }));
   el.querySelectorAll('[data-claim]').forEach(b => b.addEventListener('click', () => { const q = QUESTS.find(x => x.id === b.dataset.claim); S.qdone[q.id] = 1; S.gold += q.g; if (q.pot) S.potions += q.pot; if (q.pet) { S.pet = true; syncPet(); } sfx('lv'); questCheck(); save(); renderMenu(); }));
+  el.querySelectorAll('[data-job]').forEach(b => b.addEventListener('click', () => { S.look.job = +b.dataset.job; rebuildHero(); syncButtons(); sfx('ui'); renderMenu(); }));
+  el.querySelectorAll('[data-pet]').forEach(b => b.addEventListener('click', () => { S.petType = b.dataset.pet; syncPet(true); sfx('ui'); renderMenu(); }));
   const on = (id, f) => { const b = $(id); if (b) b.addEventListener('click', f); };
   on('oSave', () => { save(true); renderMenu(); }); on('oMute', () => { S.mute = !S.mute; renderMenu(); }); on('oAuto', () => { S.autoPot = !S.autoPot; renderMenu(); });
   on('oPhoto', () => { closeModals(); mode = 'photo'; photoPose = 0; $('bPose').textContent = 'ポーズ：なし'; $('hud').hidden = true; $('photoBar').hidden = false; });
@@ -1065,7 +1125,7 @@ $('bTalk').addEventListener('click', () => { if (talkMode === 'pet') petPat(); e
 function openShop() { renderShop('いらっしゃい、' + esc(S.name) + '。' + (S.feather ? (S.boss ? '巨人を倒したんだってね。切符はなくさないで。' : '南の結晶の環には、塩の巨人が眠っているよ。') : '西の湖のフラミンゴが落とす羽を拾うと、空を飛べるんだよ。')); openModal('shop'); }
 function renderShop(say) { if (say) $('shopSay').innerHTML = say; const rows = [];
   rows.push(['回復薬', 'HPを半分回復する。いま ' + S.potions + ' 個', 25, null, () => { S.potions++; }]);
-  if (S.wpn < WPN.length - 1) { const w = WPN[S.wpn + 1]; rows.push(['武器を鍛える → ' + w.n, '攻撃 +6。' + ITEMN[w.need[0]] + ' ' + S.items[w.need[0]] + '/' + w.need[1] + ' 個が要る', w.g, w.need, () => { S.wpn++; applyWeaponLook(); }]); }
+  if (S.wpn < WPN.length - 1) { const w = WPN[S.wpn + 1]; rows.push(['武器を鍛える → ' + wName(S.wpn + 1), '攻撃 +6。' + ITEMN[w.need[0]] + ' ' + S.items[w.need[0]] + '/' + w.need[1] + ' 個が要る', w.g, w.need, () => { S.wpn++; applyWeaponLook(); }]); }
   if (S.arm < 5) rows.push(['旅装を仕立てる → +' + (S.arm + 1), '最大HP +16、防御 +3', 70 * (S.arm + 1), null, () => { S.arm++; S.hp += 16; }]);
   let h = rows.map((r, i) => { const ok = S.gold >= r[2] && (!r[3] || S.items[r[3][0]] >= r[3][1]); return '<div class="item"><div>' + r[0] + '<small>' + r[1] + '</small></div><button class="btn sm" data-buy="' + i + '" type="button"' + (ok ? '' : ' disabled') + '>' + r[2] + ' G</button></div>'; }).join('');
   h += '<div class="item"><div>ひと休みする<small>HPとMPが全回復。時間が進む</small></div><div class="opts"><button class="chip" data-rest="6.3" type="button">朝まで</button><button class="chip" data-rest="21" type="button">夜まで</button></div></div>';
@@ -1075,7 +1135,7 @@ function renderShop(say) { if (say) $('shopSay').innerHTML = say; const rows = [
 }
 
 /* ---------- キャラメイク ---------- */
-const CROWS = [['肌', 'skin', SKINS], ['髪型', 'hair', HAIRN], ['前髪', 'bang', BANGN], ['髪の色', 'hairC', HAIRC], ['目の色', 'eye', EYEC], ['服', 'outfit', OUTFITS.map(o => o.n)], ['服の色', 'outC', OUTC], ['飾りの色', 'accC', ACCC], ['体つき', 'sil', ['しなやか', 'がっしり']], ['体格', 'build', ['細め', 'ふつう', 'しっかり']], ['背丈', 'height', ['低め', 'ふつう', '高め']]];
+const CROWS = [['職業', 'job', ['剣士', '弓使い', '銃士', '魔導士']], ['肌', 'skin', SKINS], ['髪型', 'hair', HAIRN], ['前髪', 'bang', BANGN], ['髪の色', 'hairC', HAIRC], ['目の色', 'eye', EYEC], ['服', 'outfit', OUTFITS.map(o => o.n)], ['服の色', 'outC', OUTC], ['飾りの色', 'accC', ACCC], ['体つき', 'sil', ['しなやか', 'がっしり']], ['体格', 'build', ['細め', 'ふつう', 'しっかり']], ['背丈', 'height', ['低め', 'ふつう', '高め']]];
 let recreate = false;
 function renderCreate() { $('crows').innerHTML = CROWS.map(r => '<div class="row" style="margin-bottom:8px"><span>' + r[0] + '</span><div class="opts">' + r[2].map((v, i) => typeof v === 'number'
   ? '<button type="button" class="sw ' + (S.look[r[1]] === i ? 'sel' : '') + '" style="background:#' + v.toString(16).padStart(6, '0') + '" data-k="' + r[1] + '" data-v="' + i + '" aria-label="' + r[0] + (i + 1) + '"></button>'
@@ -1189,7 +1249,7 @@ const motes = new T.Points(moteG, new T.PointsMaterial({ map: glowTex, size: 0.3
 const starG = new T.BufferGeometry(); starG.setAttribute('position', new T.BufferAttribute(new Float32Array(6), 3)); starG.setAttribute('color', new T.BufferAttribute(new Float32Array([1, 1, 1, 0, 0, 0]), 3));
 const shoot = new T.Line(starG, new T.LineBasicMaterial({ vertexColors: true, blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); shoot.frustumCulled = false; shoot.visible = false; scene.add(shoot);
 let shootT = 0, shootWait = 5; const shootA = new T.Vector3(), shootV = new T.Vector3();
-const rings = []; for (let i = 0; i < 5; i++) { const m = new T.Mesh(new T.RingGeometry(0.82, 1, 36), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: T.AdditiveBlending, side: T.DoubleSide, depthWrite: false, fog: false })); m.rotation.x = -PI / 2; m.visible = false; scene.add(m); rings.push({ m, t: 9, s: 1 }); }
+const rings = []; for (let i = 0; i < 10; i++) { const m = new T.Mesh(new T.RingGeometry(0.82, 1, 36), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: T.AdditiveBlending, side: T.DoubleSide, depthWrite: false, fog: false })); m.rotation.x = -PI / 2; m.visible = false; scene.add(m); rings.push({ m, t: 9, s: 1 }); }
 let ringI = 0; function spawnRing(x, y, z, color, size) { const r = rings[ringI++ % rings.length]; r.m.position.set(x, y, z); r.m.material.color.set(color); r.t = 0; r.s = size; r.m.visible = true; }
 const pillar = new T.Mesh(new T.CylinderGeometry(1.1, 1.1, 16, 24, 1, true), new T.MeshBasicMaterial({ color: C(0xffe08a), transparent: true, opacity: 0, blending: T.AdditiveBlending, side: T.DoubleSide, depthWrite: false, fog: false })); pillar.visible = false; scene.add(pillar); let pillarT = 9;
 let hitStop = 0, chain = 0, chainT = 0;
@@ -1220,22 +1280,71 @@ const QUESTS = [{ id: 'q1', t: 'ソルトゼリーを5体倒す', k: 'jelly', n:
 const qNote = {};
 function qProg(q) { return q.k === 'chest' ? Object.keys(S.chests).length : q.k === 'souv' ? Object.keys(S.souv).length : (S.kills[q.k] || 0); }
 function questCheck() { let any = false; QUESTS.forEach(q => { if (S.qdone[q.id] || qProg(q) < q.n) return; any = true; if (!qNote[q.id]) { qNote[q.id] = 1; toast('依頼達成：<b>' + q.t + '</b>　手帳の「依頼」で受け取れる', 5000); } }); $('bMenu').classList.toggle('dot', any); }
-function questReward(q) { let r = q.g + 'G'; if (q.pot) r += '・回復薬×' + q.pot; if (q.pet) r += '・アルパカの子が仲間に'; return r; }
+function questReward(q) { let r = q.g + 'G'; if (q.pot) r += '・回復薬×' + q.pot; if (q.pet) r += '・小さな仲間ができる'; return r; }
 
-/* ---------- 相棒のアルパカ ---------- */
-let pet = null;
-function syncPet() { if (!S.pet) { if (pet) { scene.remove(pet.g); pet = null; } return; } if (pet) return; const g = new T.Group(), w = 0xfff4e6, m = vmat({ roughness: 1 });
-  mesh(merge([part(sph(0.34, 14, 10), { p: [0, 0.74, 0], s: [0.85, 0.8, 1.25], c: w }), part(cyl(0.11, 0.15, 0.52, 10), { p: [0, 1.1, 0.36], r: [0.25, 0, 0], c: w }), part(sph(0.15, 12, 8), { p: [0, 1.4, 0.44], s: [0.9, 0.95, 1.1], c: w }), part(sph(0.085, 10, 6), { p: [0, 1.35, 0.57], s: [1, 0.8, 1], c: 0xf0d8c0 }),
-    part(sph(0.13, 10, 6), { p: [0, 1.52, 0.4], c: w }), part(cone(0.04, 0.14, 6), { p: [0.09, 1.57, 0.4], r: [0, 0, -0.3], c: w }), part(cone(0.04, 0.14, 6), { p: [-0.09, 1.57, 0.4], r: [0, 0, 0.3], c: w }), part(sph(0.1, 8, 6), { p: [0, 0.84, -0.44], c: w }),
-    part(sph(0.024), { p: [0.075, 1.42, 0.555], c: 0x15100e }), part(sph(0.024), { p: [-0.075, 1.42, 0.555], c: 0x15100e }), part(sph(0.02), { p: [0, 1.35, 0.655], c: 0x4a3526 }), part(new T.TorusGeometry(0.135, 0.035, 6, 14), { p: [0, 1.0, 0.33], r: [PI / 2 - 0.25, 0, 0], c: 0xd8354a }), part(sph(0.05), { p: [0, 0.93, 0.47], c: 0xf0c040 })]), m, g);
-  const lg = cyl(0.055, 0.045, 0.52, 8); lg.translate(0, -0.26, 0); const legs = [[0.14, 0.26], [-0.14, 0.26], [0.14, -0.26], [-0.14, -0.26]].map(p => { const l = mesh(part(lg, { c: w }), m, g); l.position.set(p[0], 0.54, p[1]); return l; });
-  g.position.set(P.x - 2, 0, P.z - 2); scene.add(g); pet = { g, legs, x: P.x - 2, z: P.z - 2, face: 0, walk: 0, find: 40, pat: 0 }; }
-function updatePet(dt) { if (!pet) return; const tx = P.x - Math.sin(P.face) * 2.2 + Math.cos(P.face) * 1.2, tz = P.z - Math.cos(P.face) * 2.2 - Math.sin(P.face) * 1.2; let dx = tx - pet.x, dz = tz - pet.z; const d = Math.hypot(dx, dz);
-  if (d > 60) { pet.x = tx; pet.z = tz; } else if (d > 0.8) { const sp = Math.min(13, 2 + d * 2.2); pet.x += dx / d * sp * dt; pet.z += dz / d * sp * dt; pet.face = Math.atan2(dx, dz); pet.walk += dt * sp * 2.2; } else { pet.face = Math.atan2(P.x - pet.x, P.z - pet.z); }
-  const s = d > 0.8 ? Math.sin(pet.walk) * 0.6 : 0; pet.legs[0].rotation.x = s; pet.legs[3].rotation.x = s; pet.legs[1].rotation.x = -s; pet.legs[2].rotation.x = -s;
-  pet.pat -= dt; const hop = pet.pat > 0 ? Math.abs(Math.sin(pet.pat * 12)) * 0.25 : 0; pet.g.position.set(pet.x, heightAt(pet.x, pet.z) + hop, pet.z); let dr = pet.face - pet.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); pet.g.rotation.y += dr * Math.min(1, dt * 8);
-  pet.find -= dt; if (pet.find <= 0) { pet.find = rnd(45, 75); if (Math.random() < 0.2) { S.potions++; toast('アルパカの子が <b>回復薬</b> を見つけてきた'); } else { const g = Math.round(rnd(8, 20) + S.lv * 2); S.gold += g; toast('アルパカの子が <b>' + g + 'G</b> を見つけてきた'); } sfx('get'); } }
-function petPat() { if (!pet || pet.pat > -3) return; pet.pat = 0.8; burst(pet.x, pet.g.position.y + 1.7, pet.z, 0xff8aa8, 8, 2); const h = Math.round(maxHP() * 0.15); S.hp = Math.min(maxHP(), S.hp + h); dmgText(P.x, P.y + 2, P.z, '+' + h, 'heal'); toast('アルパカの子がうれしそうにしている'); sfx('get'); }
+/* ---------- 相棒（えらべる小さな仲間） ---------- */
+const PETS = { rabbit: { n: 'うさぎ' }, chick: { n: 'ひよこ' }, puppy: { n: 'こいぬ' }, kitten: { n: 'こねこ' }, alpaca: { n: 'アルパカ' } };
+const petName = () => (PETS[S.petType] || PETS.rabbit).n;
+let pet = null, furTex = null;
+function getFur() { if (furTex) return furTex; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 3200; i++) { const v = Math.floor(90 + Math.random() * 165); x.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; x.fillRect(Math.random() * 128, Math.random() * 128, 1.3, 1.3); }
+  furTex = new T.CanvasTexture(c); furTex.wrapS = furTex.wrapT = T.RepeatWrapping; furTex.repeat.set(4, 4); return furTex; }
+const furMats = [];
+function furry(geo, par, len) { geo.computeBoundingSphere(); const c0 = geo.boundingSphere.center, p = geo.attributes.position, n = p.count, uv = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) { const x = p.getX(i) - c0.x, yy = p.getY(i) - c0.y, z = p.getZ(i) - c0.z; uv[i * 2] = Math.atan2(x, z) / (PI * 2) + 0.5; uv[i * 2 + 1] = yy * 3 + 0.5; }
+  geo.setAttribute('uv', new T.BufferAttribute(uv, 2));
+  const base = new T.Mesh(geo, vmat({ roughness: 1 })); base.castShadow = true; par.add(base);
+  const L = 4; for (let l = 1; l <= L; l++) { if (!furMats[l]) furMats[l] = new T.MeshStandardMaterial({ vertexColors: true, alphaMap: getFur(), alphaTest: 0.3 + 0.52 * l / L, roughness: 1, color: new T.Color(1, 1, 1).multiplyScalar(1 + l * 0.035) });
+    const g = geo.clone(), gp = g.attributes.position, gn = g.attributes.normal, o = len * l / L; for (let i = 0; i < gp.count; i++) gp.setXYZ(i, gp.getX(i) + gn.getX(i) * o, gp.getY(i) + gn.getY(i) * o - o * o * 2, gp.getZ(i) + gn.getZ(i) * o);
+    par.add(new T.Mesh(g, furMats[l])); }
+  return base; }
+const petEyeM = new T.MeshStandardMaterial({ color: 0x120c0a, roughness: 0.08, metalness: 0.2 }), petHiM = new T.MeshBasicMaterial({ color: 0xffffff });
+function petEyes(g, pts, r) { pts.forEach(q => { const e = new T.Mesh(sph(r, 12, 10), petEyeM); e.position.set(q[0], q[1], q[2]); e.scale.z = 0.7; g.add(e); const h = new T.Mesh(sph(r * 0.32, 6, 5), petHiM); h.position.set(q[0] + r * 0.3, q[1] + r * 0.35, q[2] + r * 0.6); g.add(h); }); }
+function petLegs(g, pts, h, r, c) { const lg = cyl(r, r * 0.9, h, 8); lg.translate(0, -h / 2, 0); return pts.map(q => { const l = new T.Mesh(part(lg, { c }), vmat({ roughness: 1 })); l.position.set(q[0], h + 0.005, q[1]); l.castShadow = true; g.add(l); return l; }); }
+function buildPet(type) { const g = new T.Group(), body = new T.Group(); g.add(body); let legs = [], hop = false, h = 0.6, ears = [];
+  if (type === 'rabbit') { const w = 0xfaf6f0, pk = 0xf3b4c0; hop = true;
+    furry(merge([part(sph(0.16, 18, 14), { p: [0, 0.17, -0.02], s: [0.95, 0.88, 1.1], c: w }), part(sph(0.09, 12, 10), { p: [0.09, 0.11, -0.08], c: w }), part(sph(0.09, 12, 10), { p: [-0.09, 0.11, -0.08], c: w }),
+      part(sph(0.115, 18, 14), { p: [0, 0.33, 0.12], s: [1, 0.94, 1], c: w }), part(sph(0.06, 10, 8), { p: [0.06, 0.29, 0.19], c: w }), part(sph(0.06, 10, 8), { p: [-0.06, 0.29, 0.19], c: w }),
+      part(sph(0.058, 10, 8), { p: [0, 0.19, -0.2], c: 0xffffff }), part(sph(0.04, 8, 6), { p: [0.06, 0.03, 0.12], s: [1, 0.7, 1.4], c: w }), part(sph(0.04, 8, 6), { p: [-0.06, 0.03, 0.12], s: [1, 0.7, 1.4], c: w }),
+      part(sph(0.045, 8, 6), { p: [0.1, 0.03, -0.03], s: [1, 0.6, 1.9], c: w }), part(sph(0.045, 8, 6), { p: [-0.1, 0.03, -0.03], s: [1, 0.6, 1.9], c: w })]), body, 0.022);
+    [-1, 1].forEach(s => { const eg = new T.Group(); eg.position.set(s * 0.045, 0.42, 0.09); eg.rotation.set(-0.25, 0, -s * 0.2); body.add(eg); furry(merge([part(sph(0.045, 12, 10), { p: [0, 0.13, 0], s: [0.9, 3.1, 0.45], c: w })]), eg, 0.012);
+      const inn = new T.Mesh(sph(0.032, 10, 8), std(pk, { roughness: 0.9 })); inn.scale.set(0.6, 2.7, 0.2); inn.position.set(0, 0.13, 0.017); eg.add(inn); ears.push(eg); });
+    petEyes(body, [[0.07, 0.35, 0.205], [-0.07, 0.35, 0.205]], 0.022); const ns = new T.Mesh(sph(0.013, 8, 6), std(pk)); ns.position.set(0, 0.318, 0.238); body.add(ns); h = 0.62; }
+  else if (type === 'chick') { const yl = 0xffe070; hop = true;
+    furry(merge([part(sph(0.13, 18, 14), { p: [0, 0.14, 0], s: [1, 0.95, 1.05], c: yl }), part(sph(0.095, 16, 12), { p: [0, 0.29, 0.04], c: yl }), part(sph(0.06, 10, 8), { p: [0.12, 0.15, -0.01], s: [0.4, 1, 1.4], c: 0xffd458 }),
+      part(sph(0.06, 10, 8), { p: [-0.12, 0.15, -0.01], s: [0.4, 1, 1.4], c: 0xffd458 }), part(sph(0.03, 8, 6), { p: [0, 0.39, 0.03], s: [0.6, 1.4, 1], c: yl })]), body, 0.02);
+    const bk = new T.Mesh(cone(0.024, 0.05, 8), std(0xff9a30)); bk.rotation.x = PI / 2; bk.position.set(0, 0.28, 0.14); body.add(bk);
+    [-1, 1].forEach(s => { const ft = new T.Mesh(sph(0.03, 8, 6), std(0xff9a30)); ft.scale.set(1, 0.3, 1.4); ft.position.set(s * 0.045, 0.01, 0.03); body.add(ft); });
+    petEyes(body, [[0.045, 0.31, 0.115], [-0.045, 0.31, 0.115]], 0.017); h = 0.48; }
+  else if (type === 'puppy') { const o = 0xe8a050, cr = 0xfbe2bf;
+    furry(merge([part(sph(0.16, 18, 14), { p: [0, 0.24, -0.02], s: [0.95, 0.9, 1.2], c: o }), part(sph(0.12, 14, 10), { p: [0, 0.27, 0.1], c: cr }), part(sph(0.13, 18, 14), { p: [0, 0.42, 0.14], c: o }),
+      part(sph(0.055, 10, 8), { p: [0, 0.39, 0.25], s: [1, 0.8, 1], c: cr }), part(sph(0.1, 12, 10), { p: [0, 0.36, -0.17], c: o }), part(cone(0.042, 0.08, 6), { p: [0.07, 0.55, 0.12], r: [0, 0, -0.25], c: o }), part(cone(0.042, 0.08, 6), { p: [-0.07, 0.55, 0.12], r: [0, 0, 0.25], c: o })]), body, 0.03);
+    legs = petLegs(body, [[0.07, 0.1], [-0.07, 0.1], [0.07, -0.11], [-0.07, -0.11]], 0.15, 0.035, o);
+    petEyes(body, [[0.05, 0.45, 0.25], [-0.05, 0.45, 0.25]], 0.02); const ns = new T.Mesh(sph(0.02, 8, 6), petEyeM); ns.position.set(0, 0.4, 0.305); body.add(ns); h = 0.68; }
+  else if (type === 'kitten') { const gy = 0xb9b1a8, wt = 0xf6f2ec;
+    furry(merge([part(sph(0.14, 18, 14), { p: [0, 0.22, 0], s: [0.85, 0.85, 1.35], c: gy }), part(sph(0.08, 12, 10), { p: [0, 0.2, 0.13], c: wt }), part(sph(0.115, 18, 14), { p: [0, 0.36, 0.17], c: gy }),
+      part(sph(0.048, 10, 8), { p: [0, 0.33, 0.265], s: [1.2, 0.8, 0.9], c: wt }), part(cone(0.045, 0.09, 4), { p: [0.065, 0.47, 0.15], r: [0, 0.78, -0.2], c: gy }), part(cone(0.045, 0.09, 4), { p: [-0.065, 0.47, 0.15], r: [0, 0.78, 0.2], c: gy })]), body, 0.022);
+    const tl = new T.Group(); tl.position.set(0, 0.26, -0.18); tl.rotation.x = -0.7; body.add(tl); furry(merge([part(cyl(0.024, 0.018, 0.34, 8), { p: [0, 0.17, 0], c: gy })]), tl, 0.015); ears.push(tl);
+    legs = petLegs(body, [[0.06, 0.12], [-0.06, 0.12], [0.06, -0.12], [-0.06, -0.12]], 0.15, 0.03, gy);
+    petEyes(body, [[0.048, 0.38, 0.262], [-0.048, 0.38, 0.262]], 0.023); const ns = new T.Mesh(sph(0.012, 8, 6), std(0xe89aa8)); ns.position.set(0, 0.35, 0.295); body.add(ns); h = 0.6; }
+  else { const w = 0xfff4e6;
+    furry(merge([part(sph(0.34, 14, 10), { p: [0, 0.74, 0], s: [0.85, 0.8, 1.25], c: w }), part(cyl(0.11, 0.15, 0.52, 10), { p: [0, 1.1, 0.36], r: [0.25, 0, 0], c: w }), part(sph(0.15, 12, 8), { p: [0, 1.4, 0.44], s: [0.9, 0.95, 1.1], c: w }), part(sph(0.085, 10, 6), { p: [0, 1.35, 0.57], s: [1, 0.8, 1], c: 0xf0d8c0 }),
+      part(sph(0.13, 10, 6), { p: [0, 1.52, 0.4], c: w }), part(cone(0.04, 0.14, 6), { p: [0.09, 1.57, 0.4], r: [0, 0, -0.3], c: w }), part(cone(0.04, 0.14, 6), { p: [-0.09, 1.57, 0.4], r: [0, 0, 0.3], c: w }), part(sph(0.1, 8, 6), { p: [0, 0.84, -0.44], c: w })]), body, 0.035);
+    mesh(merge([part(new T.TorusGeometry(0.135, 0.035, 6, 14), { p: [0, 1.0, 0.33], r: [PI / 2 - 0.25, 0, 0], c: 0xd8354a }), part(sph(0.05), { p: [0, 0.93, 0.47], c: 0xf0c040 })]), vmat(), body);
+    petEyes(body, [[0.075, 1.42, 0.555], [-0.075, 1.42, 0.555]], 0.026);
+    legs = petLegs(body, [[0.14, 0.26], [-0.14, 0.26], [0.14, -0.26], [-0.14, -0.26]], 0.54, 0.055, w); body.scale.setScalar(0.8); h = 1.4; }
+  return { g, body, legs, hop, h, ears };
+}
+function syncPet(force) { if (!S.pet || force) { if (pet) { scene.remove(pet.g); disposeTree(pet.g); pet = null; } if (!S.pet) return; } if (pet) return;
+  const b = buildPet(S.petType || 'rabbit'); b.g.position.set(P.x - 1.5, 0, P.z - 1.5); scene.add(b.g); pet = Object.assign(b, { x: P.x - 1.5, z: P.z - 1.5, face: 0, walk: 0, find: 40, pat: 0 }); }
+function updatePet(dt) { if (!pet) return; const off = pet.h > 1 ? 2.2 : 1.5, tx = P.x - Math.sin(P.face) * off + Math.cos(P.face) * off * 0.6, tz = P.z - Math.cos(P.face) * off - Math.sin(P.face) * off * 0.6; let dx = tx - pet.x, dz = tz - pet.z; const d = Math.hypot(dx, dz);
+  let mv = false; if (d > 60) { pet.x = tx; pet.z = tz; } else if (d > 0.5) { const sp = Math.min(14, 2 + d * 2.4); pet.x += dx / d * sp * dt; pet.z += dz / d * sp * dt; pet.face = Math.atan2(dx, dz); pet.walk += dt * (pet.hop ? 9 : sp * 3.2); mv = true; } else { pet.face = Math.atan2(P.x - pet.x, P.z - pet.z); }
+  const s = mv ? Math.sin(pet.walk) * 0.7 : 0; if (pet.legs.length) { pet.legs[0].rotation.x = s; pet.legs[3].rotation.x = s; pet.legs[1].rotation.x = -s; pet.legs[2].rotation.x = -s; }
+  let lift = 0; if (pet.hop && mv) { const ph = Math.sin(pet.walk); lift = Math.max(0, ph) * 0.16; pet.body.rotation.x = -ph * 0.18; pet.body.scale.y = 1 + Math.max(0, -ph) * -0.1 + Math.max(0, ph) * 0.06; } else { pet.body.rotation.x *= 0.8; pet.body.scale.y += (1 + Math.sin(time * 2.5) * 0.02 - pet.body.scale.y) * 0.2; }
+  pet.ears.forEach((e, i) => { e.rotation.z = (e.userData.z0 === undefined ? (e.userData.z0 = e.rotation.z) : e.userData.z0) + Math.sin(time * 3 + i * 2) * 0.06 + (mv ? Math.sin(pet.walk + i) * 0.1 : 0); });
+  pet.pat -= dt; const hp = pet.pat > 0 ? Math.abs(Math.sin(pet.pat * 12)) * 0.22 : 0; pet.g.position.set(pet.x, heightAt(pet.x, pet.z) + lift + hp, pet.z); let dr = pet.face - pet.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); pet.g.rotation.y += dr * Math.min(1, dt * 8);
+  pet.find -= dt; if (pet.find <= 0) { pet.find = rnd(45, 75); if (Math.random() < 0.2) { S.potions++; toast(petName() + 'が <b>回復薬</b> を見つけてきた'); } else { const g = Math.round(rnd(8, 20) + S.lv * 2); S.gold += g; toast(petName() + 'が <b>' + g + 'G</b> を見つけてきた'); } sfx('get'); } }
+function petPat() { if (!pet || pet.pat > -3) return; pet.pat = 0.8; burst(pet.x, pet.g.position.y + pet.h + 0.2, pet.z, 0xff8aa8, 8, 2); const h = Math.round(maxHP() * 0.15); S.hp = Math.min(maxHP(), S.hp + h); dmgText(P.x, P.y + 2, P.z, '+' + h, 'heal'); toast(petName() + 'がうれしそうにしている'); sfx('get'); }
 
 /* ---------- 地図とワープ ---------- */
 function drawMap(c, R, big) { const k = R / (WORLD_R + 20), f = R / 84; c.clearRect(0, 0, R * 2, R * 2); c.save(); c.translate(R, R);
@@ -1264,6 +1373,102 @@ $('bPose').addEventListener('click', () => { photoPose = (photoPose + 1) % 4; $(
 
 $('codeClose').addEventListener('click', () => { $('codem').hidden = true; if (mode !== 'title') closeModals(); });
 
+/* ---------- 職業と、遠くへの攻撃 ---------- */
+const JOBS = [{ n: '剣士', w: '剣', sk: '回転斬り', skl: '回転<br>斬り', mp: 12, col: 0xffe08a },
+  { n: '弓使い', w: '弓', sk: '光の矢の雨', skl: '矢の<br>雨', mp: 14, cd: 0.46, mult: 1.15, range: 24, spd: 46, col: 0x9ff0a8 },
+  { n: '銃士', w: '銃', sk: 'チャージショット', skl: 'チャー<br>ジ', mp: 14, cd: 0.22, mult: 0.56, range: 22, spd: 80, col: 0x8ad8ff },
+  { n: '魔導士', w: '杖', sk: 'メテオ', skl: 'メテオ', mp: 18, cd: 0.62, mult: 1.35, range: 20, spd: 20, col: 0xff9a50, splash: 1.9 }];
+const TIERN = ['旅人の', '塩晶の', '棘花の', '鉄路の', '星屑の'];
+const jobN = () => S.look.job || 0, wName = i => TIERN[i] + JOBS[jobN()].w + (jobN() === 0 && i === 3 ? '（大剣）' : '');
+function damageEnemy(e, mult, fx, fz, color) { const crit = Math.random() < 0.12, dmg = Math.max(1, Math.round(ATK() * mult * rnd(0.9, 1.1) * (crit ? 1.8 : 1))); e.hp -= dmg; e.flash = 0.12;
+  if (e.type !== 'boss') { e.kx = fx * 6; e.kz = fz * 6; if (e.state === 'wind' && Math.random() < 0.5) e.state = 'chase'; } if (e.state === 'idle') e.state = 'chase';
+  dmgText(e.x, e.y + e.def.h, e.z, dmg, crit ? 'crit' : ''); burst(e.x, e.y + e.def.h * 0.5, e.z, color || 0xffffff, crit ? 8 : 4); if (e.hp <= 0) killEnemy(e); }
+function hitFeedback(n, mult, x, z) { if (!n) return; sfx('hit'); shake = Math.max(shake, 0.12); hitStop = mult > 1.5 ? 0.09 : 0.04; chain += n; chainT = 2.6;
+  spawnRing(x, P.y + 0.15, z, WPN[S.wpn].e || JOBS[jobN()].col, mult > 1.5 ? 4.5 : 2.2); if (chain > 1) { const c = $('combo'); c.textContent = chain + ' HIT'; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); } }
+function hitArea(x, z, r, mult, color) { let n = 0; enemies.forEach(e => { if (e.dead) return; const dx = e.x - x, dz = e.z - z, d = Math.hypot(dx, dz); if (d - e.def.rad > r) return; damageEnemy(e, mult, dx / (d || 1), dz / (d || 1), color); n++; }); hitFeedback(n, mult, x, z); return n; }
+function hitLine(x, z, fx, fz, len, wd, mult, color) { let n = 0; enemies.forEach(e => { if (e.dead) return; const dx = e.x - x, dz = e.z - z, t = dx * fx + dz * fz; if (t < -1 || t > len) return; const off = Math.abs(dx * fz - dz * fx); if (off - e.def.rad > wd) return; damageEnemy(e, mult, fx, fz, color); n++; }); hitFeedback(n, mult, x + fx * 3, z + fz * 3); return n; }
+function aimPt(e, out) { return out.set(e.x, e.y + e.def.h * 0.55, e.z); }
+function handPos(out) { if (hero && hero.wgrp) { hero.wgrp.getWorldPosition(out); } else out.set(P.x, P.y + 1.3, P.z); return out; }
+function targetPoint(range, out) { const e = nearestEnemy(range); if (e) { P.face = Math.atan2(e.x - P.x, e.z - P.z); return out.set(e.x, heightAt(e.x, e.z), e.z); } return out.set(P.x + Math.sin(P.face) * 8, 0, P.z + Math.cos(P.face) * 8); }
+
+/* 弾と矢 */
+const projs = [], _pv = new T.Vector3(), _pt = new T.Vector3();
+const arrowGeo = merge([part(cyl(0.012, 0.012, 0.72, 5), { r: [PI / 2, 0, 0], c: 0x8a6a4a }), part(cone(0.03, 0.1, 6), { p: [0, 0, 0.4], r: [PI / 2, 0, 0], c: 0xd8e0e8 }), part(box(0.07, 0.002, 0.12), { p: [0, 0, -0.3], c: 0xf8f8f8 }), part(box(0.002, 0.07, 0.12), { p: [0, 0, -0.3], c: 0xf8f8f8 })]);
+const arrowMat = vmat({ roughness: 0.6 }), bulletGeo = sph(0.05, 8, 6), bulletMat = new T.MeshBasicMaterial({ color: C(0xfff0b0) }), orbGeo = sph(0.17, 14, 10), orbMat = new T.MeshBasicMaterial({ color: C(0xffd8a0) });
+function fire(kind, from, to, mult, opt) { opt = opt || {}; const g = new T.Group(); g.position.copy(from); let spd = 40;
+  if (kind === 'arrow' || kind === 'rain') { g.add(new T.Mesh(arrowGeo, arrowMat)); glow(kind === 'rain' ? 0x9ff0a8 : 0xf4fff0, 0.9, g, 0.6); spd = kind === 'rain' ? 42 : JOBS[1].spd; }
+  else if (kind === 'bullet') { const m = new T.Mesh(bulletGeo, bulletMat); m.scale.set(1, 1, 7); g.add(m); glow(0x9fdcff, 1.2, g, 0.9); spd = JOBS[2].spd; }
+  else { g.add(new T.Mesh(orbGeo, orbMat)); glow(0xff8a40, 2.4, g, 1); glow(0xffe0a0, 1.0, g, 1); spd = JOBS[3].spd; }
+  scene.add(g); const v = _pv.copy(to).sub(from).normalize().multiplyScalar(spd); g.lookAt(_pt.copy(from).add(v));
+  projs.push({ g, kind, vx: v.x, vy: v.y, vz: v.z, spd, t: opt.target || null, life: opt.life || 1.6, mult, splash: opt.splash || 0 }); }
+function fireShot() { const j = jobN(), J = JOBS[j], from = handPos(new T.Vector3()); let e = P.tgt && !P.tgt.dead ? P.tgt : nearestEnemy(J.range);
+  const to = e ? aimPt(e, new T.Vector3()) : new T.Vector3(P.x + Math.sin(P.face) * J.range, from.y, P.z + Math.cos(P.face) * J.range);
+  if (j === 1) { fire('arrow', from, to, J.mult, { target: e }); sfx('bow'); }
+  else if (j === 2) { fire('bullet', from, to, J.mult, { target: e, life: 0.5 }); sfx('shot'); flashAt(from, 0xbfe8ff, 0.9, 0.08); }
+  else { fire('orb', from, to, J.mult, { target: e, splash: J.splash, life: 1.6 }); sfx('magic'); } }
+function updateProjs(dt) { for (let i = projs.length - 1; i >= 0; i--) { const q = projs[i], g = q.g; q.life -= dt;
+  if (q.t && !q.t.dead && q.kind !== 'rain') { aimPt(q.t, _pt).sub(g.position).normalize().multiplyScalar(q.spd); const k = Math.min(1, dt * (q.kind === 'orb' ? 6 : 3)); q.vx += (_pt.x - q.vx) * k; q.vy += (_pt.y - q.vy) * k; q.vz += (_pt.z - q.vz) * k; }
+  g.position.x += q.vx * dt; g.position.y += q.vy * dt; g.position.z += q.vz * dt; g.lookAt(_pt.set(g.position.x + q.vx, g.position.y + q.vy, g.position.z + q.vz));
+  if (q.kind === 'orb' && Math.random() < 0.5) burst(g.position.x, g.position.y, g.position.z, 0xffa050, 1, 1);
+  let hit = null; const gy = heightAt(g.position.x, g.position.z);
+  if (q.kind !== 'rain') for (let k = 0; k < enemies.length; k++) { const e = enemies[k]; if (e.dead) continue; if (Math.hypot(e.x - g.position.x, e.z - g.position.z) < e.def.rad + 0.45 && g.position.y > e.y - 0.3 && g.position.y < e.y + e.def.h + 0.3) { hit = e; break; } }
+  const ground = g.position.y <= gy + 0.05;
+  if (hit || ground || q.life <= 0) { const x = g.position.x, y = g.position.y, z = g.position.z;
+    if (q.kind === 'rain') { spawnRing(x, gy + 0.08, z, 0x9ff0a8, 1.4); burst(x, gy + 0.2, z, 0xcfffd0, 3, 3); }
+    else if (q.kind === 'orb') { if (hit || ground) { hitArea(x, z, q.splash, q.mult, 0xffa050); flashAt(_pt.set(x, y, z), 0xff9a40, 2.2, 0.25); burst(x, y, z, 0xffa050, 10, 5); spawnRing(x, gy + 0.1, z, 0xff8a40, 2.6); lightPulse(0xff8a40, 4, x, y + 0.5, z); } }
+    else if (hit) { const l = Math.hypot(q.vx, q.vz) || 1; damageEnemy(hit, q.mult, q.vx / l * 0.5, q.vz / l * 0.5, q.kind === 'bullet' ? 0xbfe8ff : 0xdfffd8); hitFeedback(1, q.mult, x, z); flashAt(_pt.set(x, y, z), q.kind === 'bullet' ? 0x9fdcff : 0xbfffc0, 0.8, 0.12); }
+    scene.remove(g); projs.splice(i, 1); } } }
+
+/* ---------- スキルの演出 ---------- */
+const fxq = []; function later(t, fn) { fxq.push({ t, fn }); }
+const circleTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.translate(256, 256); x.strokeStyle = '#fff'; x.fillStyle = '#fff'; x.shadowColor = '#fff'; x.shadowBlur = 10;
+  const ring = (r, w) => { x.lineWidth = w; x.beginPath(); x.arc(0, 0, r, 0, PI * 2); x.stroke(); };
+  ring(244, 7); ring(222, 3); ring(150, 4); ring(60, 3);
+  const poly = (n, r, rot) => { x.lineWidth = 4; x.beginPath(); for (let i = 0; i <= n; i++) { const a = rot + i / n * PI * 2; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.stroke(); };
+  poly(3, 218, -PI / 2); poly(3, 218, PI / 2); poly(6, 150, 0);
+  for (let i = 0; i < 36; i++) { const a = i / 36 * PI * 2; x.save(); x.rotate(a); x.translate(233, 0); x.lineWidth = 2.5; x.beginPath(); const k = i % 4; if (k === 0) { x.moveTo(-6, -5); x.lineTo(6, 0); x.lineTo(-6, 5); } else if (k === 1) { x.arc(0, 0, 5, 0, PI * 1.5); } else if (k === 2) { x.moveTo(-6, 0); x.lineTo(6, 0); x.moveTo(0, -6); x.lineTo(0, 6); } else { x.rect(-4, -4, 8, 8); } x.stroke(); x.restore(); }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2 + PI / 6; x.beginPath(); x.arc(Math.cos(a) * 185, Math.sin(a) * 185, 12, 0, PI * 2); x.lineWidth = 3; x.stroke(); }
+  const t = new T.CanvasTexture(c); t.anisotropy = 4; return t; })();
+const circles = []; for (let i = 0; i < 3; i++) { const m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ map: circleTex, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide })); m.rotation.x = -PI / 2; m.visible = false; scene.add(m); circles.push({ m, t: 9, dur: 1, s: 1 }); }
+let circI = 0; function magicCircle(x, z, r, color, dur) { const c = circles[circI++ % circles.length]; c.m.position.set(x, heightAt(x, z) + 0.06, z); c.m.material.color.copy(C(color)).multiplyScalar(1.6); c.t = 0; c.dur = dur; c.s = r; c.m.visible = true; return c; }
+const flashes = []; for (let i = 0; i < 6; i++) { const m = new T.Mesh(sph(1, 20, 14), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false })); m.visible = false; scene.add(m); flashes.push({ m, t: 9, dur: 0.3, r: 1 }); }
+let flI = 0; function flashAt(pos, color, r, dur, al) { const f = flashes[flI++ % flashes.length]; f.m.position.copy(pos); f.m.material.color.copy(C(color)); f.t = 0; f.dur = dur; f.r = r; f.a = al || 0.85; f.m.visible = true; }
+const beamG = new T.CylinderGeometry(1, 1, 1, 18, 1, true); beamG.rotateX(PI / 2); beamG.translate(0, 0, 0.5);
+const beam = new T.Group(); [[0.55, 0x6ac8ff, 0.5], [0.22, 0xe8f8ff, 1]].forEach(b => { const m = new T.Mesh(beamG, new T.MeshBasicMaterial({ color: C(b[1]), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide })); m.scale.set(b[0], b[0], 1); m.userData.o = b[2]; beam.add(m); });
+beam.visible = false; scene.add(beam); let beamT = 9, beamLen = 26;
+const fxLight = new T.PointLight(0xffffff, 0, 34, 2); scene.add(fxLight);
+function lightPulse(color, i, x, y, z) { fxLight.color.copy(C(color)); fxLight.intensity = Math.max(fxLight.intensity, i); fxLight.position.set(x, y, z); }
+const reduceMo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function screenFlash(col, a) { const f = $('flash'); f.style.transition = 'none'; f.style.background = col; f.style.opacity = reduceMo ? a * 0.3 : a; void f.offsetWidth; f.style.transition = 'opacity .5s ease-out'; f.style.opacity = 0; }
+const charge = glow(0x9fdcff, 1, scene, 0); charge.visible = false;
+const meteor = new T.Group(); { meteor.add(new T.Mesh(sph(0.9, 18, 12), new T.MeshBasicMaterial({ color: C(0xffc070) }))); meteor.add(new T.Mesh(sph(0.55, 14, 10), new T.MeshBasicMaterial({ color: C(0xfff4d0) }))); glow(0xff7a30, 8, meteor, 1); glow(0xffd080, 4, meteor, 1); }
+meteor.visible = false; scene.add(meteor); let met = null;
+function castSkill(j) { const tp = new T.Vector3();
+  if (j === 0) { const x = P.x, z = P.z; magicCircle(x, z, 5.2, 0xffd070, 0.8); flashAt(_pt.set(x, P.y + 1, z), 0xffe08a, 3.6, 0.3, 0.45); spawnRing(x, P.y + 0.12, z, 0xffe08a, 7); later(0.12, () => spawnRing(x, P.y + 0.3, z, 0xffffff, 9));
+    burst(x, P.y + 1, z, 0xffe08a, 26, 10); burst(x, P.y + 1, z, 0xffffff, 10, 6); lightPulse(0xffc860, 7, x, P.y + 1.5, z); screenFlash('rgba(255,220,140,1)', 0.28); shake = 0.25; sfx('boom'); }
+  else if (j === 1) { targetPoint(26, tp); const x = tp.x, z = tp.z; magicCircle(x, z, 5, 0x8ff0a0, 1.3); magicCircle(P.x, P.z, 1.8, 0x8ff0a0, 0.6); sfx('magic');
+    for (let i = 0; i < 18; i++) later(0.15 + i * 0.04, () => { const a = rnd(0, PI * 2), r = Math.sqrt(Math.random()) * 4.5, ax = x + Math.cos(a) * r, az = z + Math.sin(a) * r; fire('rain', _pt.set(ax - 2, 20, az - 2).clone(), new T.Vector3(ax, heightAt(ax, az), az), 0, { life: 2 }); });
+    [0.55, 0.8, 1.05].forEach((t, i) => later(t, () => { hitArea(x, z, 5, 1.05, 0xcfffd0); lightPulse(0x9ff0a8, 3, x, 1.5, z); if (i === 2) { flashAt(_pt.set(x, 0.6, z), 0xbfffc8, 3.8, 0.35, 0.5); screenFlash('rgba(190,255,200,1)', 0.18); shake = 0.2; sfx('boom'); } })); }
+  else if (j === 2) { const from = handPos(new T.Vector3()), fx = Math.sin(P.face), fz = Math.cos(P.face); const e = nearestEnemy(beamLen); if (e) { P.face = Math.atan2(e.x - P.x, e.z - P.z); }
+    const dx = Math.sin(P.face), dz = Math.cos(P.face); beam.position.copy(from); beam.rotation.set(0, P.face, 0); beam.scale.set(1, 1, beamLen); beam.visible = true; beamT = 0;
+    hitLine(P.x, P.z, dx, dz, beamLen, 1.5, 3.2, 0xbfe8ff); for (let i = 1; i <= 5; i++) later(i * 0.03, () => { const k = i * beamLen / 5.5; const rx = from.x + dx * k, rz = from.z + dz * k; spawnRing(rx, heightAt(rx, rz) + 0.1, rz, 0x8ad8ff, 2.4); burst(rx, from.y, rz, 0xbfe8ff, 4, 5); });
+    flashAt(from, 0xe8f8ff, 1.6, 0.25); lightPulse(0x8ad8ff, 7, from.x + dx * 4, from.y, from.z + dz * 4); screenFlash('rgba(170,225,255,1)', 0.3); shake = 0.3; P.kx = -dx * 6; P.kz = -dz * 6; sfx('boom'); charge.visible = false; void fx; void fz; }
+  else { targetPoint(22, tp); const x = tp.x, z = tp.z, gy = heightAt(x, z); magicCircle(x, z, 6, 0xff8a40, 1.6); magicCircle(P.x, P.z, 2, 0xff8a40, 0.9); sfx('magic');
+    met = { t: 0, dur: 0.55, sx: x - 8, sy: gy + 36, sz: z - 8, x, y: gy, z }; meteor.position.set(met.sx, met.sy, met.sz); meteor.visible = true; } }
+function meteorImpact(m) { const x = m.x, z = m.z, y = m.y; meteor.visible = false; hitArea(x, z, 6, 3.4, 0xffa050);
+  flashAt(_pt.set(x, y + 0.5, z), 0xff9a40, 6.5, 0.5, 0.5); flashAt(_pt.set(x, y + 0.5, z), 0xfff0c0, 3.5, 0.3); spawnRing(x, y + 0.1, z, 0xff8a40, 11); later(0.1, () => spawnRing(x, y + 0.3, z, 0xffd080, 15));
+  burst(x, y + 0.5, z, 0xff8a40, 30, 14); burst(x, y + 0.5, z, 0xffe0a0, 20, 9); lightPulse(0xff8a40, 12, x, y + 2, z); screenFlash('rgba(255,170,90,1)', 0.42); shake = 0.5; sfx('boom'); }
+function updateVfx(dt) {
+  for (let i = fxq.length - 1; i >= 0; i--) { fxq[i].t -= dt; if (fxq[i].t <= 0) { const f = fxq[i].fn; fxq.splice(i, 1); f(); } }
+  updateProjs(dt);
+  circles.forEach(c => { if (!c.m.visible) return; c.t += dt; const k = c.t / c.dur; const a = smooth(0, 0.15, k) * (1 - smooth(0.7, 1, k)); c.m.material.opacity = a * 0.95; c.m.scale.setScalar(c.s * (0.6 + 0.4 * smooth(0, 0.25, k))); c.m.rotation.z += dt * 1.2; if (k >= 1) c.m.visible = false; });
+  flashes.forEach(f => { if (!f.m.visible) return; f.t += dt; const k = f.t / f.dur; f.m.scale.setScalar(f.r * (0.25 + 0.75 * Math.sqrt(Math.min(1, k)))); f.m.material.opacity = Math.max(0, f.a * (1 - k) * (1 - k)); if (k >= 1) f.m.visible = false; });
+  if (beam.visible) { beamT += dt; const k = beamT / 0.45; beam.children.forEach(m => { m.material.opacity = m.userData.o * Math.max(0, 1 - k); }); beam.scale.x = beam.scale.y = 1 + Math.sin(beamT * 60) * 0.12 - k * 0.6; if (k >= 1) beam.visible = false; }
+  if (met) { met.t += dt; const k = Math.min(1, met.t / met.dur); meteor.position.set(lerp(met.sx, met.x, k), lerp(met.sy, met.y, k * k), lerp(met.sz, met.z, k)); meteor.rotation.y += dt * 5; burst(meteor.position.x, meteor.position.y, meteor.position.z, Math.random() < 0.5 ? 0xff8a40 : 0xffd080, 2, 3); if (k >= 1) { const m = met; met = null; meteorImpact(m); } }
+  fxLight.intensity *= Math.pow(0.02, dt);
+  if (P.atk && P.atk.skill && jobN() === 2 && P.atk.t < P.atk.hitAt) { const k = P.atk.t / P.atk.hitAt; handPos(_pt); charge.position.copy(_pt); charge.visible = true; charge.scale.setScalar(0.4 + k * 2.2 + Math.sin(time * 40) * 0.15); charge.material.opacity = 0.9; if (Math.random() < 0.6) burst(_pt.x + rnd(-1, 1), _pt.y + rnd(-1, 1), _pt.z + rnd(-1, 1), 0x9fdcff, 1, 1); } else if (charge.visible && !(P.atk && P.atk.skill)) charge.visible = false;
+}
+
 /* ---------- 起動 ---------- */
 let npc = null;
 buildWorld();
@@ -1281,7 +1486,7 @@ function frame(now) {
   if (mode === 'play' && !paused || mode === 'photo' || mode === 'title') updateWeather(dt);
   updateSky(dt); updateEnv(dt);
   let g = dt; if (hitStop > 0) { hitStop -= dt; g = dt * 0.06; }
-  if (run) { updatePlayer(g); updateSpawns(g, nightNow); updateEnemies(g); updateWorld(g); updatePet(g); animHero(g);
+  if (run) { updatePlayer(g); updateSpawns(g, nightNow); updateEnemies(g); updateWorld(g); updatePet(g); updateVfx(g); animHero(g);
     if (S.autoPot && !P.dead && S.potions > 0 && S.hp > 0 && S.hp < maxHP() * 0.3) doPotion();
     hudT -= dt; if (hudT <= 0) { hudT = 0.2; updateHUD(); } saveT += dt; if (saveT > 12) { saveT = 0; save(); } }
   else if (mode === 'create' || mode === 'photo') { if (mode === 'create') { P.atk = null; P.fly = false; } animHero(dt); }
@@ -1291,7 +1496,7 @@ function frame(now) {
   renderAll();
 }
 requestAnimationFrame(frame);
-window.__terra = { WX, setWeather, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
+window.__terra = { WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
 })();
 </script>
 </body>
