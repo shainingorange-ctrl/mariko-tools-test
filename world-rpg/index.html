@@ -752,9 +752,9 @@ function rebuildHero() { if (hero) { scene.remove(hero.root); disposeTree(hero.r
 const WPN = [{ n: '旅人の剣', c: 0xcfd8e3 }, { n: '塩晶の剣', g: 60, need: ['salt', 4], c: 0xe6f6ff, e: 0x4a90c8 }, { n: '棘花の剣', g: 150, need: ['flower', 4], c: 0xa8e8a0, e: 0x2a8a3a },
   { n: '鉄路の大剣', g: 320, need: ['gear', 4], c: 0xe0a070, e: 0xa04a10 }, { n: '星屑の剣', g: 600, need: ['star', 6], c: 0xb8c4ff, e: 0x5a6aff }];
 const ITEMN = { salt: '塩の結晶', flower: 'サボテンの花', gear: 'さびた歯車', star: '星のかけら' };
-function applyWeaponLook() { if (!hero || !hero.blade) return; const w = WPN[S.wpn], j = jobN(); if (j !== 3) { hero.blade.material.color.copy(C(w.c)); hero.blade.material.emissive.copy(C(w.e || 0)); hero.blade.material.emissiveIntensity = w.e ? 0.6 : 0; } else { hero.blade.material.emissive.copy(C(w.e || 0xff8030)); hero.blade.material.emissiveIntensity = 0.8 + S.wpn * 0.3; hero.blade.scale.set(1 + S.wpn * 0.15, 1.6 + S.wpn * 0.2, 1 + S.wpn * 0.15); } if (j === 0) hero.blade.scale.set(1 + S.wpn * 0.12, 1, 1 + S.wpn * 0.05); slashM.material.color.copy(C(S.wpn ? tierCol() : 0xffffff)).lerp(new T.Color(1, 1, 1), 0.35);
+function applyWeaponLook() { if (!hero || !hero.blade) return; const w = WPN[S.wpn], j = jobN(); if (j !== 3) { hero.blade.material.color.copy(C(w.c)); hero.blade.material.emissive.copy(C(w.e || 0)); hero.blade.material.emissiveIntensity = w.e ? 0.6 : 0; } else { hero.blade.material.emissive.copy(C(w.e || 0xff8030)); hero.blade.material.emissiveIntensity = 0.7 + Math.min(S.wpn, 6) * 0.12; hero.blade.material.color.copy(C(S.wpn ? lite(tierCol(), 0.3) : 0xffd090)); hero.blade.scale.set(1 + S.wpn * 0.08, 1.6 + S.wpn * 0.1, 1 + S.wpn * 0.08); } if (j === 0) hero.blade.scale.set(1 + S.wpn * 0.12, 1, 1 + S.wpn * 0.05); slashM.material.color.copy(C(S.wpn ? tierCol() : 0xffffff)).lerp(new T.Color(1, 1, 1), 0.35);
   if (hero.aura) { if (hero.aura.parent) hero.aura.parent.remove(hero.aura); hero.aura = null; }
-  const t = tierLv(); if (t > 0 && hero.wgrp) { const ps = [[0, 0, 0.55], [0, 0, 0], [0, -0.3, 0.02], [0, 1.02, 0.06]][j]; hero.aura = glow(tierCol(), 0.55 + 0.28 * Math.min(t, 8), hero.wgrp, 0.4); hero.aura.position.set(ps[0], ps[1], ps[2]); } }
+  const t = tierLv(); if (t > 0 && hero.wgrp) { const ps = [[0, 0, 0.55], [0, 0, 0], [0, -0.3, 0.02], [0, 1.02, 0.06]][j]; hero.aura = glow(tierCol(), 0.5 + 0.16 * Math.min(t, 8), hero.wgrp, 0.3); hero.aura.position.set(ps[0], ps[1], ps[2]); } }
 const maxHP = () => 90 + S.lv * 12 + S.arm * 16, maxMP = () => 30 + S.lv * 2, ATK = () => 8 + S.lv * 2 + S.wpn * 6, DEF = () => S.lv + S.arm * 3, needXP = () => Math.round(22 * Math.pow(S.lv, 1.55));
 
 const slash = new T.Group(); scene.add(slash);
@@ -1069,7 +1069,7 @@ function renderReflection() {
   vcam.position.set(camera.position.x, -camera.position.y, camera.position.z); vcam.up.set(0, 1, 0).applyMatrix4(_rot); vcam.up.y = -vcam.up.y;
   vcam.lookAt(_look); vcam.near = camera.near; vcam.far = camera.far; vcam.updateMatrixWorld(); vcam.matrixWorldInverse.copy(vcam.matrixWorld).invert(); vcam.projectionMatrix.copy(camera.projectionMatrix);
   gU.uTex.value.copy(_bias).multiply(vcam.projectionMatrix).multiply(vcam.matrixWorldInverse);
-  ground.visible = false; shadowPlane.visible = false; renderer.setRenderTarget(rt); renderer.render(scene, vcam); renderer.setRenderTarget(null); ground.visible = true; shadowPlane.visible = true;
+  const rv = rainL.visible; rainL.visible = false; ground.visible = false; shadowPlane.visible = false; renderer.setRenderTarget(rt); renderer.render(scene, vcam); rainL.visible = rv; renderer.setRenderTarget(null); ground.visible = true; shadowPlane.visible = true;
 }
 
 /* ---------- 画面表示 ---------- */
@@ -1458,7 +1458,22 @@ function rgba(c) { const o = new T.Color(c); return 'rgba(' + Math.round(o.r * 2
 const tierScale = () => 1 + Math.min(tierLv(), 8) * 0.08;
 const pillars = []; { const g = new T.CylinderGeometry(0.28, 0.28, 16, 16, 1, true); g.translate(0, 8, 0); for (let i = 0; i < 6; i++) { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide })); m.visible = false; scene.add(m); pillars.push({ m, t: 9, w: 1 }); } }
 let pilI = 0; function lightPillar(x, z, c, w) { const q = pillars[pilI++ % pillars.length]; q.m.position.set(x, heightAt(x, z), z); q.m.material.color.copy(C(c)); q.t = 0; q.w = w || 1; q.m.visible = true; }
-function starfall(x, y, z, r, c) { for (let i = 0; i < 22; i++) { const s = sparks[sparkI++ % sparks.length], a = rnd(0, PI * 2), d = Math.sqrt(Math.random()) * r; s.m.visible = true; s.m.position.set(x + Math.cos(a) * d, y + rnd(5, 10), z + Math.sin(a) * d); s.m.material.color.set(i % 3 ? c : 0xffffff); s.t = rnd(0.7, 1.1); s.vx = rnd(-0.5, 0.5); s.vz = rnd(-0.5, 0.5); s.vy = -rnd(5, 9); s.m.scale.setScalar(rnd(1.2, 2.2)); } }
+/* 星のきらめき（四方に光の筋が伸びる小さな星） */
+const starTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), m = 64;
+  let g = x.createRadialGradient(m, m, 0, m, m, 22); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  const ray = (a, len, w, al) => { x.save(); x.translate(m, m); x.rotate(a); const lg = x.createLinearGradient(0, 0, len, 0); lg.addColorStop(0, 'rgba(255,255,255,' + al + ')'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = lg; x.beginPath(); x.moveTo(0, -w); x.lineTo(len, 0); x.lineTo(0, w); x.closePath(); x.fill(); x.restore(); };
+  for (let i = 0; i < 4; i++) ray(i * PI / 2, 62, 3.2, 1); for (let i = 0; i < 4; i++) ray(PI / 4 + i * PI / 2, 30, 1.8, 0.55);
+  g = x.createRadialGradient(m, m, 0, m, m, 6); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(m - 8, m - 8, 16, 16);
+  return new T.CanvasTexture(c); })();
+const STARC = [0xffffff, 0xe2d8ff, 0xc4dcff, 0xffdcf2, 0xfff2c8];
+const twinkles = []; for (let i = 0; i < 64; i++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: starTex, color: 0xffffff, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); sp.visible = false; scene.add(sp); twinkles.push({ sp, t: 9, life: 1, size: 1, vx: 0, vy: 0, vz: 0, ph: 0, rot: 0 }); }
+let twI = 0; function twinkle(x, y, z, col, size, life, vx, vy, vz) { const q = twinkles[twI++ % twinkles.length]; q.sp.position.set(x, y, z); q.sp.material.color.copy(C(col)); q.t = 0; q.life = life; q.size = size; q.vx = vx || 0; q.vy = vy || 0; q.vz = vz || 0; q.ph = rnd(0, 9); q.rot = rnd(-1.5, 1.5); q.sp.material.rotation = rnd(0, 0.8); q.sp.visible = true; }
+function updateTwinkles(dt) { for (let i = 0; i < twinkles.length; i++) { const q = twinkles[i]; if (!q.sp.visible) continue; q.t += dt; const k = q.t / q.life; if (k >= 1) { q.sp.visible = false; continue; }
+  q.sp.position.x += q.vx * dt; q.sp.position.y += q.vy * dt; q.sp.position.z += q.vz * dt; const dmp = Math.pow(0.4, dt); q.vx *= dmp; q.vz *= dmp;
+  q.sp.scale.setScalar(q.size * Math.pow(Math.sin(PI * k), 0.6) * (0.62 + 0.38 * Math.sin(time * 22 + q.ph))); q.sp.material.rotation += q.rot * dt; } }
+const orbitStars = []; for (let i = 0; i < 3; i++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: starTex, color: C(STARC[i + 1]), blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); sp.visible = false; scene.add(sp); orbitStars.push(sp); }
+function starfall(x, y, z, r, c) { for (let i = 0; i < 26; i++) { const a = rnd(0, PI * 2), d = Math.sqrt(Math.random()) * r; later(i * 0.025, () => twinkle(x + Math.cos(a) * d, y + rnd(5, 10), z + Math.sin(a) * d, i % 3 ? STARC[i % STARC.length] : c, rnd(0.7, 1.3), rnd(0.9, 1.3), 0, -rnd(5, 8), 0)); } }
 function tierExtras(x, y, z, r, c) { const t = tierLv(), L = lite(c, 0.55);
   if (t >= 2) { magicCircle(x, z, r * 0.62, L, 1.0, -1); burst(x, y + 1, z, L, 14, 9); }
   if (t >= 3) { for (let i = 0; i < 4; i++) later(i * 0.06, () => { const a = i / 4 * PI * 2 + rnd(0, 0.5); lightPillar(x + Math.cos(a) * r * 0.55, z + Math.sin(a) * r * 0.55, c, 0.8); }); lightPillar(x, z, L, 1.8); }
@@ -1481,9 +1496,14 @@ function castSkill(j) { const tp = new T.Vector3(), c = tierCol(j), L = lite(c, 
 function meteorImpact(m) { const x = m.x, z = m.z, y = m.y, c = tierCol(3), L = lite(c, 0.55), sc = tierScale(); meteor.visible = false; hitArea(x, z, 6 * sc, 3.4, L);
   flashAt(_pt.set(x, y + 0.5, z), c, 6.5 * sc, 0.5, 0.5); flashAt(_pt.set(x, y + 0.5, z), lite(c, 0.8), 3.5 * sc, 0.3); spawnRing(x, y + 0.1, z, c, 11 * sc); later(0.1, () => spawnRing(x, y + 0.3, z, L, 15 * sc));
   burst(x, y + 0.5, z, c, 30, 14); burst(x, y + 0.5, z, L, 20, 9); lightPulse(c, 12, x, y + 2, z); screenFlash(rgba(L), 0.42); shake = 0.5; sfx('boom'); tierExtras(x, y, z, 6 * sc, c); }
-function weaponFx() { const t = tierLv(); if (!hero || !hero.aura || mode !== 'play') return; const k = Math.min(t, 8); hero.aura.material.opacity = (0.3 + 0.07 * k) * (0.8 + 0.2 * Math.sin(time * 4));
-  if (t >= 2 && P.atk && Math.random() < 0.7) { hero.aura.getWorldPosition(_pt); burst(_pt.x, _pt.y, _pt.z, tierCol(), 1, 1.5); }
-  if (t >= 4 && Math.random() < 0.15) { hero.aura.getWorldPosition(_pt); burst(_pt.x + rnd(-0.3, 0.3), _pt.y + rnd(-0.3, 0.3), _pt.z + rnd(-0.3, 0.3), lite(tierCol(), 0.6), 1, 0.8); } }
+let twAcc = 0;
+function weaponFx(dt) { const t = tierLv(), on = hero && hero.aura && (mode === 'play' || mode === 'photo'); if (!on) { orbitStars.forEach(o => o.visible = false); return; }
+  const k = Math.min(t, 8); hero.aura.material.opacity = (0.22 + 0.035 * k) * (0.8 + 0.2 * Math.sin(time * 4)); hero.aura.getWorldPosition(_pt); const ax = _pt.x, ay = _pt.y, az = _pt.z;
+  if (t >= 2 && t < 4 && P.atk && Math.random() < 0.7) burst(ax, ay, az, tierCol(), 1, 1.5);
+  const star = t >= 4; orbitStars.forEach((o, i) => { o.visible = star && !(P.fly && mode === 'play'); if (!o.visible) return; const a = time * 2.2 + i * PI * 2 / 3, r = 0.26 + Math.sin(time * 1.3 + i) * 0.05;
+    o.position.set(ax + Math.cos(a) * r, ay + Math.sin(time * 2.6 + i * 2) * 0.12, az + Math.sin(a) * r); o.scale.setScalar((0.22 + 0.06 * Math.sin(time * 9 + i * 3)) * (1 + 0.05 * Math.min(t - 4, 4))); o.material.rotation = time * 0.8 + i; });
+  if (star) { twAcc += dt * (P.atk ? 34 : 13); while (twAcc >= 1) { twAcc -= 1; const a = rnd(0, PI * 2), r = rnd(0.08, 0.35);
+    twinkle(ax + Math.cos(a) * r, ay + rnd(-0.25, 0.25), az + Math.sin(a) * r, STARC[Math.floor(Math.random() * STARC.length)], rnd(0.12, 0.3), rnd(0.6, 1.2), Math.cos(a) * rnd(0.1, 0.5), rnd(0.15, 0.55), Math.sin(a) * rnd(0.1, 0.5)); } } }
 function updateVfx(dt) {
   for (let i = fxq.length - 1; i >= 0; i--) { fxq[i].t -= dt; if (fxq[i].t <= 0) { const f = fxq[i].fn; fxq.splice(i, 1); f(); } }
   updateProjs(dt);
@@ -1493,7 +1513,7 @@ function updateVfx(dt) {
   if (met) { met.t += dt; const k = Math.min(1, met.t / met.dur); meteor.position.set(lerp(met.sx, met.x, k), lerp(met.sy, met.y, k * k), lerp(met.sz, met.z, k)); meteor.rotation.y += dt * 5; burst(meteor.position.x, meteor.position.y, meteor.position.z, Math.random() < 0.5 ? tierCol(3) : lite(tierCol(3)), 2, 3); if (k >= 1) { const m = met; met = null; meteorImpact(m); } }
   fxLight.intensity *= Math.pow(0.02, dt);
   pillars.forEach(q => { if (!q.m.visible) return; q.t += dt; const k = q.t / 0.9; q.m.scale.set(q.w * (0.3 + 0.9 * Math.sqrt(Math.min(1, k * 3))), Math.min(1, k * 5), q.w * (0.3 + 0.9 * Math.sqrt(Math.min(1, k * 3)))); q.m.material.opacity = Math.max(0, 0.38 * (1 - k) * (1 - k)); if (k >= 1) q.m.visible = false; });
-  weaponFx();
+  weaponFx(dt); updateTwinkles(dt);
   if (P.atk && P.atk.skill && jobN() === 2 && P.atk.t < P.atk.hitAt) { const k = P.atk.t / P.atk.hitAt; handPos(_pt); charge.position.copy(_pt); charge.visible = true; charge.material.color.copy(C(tierCol())); charge.scale.setScalar(0.4 + k * 2.2 + Math.sin(time * 40) * 0.15); charge.material.opacity = 0.9; if (Math.random() < 0.6) burst(_pt.x + rnd(-1, 1), _pt.y + rnd(-1, 1), _pt.z + rnd(-1, 1), 0x9fdcff, 1, 1); } else if (charge.visible && !(P.atk && P.atk.skill)) charge.visible = false;
 }
 
@@ -1517,7 +1537,7 @@ function frame(now) {
   if (run) { updatePlayer(g); updateSpawns(g, nightNow); updateEnemies(g); updateWorld(g); updatePet(g); updateVfx(g); animHero(g);
     if (S.autoPot && !P.dead && S.potions > 0 && S.hp > 0 && S.hp < maxHP() * 0.3) doPotion();
     hudT -= dt; if (hudT <= 0) { hudT = 0.2; updateHUD(); } saveT += dt; if (saveT > 12) { saveT = 0; save(); } }
-  else if (mode === 'create' || mode === 'photo') { if (mode === 'create') { P.atk = null; P.fly = false; } animHero(dt); }
+  else if (mode === 'create' || mode === 'photo') { if (mode === 'create') { P.atk = null; P.fly = false; } animHero(dt); if (mode === 'photo') { weaponFx(dt); updateTwinkles(dt); } else orbitStars.forEach(o => o.visible = false); }
   updateFx(dt);
   updateCamera(dt);
   shadowPlane.position.x = P.x; shadowPlane.position.z = P.z; shadowPlane.visible = (QUAL[S.quality] || QUAL.mid).sh > 0;
