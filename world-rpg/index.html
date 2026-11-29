@@ -319,7 +319,7 @@ function noise2(x, z) { const ix = Math.floor(x), iz = Math.floor(z); let fx = x
 const HOTEL = { x: 0, z: 0 }, LAKE = { x: -140, z: -30 }, TRAIN = { x: 160, z: 40 }, ISLAND = { x: 40, z: -190, r: 50, h: 14 }, ARENA = { x: 0, z: 230, r: 27 };
 const WORLD_R = 340;
 const PLAZA = { x: -24, z: 16 };
-function heightAt(x, z) { return curMap === 'cappa' ? hCappa(x, z) : hUyuni(x, z); }
+function heightAt(x, z) { return curMap === 'cappa' ? hCappa(x, z) : curMap === 'under' ? hUnder(x, z) : hUyuni(x, z); }
 function hUyuni(x, z) {
   const pd = Math.hypot(x - PLAZA.x, z - PLAZA.z); if (pd < 7.75) return pd < 5.75 ? 0.95 : 0.5;
   const d = Math.hypot(x - ISLAND.x, z - ISLAND.z) / ISLAND.r; if (d >= 1) return 0;
@@ -775,7 +775,9 @@ const EDEF = {
   pebble: { n: '岩ころ', hp: 380, atk: 34, spd: 3.0, exp: 90, gold: 34, drop: 'tuff', rad: 0.85, range: 2.0, aggro: 14, wind: 0.5, cool: 1.1, h: 1.9 },
   bat: { n: '洞窟コウモリ', hp: 300, atk: 30, spd: 4.6, exp: 80, gold: 30, drop: 'wing', rad: 0.6, range: 1.9, aggro: 17, wind: 0.35, cool: 0.9, h: 1.3, float: 1.5 },
   lamp: { n: 'ランプの精', hp: 440, atk: 38, spd: 3.4, exp: 120, gold: 48, drop: 'ember', rad: 0.6, range: 2.0, aggro: 16, wind: 0.45, cool: 1.0, h: 2.0, float: 1.0 },
-  boss2: { n: '岩塔の主 ペリバジャ', hp: 4200, atk: 58, spd: 3.2, exp: 1600, gold: 900, rad: 2.8, range: 5.2, aggro: 32, wind: 0.95, cool: 1.4, h: 12, hit: 7.2, boss: true }
+  boss2: { n: '岩塔の主 ペリバジャ', hp: 4200, atk: 58, spd: 3.2, exp: 1600, gold: 900, rad: 2.8, range: 5.2, aggro: 32, wind: 0.95, cool: 1.4, h: 12, hit: 7.2, boss: true },
+  shade: { n: '地下のかげ', hp: 520, atk: 42, spd: 3.8, exp: 140, gold: 55, drop: 'ember', rad: 0.6, range: 2.0, aggro: 15, wind: 0.4, cool: 1.0, h: 2.0, float: 1.0 },
+  warden: { n: '石扉の番人 デルン', hp: 6000, atk: 64, spd: 3.4, exp: 2400, gold: 1400, rad: 2.6, range: 4.8, aggro: 24, wind: 0.85, cool: 1.3, h: 6.5, hit: 6.2, boss: true }
 };
 const eyeBlack = new T.MeshBasicMaterial({ color: 0x15100e });
 function buildEnemy(type) {
@@ -829,6 +831,20 @@ function buildEnemy(type) {
     const brass = std(0xc89a40, { metalness: 0.8, roughness: 0.3 }); add(merge([part(cone(0.22, 0.32, 10), { p: [0, 1.62, 0], c: 0xffffff }), part(sph(0.07), { p: [0, 1.82, 0], c: 0xffffff }), part(cone(0.2, 0.25, 10), { p: [0, 0.6, 0], r: [PI, 0, 0], c: 0xffffff }), part(new T.TorusGeometry(0.3, 0.03, 6, 16), { p: [0, 1.48, 0], r: [PI / 2, 0, 0], c: 0xffffff })]), brass);
     glow(0xffb060, 2.6, inner, 0.9).position.y = 1.1; add(merge([part(sph(0.06), { p: [0.14, 1.16, 0.42] }), part(sph(0.06), { p: [-0.14, 1.16, 0.42] })]), eyeBlack).castShadow = false;
     anim = (t, e) => { const s = Math.sin(t * 2.6 + e.seed); inner.position.y = s * 0.22; extra.gl.rotation.y += 0.02; inner.rotation.z = Math.sin(t * 1.7 + e.seed) * 0.08; };
+  } else if (type === 'shade') {
+    const m = new T.MeshStandardMaterial({ color: C(0x2a1a3a), emissive: C(0x5a3a8a), emissiveIntensity: 0.6, transparent: true, opacity: 0.82, roughness: 0.4 });
+    add(merge([part(sph(0.5, 14, 10), { p: [0, 1.2, 0], s: [1, 1.15, 1] }), part(cone(0.42, 1.0, 12), { p: [0, 0.45, -0.08], r: [PI + 0.2, 0, 0] }), part(cone(0.12, 0.5, 6), { p: [0.42, 1.25, 0], r: [0, 0, -1.3] }), part(cone(0.12, 0.5, 6), { p: [-0.42, 1.25, 0], r: [0, 0, 1.3] })]), m);
+    const ey = new T.MeshBasicMaterial({ color: C(0xd8b0ff) }); add(merge([part(sph(0.07), { p: [0.16, 1.3, 0.44] }), part(sph(0.07), { p: [-0.16, 1.3, 0.44] })]), ey).castShadow = false; glow(0x8a5aff, 2.4, inner, 0.5).position.y = 1.2;
+    anim = (t, e) => { const s = Math.sin(t * 3.4 + e.seed); inner.position.y = s * 0.2; inner.rotation.z = Math.sin(t * 2 + e.seed) * 0.12; inner.scale.set(1 - s * 0.05, 1 + s * 0.08, 1 - s * 0.05); };
+  } else if (type === 'warden') {
+    const m = vmat({ roughness: 0.95, flatShading: true, emissive: 0x000000 });
+    extra.disk = new T.Group(); extra.disk.position.y = 3.2; inner.add(extra.disk);
+    const dm = new T.Mesh(merge([part(cyl(2.9, 2.9, 1.1, 22), { r: [PI / 2, 0, 0], c: 0xb0926e, j: 0.12 }), part(new T.TorusGeometry(2.9, 0.16, 6, 22), { c: 0x8a7254 }), part(cyl(0.55, 0.55, 1.2, 12), { r: [PI / 2, 0, 0], c: 0x241a12 })]), m); dm.castShadow = true; extra.disk.add(dm); mats.push(m);
+    const ey = new T.MeshBasicMaterial({ color: C(0xffb040) }); const eyes = new T.Mesh(merge([part(box(0.55, 0.22, 0.1), { p: [0.9, 0.9, 0.62] }), part(box(0.55, 0.22, 0.1), { p: [-0.9, 0.9, 0.62] }), part(box(1.4, 0.16, 0.1), { p: [0, -0.9, 0.62] })]), ey); inner.add(eyes); eyes.position.y = 3.2; glow(0xff9a40, 4, inner, 0.6).position.set(0, 4.1, 1.2);
+    const armG = merge([part(cyl(0.45, 0.38, 1.9, 8), { p: [0, -0.95, 0], c: 0x9a7c5a, j: 0.15 }), part(new T.IcosahedronGeometry(0.75, 0), { p: [0, -2.2, 0], c: 0xb0926e, j: 0.15 })]);
+    extra.aL = add(armG, m, [3.1, 3.8, 0]); extra.aR = add(armG, m, [-3.1, 3.8, 0]); add(merge([part(box(1.1, 0.7, 1.4), { p: [1.2, 0.35, 0], c: 0x8a7254 }), part(box(1.1, 0.7, 1.4), { p: [-1.2, 0.35, 0], c: 0x8a7254 })]), m);
+    anim = (t, e) => { if (e.moving) extra.disk.rotation.z -= 0.05; const s = Math.sin(t * 3 + e.seed); const w = e.state === 'wind' ? -2.5 * Math.min(1, e.st / 0.6) : (e.state === 'cool' && e.st < 0.3 ? 0.5 : 0);
+      extra.aL.rotation.x = w || s * 0.1; extra.aR.rotation.x = w || -s * 0.1; inner.position.y = Math.abs(s) * (e.moving ? 0.15 : 0.03); };
   } else if (type === 'boss2') {
     const m = vmat({ roughness: 0.95, flatShading: true, emissive: 0x000000 }), cr = 0xc8a882, cr2 = 0xa88a66, bs = 0x5e4e48;
     const body = new T.LatheGeometry([[0, 0], [2.7, 0], [2.5, 2], [2.15, 5], [1.85, 7.5], [1.5, 9.2], [0.2, 9.8], [0, 9.8]].map(q => new T.Vector2(q[0], q[1])), 14);
@@ -867,7 +883,7 @@ function spawn(type, x, z, zone) {
 }
 function updateSpawns(dt, night) {
   ZONES.forEach(z => { if (z.night && !night) return; if (z.alive < z.n) { z.timer -= dt; if (z.timer <= 0) { z.timer = 7; for (let k = 0; k < 6; k++) { const a = rnd(0, PI * 2), d = Math.sqrt(Math.random()) * z.r, x = z.x + Math.cos(a) * d, zz = z.z + Math.sin(a) * d;
-    if (Math.hypot(x - P.x, zz - P.z) > 22 && Math.hypot(x, zz) > 30) { spawn(z.type, x, zz, z); break; } } } } });
+    if (Math.hypot(x - P.x, zz - P.z) > 22 && Math.hypot(x - MAPS[curMap].spawn[0], zz - MAPS[curMap].spawn[1]) > 30 && (curMap !== 'under' || !blockedU(x, zz, 0.8))) { spawn(z.type, x, zz, z); break; } } } } });
   if (!boss) { const b = BOSSAT[curMap]; boss = spawn(b[0], b[1], b[2], null); boss.face = PI; }
 }
 
@@ -876,7 +892,8 @@ const SOUV = [{ id: 'postcard', n: '塩のホテルの絵はがき', x: 6, y: 0,
   { id: 'cflower', n: '巨大サボテンの花', x: ISLAND.x, y: -1, z: ISLAND.z }, { id: 'feather', n: 'フラミンゴの羽', x: LAKE.x, y: 0, z: LAKE.z }, { id: 'cloud', n: '雲の上の水晶', x: 30, y: 62, z: 60 }, { id: 'ticket', n: '次の国への切符', boss: true },
   { id: 'nazar', n: '青い目のお守り', map: 'cappa', x: 3, y: -1, z: -9 }, { id: 'cplate', n: 'カッパドキアの絵皿', map: 'cappa', x: 140, y: -1, z: -76 }, { id: 'pot', n: 'ろくろの壺', map: 'cappa', x: -114, y: -1, z: 104 },
   { id: 'lamp2', n: 'トルコランプ', map: 'cappa', x: 92, y: -1, z: 204 }, { id: 'cflag', n: 'ウチヒサルの頂の旗', map: 'cappa', x: -150, y: () => hCappa(-150, -110) + 46.3, z: -110 }, { id: 'csky', n: '気球から見た朝焼け', map: 'cappa', x: -60, y: 90, z: 40 },
-  { id: 'ticket2', n: '二枚目の切符', boss: true, map: 'cappa' }];
+  { id: 'ticket2', n: '二枚目の切符', boss: true, map: 'cappa' },
+  { id: 'amph', n: 'ワインの壺', map: 'under', x: 125, y: -1, z: 24 }, { id: 'fresco', n: '壁画のかけら', map: 'under', x: 105, y: -1, z: 84 }, { id: 'oil', n: '地下の油ランプ', map: 'under', x: 201, y: -1, z: 27 }, { id: 'stonekey', n: '石扉の鍵', boss: true, map: 'under' }];
 const pickups = [];
 function buildPickups() { SOUV.forEach(s => { if (s.boss || S.souv[s.id] || (s.map || 'uyuni') !== curMap) return; const g = new T.Group(); const y = typeof s.y === 'function' ? s.y() : s.y < 0 ? heightAt(s.x, s.z) : s.y; g.position.set(s.x, y + 1.3, s.z);
   const m = new T.Mesh(oct(0.32), new T.MeshStandardMaterial({ color: C(s.id === 'feather' ? 0xff9ab0 : 0xffe08a), emissive: C(s.id === 'feather' ? 0xff6a90 : 0xffb030), emissiveIntensity: 1.2, flatShading: true, roughness: 0.2 })); m.scale.y = 1.5; g.add(m); glow(s.id === 'feather' ? 0xff8aa8 : 0xffd070, 3.5, g, 0.8);
@@ -935,7 +952,7 @@ function doSkill() { if (P.dead || P.fly || paused || P.atk || P.ride) return; c
 function doDodge() { if (P.dead || P.fly || paused || P.dodgeCd > 0 || !P.on || P.ride) return; P.atk = null; P.dodge = 0.32; P.dodgeCd = 0.75; P.inv = Math.max(P.inv, 0.42);
   if (Math.hypot(input.jx, input.jy) > 0.2 || moveKeys()) P.face = moveAngle(); sfx('swing'); }
 function doJump() { if (P.dead || paused || P.fly || P.ride) return; if (P.on) { P.vy = 8.2; P.on = false; } }
-function doFly() { if (P.dead || paused || P.ride) return; if (!S.feather) { toast('まだ飛べない。<b>西の湖</b>でフラミンゴの羽を探そう'); return; }
+function doFly() { if (P.dead || paused || P.ride) return; if (curMap === 'under') { toast('ここでは天井が低くて飛べない'); return; } if (!S.feather) { toast('まだ飛べない。<b>西の湖</b>でフラミンゴの羽を探そう'); return; }
   if (P.fly) { P.fly = false; P.vy = 0; } else { P.fly = true; P.atk = null; if (P.on) { P.y += 0.3; P.vy = 7; } else P.vy = Math.max(P.vy, 2); P.on = false; sfx('fly'); if (!S.flown) { S.flown = 1; toast('ジャンプで上昇、回避で下降。もう一度「飛ぶ」で降りる', 5000); } }
   syncButtons(); }
 function doPotion() { if (P.dead || paused) return; if (S.potions <= 0) { toast('回復薬がない。売店で買える'); return; } if (S.hp >= maxHP()) return; S.potions--; const h = Math.round(maxHP() * 0.5); S.hp = Math.min(maxHP(), S.hp + h); dmgText(P.x, P.y + 2, P.z, '+' + h, 'heal'); burst(P.x, P.y + 1, P.z, 0x8fe3b0, 8, 3); sfx('get'); }
@@ -952,8 +969,8 @@ function hitEnemies(range, arc, mult) { let n = 0;
   hitFeedback(n, mult, P.x + Math.sin(P.face) * 1.6, P.z + Math.cos(P.face) * 1.6); }
 function killEnemy(e) { e.dead = true; e.deadT = 0; e.bg.visible = e.fg.visible = false; const d = e.def; S.gold += d.gold; S.kills[e.type] = (S.kills[e.type] || 0) + 1; spawnRing(e.x, heightAt(e.x, e.z) + 0.1, e.z, e.type === 'star' ? 0x8a9cff : 0xdff2ff, d.rad * 5); let msg = '<b>' + d.n + '</b>を倒した　+' + d.gold + 'G';
   if (d.drop && Math.random() < 0.65) { S.items[d.drop]++; msg += '　' + ITEMN[d.drop]; }
-  if (d.boss) { S.potions += 3; msg += '　回復薬×3'; const two = e.type === 'boss2'; if (two ? !S.boss2 : !S.boss) { if (two) { S.boss2 = true; S.souv.ticket2 = 1; } else { S.boss = true; S.souv.ticket = 1; }
-    setTimeout(() => { banner(two ? '二枚目の切符' : '次の国への切符', two ? '第二章　踏破' : '第一章　踏破'); toast(two ? '<b>二枚目の切符</b>を手に入れた。次の旅先は準備中' : '<b>次の国への切符</b>を手に入れた。手帳の「ステータス」から旅立てる', 7000); sfx('lv'); }, 900); } $('bossbar').hidden = true; sfx('boss'); }
+  if (d.boss) { S.potions += 3; msg += '　回復薬×3'; const RW = { boss: ['boss', 'ticket', '次の国への切符', '第一章　踏破', '<b>次の国への切符</b>を手に入れた。手帳の「ステータス」から旅立てる'], boss2: ['boss2', 'ticket2', '二枚目の切符', '第二章　踏破', '<b>二枚目の切符</b>を手に入れた。次の旅先は準備中'], warden: ['boss3', 'stonekey', '石扉の鍵', '地下都市　踏破', '<b>石扉の鍵</b>を手に入れた。地下都市の最深部まで来た'] }[e.type];
+    if (RW && !S[RW[0]]) { S[RW[0]] = true; S.souv[RW[1]] = 1; setTimeout(() => { banner(RW[2], RW[3]); toast(RW[4], 7000); sfx('lv'); }, 900); } $('bossbar').hidden = true; sfx('boss'); }
   toast(msg); burst(e.x, e.y + d.h * 0.5, e.z, e.type === 'star' ? 0x8a9cff : 0xdff2ff, e.def.boss ? 36 : 12, e.def.boss ? 12 : 6); gainXP(d.exp); questCheck(); }
 function gainXP(n) { const lv0 = S.lv; S.exp += n; let up = false; while (S.exp >= needXP()) { S.exp -= needXP(); S.lv++; up = true; } if (up) { S.hp = maxHP(); S.mp = maxMP(); banner('LEVEL ' + S.lv, 'HPとMPが全回復した'); sfx('lv'); burst(P.x, P.y + 1, P.z, 0xffe08a, 16, 5); pillar.visible = true; pillarT = 0; spawnRing(P.x, P.y + 0.1, P.z, 0xffe08a, 7); OUTFITS.forEach(o => { if (o.lv > lv0 && o.lv <= S.lv) toast('新しい服 <b>' + o.n + '</b> が着られるようになった。手帳の「着替え」から', 7000); }); save(); } }
 
@@ -988,11 +1005,14 @@ function updateSky(dt) {
   gU.uWetAdd.value = WX.wet * 0.9; gU.uRain.value = WX.rain; gU.uCloud.value = (0.3 + 0.45 * wk) * day;
   if (scene.environment) { hemi.intensity *= 0.35; gU.uAmb.value.multiplyScalar(0.8); }
   nightNow = e < -0.06;
+  sky.visible = curMap !== 'under';
+  if (curMap === 'under') { sun.intensity = 0; hemi.color.setRGB(1, 0.84, 0.66); hemi.groundColor.setRGB(0.2, 0.16, 0.13); hemi.intensity = 0.5; renderer.toneMappingExposure = 1.05; scene.fog.color.setRGB(0.045, 0.032, 0.024); scene.fog.density = 0.026; }
 }
 function resolveCollide(o, r) { for (let i = 0; i < colliders.length; i++) { const c = colliders[i], dx = o.x - c.x, dz = o.z - c.z, d = Math.hypot(dx, dz), m = c.r + r; if (d < m && d > 0.001) { o.x = c.x + dx / d * m; o.z = c.z + dz / d * m; } } }
 function updatePlayer(dt) {
   if (P.dead) { P.deadT += dt; if (P.deadT > 2.2) { $('fade').classList.add('on'); } if (P.deadT > 3) { P.dead = false; P.x = MAPS[curMap].spawn[0]; P.z = MAPS[curMap].spawn[1]; P.y = heightAt(P.x, P.z); P.face = PI; S.hp = maxHP(); S.mp = maxMP(); P.inv = 2; camYaw = 0; $('fade').classList.remove('on'); } return; }
   if (P.ride) { P.inv -= dt; S.mp = Math.min(maxMP(), S.mp + dt * 1.6); rideUpdate(dt); return; }
+  const ux0 = P.x, uz0 = P.z;
   P.inv -= dt; P.dodgeCd -= dt; P.comboT -= dt; P.hurtT -= dt; P.shotCd = (P.shotCd || 0) - dt; if ((input.atk || keys.KeyJ) && !P.atk && !P.fly && P.dodge <= 0) doAttack(); S.mp = Math.min(maxMP(), S.mp + dt * 1.6);
   const v = inputVec(), mag = Math.hypot(v[0], v[1]); let mx = 0, mz = 0, sp = 0;
   if (P.dodge > 0) { P.dodge -= dt; sp = 17; mx = Math.sin(P.face); mz = Math.cos(P.face); }
@@ -1012,6 +1032,7 @@ function updatePlayer(dt) {
   else { if (!P.on) { P.vy -= 22 * dt; P.y += P.vy * dt; if (P.y <= gy) { P.y = gy; P.on = true; P.vy = 0; } } else { if (P.y - gy > 0.6) { P.on = false; } else P.y = gy; } }
   if (P.y < gy + 5) resolveCollide(P, 0.45);
   const dr = Math.hypot(P.x, P.z); if (dr > MAPS[curMap].R) { P.x *= MAPS[curMap].R / dr; P.z *= MAPS[curMap].R / dr; if (!P.edgeT || time - P.edgeT > 6) { P.edgeT = time; toast(MAPS[curMap].edge); } }
+  if (curMap === 'under') { if (blockedU(P.x, uz0)) P.x = ux0; if (blockedU(P.x, P.z)) P.z = uz0; if (blockedU(P.x, P.z)) { P.x = ux0; P.z = uz0; } }
 }
 let photoPose = 0;
 function animHero(dt) {
@@ -1064,7 +1085,7 @@ function updateEnemies(dt) {
     else if (e.state === 'wind') { e.st += dt; e.face = Math.atan2(dx, dz); if (e.st >= d0.wind) { const reach = d0.hit || d0.range + 0.9; if (d < reach && P.y - gy < 2.5) hurtPlayer(d0.atk, dx / (d || 1), dz / (d || 1)); if (e.def.boss) { burst(e.x, 0.3, e.z, 0xdff2ff, 16, 12); shake = 0.3; sfx('boss'); } e.state = 'cool'; e.st = 0; } }
     else if (e.state === 'cool') { e.st += dt; if (e.st >= d0.cool) e.state = 'chase'; }
     if (sp > 0) { const l = Math.hypot(tx, tz) || 1; e.x += tx / l * sp * dt; e.z += tz / l * sp * dt; e.face = Math.atan2(tx, tz); e.moving = true; }
-    e.kx *= Math.pow(0.003, dt); e.kz *= Math.pow(0.003, dt); e.x += e.kx * dt; e.z += e.kz * dt;
+    e.kx *= Math.pow(0.003, dt); e.kz *= Math.pow(0.003, dt); e.x += e.kx * dt; e.z += e.kz * dt; if (curMap === 'under') { if (blockedU(e.x, e.z, Math.min(1.2, d0.rad * 0.7)) && e.px !== undefined) { e.x = e.px; e.z = e.pz; } e.px = e.x; e.pz = e.z; }
     e.y = heightAt(e.x, e.z) + (d0.float || 0);
     e.root.position.set(e.x, e.y, e.z); let dr = e.face - e.inner.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); e.inner.rotation.y += dr * Math.min(1, dt * 8);
     e.anim(time, e);
@@ -1089,7 +1110,7 @@ function updateWorld(dt) {
       if (p.s.id === 'feather') { S.feather = true; banner('フラミンゴの羽', '空を飛べるようになった'); toast('「飛ぶ」ボタンで空へ。ウユニの空は、どこまでも飛べる', 6000); syncButtons(); } else toast('おみやげ <b>' + p.s.n + '</b> を手に入れた'); save(); } }
   for (let i = 0; i < sparks.length; i++) { const s = sparks[i]; if (s.t <= 0) continue; s.t -= dt; s.vy -= 14 * dt; s.m.position.x += s.vx * dt; s.m.position.y += s.vy * dt; s.m.position.z += s.vz * dt; s.m.material.opacity = Math.min(1, s.t * 3); if (s.t <= 0) s.m.visible = false; }
   slashT += dt; slashM.material.opacity = Math.max(0, 0.75 - slashT * 4.5);
-  if (npc) { const d = Math.hypot(P.x - npc.root.position.x, P.z - npc.root.position.z); const nearPet = pet && Math.hypot(P.x - pet.x, P.z - pet.z) < 2.6 && P.spd < 0.5; talkMode = P.ride ? 'unride' : d < 4.2 ? 'shop' : (curMap === 'cappa' && rideB && !P.fly && Math.hypot(P.x - rideB.g.position.x, P.z - rideB.g.position.z) < 3.8 ? 'ride' : (nearPet ? 'pet' : '')); $('bTalk').hidden = !(talkMode && !P.fly && !paused); $('bTalk').textContent = { pet: 'なでる', ride: '気球に乗る', unride: '降りる' }[talkMode] || '話す'; if (d < 9) { const a = Math.atan2(P.x - npc.root.position.x, P.z - npc.root.position.z); npc.root.rotation.y += Math.atan2(Math.sin(a - npc.root.rotation.y), Math.cos(a - npc.root.rotation.y)) * Math.min(1, dt * 4); } npc.arms[0].sh.rotation.x = Math.sin(time * 1.5) * 0.05; }
+  if (npc) { const d = Math.hypot(P.x - npc.root.position.x, P.z - npc.root.position.z); const nearPet = pet && Math.hypot(P.x - pet.x, P.z - pet.z) < 2.6 && P.spd < 0.5; talkMode = P.ride ? 'unride' : curMap === 'under' && Math.hypot(P.x - UNDER_EXIT.x, P.z - UNDER_EXIT.z) < 4 ? 'up' : curMap === 'cappa' && Math.hypot(P.x - CAP.under.x - 4.5, P.z - CAP.under.z) < 3.8 ? 'down' : d < 4.2 ? 'shop' : (curMap === 'cappa' && rideB && !P.fly && Math.hypot(P.x - rideB.g.position.x, P.z - rideB.g.position.z) < 3.8 ? 'ride' : (nearPet ? 'pet' : '')); $('bTalk').hidden = !(talkMode && !P.fly && !paused); $('bTalk').textContent = { pet: 'なでる', ride: '気球に乗る', unride: '降りる', down: '地下へ降りる', up: '地上へ出る' }[talkMode] || '話す'; if (d < 9) { const a = Math.atan2(P.x - npc.root.position.x, P.z - npc.root.position.z); npc.root.rotation.y += Math.atan2(Math.sin(a - npc.root.rotation.y), Math.cos(a - npc.root.rotation.y)) * Math.min(1, dt * 4); } npc.arms[0].sh.rotation.x = Math.sin(time * 1.5) * 0.05; }
   if (bossRespawn > 0) bossRespawn -= dt;
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('banner').classList.remove('on'); }
 }
@@ -1101,6 +1122,7 @@ function updateCamera(dt) {
   const td = P.ride ? 14 : P.fly ? 10 : 6.5; camDist = lerp(camDist, td, 1 - Math.pow(0.05, dt));
   camT.set(P.x, P.y + 1.55, P.z); const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
   let cx = camT.x + Math.sin(camYaw) * cp * camDist, cy = camT.y + sp * camDist, cz = camT.z + Math.cos(camYaw) * cp * camDist;
+  if (curMap === 'under') { const dx = cx - camT.x, dz = cz - camT.z, L = Math.hypot(dx, dz) || 1; let t = 0.3; while (t < L) { if (usolid(camT.x + dx / L * t, camT.z + dz / L * t)) break; t += 0.25; } t = Math.max(0.6, t - 0.5); if (t < L) { cx = camT.x + dx / L * t; cz = camT.z + dz / L * t; } cy = Math.min(cy, heightAt(cx, cz) + UCEIL - 0.6); }
   const g = heightAt(cx, cz) + 0.35; if (cy < g) cy = g;
   if (shake > 0) { shake -= dt; cx += rnd(-1, 1) * shake * 0.5; cy += rnd(-1, 1) * shake * 0.5; }
   camera.position.set(cx, cy, cz); camera.lookAt(camT);
@@ -1118,7 +1140,7 @@ function renderReflection() {
 
 /* ---------- 画面表示 ---------- */
 const mapC = $('map').getContext('2d'); let hudT = 0, saveT = 0;
-function goalText() { if (curMap === 'cappa') { if (!S.rides) return '西の発着場で気球に乗る'; if (!S.boss2) return '南のローズバレーで岩塔の主を倒す（めやす Lv20）'; return '第二章 踏破。おみやげを集めて、次の国を待つ'; }
+function goalText() { if (curMap === 'under') return S.boss3 ? '地下都市 踏破。入口の広間から地上へ戻れる' : '坂を下って最深部へ。石扉の番人が待っている（めやす Lv22）'; if (curMap === 'cappa') { if (!S.rides) return '西の発着場で気球に乗る'; if (!S.boss2) return '南のローズバレーで岩塔の主を倒す（めやす Lv20）'; return '第二章 踏破。おみやげを集めて、次の国を待つ'; }
   if (!S.feather) return '西の湖でフラミンゴの羽を探す'; if (!S.boss) return '南の「結晶の環」で塩晶の巨人を倒す（めやす Lv6）'; return '第一章 踏破。手帳の「ステータス」からカッパドキアへ旅立てる'; }
 function syncButtons() { $('bFly').classList.toggle('dis', !S.feather); $('bFly').textContent = P.fly ? '降りる' : '飛ぶ'; $('bJump').textContent = P.fly ? '上昇' : 'ジャンプ'; $('bDodge').textContent = P.fly ? '下降' : '回避'; $('bAtk').classList.toggle('dis', P.fly); $('bSkill').classList.toggle('dis', P.fly); $('bSkill').innerHTML = JOBS[jobN()].skl; }
 function updateHUD() {
@@ -1171,7 +1193,7 @@ function renderMenu() {
 }
 $('bBack').addEventListener('click', () => { mode = 'play'; $('hud').hidden = false; $('photoBar').hidden = true; });
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-$('bTalk').addEventListener('click', () => { if (talkMode === 'pet') petPat(); else if (talkMode === 'ride') boardBalloon(); else if (talkMode === 'unride') leaveBalloon(); else openShop(); });
+$('bTalk').addEventListener('click', () => { if (talkMode === 'pet') petPat(); else if (talkMode === 'ride') boardBalloon(); else if (talkMode === 'unride') leaveBalloon(); else if (talkMode === 'down') travel('under'); else if (talkMode === 'up') travel('cappa', [CAP.under.x + 8, CAP.under.z]); else openShop(); });
 function openShop() { if (curMap === 'cappa') { renderShop('ようこそ、洞窟の宿へ。' + (S.boss2 ? '岩塔の主を鎮めてくれたんだね。谷が静かになったよ。' : S.rides ? '南のローズバレーで、岩の塔が歩き回っているらしい。' : '西の発着場の赤い気球には、誰でも乗れるよ。')); openModal('shop'); return; } renderShop('いらっしゃい、' + esc(S.name) + '。' + (S.feather ? (S.boss ? '巨人を倒したんだってね。切符はなくさないで。' : '南の結晶の環には、塩の巨人が眠っているよ。') : '西の湖のフラミンゴが落とす羽を拾うと、空を飛べるんだよ。')); openModal('shop'); }
 function renderShop(say) { if (say) $('shopSay').innerHTML = say; const rows = [];
   rows.push(['回復薬', 'HPを半分回復する。いま ' + S.potions + ' 個', 25, null, () => { S.potions++; }]);
@@ -1247,9 +1269,9 @@ function renderAll() {
   if (rt && curMap === 'uyuni') renderReflection();
   if (!sceneRT) { renderer.render(scene, camera); return; }
   renderer.setRenderTarget(sceneRT); renderer.render(scene, camera);
-  pQuad.material = mBright; mBright.uniforms.t.value = sceneRT.texture; mBright.uniforms.uTh.value = lerp(0.86, 0.975, smooth(0.1, 0.45, sunDir.y)); renderer.setRenderTarget(blA); renderer.render(pScene, pCam);
+  pQuad.material = mBright; mBright.uniforms.t.value = sceneRT.texture; mBright.uniforms.uTh.value = curMap === 'under' ? 0.8 : lerp(0.86, 0.975, smooth(0.1, 0.45, sunDir.y)); renderer.setRenderTarget(blA); renderer.render(pScene, pCam);
   _v.copy(sunDir).multiplyScalar(1000).add(camera.position).project(camera);
-  const vis = _v.z < 1 && Math.abs(_v.x) < 1.25 && Math.abs(_v.y) < 1.25 ? smooth(-0.06, 0.05, sunDir.y) * (1 - smooth(0.9, 1.25, Math.max(Math.abs(_v.x), Math.abs(_v.y)))) * (1 - WX.k * 0.8) : 0;
+  const vis = curMap !== 'under' && _v.z < 1 && Math.abs(_v.x) < 1.25 && Math.abs(_v.y) < 1.25 ? smooth(-0.06, 0.05, sunDir.y) * (1 - smooth(0.9, 1.25, Math.max(Math.abs(_v.x), Math.abs(_v.y)))) * (1 - WX.k * 0.8) : 0;
   const sx = _v.x * 0.5 + 0.5, sy = _v.y * 0.5 + 0.5, ray = vis * (0.55 + 1.3 * (1 - smooth(0.08, 0.6, sunDir.y)));
   if (ray > 0.01) { pQuad.material = mRays; mRays.uniforms.t.value = blA.texture; mRays.uniforms.uS.value.set(sx, sy); mRays.uniforms.uAsp.value = W / H; renderer.setRenderTarget(blC); renderer.render(pScene, pCam); }
   pQuad.material = mBlur;
@@ -1258,7 +1280,7 @@ function renderAll() {
   const U = mComp.uniforms, st = skyU.uStar.value, tw = skyU.uTwi.value, day = smooth(-0.1, 0.32, sunDir.y);
   gSh.setRGB(0.97, 1.0, 1.03).lerp(cA.setRGB(0.93, 0.9, 1.06), tw).lerp(cA.setRGB(0.88, 0.96, 1.12), st);
   gHi.setRGB(1.03, 1.0, 0.97).lerp(cA.setRGB(1.1, 1.0, 0.88), tw).lerp(cA.setRGB(0.96, 1.0, 1.07), st);
-  U.uSh.value.copy(gSh); U.uHi.value.copy(gHi); U.uCon.value = 1.04 + 0.08 * day * (1 - WX.k); U.uSat.value = 1.2 - WX.k * 0.28; U.uRay.value = ray > 0.01 ? ray : 0;
+  if (curMap === 'under') { gSh.setRGB(0.88, 0.95, 1.12); gHi.setRGB(1.06, 1.0, 0.92); } U.uSh.value.copy(gSh); U.uHi.value.copy(gHi); U.uCon.value = 1.04 + 0.08 * day * (1 - WX.k); U.uSat.value = curMap === 'under' ? 1.0 : 1.2 - WX.k * 0.28; U.uRay.value = ray > 0.01 ? ray : 0;
   U.uSun.value.set(sx, sy, vis); U.uAsp.value = W / H; U.uStr.value = lerp(0.5, 1.05, Math.max(st, 1 - smooth(0.05, 0.35, sunDir.y))); U.t.value = sceneRT.texture; U.b.value = blA.texture; U.rr.value = blC.texture;
   pQuad.material = mComp; renderer.setRenderTarget(null); renderer.render(pScene, pCam);
 }
@@ -1267,7 +1289,7 @@ function renderAll() {
 const envSkyM = new T.ShaderMaterial({ uniforms: Object.assign({}, skyU, { uEnv: { value: 1 } }), side: T.BackSide, depthWrite: false, fog: false, vertexShader: SKY_VS, fragmentShader: SKY_FS }); envSkyM.toneMapped = false;
 const envScene = new T.Scene(); { const m = new T.Mesh(sky.geometry, envSkyM); m.frustumCulled = false; envScene.add(m); }
 let cubeRT = null, cubeCam = null, envRT = null, envT = 99, envSize = 0; const pmrem = new T.PMREMGenerator(renderer);
-function updateEnv(dt) { const q = QUAL[S.quality] || QUAL.mid, size = q.post ? 64 : 32; envT += dt; if (envT < (q.post ? 2 : 6) && envSize === size) return; envT = 0;
+function updateEnv(dt) { if (curMap === 'under') { if (scene.environment) scene.environment = null; envT = 99; return; } const q = QUAL[S.quality] || QUAL.mid, size = q.post ? 64 : 32; envT += dt; if (envT < (q.post ? 2 : 6) && envSize === size) return; envT = 0;
   if (envSize !== size) { if (cubeRT) cubeRT.dispose(); cubeRT = new T.WebGLCubeRenderTarget(size, { generateMipmaps: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, encoding: T.sRGBEncoding }); cubeCam = new T.CubeCamera(0.1, 50, cubeRT); envSize = size; }
   try { cubeCam.update(renderer, envScene); const r = pmrem.fromCubemap(cubeRT.texture); if (envRT) envRT.dispose(); envRT = r; scene.environment = r.texture; } catch (e) { scene.environment = null; } }
 
@@ -1285,7 +1307,7 @@ function updateWeather(dt) {
   WX.k += (tk - WX.k) * Math.min(1, dt * 0.22); WX.rain += ((WX.st === 'rain' ? 1 : 0) - WX.rain) * Math.min(1, dt * 0.45);
   const wt = WX.st === 'rain' || WX.st === 'after' ? 1 : 0; WX.wet += (wt - WX.wet) * Math.min(1, dt * (wt ? 0.3 : 0.04));
   WX.bow += ((WX.st === 'after' && up ? 1 : 0) - WX.bow) * Math.min(1, dt * 0.25);
-  rainL.visible = WX.rain > 0.02; if (rainL.visible) { rainL.material.opacity = 0.6 * WX.rain; const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+  rainL.visible = WX.rain > 0.02 && curMap !== 'under'; if (rainL.visible) { rainL.material.opacity = 0.6 * WX.rain; const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
     for (let i = 0; i < RAIN_N; i++) { const k = i * 6; rainP[k + 1] -= 30 * dt; rainP[k] -= 3 * dt; if (rainP[k + 1] < cy - 6 || rainP[k + 1] < -0.5) { rainP[k + 1] = cy + rnd(8, 22); }
       if (rainP[k] - cx > 24) rainP[k] -= 48; else if (rainP[k] - cx < -24) rainP[k] += 48; if (rainP[k + 2] - cz > 24) rainP[k + 2] -= 48; else if (rainP[k + 2] - cz < -24) rainP[k + 2] += 48;
       rainP[k + 3] = rainP[k] + 0.08; rainP[k + 4] = rainP[k + 1] + 1.0; rainP[k + 5] = rainP[k + 2]; }
@@ -1329,9 +1351,10 @@ const QUESTS = [{ id: 'q1', t: 'ソルトゼリーを5体倒す', k: 'jelly', n:
   { id: 'q4', t: '夜のホシクラゲを5体倒す', k: 'star', n: 5, g: 320, pot: 2 }, { id: 'q5', t: '宝箱を6個あける', k: 'chest', n: 6, g: 200 }, { id: 'q6', t: 'おみやげを5つ集める', k: 'souv', n: 5, g: 260 }, { id: 'q7', t: '塩晶の巨人を倒す', k: 'boss', n: 1, g: 500, pot: 3 },
   { id: 'q8', t: '［カッパドキア］岩ころを6体倒す', k: 'pebble', n: 6, g: 400, pot: 2 }, { id: 'q9', t: '［カッパドキア］洞窟コウモリを6体倒す', k: 'bat', n: 6, g: 450, pot: 2 },
   { id: 'q10', t: '［カッパドキア］夜のランプの精を5体倒す', k: 'lamp', n: 5, g: 600, pot: 3 }, { id: 'q11', t: '［カッパドキア］気球に3回乗る', k: 'balloon', n: 3, g: 300 },
-  { id: 'q12', t: '［カッパドキア］おみやげを5つ集める', k: 'souvC', n: 5, g: 500 }, { id: 'q13', t: '［カッパドキア］岩塔の主を倒す', k: 'boss2', n: 1, g: 1200, pot: 5 }];
+  { id: 'q12', t: '［カッパドキア］おみやげを5つ集める', k: 'souvC', n: 5, g: 500 }, { id: 'q13', t: '［カッパドキア］岩塔の主を倒す', k: 'boss2', n: 1, g: 1200, pot: 5 },
+  { id: 'q14', t: '［地下都市］地下三層まで降りる', k: 'deep', n: 3, g: 400, pot: 2 }, { id: 'q15', t: '［地下都市］地下のかげを6体倒す', k: 'shade', n: 6, g: 700, pot: 3 }, { id: 'q16', t: '［地下都市］石扉の番人を倒す', k: 'warden', n: 1, g: 1600, pot: 5 }];
 const qNote = {};
-function qProg(q) { if (q.k === 'balloon') return S.rides || 0; if (q.k === 'souvC') return SOUV.filter(o => o.map === 'cappa' && !o.boss && S.souv[o.id]).length; return q.k === 'chest' ? Object.keys(S.chests).length : q.k === 'souv' ? Object.keys(S.souv).length : (S.kills[q.k] || 0); }
+function qProg(q) { if (q.k === 'balloon') return S.rides || 0; if (q.k === 'deep') return S.deep || 0; if (q.k === 'souvC') return SOUV.filter(o => o.map === 'cappa' && !o.boss && S.souv[o.id]).length; return q.k === 'chest' ? Object.keys(S.chests).length : q.k === 'souv' ? Object.keys(S.souv).length : (S.kills[q.k] || 0); }
 function questCheck() { let any = false; QUESTS.forEach(q => { if (S.qdone[q.id] || qProg(q) < q.n) return; any = true; if (!qNote[q.id]) { qNote[q.id] = 1; toast('依頼達成：<b>' + q.t + '</b>　手帳の「依頼」で受け取れる', 5000); } }); $('bMenu').classList.toggle('dot', any); }
 function questReward(q) { let r = q.g + 'G'; if (q.pot) r += '・回復薬×' + q.pot; if (q.pet) r += '・小さな仲間ができる'; return r; }
 
@@ -1391,7 +1414,7 @@ function buildPet(type) { const g = new T.Group(), body = new T.Group(); g.add(b
 function syncPet(force) { if (!S.pet || force) { if (pet) { scene.remove(pet.g); disposeTree(pet.g); pet = null; } if (!S.pet) return; } if (pet) return;
   const b = buildPet(S.petType || 'rabbit'); b.g.position.set(P.x - 1.5, 0, P.z - 1.5); scene.add(b.g); pet = Object.assign(b, { x: P.x - 1.5, z: P.z - 1.5, face: 0, walk: 0, find: 40, pat: 0 }); }
 function updatePet(dt) { if (!pet) return; const off = pet.h > 1 ? 2.2 : 1.5, tx = P.x - Math.sin(P.face) * off + Math.cos(P.face) * off * 0.6, tz = P.z - Math.cos(P.face) * off - Math.sin(P.face) * off * 0.6; let dx = tx - pet.x, dz = tz - pet.z; const d = Math.hypot(dx, dz);
-  let mv = false; if (d > 60) { pet.x = tx; pet.z = tz; } else if (d > 0.5) { const sp = Math.min(14, 2 + d * 2.4); pet.x += dx / d * sp * dt; pet.z += dz / d * sp * dt; pet.face = Math.atan2(dx, dz); pet.walk += dt * (pet.hop ? 9 : sp * 3.2); mv = true; } else { pet.face = Math.atan2(P.x - pet.x, P.z - pet.z); }
+  let mv = false; if (d > 60) { pet.x = tx; pet.z = tz; } else if (d > 0.5) { const sp = Math.min(14, 2 + d * 2.4); const px0 = pet.x, pz0 = pet.z; pet.x += dx / d * sp * dt; pet.z += dz / d * sp * dt; if (curMap === 'under' && blockedU(pet.x, pet.z, 0.25)) { pet.x = px0; pet.z = pz0; if (d > 8) { pet.x = P.x; pet.z = P.z; } } pet.face = Math.atan2(dx, dz); pet.walk += dt * (pet.hop ? 9 : sp * 3.2); mv = true; } else { pet.face = Math.atan2(P.x - pet.x, P.z - pet.z); }
   const s = mv ? Math.sin(pet.walk) * 0.7 : 0; if (pet.legs.length) { pet.legs[0].rotation.x = s; pet.legs[3].rotation.x = s; pet.legs[1].rotation.x = -s; pet.legs[2].rotation.x = -s; }
   let lift = 0; if (pet.hop && mv) { const ph = Math.sin(pet.walk); lift = Math.max(0, ph) * 0.16; pet.body.rotation.x = -ph * 0.18; pet.body.scale.y = 1 + Math.max(0, -ph) * -0.1 + Math.max(0, ph) * 0.06; } else { pet.body.rotation.x *= 0.8; pet.body.scale.y += (1 + Math.sin(time * 2.5) * 0.02 - pet.body.scale.y) * 0.2; }
   pet.ears.forEach((e, i) => { e.rotation.z = (e.userData.z0 === undefined ? (e.userData.z0 = e.rotation.z) : e.userData.z0) + Math.sin(time * 3 + i * 2) * 0.06 + (mv ? Math.sin(pet.walk + i) * 0.1 : 0); });
@@ -1400,9 +1423,8 @@ function updatePet(dt) { if (!pet) return; const off = pet.h > 1 ? 2.2 : 1.5, tx
 function petPat() { if (!pet || pet.pat > -3) return; pet.pat = 0.8; burst(pet.x, pet.g.position.y + pet.h + 0.2, pet.z, 0xff8aa8, 8, 2); const h = Math.round(maxHP() * 0.15); S.hp = Math.min(maxHP(), S.hp + h); dmgText(P.x, P.y + 2, P.z, '+' + h, 'heal'); toast(petName() + 'がうれしそうにしている'); sfx('get'); }
 
 /* ---------- 地図とワープ ---------- */
-function drawMap(c, R, big) { const k = R / (MAPS[curMap].R + 20), f = R / 84; c.clearRect(0, 0, R * 2, R * 2); c.save(); c.translate(R, R);
+function drawMap(c, R, big) { const MM = MAPS[curMap], ox = MM.cx || 0, oz = MM.cz || 0, k = R / ((MM.mapR || MM.R) + 20), f = R / 84; c.clearRect(0, 0, R * 2, R * 2); c.save(); c.translate(R, R); if (big) { c.fillStyle = 'rgba(14,20,36,.7)'; c.beginPath(); c.arc(0, 0, R - 2, 0, 7); c.fill(); } c.translate(-ox * k, -oz * k);
   const dot = (x, z, col, r) => { c.fillStyle = col; c.beginPath(); c.arc(x * k, z * k, r * f, 0, 7); c.fill(); };
-  if (big) { c.fillStyle = 'rgba(14,20,36,.7)'; c.beginPath(); c.arc(0, 0, R - 2, 0, 7); c.fill(); }
   drawMarks(c, k, f, dot);
   pickups.forEach(p => dot(p.s.x, p.s.z, '#ffe08a', 3.5)); if (big) chestObjs.forEach(o => dot(o.g.position.x, o.g.position.z, '#f0a030', 2.2));
   enemies.forEach(e => { if (!e.dead && !e.def.boss) dot(e.x, e.z, 'rgba(255,107,125,.8)', 2); });
@@ -1421,7 +1443,7 @@ function openCode(fromTitle) { $('codeT').value = S.created ? saveCode() : ''; $
 $('codeCopy').addEventListener('click', () => { const t = $('codeT'); t.focus(); t.select(); const done = () => { $('codeMsg').textContent = 'コピーした。'; }; try { navigator.clipboard.writeText(t.value).then(done, () => { $('codeMsg').textContent = '文字を長押しして、手でコピーしてほしい。'; }); } catch (e) { $('codeMsg').textContent = '文字を長押しして、手でコピーしてほしい。'; } });
 $('codeLoad').addEventListener('click', () => { if (loadCode($('codeT').value)) { $('codem').hidden = true; resume(); toast('セーブコードから再開した'); save(); } else $('codeMsg').textContent = 'このコードは読めなかった。貼り間違いがないか見てほしい。'; });
 $('bCode').addEventListener('click', () => openCode(true));
-function resume() { rebuildHero(); applyMap(S.map === 'cappa' ? 'cappa' : 'uyuni'); syncPet(); $('title').hidden = true; $('create').hidden = true; $('menu').hidden = true; $('shop').hidden = true; paused = false; startPlay(false); }
+function resume() { rebuildHero(); applyMap(MAPS[S.map] ? S.map : 'uyuni'); syncPet(); $('title').hidden = true; $('create').hidden = true; $('menu').hidden = true; $('shop').hidden = true; paused = false; startPlay(false); }
 $('bPose').addEventListener('click', () => { photoPose = (photoPose + 1) % 4; $('bPose').textContent = 'ポーズ：' + ['なし', '手をふる', 'ばんざい', '腰に手'][photoPose]; });
 
 $('codeClose').addEventListener('click', () => { $('codem').hidden = true; if (mode !== 'title') closeModals(); });
@@ -1465,7 +1487,7 @@ function updateProjs(dt) { for (let i = projs.length - 1; i >= 0; i--) { const q
   if ((q.kind === 'orb' || (tierLv() >= 2 && q.kind !== 'rain')) && Math.random() < 0.5) burst(g.position.x, g.position.y, g.position.z, tierCol(), 1, 1);
   let hit = null; const gy = heightAt(g.position.x, g.position.z);
   if (q.kind !== 'rain') for (let k = 0; k < enemies.length; k++) { const e = enemies[k]; if (e.dead) continue; if (Math.hypot(e.x - g.position.x, e.z - g.position.z) < e.def.rad + 0.45 && g.position.y > e.y - 0.3 && g.position.y < e.y + e.def.h + 0.3) { hit = e; break; } }
-  const ground = g.position.y <= gy + 0.05;
+  const ground = g.position.y <= gy + 0.05 || (curMap === 'under' && (usolid(g.position.x, g.position.z) || g.position.y > gy + UCEIL));
   if (hit || ground || q.life <= 0) { const x = g.position.x, y = g.position.y, z = g.position.z;
     if (q.kind === 'rain') { spawnRing(x, gy + 0.08, z, tierCol(), 1.4); burst(x, gy + 0.2, z, lite(tierCol()), 3, 3); }
     else if (q.kind === 'orb') { if (hit || ground) { const tc = tierCol(); hitArea(x, z, q.splash, q.mult, lite(tc)); flashAt(_pt.set(x, y, z), tc, 2.2 * tierScale(), 0.25); burst(x, y, z, tc, 10, 5); spawnRing(x, gy + 0.1, z, tc, 2.6 * tierScale()); lightPulse(tc, 4, x, y + 0.5, z); } }
@@ -1569,10 +1591,11 @@ function updateVfx(dt) {
 /* ---------- 国（マップ） ---------- */
 const MAPS = {
   uyuni: { name: 'ウユニ塩湖', sub: 'Salar de Uyuni ・ ボリビア', chap: '第一章　ウユニ塩湖', R: 340, spawn: [0, 16], npc: [9, 8.6], shop: '塩のホテルの売店', edge: 'ここから先は、塩の地平線が続くだけだ', fog: 1 },
+  under: { name: '地下都市', sub: 'Yeraltı Şehri ・ カッパドキア', chap: '第二章　カッパドキア', R: 99999, spawn: [15, 20], npc: [-999, -999], shop: '洞窟の宿の売店', edge: '', fog: 1, hidden: true, cx: 108, cz: 51, mapR: 125 },
   cappa: { name: 'カッパドキア', sub: 'Kapadokya ・ トルコ', chap: '第二章　カッパドキア', R: 330, spawn: [0, 14], npc: [7, -13], shop: '洞窟の宿の売店', edge: 'この先は、台地の崖が続いている', fog: 1.15 } };
-const uyuniG = new T.Group(), cappaG = new T.Group(); scene.add(uyuniG); scene.add(cappaG);
-const colliderSets = { uyuni: colliders, cappa: [] };
-const CAP = { castle: { x: -150, z: -110 }, pasa: { x: 140, z: -90 }, launch: { x: -130, z: 90 }, rose: { x: 60, z: 228 }, valley: { x: 90, z: 60 } };
+const uyuniG = new T.Group(), cappaG = new T.Group(), underG = new T.Group(); scene.add(uyuniG); scene.add(cappaG); scene.add(underG);
+const colliderSets = { uyuni: colliders, cappa: [], under: [] };
+const CAP = { under: { x: -70, z: 30 }, castle: { x: -150, z: -110 }, pasa: { x: 140, z: -90 }, launch: { x: -130, z: 90 }, rose: { x: 60, z: 228 }, valley: { x: 90, z: 60 } };
 function flat(h, x, z, cx, cz, r, h0) { const d = Math.hypot(x - cx, z - cz); if (d >= r) return h; return lerp(h, h0, smooth(r, r * 0.55, d)); }
 function hCappa(x, z) { const d = Math.hypot(x, z);
   let h = 4.5 * noise2(x * 0.011 + 7, z * 0.011) + 2 * noise2(x * 0.035, z * 0.035 + 3) - 1.5;
@@ -1585,9 +1608,9 @@ const ZONES_C = [{ type: 'pebble', x: 90, z: 60, r: 40, n: 6 }, { type: 'pebble'
 ZONES_C.forEach(z => { z.alive = 0; z.timer = 0; });
 const PLACES_C = [{ n: '洞窟の宿', s: 'Göreme', x: 0, z: -6, r: 32, w: [0, 14] }, { n: 'ウチヒサル城', s: '岩をくり抜いた砦', x: CAP.castle.x, z: CAP.castle.z, r: 48, w: [CAP.castle.x + 6, CAP.castle.z + 40] },
   { n: 'パシャバー', s: 'きのこ岩の谷', x: CAP.pasa.x, z: CAP.pasa.z, r: 42, w: [CAP.pasa.x, CAP.pasa.z + 46] }, { n: '気球の発着場', s: 'Balon Kalkış Alanı', x: CAP.launch.x, z: CAP.launch.z, r: 36, w: [CAP.launch.x + 10, CAP.launch.z + 22] },
-  { n: 'ギョレメの谷', s: '妖精の煙突', x: CAP.valley.x, z: CAP.valley.z, r: 38, w: [CAP.valley.x - 10, CAP.valley.z + 40] }, { n: 'ローズバレー', s: '岩塔の主が歩く谷', x: CAP.rose.x, z: CAP.rose.z, r: 46, w: [CAP.rose.x, CAP.rose.z - 48] }];
+  { n: 'ギョレメの谷', s: '妖精の煙突', x: CAP.valley.x, z: CAP.valley.z, r: 38, w: [CAP.valley.x - 10, CAP.valley.z + 40] }, { n: 'ローズバレー', s: '岩塔の主が歩く谷', x: CAP.rose.x, z: CAP.rose.z, r: 46, w: [CAP.rose.x, CAP.rose.z - 48] }, { n: '地下都市の入口', s: 'Derinkuyu', x: CAP.under.x, z: CAP.under.z, r: 14, w: [CAP.under.x + 9, CAP.under.z] }];
 const CHESTS_C = [[-40, 40], [120, 20], [-190, -40], [180, -140], [-80, -150], [30, -180], [-200, 130], [150, 170]];
-const BOSSAT = { uyuni: ['boss', 0, 230], cappa: ['boss2', CAP.rose.x, CAP.rose.z + 6] };
+const BOSSAT = { uyuni: ['boss', 0, 230], cappa: ['boss2', CAP.rose.x, CAP.rose.z + 6], under: ['warden', 195, 76] };
 
 /* 妖精の煙突 */
 function chimneyGeo(kind) { const ps = [];
@@ -1624,7 +1647,7 @@ function buildCappa() {
     let ny = 0; const na = g.attributes.normal; for (let k = 0; k < na.count; k += 61) ny += na.getY(k); if (ny < 0) { for (let k = 0; k < idx.length; k += 3) { const tmp = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = tmp; } g.setIndex(idx); g.computeVertexNormals(); }
     const m = mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), R, false); m.frustumCulled = false; }
   /* 煙突の林 */
-  const keep = [[0, 0, 48], [CAP.launch.x, CAP.launch.z, 34], [CAP.rose.x, CAP.rose.z, 24], [CAP.castle.x, CAP.castle.z, 30]];
+  const keep = [[CAP.under.x, CAP.under.z, 14], [0, 0, 48], [CAP.launch.x, CAP.launch.z, 34], [CAP.rose.x, CAP.rose.z, 24], [CAP.castle.x, CAP.castle.z, 30]];
   const ok = (x, z) => keep.every(k => Math.hypot(x - k[0], z - k[1]) > k[2]) && Math.hypot(x, z) < 300;
   const lists = { A: [], B: [], C: [] }, cl = [[-55, -10, 18, 8, 'C'], [52, -2, 16, 8, 'C'], [CAP.valley.x, CAP.valley.z, 36, 26, 'A'], [CAP.pasa.x, CAP.pasa.z, 36, 20, 'B'], [-60, -80, 34, 14, 'A'], [CAP.castle.x, CAP.castle.z, 58, 12, 'C'], [CAP.rose.x, CAP.rose.z, 32, 14, 'R'], [CAP.rose.x, CAP.rose.z, 70, 12, 'R'], [-20, 120, 40, 10, 'A'], [170, 40, 40, 10, 'B'], [0, -150, 50, 12, 'A'], [-200, 40, 40, 8, 'A']];
   cl.forEach(q => { let n = 0, tries = 0; while (n < q[3] && tries++ < q[3] * 12) { const a = rnd(0, PI * 2), d = q[4] === 'R' && q[2] < 40 ? q[2] + rnd(-3, 4) : Math.sqrt(Math.random()) * q[2], x = q[0] + Math.cos(a) * d, z = q[1] + Math.sin(a) * d;
@@ -1668,7 +1691,7 @@ function buildCappa() {
   /* 発着場 */
   { const c = CAP.launch, ps = []; for (let i = 0; i < 4; i++) ps.push(part(box(4, 0.1, 0.3), { p: [c.x + rnd(-14, 14), hCappa(c.x, c.z) + 0.05, c.z + rnd(-14, 14)], r: [0, rnd(0, 3), 0], c: 0x8a6a46 }));
     ps.push(part(box(2, 1.2, 1.2), { p: [c.x + 14, 2.1, c.z - 6], c: 0x5a6a7a }), part(box(1.6, 1.0, 1.0), { p: [c.x + 16.2, 2.0, c.z - 6], c: 0x4a5a6a })); mesh(merge(ps), vmat(), R); }
-  buildBalloons(R);
+  buildBalloons(R); buildUnderGate(R);
 }
 let cappaFlag = null;
 
@@ -1703,26 +1726,112 @@ function rideUpdate(dt) { const B = P.ride, v = inputVec(), fx = -Math.sin(camYa
   P.x = B.g.position.x; P.z = B.g.position.z; P.y = B.g.position.y + 0.9; P.spd = 0; P.on = true; P.inv = 0.2; }
 
 /* 国を移る */
-function applyMap(to) { curMap = S.map = to; uyuniG.visible = to === 'uyuni'; cappaG.visible = to === 'cappa'; ground.visible = to === 'uyuni'; colliders = colliderSets[to]; ZONES = to === 'cappa' ? ZONES_C : ZONES_U; PLACES = to === 'cappa' ? PLACES_C : PLACES_U; CHESTS = to === 'cappa' ? CHESTS_C : CHESTS_U;
+function applyMap(to) { curMap = S.map = to; uyuniG.visible = to === 'uyuni'; cappaG.visible = to === 'cappa'; ground.visible = to === 'uyuni'; colliders = colliderSets[to]; underG.visible = to === 'under'; ZONES = { uyuni: ZONES_U, cappa: ZONES_C, under: ZONES_D }[to]; PLACES = { uyuni: PLACES_U, cappa: PLACES_C, under: PLACES_D }[to]; CHESTS = { uyuni: CHESTS_U, cappa: CHESTS_C, under: CHESTS_D }[to];
   enemies.slice().forEach(e => { scene.remove(e.root); disposeTree(e.inner); }); enemies.length = 0; ZONES.forEach(z => { z.alive = 0; z.timer = 0; }); boss = null; $('bossbar').hidden = true; P.ride = null;
   const M = MAPS[to]; if (npc) { npc.root.position.set(M.npc[0], heightAt(M.npc[0], M.npc[1]), M.npc[1]); } $('shopTitle').textContent = M.shop; $('chapT').textContent = M.chap; placeNow = null;
   rebuildPickups(); rebuildChests(); }
-function travel(to) { $('fade').classList.add('on'); setTimeout(() => { applyMap(to); const M = MAPS[to]; P.x = M.spawn[0]; P.z = M.spawn[1]; P.y = heightAt(P.x, P.z); P.fly = false; P.on = true; P.vy = 0; P.face = PI; camYaw = 0;
-  if (pet) { pet.x = P.x - 1.5; pet.z = P.z - 1.5; } syncButtons(); closeModals(); $('fade').classList.remove('on'); banner(M.name, M.sub); sfx('lv'); save();
+function travel(to, at) { $('fade').classList.add('on'); setTimeout(() => { applyMap(to); const M = MAPS[to]; P.x = (at || M.spawn)[0]; P.z = (at || M.spawn)[1]; P.y = heightAt(P.x, P.z); P.fly = false; P.on = true; P.vy = 0; P.face = PI; camYaw = 0;
+  if (pet) { pet.x = P.x - 1.5; pet.z = P.z - 1.5; } syncButtons(); closeModals(); $('fade').classList.remove('on'); banner(M.name, M.sub); sfx('lv'); save(); if (to === 'under' && !S.underIntro) { S.underIntro = 1; setTimeout(() => toast('地下は灯りが頼り。坂を下るほど深い層になる', 6000), 1500); }
   if (to === 'cappa' && !S.cappaIntro) { S.cappaIntro = 1; setTimeout(() => toast('洞窟の宿に着いた。西の発着場には、誰でも乗れる気球がある', 6500), 1500); } }, 650); }
-function drawMarks(c, k, f, dot) { if (curMap === 'cappa') { dot(0, -28, '#f0e2c8', 7); dot(CAP.castle.x, CAP.castle.z, '#d8bc96', 11); dot(CAP.pasa.x, CAP.pasa.z, '#b89a78', 8); dot(CAP.valley.x, CAP.valley.z, '#c8a882', 8);
+function drawMarks(c, k, f, dot) { if (curMap === 'under') { for (let r = 0; r < UH; r++) for (let cc = 0; cc < UW; cc++) { const ch = UG[r][cc]; if (ch === '#') continue; c.fillStyle = { '1': 'rgba(230,200,150,.55)', a: 'rgba(210,170,120,.5)', '2': 'rgba(200,150,100,.55)', b: 'rgba(180,130,90,.5)', '3': 'rgba(170,110,80,.6)' }[ch]; c.fillRect(cc * UC * k, r * UC * k, UC * k + 0.5, UC * k + 0.5); }
+    dot(UNDER_EXIT.x, UNDER_EXIT.z, '#cfe4ff', 4); c.strokeStyle = S.boss3 ? '#ffd0c8' : '#ff7a6a'; c.lineWidth = 3 * f; c.beginPath(); c.arc(195 * k, 76 * k, 6 * f, 0, 7); c.stroke(); return; }
+  if (curMap === 'cappa') { dot(0, -28, '#f0e2c8', 7); dot(CAP.under.x, CAP.under.z, '#8a6a4a', 5); dot(CAP.castle.x, CAP.castle.z, '#d8bc96', 11); dot(CAP.pasa.x, CAP.pasa.z, '#b89a78', 8); dot(CAP.valley.x, CAP.valley.z, '#c8a882', 8);
     if (rideB) dot(rideB.g.position.x, rideB.g.position.z, '#ff5a6a', 4); c.strokeStyle = S.boss2 ? '#ffd0c8' : '#ff7a6a'; c.lineWidth = 3 * f; c.beginPath(); c.arc(CAP.rose.x * k, CAP.rose.z * k, 7 * f, 0, 7); c.stroke(); return; }
   dot(LAKE.x, LAKE.z, 'rgba(255,143,166,.5)', 9); dot(ISLAND.x, ISLAND.z, '#6fae62', 10); dot(TRAIN.x, TRAIN.z, '#b0683a', 6); dot(0, -4, '#ffffff', 6);
   c.strokeStyle = S.boss ? '#9fd0ff' : '#ff7a6a'; c.lineWidth = 3 * f; c.beginPath(); c.arc(ARENA.x * k, ARENA.z * k, 7 * f, 0, 7); c.stroke(); }
 const seenKey = i => curMap === 'uyuni' ? i : curMap + i, chestKey = i => curMap === 'uyuni' ? i : curMap + i;
 
-function travelHTML() { return '<div class="item"><div>国を移る<small>いま：' + MAPS[curMap].name + (S.boss ? '' : '。次の国へは、結晶の環の巨人を倒すと行ける') + '</small></div><div class="opts">' + Object.keys(MAPS).map(k => { const open = k === 'uyuni' || S.boss; return '<button class="chip ' + (curMap === k ? 'sel' : '') + '" data-go="' + k + '" type="button"' + (open && curMap !== k ? '' : ' disabled') + '>' + MAPS[k].name + '</button>'; }).join('') + '</div></div>'; }
+/* ---------- 地下都市 ---------- */
+const UC = 6, UCEIL = 4.5, UW = 36, UH = 17, UG = []; for (let r = 0; r < UH; r++) UG.push(new Array(UW).fill('#'));
+const carve = (c0, r0, c1, r1, ch) => { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) UG[r][c] = ch; };
+carve(1, 1, 4, 4, '1'); carve(5, 2, 9, 2, '1'); carve(7, 3, 9, 6, '1'); carve(2, 5, 2, 9, '1'); carve(1, 10, 5, 13, '1'); carve(6, 11, 10, 11, '1'); carve(9, 7, 10, 10, '1'); carve(11, 8, 14, 8, 'a');
+carve(15, 7, 18, 9, '2'); carve(19, 8, 22, 8, '2'); carve(16, 2, 22, 5, '2'); carve(17, 6, 17, 6, '2'); carve(15, 11, 20, 15, '2'); carve(16, 10, 16, 10, '2'); carve(21, 9, 22, 13, '2'); carve(23, 12, 26, 12, 'b');
+carve(27, 10, 29, 14, '3'); carve(30, 8, 34, 15, '3'); carve(27, 3, 30, 7, '3'); carve(28, 8, 28, 9, '3'); carve(31, 3, 34, 5, '3'); carve(31, 6, 31, 7, '3');
+const ucell = (x, z) => { const c = Math.floor(x / UC), r = Math.floor(z / UC); return c < 0 || r < 0 || c >= UW || r >= UH ? '#' : UG[r][c]; };
+function floorCh(ch, x) { return ch === '1' ? 0 : ch === '2' ? -7 : ch === '3' ? -14 : ch === 'a' ? lerp(0, -7, clamp((x - 66) / 24, 0, 1)) : ch === 'b' ? lerp(-7, -14, clamp((x - 138) / 24, 0, 1)) : 0; }
+function hUnder(x, z) { return floorCh(ucell(x, z), x); }
+const usolid = (x, z) => ucell(x, z) === '#';
+function blockedU(x, z, r) { r = r || 0.42; return usolid(x - r, z - r) || usolid(x + r, z - r) || usolid(x - r, z + r) || usolid(x + r, z + r); }
+const ZONES_D = [{ type: 'bat', x: 50, z: 50, r: 25, n: 3 }, { type: 'pebble', x: 112, z: 32, r: 22, n: 3 }, { type: 'shade', x: 108, z: 80, r: 22, n: 3 }, { type: 'shade', x: 178, z: 50, r: 28, n: 4 }];
+ZONES_D.forEach(z => { z.alive = 0; z.timer = 0; });
+const PLACES_D = [{ n: '入口の広間', s: 'Yeraltı Şehri', x: 15, z: 15, r: 14, w: [15, 18] }, { n: 'ワイン蔵', s: '地下二層', x: 117, z: 24, r: 20, w: [110, 26] }, { n: '岩の礼拝堂', s: '天井に残る壁画', x: 105, z: 81, r: 18, w: [100, 82] }, { n: '最深部の大広間', s: '石扉の番人が眠る', x: 192, z: 70, r: 22, w: [172, 72] }];
+const CHESTS_D = [[51, 33], [135, 27], [171, 27], [207, 87]];
+const UNDER_EXIT = { x: 11, z: 11 }, UTorches = [];
+let underLights = null;
+function buildUnder() { const R = buildRoot, pos = [], col = [], tc = new T.Color(), torches = [], shafts = [[9, 9], [21, 75]];
+  const push = (p, c) => { pos.push(p[0], p[1], p[2]); col.push(c.r, c.g, c.b); };
+  const grid = (p0, ux, uy, nu, nv, nrm, amp, c0) => { const P = (u, v) => { const t = Math.sin(PI * u / nu) * Math.sin(PI * v / nv), x = p0[0] + ux[0] * u / nu + uy[0] * v / nv, y = p0[1] + ux[1] * u / nu + uy[1] * v / nv, z = p0[2] + ux[2] * u / nu + uy[2] * v / nv, d = amp * t * noise2(x * 0.5 + y * 0.3, z * 0.5 - y * 0.2); return [x + nrm[0] * d, y + nrm[1] * d, z + nrm[2] * d]; };
+    for (let u = 0; u < nu; u++) for (let v = 0; v < nv; v++) { const a = P(u, v), b = P(u + 1, v), c = P(u + 1, v + 1), d = P(u, v + 1); [a, b, c, a, c, d].forEach(q => { const n = 0.9 + noise2(q[0] * 1.3, q[2] * 1.3 + q[1]) * 0.12; push(q, tc.copy(c0).multiplyScalar(n)); }); } };
+  const wallC = C(0xbca88e), floorC = C(0x928270), ceilC = C(0xaa9478), soot = C(0x4a3c30);
+  for (let r = 0; r < UH; r++) for (let c = 0; c < UW; c++) { const ch = UG[r][c]; if (ch === '#') continue; const x0 = c * UC, x1 = x0 + UC, z0 = r * UC, z1 = z0 + UC, fy = x => floorCh(ch, x);
+    const kitchen = c >= 1 && c <= 5 && r >= 10 && r <= 13, chapel = c >= 15 && c <= 20 && r >= 11 && r <= 15, hole = shafts.some(s => Math.floor(s[0] / UC) === c && Math.floor(s[1] / UC) === r);
+    { const P = (u, v) => { const x = x0 + UC * u / 3, z = z0 + UC * v / 3; return [x, fy(x) + noise2(x * 0.7, z * 0.7) * 0.06, z]; }; for (let u = 0; u < 3; u++) for (let v = 0; v < 3; v++) { const a = P(u, v), b = P(u, v + 1), cc = P(u + 1, v + 1), d = P(u + 1, v); [a, b, cc, a, cc, d].forEach(q => push(q, tc.copy(floorC).multiplyScalar(0.9 + noise2(q[0] * 2, q[2] * 2) * 0.15))); } }
+    if (!hole) { const P = (u, v) => { const x = x0 + UC * u / 3, z = z0 + UC * v / 3, t = Math.sin(PI * u / 3) * Math.sin(PI * v / 3); return [x, fy(x) + UCEIL - (chapel ? 0 : t * 0.45 * noise2(x * 0.4, z * 0.4)), z]; };
+      for (let u = 0; u < 3; u++) for (let v = 0; v < 3; v++) { const a = P(u, v), b = P(u, v + 1), cc = P(u + 1, v + 1), d = P(u + 1, v); [a, cc, b, a, d, cc].forEach(q => push(q, kitchen ? soot : ceilC)); } }
+    const yb = fy(x0), yb1 = fy(x1);
+    if (usolid(x0 + 1, z0 - 1)) grid([x0, yb, z0], [UC, yb1 - yb, 0], [0, UCEIL, 0], 3, 2, [0, 0, 1], 0.45, kitchen ? soot : wallC);
+    if (usolid(x0 + 1, z1 + 1)) grid([x1, yb1, z1], [-UC, yb - yb1, 0], [0, UCEIL, 0], 3, 2, [0, 0, -1], 0.45, wallC);
+    if (usolid(x0 - 1, z0 + 1)) grid([x0, yb, z1], [0, 0, -UC], [0, UCEIL, 0], 3, 2, [1, 0, 0], 0.45, wallC);
+    if (usolid(x1 + 1, z0 + 1)) grid([x1, yb1, z0], [0, 0, UC], [0, UCEIL, 0], 3, 2, [-1, 0, 0], 0.45, wallC);
+    [[0, -1, x0 + 3, z0 + 0.35], [0, 1, x0 + 3, z1 - 0.35], [-1, 0, x0 + 0.35, z0 + 3], [1, 0, x1 - 0.35, z0 + 3]].forEach((q, k) => { if (!usolid(x0 + 3 + q[0] * 4, z0 + 3 + q[1] * 4)) return; if (hash2(c * 7 + k, r * 13) > 0.42) return;
+      if (torches.some(t => Math.hypot(t[0] - q[2], t[2] - q[3]) < 8)) return; torches.push([q[2], fy(q[2]) + 2.7, q[3]]); }); }
+  /* 飾り */
+  const deco = [];
+  for (let i = 0; i < 5; i++) deco.push(part(box(1.4, 0.45, 2.4 - i * 0.4), { p: [7.8 + i * 0.25, 0.22 + i * 0.45, 8 - i * 0.2], c: 0xb89a74, j: 0.08 }));
+  deco.push(part(cyl(1.2, 1.25, 0.9, 16, 1, true), { p: [21, 0.45, 75], c: 0x8a7458 }), part(new T.TorusGeometry(1.2, 0.18, 6, 18), { p: [21, 0.92, 75], r: [PI / 2, 0, 0], c: 0x9a8264 }), part(cyl(1.15, 1.15, 0.05, 16), { p: [21, 0.2, 75], c: 0x120c08 }), part(cyl(0.03, 0.03, 3.4, 4), { p: [21, 2.6, 75], c: 0x8a7050 }), part(cyl(0.22, 0.18, 0.3, 8), { p: [21, 1.1, 75], c: 0x6a4a2a }));
+  for (let i = 0; i < 3; i++) deco.push(part(box(3.2, 0.7, 0.7), { p: [58.4, 0.35, 22 + i * 5.5], c: 0x9a7c5a, j: 0.1 }), part(box(2.9, 0.1, 0.45), { p: [58.4, 0.66, 22 + i * 5.5], c: 0x3a2a1e }));
+  [[67.2, 0, 49.2], [140, -7.4, 73]].forEach(q => deco.push(part(cyl(2.1, 2.1, 0.65, 18), { p: [q[0], q[1] + 2.15, q[2]], r: [PI / 2, 0, 0], c: 0xa88e6c, j: 0.08 }), part(cyl(0.45, 0.45, 0.7, 10), { p: [q[0], q[1] + 2.15, q[2]], r: [PI / 2, 0, 0], c: 0x3a2a20 })));
+  const amph = new T.LatheGeometry([[0, 0], [0.18, 0.02], [0.38, 0.35], [0.42, 0.7], [0.3, 1.05], [0.13, 1.2], [0.15, 1.35], [0, 1.36]].map(q => new T.Vector2(q[0], q[1])), 10);
+  for (let i = 0; i < 16; i++) { const x = 98 + (i % 8) * 5.1 + rnd(-0.4, 0.4), z = i < 8 ? 13.4 : 34.4; deco.push(part(amph, { p: [x, -7, z], s: rnd(0.9, 1.25), r: [rnd(-0.1, 0.1), rnd(0, 3), 0], c: i % 3 ? 0xa65a3a : 0x8a4a30, j: 0.1 })); }
+  [[1, 0], [-1, 0]].forEach(() => {});
+  for (const t of torches) deco.push(part(box(0.22, 0.5, 0.22), { p: [t[0], t[1] - 0.35, t[2]], c: 0x3a3028 }));
+  const all = new T.BufferGeometry(); all.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); all.setAttribute('color', new T.Float32BufferAttribute(col, 3)); all.computeVertexNormals();
+  const dg = merge(deco), full = merge([all, dg]);
+  /* 灯りを焼き込む */
+  const p = full.attributes.position, cl = full.attributes.color, warm = C(0xffcfa0), cool = C(0xbfd8ff);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); let sT = 0, sS = 0;
+    for (const t of torches) { const dx = x - t[0], dy = y - t[1], dz = z - t[2], d2 = dx * dx + dy * dy + dz * dz; if (d2 < 420) sT += 1 / (1 + d2 * 0.07); }
+    for (const s of shafts) { const d2 = (x - s[0]) ** 2 + (z - s[1]) ** 2; sS += 1.5 * Math.exp(-d2 / 14); }
+    sT = Math.min(1.5, sT); const rr = 0.09 + warm.r * sT + cool.r * sS, gg = 0.075 + warm.g * sT + cool.g * sS, bb = 0.06 + warm.b * sT + cool.b * sS; cl.setXYZ(i, cl.getX(i) * rr, cl.getY(i) * gg, cl.getZ(i) * bb); }
+  const m = new T.Mesh(full, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true })); m.receiveShadow = true; R.add(m);
+  /* 炎と光 */
+  const fl = []; torches.forEach(t => fl.push(part(cone(0.1, 0.32, 6), { p: [t[0], t[1] + 0.05, t[2]], c: 0xffb050 }), part(sph(0.07, 6, 5), { p: [t[0], t[1] - 0.05, t[2]], c: 0xfff0b0 })));
+  const fm = new T.Mesh(merge(fl), new T.MeshBasicMaterial({ vertexColors: true })); R.add(fm);
+  torches.forEach((t, i) => { const g = glow(0xffa050, 2.6, R, 0.75); g.position.set(t[0], t[1] + 0.1, t[2]); UTorches.push({ g, ph: i * 1.7 }); });
+  shafts.forEach(s => { const beam = new T.Mesh(new T.CylinderGeometry(1.1, 1.6, UCEIL, 16, 1, true), new T.MeshBasicMaterial({ color: C(0xcfe4ff), transparent: true, opacity: 0.16, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }));
+    beam.position.set(s[0], UCEIL / 2, s[1]); R.add(beam); const disc = new T.Mesh(new T.CircleGeometry(1.3, 20), new T.MeshBasicMaterial({ color: C(0xeaf4ff), fog: false })); disc.rotation.x = PI / 2; disc.position.set(s[0], UCEIL - 0.02, s[1]); R.add(disc); glow(0xdde8ff, 5, R, 0.5).position.set(s[0], UCEIL - 0.3, s[1]); });
+  /* 礼拝堂の壁画 */
+  const fc = document.createElement('canvas'); fc.width = 512; fc.height = 256; const fx = fc.getContext('2d'); fx.fillStyle = '#c9a46a'; fx.fillRect(0, 0, 512, 256); fx.fillStyle = '#8a2a22'; fx.fillRect(0, 0, 512, 22); fx.fillRect(0, 234, 512, 22);
+  for (let i = 0; i < 4; i++) { const x = 64 + i * 128; fx.fillStyle = '#f2d27a'; fx.beginPath(); fx.arc(x, 80, 26, 0, 7); fx.fill(); fx.fillStyle = '#e8c8a8'; fx.beginPath(); fx.arc(x, 82, 15, 0, 7); fx.fill();
+    fx.fillStyle = i % 2 ? '#2a4a8a' : '#9a2a2a'; fx.beginPath(); fx.moveTo(x - 30, 228); fx.lineTo(x - 18, 102); fx.lineTo(x + 18, 102); fx.lineTo(x + 30, 228); fx.fill(); fx.fillStyle = i % 2 ? '#9a2a2a' : '#2a4a8a'; fx.fillRect(x - 6, 104, 12, 120);
+    fx.fillStyle = '#3a2a1e'; fx.fillRect(x - 6, 78, 3, 2); fx.fillRect(x + 3, 78, 3, 2); }
+  for (let i = 0; i < 300; i++) { fx.fillStyle = 'rgba(80,50,30,' + Math.random() * 0.25 + ')'; fx.fillRect(Math.random() * 512, Math.random() * 256, Math.random() * 14, Math.random() * 3); }
+  const ft = new T.CanvasTexture(fc); ft.encoding = T.sRGBEncoding; const fmat = new T.MeshStandardMaterial({ map: ft, emissiveMap: ft, emissive: C(0xffffff), emissiveIntensity: 0.28, roughness: 0.9 });
+  for (let c = 15; c <= 20; c++) { if (UG[10][c] !== '#') continue; const pl = new T.Mesh(new T.PlaneGeometry(5.6, 3.4), fmat); pl.position.set(c * UC + 3, -7 + 2.2, 66 + 0.5); R.add(pl); }
+  const sc = document.createElement('canvas'); sc.width = sc.height = 256; const sx = sc.getContext('2d'); sx.fillStyle = '#1a2a5a'; sx.fillRect(0, 0, 256, 256); sx.fillStyle = '#f2d27a'; for (let i = 0; i < 70; i++) { const x = Math.random() * 256, y = Math.random() * 256; sx.beginPath(); for (let k = 0; k < 8; k++) { const a = k * PI / 4, rr = k % 2 ? 1.5 : 4; sx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } sx.fill(); }
+  sx.strokeStyle = '#c9a46a'; sx.lineWidth = 6; sx.beginPath(); sx.moveTo(128, 40); sx.lineTo(128, 216); sx.moveTo(40, 128); sx.lineTo(216, 128); sx.stroke();
+  const st = new T.CanvasTexture(sc); st.encoding = T.sRGBEncoding; const ceil = new T.Mesh(new T.PlaneGeometry(36, 30), new T.MeshStandardMaterial({ map: st, emissiveMap: st, emissive: C(0xffffff), emissiveIntensity: 0.22, roughness: 0.9 })); ceil.rotation.x = PI / 2; ceil.position.set(108, -7 + UCEIL - 0.03, 81); R.add(ceil);
+  colliders.push({ x: 21, z: 75, r: 1.5 }, { x: 8.5, z: 8.5, r: 2.4 });
+  underLights = new T.PointLight(0xffc896, 0, 16, 2); scene.add(underLights);
+}
+function updateUnder(dt) { const on = curMap === 'under'; if (underLights) { underLights.intensity = on ? 0.95 : 0; underLights.position.set(P.x, P.y + 2.3, P.z); } if (!on) return;
+  UTorches.forEach(t => { t.g.material.opacity = 0.6 + 0.25 * Math.sin(time * 11 + t.ph) * Math.sin(time * 7.3 + t.ph * 2); t.g.scale.setScalar(2.4 + 0.3 * Math.sin(time * 9 + t.ph)); });
+  const lv = P.y < -11 ? 3 : P.y < -4 ? 2 : 1; if (lv > (S.deep || 0)) { S.deep = lv; if (lv > 1) toast('地下' + ['', '一', '二', '三'][lv] + '層に降りた'); questCheck(); } }
+/* 地上の入口 */
+function buildUnderGate(R) { const c = CAP.under, y = hCappa(c.x, c.z), ps = [];
+  ps.push(part(sph(1, 14, 10), { p: [c.x - 3, y, c.z], s: [6, 4.2, 5.2], c: 0xc6a882, j: 0.1 }), part(box(0.6, 2.8, 2.2), { p: [c.x + 2.75, y + 1.4, c.z], c: 0x1a120c }), part(cyl(1.1, 1.1, 0.6, 12, 1), { p: [c.x + 2.75, y + 2.8, c.z], r: [0, 0, PI / 2], c: 0x1a120c }));
+  ps.push(part(box(0.5, 3.2, 0.5), { p: [c.x + 3.0, y + 1.6, c.z - 1.5], c: 0xa88a66 }), part(box(0.5, 3.2, 0.5), { p: [c.x + 3.0, y + 1.6, c.z + 1.5], c: 0xa88a66 }), part(box(0.6, 0.5, 3.6), { p: [c.x + 3.0, y + 3.5, c.z], c: 0xa88a66 }));
+  for (let i = 0; i < 4; i++) ps.push(part(box(1.2, 0.2, 2.0), { p: [c.x + 3.6 - i * 0.5, y + 0.1 - i * 0.12, c.z], c: 0x8a7458 }));
+  mesh(merge(ps), vmat({ roughness: 0.95, flatShading: true }), R); colliders.push({ x: c.x - 3, z: c.z, r: 4.6 });
+  [-1.9, 1.9].forEach(dz => { const g = glow(0xffa050, 3, R, 0); g.position.set(c.x + 3.3, y + 2.6, c.z + dz); nightGlows.push([g, 0.8]); const g2 = glow(0xffa050, 1.4, R, 0.5); g2.position.copy(g.position); }); }
+
+function travelHTML() { return '<div class="item"><div>国を移る<small>いま：' + MAPS[curMap].name + (S.boss ? '' : '。次の国へは、結晶の環の巨人を倒すと行ける') + '</small></div><div class="opts">' + Object.keys(MAPS).filter(k => !MAPS[k].hidden).map(k => { const open = k === 'uyuni' || S.boss; return '<button class="chip ' + (curMap === k ? 'sel' : '') + '" data-go="' + k + '" type="button"' + (open && curMap !== k ? '' : ' disabled') + '>' + MAPS[k].name + '</button>'; }).join('') + '</div></div>'; }
 
 /* ---------- 起動 ---------- */
 let npc = null;
-buildRoot = uyuniG; buildWorld(); buildRoot = cappaG; curMap = 'cappa'; colliders = colliderSets.cappa; buildCappa(); buildRoot = scene; curMap = 'uyuni'; colliders = colliderSets.uyuni;
+buildRoot = uyuniG; buildWorld(); buildRoot = cappaG; curMap = 'cappa'; colliders = colliderSets.cappa; buildCappa(); buildRoot = underG; curMap = 'under'; colliders = colliderSets.under; buildUnder(); buildRoot = scene; curMap = 'uyuni'; colliders = colliderSets.uyuni;
 npc = buildHuman({ skin: 3, hair: 5, bang: 2, hairC: 0, eye: 0, outfit: 2, outC: 1, accC: 0, sil: 0, build: 2, height: 0 }, { npc: true, hat: true }); npc.root.position.set(9, 0, 8.6); scene.add(npc.root); colliderSets.uyuni.push({ x: 9, z: 8.6, r: 0.5 }); colliderSets.cappa.push({ x: 7, z: -13, r: 0.5 });
-rebuildHero(); applyMap(S.map === 'cappa' ? 'cappa' : 'uyuni'); syncPet(); hero.root.position.set(0, 0, 16); hero.root.rotation.y = PI;
+rebuildHero(); applyMap(MAPS[S.map] ? S.map : 'uyuni'); syncPet(); hero.root.position.set(0, 0, 16); hero.root.rotation.y = PI;
 if (window.matchMedia && matchMedia('(pointer: coarse)').matches === false) $('joyhint').textContent = 'WASD';
 $('bCont').hidden = !hasSave; if (hasSave) $('bCont').textContent = 'つづきから（' + S.name + '　Lv' + S.lv + '）'; if (!storeOK) $('tnote').textContent = 'この開き方では端末に自動保存できません。手帳の「セーブコード」で控えを取れます。'; resize(); updateSky(0);
 addEventListener('pagehide', () => save());
@@ -1741,7 +1850,7 @@ function frame(now) {
   else if (mode === 'create' || mode === 'photo') { if (mode === 'create') { P.atk = null; P.fly = false; } animHero(dt); if (mode === 'photo') { weaponFx(dt); updateTwinkles(dt); } else orbitStars.forEach(o => o.visible = false); }
   updateFx(dt);
   updateCamera(dt);
-  shadowPlane.position.x = P.x; shadowPlane.position.z = P.z; shadowPlane.visible = (QUAL[S.quality] || QUAL.mid).sh > 0 && curMap === 'uyuni'; updateBalloons(dt);
+  shadowPlane.position.x = P.x; shadowPlane.position.z = P.z; shadowPlane.visible = (QUAL[S.quality] || QUAL.mid).sh > 0 && curMap === 'uyuni'; updateBalloons(dt); updateUnder(dt);
   renderAll();
 }
 requestAnimationFrame(frame);
