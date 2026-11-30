@@ -1745,19 +1745,34 @@ function buildBalloons(R) { for (let i = 0; i < 20; i++) { const b = buildBalloo
     Object.assign(b, { cx: rnd(-180, 180), cz: rnd(-180, 180), rad: rnd(20, 80), sp: rnd(0.008, 0.02) * (Math.random() < 0.5 ? -1 : 1), ph: rnd(0, 6), alt: rnd(40, 140), bob: rnd(0, 6), burn: rnd(0, 5) }); balloons.push(b); }
   rideB = buildBalloon([0xe63946, 0xffffff, 0x1d3557], R); rideB.g.position.set(CAP.launch.x, hCappa(CAP.launch.x, CAP.launch.z), CAP.launch.z); rideB.vy = 0; rideB.burn = 0;
   for (let i = 0; i < 3; i++) { const b = buildBalloon(BAL_PAL[(i + 3) % BAL_PAL.length], R); b.g.position.set(CAP.launch.x - 12 + i * 9, hCappa(CAP.launch.x, CAP.launch.z), CAP.launch.z - 14 - (i % 2) * 6); b.parked = true; balloons.push(b); const bx = b.g.position.x, bz = b.g.position.z, gy = b.g.position.y; cProf(bx, bz, [[gy - 0.2, 0.75], [gy + 0.95, 0.75]]); cProf(bx, bz, [[gy + 3.6, 0.6], [gy + 4.5, 2.3], [gy + 6.5, 3.0], [gy + 8.3, 2.9], [gy + 9.7, 2.2], [gy + 10.5, 1.1], [gy + 10.8, 0.4]]); } }
+/* 気球の当たり（籠と球皮を高さごとの輪で見る） */
+const BAL_RINGS = [[0, 0.85], [4.6, 2.4], [6.6, 3.0], [8.6, 2.8], [10.0, 1.8]];
+function topAt(x, z, rad) { let t = -99; for (let i = 0; i < colliders.length; i++) { const c = normC(colliders[i]); if (c.box) { const b = c.box; if (x > b[0] - rad && x < b[1] + rad && z > b[2] - rad && z < b[3] + rad) t = Math.max(t, c.t); }
+    else if (Math.hypot(x - c.x, z - c.z) < c.R + rad) t = Math.max(t, c.p[c.p.length - 1][0]); } return t; }
+function balloonPush(B, ox, oz) { const sc = B.g.scale.x || 1, y = B.g.position.y, o = { x: ox, z: oz, y: 0 };
+  BAL_RINGS.forEach(q => { o.y = y + q[0] * sc - 0.3; resolveCollide(o, q[1] * sc); });
+  balloons.forEach(b => { if (b === B) return; const s2 = b.g.scale.x || 1, dy = (y + 6.5 * sc) - (b.g.position.y + 6.5 * s2); if (Math.abs(dy) > 5.2 * (sc + s2)) return;
+    const dx = o.x - b.g.position.x, dz = o.z - b.g.position.z, d = Math.hypot(dx, dz) || 0.01, m = 3.1 * (sc + s2) * Math.sqrt(Math.max(0, 1 - (dy / (5.4 * (sc + s2))) ** 2)); if (d < m) { o.x = b.g.position.x + dx / d * m; o.z = b.g.position.z + dz / d * m; } });
+  return o; }
+function balloonRoofBlocked(B, ny) { const sc = B.g.scale.x || 1, x = B.g.position.x, z = B.g.position.z, L = camNear(x, z, 3.5 * sc), top = ny + 10.7 * sc;
+  if (!L.length) return false; for (let a = 0; a < 5; a++) { const r = a ? 1.6 * sc : 0, px = x + Math.cos(a * 1.57) * r, pz = z + Math.sin(a * 1.57) * r; if (camBlocked(L, px, top, pz)) return true; } return false; }
 function updateBalloons(dt) { if (curMap !== 'cappa') return; const dawn = smooth(4.8, 6.2, S.time) * (1 - smooth(9.5, 11, S.time)), night = skyU.uStar.value;
   balloons.forEach(b => { if (b.parked) { b.fire.material.opacity = night * (0.4 + 0.3 * Math.sin(time * 9 + b.ph)); return; } b.ph += b.sp * dt * 6; const alt = b.alt * (0.35 + 0.65 * dawn) + 15;
-    b.g.position.set(b.cx + Math.cos(b.ph) * b.rad, alt + Math.sin(time * 0.3 + b.bob) * 3, b.cz + Math.sin(b.ph) * b.rad);
+    const bx = b.cx + Math.cos(b.ph) * b.rad + (b.ox || 0), bz = b.cz + Math.sin(b.ph) * b.rad + (b.oz || 0); b.tt = (b.tt || 0) - dt; if (b.tt <= 0) { b.tt = 0.35; b.minY = topAt(bx, bz, 3.4 * b.g.scale.x) + 1; }
+    const want = Math.max(alt + Math.sin(time * 0.3 + b.bob) * 3, b.minY || 0); b.y = b.y === undefined ? want : b.y + (want - b.y) * Math.min(1, dt * (want > b.y ? 2.5 : 0.6)); b.g.position.set(bx, b.y, bz);
+    b.ox = (b.ox || 0) * Math.pow(0.7, dt); b.oz = (b.oz || 0) * Math.pow(0.7, dt);
+    const all = rideB ? balloons.concat([rideB]) : balloons; all.forEach(c => { if (c === b || c.parked && !b) return; const dy = c.g.position.y - b.g.position.y; if (Math.abs(dy) > 11) return; const dx = b.g.position.x - c.g.position.x, dz = b.g.position.z - c.g.position.z, d = Math.hypot(dx, dz) || 0.01, m = 3.1 * (b.g.scale.x + c.g.scale.x);
+      if (d < m) { const k = (m - d) * (c === rideB ? 1 : 0.5); b.ox += dx / d * k; b.oz += dz / d * k; b.g.position.x += dx / d * k; b.g.position.z += dz / d * k; } });
     b.burn -= dt; if (b.burn < 0) b.burn = rnd(3, 9); const on = b.burn < 0.8; b.fire.material.opacity = on ? 0.9 + Math.random() * 0.1 : 0.15 * night; b.em.material.emissiveIntensity = on ? 0.12 + 0.3 * night : 0.03; });
   if (rideB) { const on = P.ride && (input.up || keys.Space || rideB.auto > 0); rideB.fire.material.opacity = on ? 0.95 : (P.ride ? 0.3 : 0.1 * night); rideB.em.material.emissiveIntensity = on ? 0.12 + 0.3 * night : 0.03; }
   if (cappaFlag) { const p = cappaFlag.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin(time * 4 + x * 2) * 0.15 * (x + 1.5)); } p.needsUpdate = true; } }
 function boardBalloon() { if (!rideB || P.ride) return; P.ride = rideB; rideB.auto = 4; P.fly = false; P.atk = null; S.rides = (S.rides || 0) + 1; sfx('fly'); toast('気球に乗った。ジャンプで上昇、回避で下降。「降りる」で着地', 5000); questCheck(); syncButtons(); }
-function leaveBalloon() { if (!P.ride) return; const B = P.ride, gy = heightAt(B.g.position.x, B.g.position.z); if (B.g.position.y - gy > 1) { B.landing = true; return; } B.landing = false; P.ride = null; P.x = B.g.position.x + 1.6; P.z = B.g.position.z + 1.2; P.y = heightAt(P.x, P.z); P.on = true; P.vy = 0; syncButtons(); }
+function leaveBalloon() { if (!P.ride) return; const B = P.ride, gy = groundAt(B.g.position.x, B.g.position.z, B.g.position.y); if (B.g.position.y - gy > 1) { B.landing = true; return; } B.landing = false; P.ride = null; P.x = B.g.position.x; P.z = B.g.position.z; P.y = gy; P.on = true; P.vy = 0; syncButtons(); }
 function rideUpdate(dt) { const B = P.ride, v = inputVec(), fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
-  const mx = fx * -v[1] + rx * v[0], mz = fz * -v[1] + rz * v[0]; B.g.position.x += (mx * 7 + Math.sin(time * 0.1) * 0.6) * dt; B.g.position.z += (mz * 7 + 0.4) * dt;
+  const mx = fx * -v[1] + rx * v[0], mz = fz * -v[1] + rz * v[0]; { const o = balloonPush(B, B.g.position.x + (mx * 7 + Math.sin(time * 0.1) * 0.6) * dt, B.g.position.z + (mz * 7 + 0.4) * dt); B.g.position.x = o.x; B.g.position.z = o.z; }
   const d = Math.hypot(B.g.position.x, B.g.position.z), Rm = MAPS.cappa.R - 10; if (d > Rm) { B.g.position.x *= Rm / d; B.g.position.z *= Rm / d; }
   if (Math.hypot(mx, mz) > 0.1) P.face = Math.atan2(mx, mz); B.auto -= dt; let ty = 0; if (B.landing) ty = -6; else if (input.up || keys.Space || B.auto > 0) ty = 5; else if (input.down || keys.ShiftLeft) ty = -5;
-  B.vy = lerp(B.vy, ty, 1 - Math.pow(0.1, dt)); B.g.position.y += B.vy * dt; const gy = heightAt(B.g.position.x, B.g.position.z); if (B.g.position.y < gy) { B.g.position.y = gy; B.vy = 0; if (B.landing) { B.landing = false; leaveBalloon(); return; } } B.g.position.y = Math.min(B.g.position.y, 160);
+  B.vy = lerp(B.vy, ty, 1 - Math.pow(0.1, dt)); { const ny = B.g.position.y + B.vy * dt; if (B.vy > 0 && balloonRoofBlocked(B, ny)) B.vy = 0; else B.g.position.y = ny; } const gy = groundAt(B.g.position.x, B.g.position.z, B.g.position.y); if (B.g.position.y < gy) { B.g.position.y = gy; B.vy = 0; if (B.landing) { B.landing = false; leaveBalloon(); return; } } B.g.position.y = Math.min(B.g.position.y, 160);
   P.x = B.g.position.x; P.z = B.g.position.z; P.y = B.g.position.y + 0.12; P.spd = 0; P.on = true; }
 
 /* 国を移る */
@@ -1889,7 +1904,7 @@ function frame(now) {
   renderAll();
 }
 requestAnimationFrame(frame);
-window.__terra = { get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
+window.__terra = { get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
 })();
 </script>
 </body>
