@@ -1721,7 +1721,7 @@ function buildCappa() {
   /* 地面 */
   { const S0 = 1100, N = 200, g = new T.PlaneGeometry(S0, S0, N, N); g.rotateX(-PI / 2); const p = g.attributes.position, col = new Float32Array(p.count * 3), tc = new T.Color();
     const cream = C(0xc6a882), ochre = C(0xa98056), white = C(0xd8cab0), olive = C(0x7c884c), pink = C(0xcf8a7a), pave = C(0xbcaa8a);
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = hCappa(x, z); p.setY(i, y);
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = hCappa(x, z); p.setY(i, Math.hypot(x, z) > 532 ? y - 30 : y);
       tc.copy(cream).lerp(ochre, smooth(0.35, 0.8, noise2(x * 0.02 + 5, z * 0.02)) * 0.6);
       tc.lerp(olive, smooth(0.58, 0.75, noise2(x * 0.03, z * 0.03 + 9)) * (1 - smooth(4, 10, y)) * 0.85);
       tc.lerp(white, smooth(0.5, 1, Math.sin(y * 0.55) * 0.5 + 0.5) * smooth(10, 25, y) * 0.6);
@@ -1729,17 +1729,29 @@ function buildCappa() {
       tc.lerp(pave, smooth(30, 18, Math.hypot(x, z - 4)) * 0.6);
       const n = 0.93 + noise2(x * 0.4, z * 0.4) * 0.07; col[i * 3] = tc.r * n; col[i * 3 + 1] = tc.g * n; col[i * 3 + 2] = tc.b * n; }
     g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = mesh(g, vmat({ roughness: 1 }), R); m.castShadow = false; m.frustumCulled = false; }
-  /* 遠くの台地とエルジエス山 */
-  { const NA = 260, NR = 14, R0 = 540, R1 = 1700, pos = [], col = [], idx = [], tc = new T.Color();
-    for (let j = 0; j <= NR; j++) for (let i = 0; i <= NA; i++) { const a = i / NA * PI * 2, t = j / NR, r = lerp(R0, R1, t), ca = Math.cos(a), sa = Math.sin(a);
-      const mesa = smooth(0.42, 0.58, noise2(ca * 3 + 4, sa * 3 + t * 2.2)); let y = 40 + 90 * mesa + 30 * noise2(ca * 12, sa * 12 + t * 4) + 20 * t;
-      const da = Math.atan2(Math.sin(a - PI / 2), Math.cos(a - PI / 2)), dv = Math.hypot(da * 1350, r - 1350), cone0 = Math.max(0, 1 - dv / 700); y = Math.max(y, 1250 * Math.pow(cone0, 1.6));
-      pos.push(sa * r, y - 2, -ca * r); tc.copy(C(0xbc9c74)).lerp(C(0x9c7a56), noise2(ca * 20, sa * 20)); tc.lerp(C(0xf0ece6), smooth(0.4, 0.85, Math.sin(y * 0.08) * 0.5 + 0.5) * 0.35);
-      if (cone0 > 0) tc.lerp(C(0x7a6a6a), smooth(0.1, 0.35, cone0)).lerp(C(0xf6f8fc), smooth(500, 750, y + noise2(ca * 40, sa * 40) * 120)); col.push(tc.r, tc.g, tc.b); }
-    for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) { const a0 = j * (NA + 1) + i, b0 = a0 + NA + 1; idx.push(a0, a0 + 1, b0, a0 + 1, b0 + 1, b0); }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-    let ny = 0; const na = g.attributes.normal; for (let k = 0; k < na.count; k += 61) ny += na.getY(k); if (ny < 0) { for (let k = 0; k < idx.length; k += 3) { const tmp = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = tmp; } g.setIndex(idx); g.computeVertexNormals(); }
-    const m = mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), R, false); m.frustumCulled = false; }
+  /* 遠くの台地とエルジエス山：手前の地面から地平線まで一続きの地形 */
+  { const NA = 420, NR = 64, R0 = 524, R1 = 3000, VX = 1350, VZ = 0, pos = [], idx = [];
+    const fbm2 = (x, z) => noise2(x, z) * 0.6 + noise2(x * 2.3 + 7, z * 2.3 - 3) * 0.3 + noise2(x * 5.1 - 2, z * 5.1 + 9) * 0.1;
+    const far = (x, z) => { const d = Math.hypot(x, z); let h = 46 + 6 * fbm2(x * 0.006, z * 0.006);
+      h += 62 * smooth(0.5, 0.56, fbm2(x * 0.0032 + 3, z * 0.0032 - 1)); h += 58 * smooth(0.58, 0.63, fbm2(x * 0.0021 - 8, z * 0.0021 + 4)); h += 30 * smooth(0.66, 0.7, fbm2(x * 0.007 + 1, z * 0.007 + 13));
+      h += 120 * smooth(1700, 2900, d) * fbm2(x * 0.0012, z * 0.0012);
+      const dv = Math.hypot(x - VX, z - VZ), c0 = Math.max(0, 1 - dv / 760), c1 = Math.max(0, 1 - Math.hypot(x - VX - 380, z - VZ + 300) / 420);
+      let v = 1260 * Math.pow(c0, 1.55) * (0.93 + 0.14 * noise2(Math.atan2(z - VZ, x - VX) * 3, dv * 0.01)); if (dv < 60) v -= (60 - dv) * 1.1; v = Math.max(v, 520 * Math.pow(c1, 1.6));
+      return Math.max(h, v + 40 * c0); };
+    for (let j = 0; j <= NR; j++) { const r = R0 + (R1 - R0) * Math.pow(j / NR, 1.75); for (let i = 0; i < NA; i++) { const a = i / NA * PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r, w = smooth(524, 700, r);
+      pos.push(x, lerp(hCappa(x, z), far(x, z), w) + 0.12 * (1 - w) - 0.3, z); } }
+    for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) { const a0 = j * NA + i, b0 = j * NA + (i + 1) % NA, c0 = a0 + NA, d0 = b0 + NA; idx.push(a0, c0, b0, b0, c0, d0); }
+    const g0 = new T.BufferGeometry(); g0.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g0.setIndex(idx); g0.computeVertexNormals();
+    let ny = 0; for (let k = 0; k < g0.attributes.normal.count; k += 97) ny += g0.attributes.normal.getY(k); if (ny < 0) { for (let k = 0; k < idx.length; k += 3) { const tmp = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = tmp; } g0.setIndex(idx); g0.computeVertexNormals(); }
+    const g = g0.toNonIndexed(); g.computeVertexNormals(); const P2 = g.attributes.position, N2 = g.attributes.normal, col = new Float32Array(P2.count * 3), tc = new T.Color();
+    const BANDS = [C(0xe2cfac), C(0xc68b74), C(0xd8b88c), C(0xb07a4e), C(0xece2d0), C(0xbf9a78)], topC = C(0xb4a274), green = C(0x8a9258), floorC = C(0xc6a882), rock = C(0x6e625e), snow = C(0xf4f6fa);
+    for (let i = 0; i < P2.count; i += 3) { let cx = 0, cy = 0, cz = 0, nyv = 0; for (let k = 0; k < 3; k++) { cx += P2.getX(i + k) / 3; cy += P2.getY(i + k) / 3; cz += P2.getZ(i + k) / 3; nyv += N2.getY(i + k) / 3; }
+      const flat = smooth(0.62, 0.86, nyv), bi = Math.floor((cy * 0.11 + noise2(cx * 0.01, cz * 0.01) * 1.6) % BANDS.length + BANDS.length) % BANDS.length;
+      tc.copy(BANDS[bi]).lerp(BANDS[(bi + 1) % BANDS.length], noise2(cx * 0.05, cz * 0.05) * 0.4);
+      const top = cy > 60 ? topC : floorC; tc.lerp(top, flat); tc.lerp(green, flat * smooth(0.55, 0.75, noise2(cx * 0.008 + 5, cz * 0.008)) * 0.6);
+      const dv = Math.hypot(cx - VX, cz - VZ); if (dv < 900) { const vk = smooth(820, 560, dv) * smooth(90, 200, cy); tc.lerp(rock, vk * 0.92); tc.lerp(C(0x8a7a70), vk * 0.35 * noise2(cx * 0.03, cz * 0.03)); tc.lerp(snow, smooth(560, 760, cy + noise2(cx * 0.02, cz * 0.02) * 160 + Math.sin(Math.atan2(cz - VZ, cx - VX) * 14) * 60) * (0.6 + 0.4 * flat) * smooth(900, 500, dv)); }
+      const n = 0.92 + Math.random() * 0.08; for (let k = 0; k < 3; k++) { col[(i + k) * 3] = tc.r * n; col[(i + k) * 3 + 1] = tc.g * n; col[(i + k) * 3 + 2] = tc.b * n; } }
+    g.setAttribute('color', new T.BufferAttribute(col, 3)); const m = mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true }), R, false); m.frustumCulled = false; m.receiveShadow = true; }
   /* 煙突の林 */
   const keep = [[CAP.pasture.x, CAP.pasture.z, 48], [CAP.under.x, CAP.under.z, 14], [0, 0, 48], [CAP.launch.x, CAP.launch.z, 34], [CAP.rose.x, CAP.rose.z, 24], [CAP.castle.x, CAP.castle.z, 30]];
   const ok = (x, z) => keep.every(k => Math.hypot(x - k[0], z - k[1]) > k[2]) && Math.hypot(x, z) < 300;
