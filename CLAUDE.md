@@ -25,3 +25,7 @@
 | `flying-game/` | 夕焼けフライト | https://claude.ai/artifact/CEwJsZArNo2aTEBw3oxxit |
 | `kaede-game/` | かえちゃんごう（かえちゃん専用） | https://claude.ai/artifact/C1PjAB57LtF76HNjGM1f5T |
 | `world-rpg/` | テラルート（世界を旅する3D RPG、第一章ウユニ塩湖・第二章カッパドキア） | https://claude.ai/artifact/2zTM1NthEHyz8K7G2xfrp2 |
+
+## 続きから作業する時
+
+- テラルート（`world-rpg/`）は、まず `world-rpg/NEXT_SESSION.md` を読む。できたもの、ファイルの中の区切り、確かめ方、次にやることが書いてある
