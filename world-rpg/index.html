@@ -78,6 +78,9 @@
   .toast b { color: var(--gold); }
   @keyframes tin { from { opacity: 0; transform: translateY(-6px); } }
   .dmg { position: absolute; font-weight: 700; font-size: 18px; text-shadow: 0 1px 0 #000, 0 0 6px #000; pointer-events: none; animation: dm .8s ease-out forwards; font-variant-numeric: tabular-nums; }
+  #lucaSay { position: absolute; transform: translate(-50%, -100%); max-width: min(62vw, 300px); padding: 6px 11px; border-radius: 12px; background: rgba(250,246,240,.94); color: #2a2018; font-size: 13px; line-height: 1.5; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: opacity .2s; }
+  #lucaSay::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-top-color: rgba(250,246,240,.94); border-bottom: 0; }
+  .dmg.zz { color: #cfe4ff; font-size: 15px; }
   .dmg.crit { color: var(--gold); font-size: 24px; } .dmg.me { color: var(--hp); } .dmg.heal { color: var(--ok); }
   @keyframes dm { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -46px); } }
 
@@ -181,7 +184,7 @@
     <div id="bossbar" class="hud" hidden><div class="n" id="bossN">塩晶の巨人 サラール</div><div class="bar"><i id="bossI"></i></div></div>
     <div id="topr" class="hud safe-t">
       <div id="clock"><span id="ckT">06:30</span><b id="ckP">朝</b><span id="ckG">0 G</span></div>
-      <div id="mapwrap"><div class="btncol"><button class="ibtn" id="bMenu" type="button">手帳</button><button class="ibtn" id="bSit" type="button">座る</button><button class="ibtn" id="bMount" type="button" hidden>騎乗</button></div><canvas id="map" width="168" height="168"></canvas></div>
+      <div id="mapwrap"><div class="btncol"><button class="ibtn" id="bMenu" type="button">手帳</button><button class="ibtn" id="bSit" type="button">座る</button><button class="ibtn" id="bMount" type="button" hidden>騎乗</button><button class="ibtn" id="bLuca" type="button" hidden>ルカ</button></div><canvas id="map" width="168" height="168"></canvas></div>
     </div>
     <div id="joyhint" class="hud">移動</div>
     <div id="joy" hidden><i></i></div>
@@ -200,6 +203,7 @@
   <div id="flash"></div>
   <div id="banner" class="hud"></div>
   <div id="toasts" class="hud"></div>
+  <div id="lucaSay" hidden></div>
   <div id="dmgs"></div>
 
   <div id="title" class="screen">
@@ -275,7 +279,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const KEY = 'terra-route-v1';
 const LOOK0 = { job: 0, skin: 1, hair: 2, bang: 0, hairC: 0, eye: 0, outfit: 0, outC: 0, accC: 0, sil: 0, build: 1, height: 1 };
 function freshState() { return { name: '旅人', look: Object.assign({}, LOOK0), lv: 1, exp: 0, hp: 102, mp: 32, gold: 0, potions: 3, items: { salt: 0, flower: 0, gear: 0, star: 0, tuff: 0, wing: 0, ember: 0 },
-  wpn: 0, arm: 0, souv: {}, feather: false, boss: false, time: 6.4, pos: [0, 0, 16], quality: 'mid', mute: false, created: false, kills: {}, qdone: {}, seen: {}, chests: {}, horses: {}, horse: '', pet: false, petType: 'rabbit', autoPot: false, saved: 0 }; }
+  wpn: 0, arm: 0, souv: {}, feather: false, boss: false, time: 6.4, pos: [0, 0, 16], quality: 'mid', mute: false, created: false, kills: {}, qdone: {}, seen: {}, chests: {}, horses: {}, horse: '', petBond: 0, petName: '', luca: 0, lucaWait: 0, pet: false, petType: 'rabbit', autoPot: false, saved: 0 }; }
 let S = freshState();
 function applySave(j) { S = Object.assign(freshState(), j); S.look = Object.assign({}, LOOK0, j.look); S.items = Object.assign({ salt: 0, flower: 0, gear: 0, star: 0, tuff: 0, wing: 0, ember: 0 }, j.items); ['souv', 'kills', 'qdone', 'seen', 'chests'].forEach(k => { S[k] = Object.assign({}, j[k]); }); }
 let storeOK = true; try { localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); } catch (e) { storeOK = false; }
@@ -998,7 +1002,7 @@ function inputVec() { let x = input.jx, y = input.jy; if (keys.KeyA || keys.Arro
 function moveAngle() { const v = inputVec(); const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw); return Math.atan2(fx * -v[1] + rx * v[0], fz * -v[1] + rz * v[0]); }
 function hurtPlayer(raw, fx, fz) { if (P.inv > 0 || P.dead || P.ride) return; standUp(); const d = Math.max(1, Math.round((raw - DEF() * 0.6) * rnd(0.85, 1.15))); S.hp -= d; P.inv = 0.6; P.hurtT = 0.25; P.atk = null; P.kx = fx * 7; P.kz = fz * 7;
   dmgText(P.x, P.y + 2, P.z, '-' + d, 'me'); sfx('hurt'); if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {}
-  if (S.hp <= 0) { S.hp = 0; dismount(); P.dead = true; P.deadT = 0; P.fly = false; toast('力尽きた… ' + (curMap === 'cappa' ? '洞窟の宿' : '塩のホテル') + 'で目を覚ます'); } }
+  if (S.hp <= 0) { S.hp = 0; dismount(); lucaLine('dead'); P.dead = true; P.deadT = 0; P.fly = false; toast('力尽きた… ' + (curMap === 'cappa' ? '洞窟の宿' : '塩のホテル') + 'で目を覚ます'); } }
 function hitEnemies(range, arc, mult) { let n = 0;
   enemies.forEach(e => { if (e.dead) return; const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz); if (d - e.def.rad > range) return; if (Math.abs(e.y - P.y) > 3.5) return;
     if (arc < PI) { let da = Math.atan2(dx, dz) - P.face; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > arc && d > e.def.rad + 1) return; }
@@ -1007,9 +1011,9 @@ function hitEnemies(range, arc, mult) { let n = 0;
 function killEnemy(e) { e.dead = true; e.deadT = 0; e.bg.visible = e.fg.visible = false; const d = e.def; S.gold += d.gold; S.kills[e.type] = (S.kills[e.type] || 0) + 1; spawnRing(e.x, heightAt(e.x, e.z) + 0.1, e.z, e.type === 'star' ? 0x8a9cff : 0xdff2ff, d.rad * 5); let msg = '<b>' + d.n + '</b>を倒した　+' + d.gold + 'G';
   if (d.drop && Math.random() < 0.65) { S.items[d.drop]++; msg += '　' + ITEMN[d.drop]; }
   if (d.boss) { S.potions += 3; msg += '　回復薬×3'; const RW = { boss: ['boss', 'ticket', '次の国への切符', '第一章　踏破', '<b>次の国への切符</b>を手に入れた。手帳の「ステータス」から旅立てる'], boss2: ['boss2', 'ticket2', '二枚目の切符', '第二章　踏破', '<b>二枚目の切符</b>を手に入れた。次の旅先は準備中'], warden: ['boss3', 'stonekey', '石扉の鍵', '地下都市　踏破', '<b>石扉の鍵</b>を手に入れた。地下都市の最深部まで来た'] }[e.type];
-    if (RW && !S[RW[0]]) { S[RW[0]] = true; S.souv[RW[1]] = 1; setTimeout(() => { banner(RW[2], RW[3]); toast(RW[4], 7000); sfx('lv'); }, 900); } $('bossbar').hidden = true; sfx('boss'); }
+    if (RW && !S[RW[0]]) { setTimeout(() => lucaLine('boss'), 2600); S[RW[0]] = true; S.souv[RW[1]] = 1; setTimeout(() => { banner(RW[2], RW[3]); toast(RW[4], 7000); sfx('lv'); }, 900); } $('bossbar').hidden = true; sfx('boss'); }
   toast(msg); burst(e.x, e.y + d.h * 0.5, e.z, e.type === 'star' ? 0x8a9cff : 0xdff2ff, e.def.boss ? 36 : 12, e.def.boss ? 12 : 6); gainXP(d.exp); questCheck(); }
-function gainXP(n) { const lv0 = S.lv; S.exp += n; let up = false; while (S.exp >= needXP()) { S.exp -= needXP(); S.lv++; up = true; } if (up) { S.hp = maxHP(); S.mp = maxMP(); banner('LEVEL ' + S.lv, 'HPとMPが全回復した'); sfx('lv'); burst(P.x, P.y + 1, P.z, 0xffe08a, 16, 5); pillar.visible = true; pillarT = 0; spawnRing(P.x, P.y + 0.1, P.z, 0xffe08a, 7); OUTFITS.forEach(o => { if (o.lv > lv0 && o.lv <= S.lv) toast('新しい服 <b>' + o.n + '</b> が着られるようになった。手帳の「着替え」から', 7000); }); save(); } }
+function gainXP(n) { const lv0 = S.lv; S.exp += n; let up = false; while (S.exp >= needXP()) { S.exp -= needXP(); S.lv++; up = true; } if (up) { setTimeout(() => lucaLine('lv'), 1800); S.hp = maxHP(); S.mp = maxMP(); banner('LEVEL ' + S.lv, 'HPとMPが全回復した'); sfx('lv'); burst(P.x, P.y + 1, P.z, 0xffe08a, 16, 5); pillar.visible = true; pillarT = 0; spawnRing(P.x, P.y + 0.1, P.z, 0xffe08a, 7); OUTFITS.forEach(o => { if (o.lv > lv0 && o.lv <= S.lv) toast('新しい服 <b>' + o.n + '</b> が着られるようになった。手帳の「着替え」から', 7000); }); save(); } }
 
 /* ---------- 毎フレーム ---------- */
 let shake = 0, time = 0, nightNow = false;
@@ -1128,7 +1132,8 @@ function updateEnemies(dt) {
     if (e.dead) { e.deadT += dt; const s = Math.max(0.001, 1 - e.deadT * 2.2); e.root.scale.setScalar(s); if (e.deadT > 0.5) { scene.remove(e.root); disposeTree(e.inner); enemies.splice(i, 1); if (e.zone) e.zone.alive--; if (e === boss) { boss = null; bossRespawn = 60; } } continue; }
     if (e.zone && e.zone.night && !nightNow) { e.hp -= dt * d0.hp; if (e.hp <= 0) { e.dead = true; e.deadT = 0; e.bg.visible = e.fg.visible = false; continue; } }
     const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz), gy = heightAt(e.x, e.z); const see = !P.dead && d < d0.aggro && P.y - gy < 3.2; let sp = 0, tx = 0, tz = 0; e.moving = false;
-    if (e.state === 'idle') { e.wt -= dt; if (e.wt <= 0) { e.wt = rnd(2, 5); const a = rnd(0, PI * 2), r = rnd(0, e.def.boss ? 4 : 9); e.wx = e.hx + Math.cos(a) * r; e.wz = e.hz + Math.sin(a) * r; }
+    if (e.stun > 0) { e.stun -= dt; if (e.state === 'wind') { e.state = 'cool'; e.st = 0; } if (Math.random() < 0.06) burst(e.x, e.y + e.def.h + 0.2, e.z, 0xffe08a, 1, 1); }
+    else if (e.state === 'idle') { e.wt -= dt; if (e.wt <= 0) { e.wt = rnd(2, 5); const a = rnd(0, PI * 2), r = rnd(0, e.def.boss ? 4 : 9); e.wx = e.hx + Math.cos(a) * r; e.wz = e.hz + Math.sin(a) * r; }
       tx = e.wx - e.x; tz = e.wz - e.z; if (Math.hypot(tx, tz) > 0.6) sp = d0.spd * 0.4; if (see) { e.state = 'chase'; if (e.def.boss) { $('bossbar').hidden = false; sfx('boss'); $('bossN').textContent = d0.n; banner(d0.n); } }
       if (e.def.boss && e.hp < d0.hp) e.hp = Math.min(d0.hp, e.hp + dt * 60); }
     else if (e.state === 'chase') { tx = dx; tz = dz; sp = d0.spd; const far = Math.hypot(e.x - e.hx, e.z - e.hz); if (!see && (d > d0.aggro * 1.5 || P.dead || P.y - gy > 3.2) || far > (e.def.boss ? 48 : 70)) { e.state = 'idle'; e.wt = 0; if (e.def.boss) $('bossbar').hidden = true; }
@@ -1154,14 +1159,14 @@ const PLACES_U = [{ n: '塩のホテル', s: 'Palacio de Sal', x: 0, z: 0, r: 26
 let PLACES = PLACES_U;
 let placeNow = null, talkMode = '';
 function updateWorld(dt) {
-  let pl = null; PLACES.forEach(p => { if (Math.hypot(P.x - p.x, P.z - p.z) < p.r) pl = p; }); if (pl !== placeNow) { placeNow = pl; if (pl) { banner(pl.n, pl.s); S.seen[seenKey(PLACES.indexOf(pl))] = 1; } }
+  let pl = null; PLACES.forEach(p => { if (Math.hypot(P.x - p.x, P.z - p.z) < p.r) pl = p; }); if (pl !== placeNow) { placeNow = pl; if (pl) { banner(pl.n, pl.s); S.seen[seenKey(PLACES.indexOf(pl))] = 1; const ln = LUCA_LINES.place[pl.n]; if (ln && !LU.seen[pl.n] && lucaOn()) { LU.seen[pl.n] = 1; setTimeout(() => lucaSay(ln, 4600, true), 1500); } } }
   updateChests();
   for (let i = pickups.length - 1; i >= 0; i--) { const p = pickups[i]; p.m.rotation.y += dt * 2; p.g.position.y += Math.sin(time * 2 + i) * dt * 0.2;
     if (Math.hypot(P.x - p.g.position.x, P.z - p.g.position.z) < 1.8 && Math.abs(P.y + 1 - p.g.position.y) < 2.6) { S.souv[p.s.id] = 1; scene.remove(p.g); pickups.splice(i, 1); sfx('get'); burst(P.x, P.y + 1.4, P.z, 0xffe08a, 14, 5);
       if (p.s.id === 'feather') { S.feather = true; banner('フラミンゴの羽', '空を飛べるようになった'); toast('「飛ぶ」ボタンで空へ。ウユニの空は、どこまでも飛べる', 6000); syncButtons(); } else toast('おみやげ <b>' + p.s.n + '</b> を手に入れた'); save(); } }
   for (let i = 0; i < sparks.length; i++) { const s = sparks[i]; if (s.t <= 0) continue; s.t -= dt; s.vy -= 14 * dt; s.m.position.x += s.vx * dt; s.m.position.y += s.vy * dt; s.m.position.z += s.vz * dt; s.m.material.opacity = Math.min(1, s.t * 3); if (s.t <= 0) s.m.visible = false; }
   slashT += dt; slashM.material.opacity = Math.max(0, 0.75 - slashT * 4.5);
-  if (npc) { const d = Math.hypot(P.x - npc.root.position.x, P.z - npc.root.position.z); const nearPet = pet && Math.hypot(P.x - pet.x, P.z - pet.z) < 2.6 && P.spd < 0.5; talkMode = P.ride ? 'unride' : nearHorse() ? 'tame' : curMap === 'under' && Math.hypot(P.x - UNDER_EXIT.x, P.z - UNDER_EXIT.z) < 4 ? 'up' : curMap === 'cappa' && Math.hypot(P.x - CAP.under.x - 4.5, P.z - CAP.under.z) < 3.8 ? 'down' : d < 4.2 ? 'shop' : (curMap === 'cappa' && rideB && !P.fly && Math.hypot(P.x - rideB.g.position.x, P.z - rideB.g.position.z) < 3.8 ? 'ride' : (nearPet ? 'pet' : '')); $('bTalk').hidden = !(talkMode && !P.fly && !paused); $('bTalk').textContent = { pet: 'なでる', ride: '気球に乗る', unride: '降りる', tame: 'なでる', down: '地下へ降りる', up: '地上へ出る' }[talkMode] || '話す'; if (d < 9) { const a = Math.atan2(P.x - npc.root.position.x, P.z - npc.root.position.z); npc.root.rotation.y += Math.atan2(Math.sin(a - npc.root.rotation.y), Math.cos(a - npc.root.rotation.y)) * Math.min(1, dt * 4); } npc.arms[0].sh.rotation.x = Math.sin(time * 1.5) * 0.05; }
+  if (npc) { const d = Math.hypot(P.x - npc.root.position.x, P.z - npc.root.position.z); const nearPet = pet && Math.hypot(P.x - pet.x, P.z - pet.z) < 2.6 && P.spd < 0.5; talkMode = P.ride ? 'unride' : nearHorse() ? 'tame' : LU.rig && !lucaOn() && Math.hypot(P.x - LU.x, P.z - LU.z) < 3.2 ? 'luca' : curMap === 'under' && Math.hypot(P.x - UNDER_EXIT.x, P.z - UNDER_EXIT.z) < 4 ? 'up' : curMap === 'cappa' && Math.hypot(P.x - CAP.under.x - 4.5, P.z - CAP.under.z) < 3.8 ? 'down' : d < 4.2 ? 'shop' : (curMap === 'cappa' && rideB && !P.fly && Math.hypot(P.x - rideB.g.position.x, P.z - rideB.g.position.z) < 3.8 ? 'ride' : (nearPet ? 'pet' : '')); $('bTalk').hidden = !(talkMode && !P.fly && !paused); $('bTalk').textContent = { pet: 'なでる', ride: '気球に乗る', unride: '降りる', tame: 'なでる', down: '地下へ降りる', up: '地上へ出る' }[talkMode] || '話す'; if (d < 9) { const a = Math.atan2(P.x - npc.root.position.x, P.z - npc.root.position.z); npc.root.rotation.y += Math.atan2(Math.sin(a - npc.root.rotation.y), Math.cos(a - npc.root.rotation.y)) * Math.min(1, dt * 4); } npc.arms[0].sh.rotation.x = Math.sin(time * 1.5) * 0.05; }
   if (bossRespawn > 0) bossRespawn -= dt;
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('banner').classList.remove('on'); }
 }
@@ -1197,7 +1202,7 @@ const mapC = $('map').getContext('2d'); let hudT = 0, saveT = 0;
 function goalText() { if (curMap === 'under') return S.boss3 ? '地下都市 踏破。入口の広間から地上へ戻れる' : '坂を下って最深部へ。石扉の番人が待っている（めやす Lv22）'; if (curMap === 'cappa') { if (!S.rides) return '西の発着場で気球に乗る'; if (!S.boss2) return '南のローズバレーで岩塔の主を倒す（めやす Lv20）'; return '第二章 踏破。おみやげを集めて、次の国を待つ'; }
   if (!S.feather) return '西の湖でフラミンゴの羽を探す'; if (!S.boss) return '南の「結晶の環」で塩晶の巨人を倒す（めやす Lv6）'; return '第一章 踏破。手帳の「ステータス」からカッパドキアへ旅立てる'; }
 function syncButtons() { $('bFly').classList.toggle('dis', !S.feather); $('bFly').textContent = P.fly ? '降りる' : '飛ぶ'; $('bJump').textContent = P.fly ? '上昇' : 'ジャンプ'; $('bDodge').textContent = P.fly ? '下降' : '回避'; $('bAtk').classList.toggle('dis', P.fly); if (P.fly || P.mount) { const lb = P.fly ? '加速' : '疾走'; $('bSkill').innerHTML = P.boost > 0 ? lb + '<small>中</small>' : P.boostCd > 0 ? lb + '<small>' + Math.ceil(P.boostCd) + '</small>' : lb; $('bSkill').classList.toggle('dis', P.boostCd > 0 && P.boost <= 0); } else { $('bSkill').classList.remove('dis'); $('bSkill').innerHTML = JOBS[jobN()].skl; }
-  $('bMount').hidden = !hasHorse(); $('bMount').textContent = P.mount ? '降りる' : '騎乗'; $('bMount').classList.toggle('dis', curMap === 'under'); }
+  $('bLuca').hidden = !S.luca; $('bMount').hidden = !hasHorse(); $('bMount').textContent = P.mount ? '降りる' : '騎乗'; $('bMount').classList.toggle('dis', curMap === 'under'); }
 function updateHUD() { syncButtons();
   $('hName').textContent = S.name; $('hLv').textContent = 'Lv ' + S.lv; const mh = maxHP(), mm = maxMP();
   $('hpb').firstElementChild.style.transform = 'scaleX(' + clamp(S.hp / mh, 0, 1) + ')'; $('mpb').firstElementChild.style.transform = 'scaleX(' + clamp(S.mp / mm, 0, 1) + ')'; $('xpb').firstElementChild.style.transform = 'scaleX(' + clamp(S.exp / needXP(), 0, 1) + ')';
@@ -1219,6 +1224,8 @@ function renderMenu() {
   if (menuTab === 'st') h = '<dl class="kv"><dt>名前</dt><dd>' + esc(S.name) + '</dd><dt>レベル</dt><dd>' + S.lv + '（つぎまで ' + (needXP() - S.exp) + '）</dd><dt>HP / MP</dt><dd>' + Math.ceil(S.hp) + ' / ' + maxHP() + '　' + Math.floor(S.mp) + ' / ' + maxMP() + '</dd><dt>攻撃 / 防御</dt><dd>' + ATK() + ' / ' + DEF() + '</dd><dt>職業</dt><dd>' + JOBS[jobN()].n + '</dd><dt>武器</dt><dd>' + wName(S.wpn) + '</dd><dt>服</dt><dd>' + OUTFITS[S.look.outfit].n + '（旅装 +' + S.arm + '）</dd><dt>所持金</dt><dd>' + S.gold + ' G</dd></dl>' +
     '<div class="list"><div class="item"><div>セーブ<small>' + (S.saved ? '最後のセーブ ' + new Date(S.saved).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '。12秒ごとに自動でも保存している' : 'まだセーブしていない') + '</small></div><button class="btn sm" id="oSave" type="button">セーブする</button></div>' +
     travelHTML() + '<div class="item"><div>職業<small>いつでも変えられる。武器の強さはそのまま　スキル：' + JOBS[jobN()].sk + '</small></div><div class="opts">' + JOBS.map((jj, i) => '<button class="chip ' + (jobN() === i ? 'sel' : '') + '" data-job="' + i + '" type="button">' + jj.n + '</button>').join('') + '</div></div>' +
+    (S.luca ? '<div class="item"><div>ルカ<small>' + (S.lucaWait ? 'いまは待ってもらっている' : '一緒に旅をしている。右上の「ルカ」で話しかけられる') + '</small></div><button class="chip" id="oLuca" type="button">' + (S.lucaWait ? '呼ぶ' : '待ってもらう') + '</button></div>' : '<div class="item"><div>旅の連れ<small>塩のホテルの前（カッパドキアは洞窟の宿の前）に、誰か立っている</small></div><span></span></div>') +
+    (S.pet ? '<div class="item"><div>' + esc(petName()) + '<small>得意なこと：' + PET_SKILL[S.petType || 'rabbit'][1] + '　なつき度 ' + '♥'.repeat(bondLv()) + '♡'.repeat(3 - bondLv()) + '（' + Math.floor(S.petBond || 0) + '）　なでる・一緒にいるとなつく</small></div><div class="opts"><input id="petNm" maxlength="8" placeholder="名前" value="' + esc(S.petName || '') + '" style="width:6.5em;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--paper);font:inherit;-webkit-user-select:text;user-select:text"><button class="chip" id="oPetNm" type="button">名付ける</button></div></div>' : '') +
     (S.pet ? '<div class="item"><div>相棒<small>いっしょに歩く小さな仲間をえらぶ</small></div><div class="opts">' + Object.keys(PETS).map(k => '<button class="chip ' + ((S.petType || 'rabbit') === k ? 'sel' : '') + '" data-pet="' + k + '" type="button">' + PETS[k].n + '</button>').join('') + '</div></div>' : '<div class="item"><div>相棒<small>依頼「ソルトゼリーを5体倒す」で仲間ができる</small></div><span></span></div>') +
     (hasHorse() ? '<div class="item"><div>馬<small>右上の「騎乗」で乗る。次の国では別の乗り物も増えていく</small></div><div class="opts">' + HORSE_ORDER.map(k => S.horses[k] ? '<button class="chip ' + (S.horse === k ? 'sel' : '') + '" data-horse="' + k + '" type="button">' + HORSES[k].n + ' ×' + HORSES[k].sp + '</button>' : '<button class="chip" disabled style="opacity:.45" type="button">？？？（Lv' + HORSES[k].lv + '〜）</button>').join('') + '</div></div>' : '<div class="item"><div>馬<small>カッパドキアの東、馬の放牧地で野生の馬を仲間にできる</small></div><span></span></div>') +
     '<div class="item"><div>着替え<small>服・色・髪型を変える。服はレベルで増える</small></div><button class="btn sm" id="oLook" type="button">ひらく</button></div>' +
@@ -1244,13 +1251,15 @@ function renderMenu() {
   el.querySelectorAll('[data-job]').forEach(b => b.addEventListener('click', () => { S.look.job = +b.dataset.job; rebuildHero(); syncButtons(); sfx('ui'); renderMenu(); }));
   el.querySelectorAll('[data-pet]').forEach(b => b.addEventListener('click', () => { S.petType = b.dataset.pet; syncPet(true); sfx('ui'); renderMenu(); }));
   const on = (id, f) => { const b = $(id); if (b) b.addEventListener('click', f); };
+  on('oLuca', () => { if (S.lucaWait) { S.lucaWait = 0; lucaPlace(); lucaSay(LUCA_LINES.rejoin, 4600, true); } else { lucaSay(LUCA_LINES.wait, 4600, true); S.lucaWait = 1; } syncButtons(); renderMenu(); });
+  on('oPetNm', () => { S.petName = ($('petNm').value || '').trim().slice(0, 8); sfx('ui'); save(); renderMenu(); });
   on('oSave', () => { save(true); renderMenu(); }); on('oMute', () => { S.mute = !S.mute; renderMenu(); }); on('oAuto', () => { S.autoPot = !S.autoPot; renderMenu(); });
   on('oPhoto', () => { closeModals(); mode = 'photo'; photoPose = 0; $('bPose').textContent = 'ポーズ：なし'; $('hud').hidden = true; $('photoBar').hidden = false; });
   on('oLook', () => { closeModals(); enterCreate(true); }); on('oCode', () => { $('menu').hidden = true; openCode(false); });
 }
 $('bBack').addEventListener('click', () => { mode = 'play'; $('hud').hidden = false; $('photoBar').hidden = true; });
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-$('bTalk').addEventListener('click', () => { if (talkMode === 'tame') tameHorse(); else if (talkMode === 'pet') petPat(); else if (talkMode === 'ride') boardBalloon(); else if (talkMode === 'unride') leaveBalloon(); else if (talkMode === 'down') travel('under'); else if (talkMode === 'up') travel('cappa', [CAP.under.x + 8, CAP.under.z]); else openShop(); });
+$('bTalk').addEventListener('click', () => { if (talkMode === 'luca') { if (!S.luca) lucaJoin(); else { S.lucaWait = 0; lucaSay(LUCA_LINES.rejoin, 4600, true); syncButtons(); } } else if (talkMode === 'tame') tameHorse(); else if (talkMode === 'pet') petPat(); else if (talkMode === 'ride') boardBalloon(); else if (talkMode === 'unride') leaveBalloon(); else if (talkMode === 'down') travel('under'); else if (talkMode === 'up') travel('cappa', [CAP.under.x + 8, CAP.under.z]); else openShop(); });
 function openShop() { if (curMap === 'cappa') { renderShop('ようこそ、洞窟の宿へ。' + (hasHorse() ? '' : 'カッパドキアは「美しい馬の国」という意味なんだよ。東の放牧地に野生の馬がいる。走ると逃げるから、ゆっくり近づいてなでてごらん。') + (S.boss2 ? '岩塔の主を鎮めてくれたんだね。谷が静かになったよ。' : S.rides ? '南のローズバレーで、岩の塔が歩き回っているらしい。' : '西の発着場の赤い気球には、誰でも乗れるよ。')); openModal('shop'); return; } renderShop('いらっしゃい、' + esc(S.name) + '。' + (S.feather ? (S.boss ? '巨人を倒したんだってね。切符はなくさないで。' : '南の結晶の環には、塩の巨人が眠っているよ。') : '西の湖のフラミンゴが落とす羽を拾うと、空を飛べるんだよ。')); openModal('shop'); }
 function renderShop(say) { if (say) $('shopSay').innerHTML = say; const rows = [];
   rows.push(['回復薬', 'HPを半分回復する。いま ' + S.potions + ' 個', 25, null, () => { S.potions++; }]);
@@ -1277,7 +1286,7 @@ $('bNew').addEventListener('click', () => { sfx('ui'); if (hasSave) { const lk =
 $('bCont').addEventListener('click', () => { sfx('ui'); $('title').hidden = true; startPlay(false); });
 function rebuildPickups() { pickups.forEach(p => scene.remove(p.g)); pickups.length = 0; buildPickups(); }
 function startPlay(fresh) {
-  mode = 'play'; $('hud').hidden = false; P.x = fresh ? 0 : S.pos[0]; P.z = fresh ? 16 : S.pos[2]; P.y = heightAt(P.x, P.z); P.face = PI; P.fly = false; P.on = true; camYaw = 0; camPitch = 0.2; hero.root.rotation.y = PI; applyWeaponLook(); syncButtons(); updateHUD();
+  mode = 'play'; $('hud').hidden = false; P.x = fresh ? 0 : S.pos[0]; P.z = fresh ? 16 : S.pos[2]; P.y = heightAt(P.x, P.z); P.face = PI; P.fly = false; P.on = true; camYaw = 0; camPitch = 0.2; hero.root.rotation.y = PI; applyWeaponLook(); lucaPlace(); syncButtons(); updateHUD();
   questCheck(); if (S.boss && !S.travelHint && curMap === 'uyuni') { S.travelHint = 1; setTimeout(() => toast('切符で<b>カッパドキア</b>へ旅立てる。手帳の「ステータス」か地図から', 7000), 2500); }
   if (fresh) { banner('ウユニ塩湖', 'Salar de Uyuni ・ ボリビア'); setTimeout(() => toast('左で移動、右のドラッグで視点。<b>攻撃</b>で近くの魔物に斬りかかる', 6000), 1200); setTimeout(() => toast('屋台の人に話しかけると、買い物とひと休みができる', 6000), 7600); }
   save();
@@ -1354,7 +1363,7 @@ function updateEnv(dt) { if (curMap === 'under') { if (scene.environment) scene.
 const WX = { st: 'clear', t: rnd(200, 320), k: 0, rain: 0, bow: 0, wet: 0 };
 const WXN = { clear: '晴れ', cloudy: 'くもり', rain: '雨', after: '雨上がり' };
 function setWeather(s, quiet) { WX.st = s; WX.t = s === 'rain' ? rnd(70, 100) : s === 'after' ? rnd(130, 170) : s === 'cloudy' ? rnd(40, 60) : rnd(240, 380);
-  if (!quiet) { if (s === 'rain') toast('雨が降ってきた。塩湖が一面の鏡になる'); if (s === 'after') toast('雨が上がった。' + (sunDir.y > 0.02 && sunDir.y < 0.6 ? '太陽の反対側の空を見て' : '鏡がいちばん澄む時間')); } }
+  if (!quiet) { if (s === 'rain') lucaLine('rain'); if (s === 'rain') toast('雨が降ってきた。塩湖が一面の鏡になる'); if (s === 'after') toast('雨が上がった。' + (sunDir.y > 0.02 && sunDir.y < 0.6 ? '太陽の反対側の空を見て' : '鏡がいちばん澄む時間')); } }
 const RAIN_N = 900, rainP = new Float32Array(RAIN_N * 6); const rainG = new T.BufferGeometry(); rainG.setAttribute('position', new T.BufferAttribute(rainP, 3));
 const rainL = new T.LineSegments(rainG, new T.LineBasicMaterial({ color: C(0xe6f0fa), transparent: true, opacity: 0, depthWrite: false, fog: false })); rainL.frustumCulled = false; rainL.visible = false; scene.add(rainL);
 for (let i = 0; i < RAIN_N; i++) { const k = i * 6; rainP[k] = rnd(-24, 24); rainP[k + 1] = rnd(0, 26); rainP[k + 2] = rnd(-24, 24); }
@@ -1417,7 +1426,7 @@ function questReward(q) { let r = q.g + 'G'; if (q.pot) r += '・回復薬×' + 
 
 /* ---------- 相棒（えらべる小さな仲間） ---------- */
 const PETS = { rabbit: { n: 'うさぎ' }, chick: { n: 'ひよこ' }, puppy: { n: 'こいぬ' }, kitten: { n: 'こねこ' }, alpaca: { n: 'アルパカ' } };
-const petName = () => (PETS[S.petType] || PETS.rabbit).n;
+const petName = () => S.petName || (PETS[S.petType] || PETS.rabbit).n;
 let pet = null, furTex = null;
 function getFur() { if (furTex) return furTex; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 128, 128);
   for (let i = 0; i < 3200; i++) { const v = Math.floor(90 + Math.random() * 165); x.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; x.fillRect(Math.random() * 128, Math.random() * 128, 1.3, 1.3); }
@@ -1470,14 +1479,41 @@ function buildPet(type) { const g = new T.Group(), body = new T.Group(); g.add(b
 }
 function syncPet(force) { if (!S.pet || force) { if (pet) { scene.remove(pet.g); disposeTree(pet.g); pet = null; } if (!S.pet) return; } if (pet) return;
   const b = buildPet(S.petType || 'rabbit'); b.g.position.set(P.x - 1.5, 0, P.z - 1.5); scene.add(b.g); pet = Object.assign(b, { x: P.x - 1.5, z: P.z - 1.5, face: 0, walk: 0, find: 40, pat: 0 }); }
-function updatePet(dt) { if (!pet) return; const off = pet.h > 1 ? 2.2 : 1.5, tx = P.x - Math.sin(P.face) * off + Math.cos(P.face) * off * 0.6, tz = P.z - Math.cos(P.face) * off - Math.sin(P.face) * off * 0.6; let dx = tx - pet.x, dz = tz - pet.z; const d = Math.hypot(dx, dz);
+function updatePet(dt) { if (!pet) return; petAbility(dt); if (petCarry()) return; const off = pet.h > 1 ? 2.2 : 1.5, tx = P.x - Math.sin(P.face) * off + Math.cos(P.face) * off * 0.6, tz = P.z - Math.cos(P.face) * off - Math.sin(P.face) * off * 0.6; let dx = tx - pet.x, dz = tz - pet.z; const d = Math.hypot(dx, dz);
   let mv = false; if (d > 60) { pet.x = tx; pet.z = tz; } else if (d > 0.5) { const sp = Math.min(14, 2 + d * 2.4); const px0 = pet.x, pz0 = pet.z; pet.x += dx / d * sp * dt; pet.z += dz / d * sp * dt; if (curMap === 'under' && blockedU(pet.x, pet.z, 0.25)) { pet.x = px0; pet.z = pz0; if (d > 8) { pet.x = P.x; pet.z = P.z; } } pet.face = Math.atan2(dx, dz); pet.walk += dt * (pet.hop ? 9 : sp * 3.2); mv = true; } else { pet.face = Math.atan2(P.x - pet.x, P.z - pet.z); }
   const s = mv ? Math.sin(pet.walk) * 0.7 : 0; if (pet.legs.length) { pet.legs[0].rotation.x = s; pet.legs[3].rotation.x = s; pet.legs[1].rotation.x = -s; pet.legs[2].rotation.x = -s; }
   let lift = 0; if (pet.hop && mv) { const ph = Math.sin(pet.walk); lift = Math.max(0, ph) * 0.16; pet.body.rotation.x = -ph * 0.18; pet.body.scale.y = 1 + Math.max(0, -ph) * -0.1 + Math.max(0, ph) * 0.06; } else { pet.body.rotation.x *= 0.8; pet.body.scale.y += (1 + Math.sin(time * 2.5) * 0.02 - pet.body.scale.y) * 0.2; }
   pet.ears.forEach((e, i) => { e.rotation.z = (e.userData.z0 === undefined ? (e.userData.z0 = e.rotation.z) : e.userData.z0) + Math.sin(time * 3 + i * 2) * 0.06 + (mv ? Math.sin(pet.walk + i) * 0.1 : 0); });
   pet.pat -= dt; const hp = pet.pat > 0 ? Math.abs(Math.sin(pet.pat * 12)) * 0.22 : 0; pet.g.position.set(pet.x, heightAt(pet.x, pet.z) + lift + hp, pet.z); let dr = pet.face - pet.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); pet.g.rotation.y += dr * Math.min(1, dt * 8);
+  petSleepFx(dt);
   pet.find -= dt; if (pet.find <= 0) { pet.find = rnd(45, 75); if (Math.random() < 0.2) { S.potions++; toast(petName() + 'が <b>回復薬</b> を見つけてきた'); } else { const g = Math.round(rnd(8, 20) + S.lv * 2); S.gold += g; toast(petName() + 'が <b>' + g + 'G</b> を見つけてきた'); } sfx('get'); } }
-function petPat() { if (!pet || pet.pat > -3) return; pet.pat = 0.8; burst(pet.x, pet.g.position.y + pet.h + 0.2, pet.z, 0xff8aa8, 8, 2); const h = Math.round(maxHP() * 0.15); S.hp = Math.min(maxHP(), S.hp + h); dmgText(P.x, P.y + 2, P.z, '+' + h, 'heal'); toast(petName() + 'がうれしそうにしている'); sfx('get'); }
+/* ペットの得意なこと・なつき度・一緒に乗る */
+const PET_SKILL = { rabbit: ['heal', 'HPが減ると薬草を持ってくる'], chick: ['stun', '近くの魔物をピヨッと驚かせて止める'], puppy: ['bite', '魔物にかみつく'], kitten: ['find', '宝箱やおみやげのある方角を教えてくれる'], alpaca: ['spit', '遠くの魔物につばを飛ばして足止めする'] };
+const bondLv = () => { const b = S.petBond || 0; return b < 25 ? 0 : b < 60 ? 1 : b < 100 ? 2 : 3; };
+const bondCd = () => [1, 0.85, 0.7, 0.55][bondLv()];
+function addBond(n) { const l0 = bondLv(); S.petBond = Math.min(100, (S.petBond || 0) + n); if (bondLv() > l0) { toast(petName() + 'がもっとなついた　<b>なつき度 ' + '♥'.repeat(bondLv()) + '</b>　' + PET_SKILL[S.petType || 'rabbit'][1].replace('する', 'するのが上手になった').replace(/る$/, 'るのが上手になった'), 6000); burst(pet.x, pet.g.position.y + pet.h, pet.z, 0xff8aa8, 14, 3); sfx('lv'); } }
+const DIRN = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
+function dirName(dx, dz) { const a = Math.atan2(dx, -dz); return DIRN[(Math.round(a / (PI / 4)) + 8) % 8]; }
+function petAbility(dt) { pet.cd = (pet.cd === undefined ? 6 : pet.cd) - dt; pet.bondT = (pet.bondT || 0) + dt; if (pet.bondT > 60) { pet.bondT = 0; addBond(1); }
+  if (pet.cd > 0 || P.dead) return; const kind = PET_SKILL[S.petType || 'rabbit'][0], foe = (r, from) => { let b = null, bd = r; enemies.forEach(e => { if (e.dead || e.state === 'idle') return; const d = Math.hypot(e.x - from.x, e.z - from.z); if (d < bd) { bd = d; b = e; } }); return b; }, me = { x: pet.x, z: pet.z }, lv = bondLv();
+  if (kind === 'heal') { if (S.hp < maxHP() * 0.6) { const h = Math.round(maxHP() * (0.16 + lv * 0.04)); S.hp = Math.min(maxHP(), S.hp + h); dmgText(P.x, P.y + 2, P.z, '+' + h, 'heal'); burst(P.x, P.y + 1, P.z, 0x8fe3b0, 10, 3); toast(petName() + 'が薬草を持ってきた'); pet.pat = 0.6; addBond(0.5); pet.cd = 35 * bondCd(); } else pet.cd = 2; return; }
+  if (kind === 'find') { const L = pickups.map(p => [p.g.position, 'おみやげ']).concat(chestObjs.map(o => [o.g.position, '宝箱'])); let best = null, bd = 260; L.forEach(q => { const d = Math.hypot(q[0].x - P.x, q[0].z - P.z); if (d < bd && d > 6) { bd = d; best = q; } });
+    if (best) { const dx = best[0].x - P.x, dz = best[0].z - P.z; toast(petName() + 'が<b>' + dirName(dx, dz) + '</b>のほうを気にしている（' + best[1] + '・約' + Math.round(bd) + 'm）', 5000); for (let i = 1; i <= 6; i++) later(i * 0.12, () => twinkle(pet.x + dx / bd * i * 1.4, pet.g.position.y + 0.6, pet.z + dz / bd * i * 1.4, 0xffe08a, 0.45, 1.2, 0, 0.3, 0)); addBond(0.5); }
+    pet.cd = 30 * bondCd(); return; }
+  if (P.fly || P.ride) { pet.cd = 1; return; }
+  if (kind === 'stun') { const e = foe(5.5 + lv, me); if (!e) { pet.cd = 1; return; } let n = 0; enemies.forEach(x => { if (!x.dead && Math.hypot(x.x - pet.x, x.z - pet.z) < 5.5 + lv) { x.stun = 1.4 + lv * 0.3; n++; } }); spawnRing(pet.x, pet.g.position.y + 0.1, pet.z, 0xffe08a, 5 + lv); dmgText(pet.x, pet.g.position.y + 0.8, pet.z, 'ピヨッ', 'crit'); sfx('ui'); addBond(0.5); pet.cd = 10 * bondCd(); return; }
+  if (kind === 'bite') { const e = foe(9, me); if (!e) { pet.cd = 1; return; } const a = Math.atan2(pet.x - e.x, pet.z - e.z); pet.x = e.x + Math.sin(a) * (e.def.rad + 0.3); pet.z = e.z + Math.cos(a) * (e.def.rad + 0.3); pet.face = a + PI; pet.pat = 0.35;
+    damageEnemy(e, 0.35 + lv * 0.1, -Math.sin(a), -Math.cos(a), 0xffe0c0); hitFeedback(1, 0.4, e.x, e.z); addBond(0.5); pet.cd = 3.2 * bondCd(); return; }
+  if (kind === 'spit') { const e = foe(11, me); if (!e) { pet.cd = 1; return; } for (let i = 1; i <= 5; i++) { const k = i / 5; later(i * 0.04, () => burst(lerp(pet.x, e.x, k), pet.g.position.y + 1.3 - k * 0.5 + e.def.h * 0.4 * k, lerp(pet.z, e.z, k), 0xffffff, 1, 0.5)); }
+    later(0.22, () => { if (!e.dead) { damageEnemy(e, 0.3 + lv * 0.08, 0, 0, 0xffffff); e.stun = 0.8 + lv * 0.2; } }); sfx('shot'); addBond(0.5); pet.cd = 4.5 * bondCd(); return; } }
+function petCarry() { if (!pet || pet.h > 1) return false; let v = null, ry = hero.root.rotation.y;
+  if (P.mount && mountObj) { mountObj.g.updateMatrixWorld(); v = mountObj.g.localToWorld(_pt.set(0, 1.6, -0.52)); }
+  else if (P.ride) { const B = P.ride.g.position; v = _pt.set(B.x - 0.3, B.y + 0.93, B.z + 0.5); }
+  else if (P.fly) { hero.upper.updateMatrixWorld(); v = hero.upper.localToWorld(_pt.set(0, 1.22 - HIP, -0.2)); }
+  if (!v) return false; pet.x = v.x; pet.z = v.z; pet.g.position.copy(v); pet.g.rotation.y = ry; pet.body.rotation.x *= 0.8; pet.body.scale.y += (1 - pet.body.scale.y) * 0.2; if (pet.legs.length) pet.legs.forEach(l => l.rotation.x = 0); return true; }
+function petSleepFx(dt) { if (!P.sit || P.sitT < 3) { pet.zT = 0; return; } pet.zT = (pet.zT || 0) - dt; pet.body.scale.y += (0.82 - pet.body.scale.y) * 0.1; if (pet.zT <= 0) { pet.zT = 2.4; dmgText(pet.x, pet.g.position.y + pet.h + 0.2, pet.z, 'z', 'zz'); } }
+
+function petPat() { if (!pet || pet.pat > -3) return; pet.pat = 0.8; burst(pet.x, pet.g.position.y + pet.h + 0.2, pet.z, 0xff8aa8, 8, 2); const h = Math.round(maxHP() * 0.15); S.hp = Math.min(maxHP(), S.hp + h); dmgText(P.x, P.y + 2, P.z, '+' + h, 'heal'); toast(petName() + 'がうれしそうにしている'); sfx('get'); addBond(6); if (Math.random() < 0.35) lucaLine('pet'); }
 
 /* ---------- 地図とワープ ---------- */
 function drawMap(c, R, big) { const MM = MAPS[curMap], ox = MM.cx || 0, oz = MM.cz || 0, k = R / ((MM.mapR || MM.R) + 20), f = R / 84; c.clearRect(0, 0, R * 2, R * 2); c.save(); c.translate(R, R); if (big) { c.fillStyle = 'rgba(14,20,36,.7)'; c.beginPath(); c.arc(0, 0, R - 2, 0, 7); c.fill(); } c.translate(-ox * k, -oz * k);
@@ -1788,21 +1824,21 @@ function updateBalloons(dt) { if (curMap !== 'cappa') return; const dawn = smoot
     b.burn -= dt; if (b.burn < 0) b.burn = rnd(3, 9); const on = b.burn < 0.8; b.fire.material.opacity = on ? 0.9 + Math.random() * 0.1 : 0.15 * night; b.em.material.emissiveIntensity = on ? 0.12 + 0.3 * night : 0.03; });
   if (rideB) { const on = P.ride && (input.up || keys.Space || rideB.auto > 0); rideB.fire.material.opacity = on ? 0.95 : (P.ride ? 0.3 : 0.1 * night); rideB.em.material.emissiveIntensity = on ? 0.12 + 0.3 * night : 0.03; }
   if (cappaFlag) { const p = cappaFlag.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin(time * 4 + x * 2) * 0.15 * (x + 1.5)); } p.needsUpdate = true; } }
-function boardBalloon() { if (!rideB || P.ride) return; dismount(); P.ride = rideB; rideB.auto = 4; P.fly = false; P.atk = null; S.rides = (S.rides || 0) + 1; sfx('fly'); toast('気球に乗った。ジャンプで上昇、回避で下降。「降りる」で着地', 5000); questCheck(); syncButtons(); }
+function boardBalloon() { if (!rideB || P.ride) return; dismount(); P.ride = rideB; rideB.auto = 4; P.fly = false; P.atk = null; S.rides = (S.rides || 0) + 1; setTimeout(() => lucaLine('balloon'), 2500); sfx('fly'); toast('気球に乗った。ジャンプで上昇、回避で下降。「降りる」で着地', 5000); questCheck(); syncButtons(); }
 function leaveBalloon() { if (!P.ride) return; const B = P.ride, gy = groundAt(B.g.position.x, B.g.position.z, B.g.position.y); if (B.g.position.y - gy > 1) { B.landing = true; return; } B.landing = false; P.ride = null; P.x = B.g.position.x; P.z = B.g.position.z; P.y = gy; P.on = true; P.vy = 0; syncButtons(); }
 function rideUpdate(dt) { const B = P.ride, v = inputVec(), fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
   const mx = fx * -v[1] + rx * v[0], mz = fz * -v[1] + rz * v[0]; { const o = balloonPush(B, B.g.position.x + (mx * 7 + Math.sin(time * 0.1) * 0.6) * dt, B.g.position.z + (mz * 7 + 0.4) * dt); B.g.position.x = o.x; B.g.position.z = o.z; }
   const d = Math.hypot(B.g.position.x, B.g.position.z), Rm = MAPS.cappa.R - 10; if (d > Rm) { B.g.position.x *= Rm / d; B.g.position.z *= Rm / d; }
   if (Math.hypot(mx, mz) > 0.1) P.face = Math.atan2(mx, mz); B.auto -= dt; let ty = 0; if (B.landing) ty = -6; else if (input.up || keys.Space || B.auto > 0) ty = 5; else if (input.down || keys.ShiftLeft) ty = -5;
   B.vy = lerp(B.vy, ty, 1 - Math.pow(0.1, dt)); { const ny = B.g.position.y + B.vy * dt; if (B.vy > 0 && balloonRoofBlocked(B, ny)) B.vy = 0; else B.g.position.y = ny; } const gy = groundAt(B.g.position.x, B.g.position.z, B.g.position.y); if (B.g.position.y < gy) { B.g.position.y = gy; B.vy = 0; if (B.landing) { B.landing = false; leaveBalloon(); return; } } B.g.position.y = Math.min(B.g.position.y, 160);
-  P.x = B.g.position.x; P.z = B.g.position.z; P.y = B.g.position.y + 0.12; P.spd = 0; P.on = true; }
+  P.x = B.g.position.x - (lucaOn() ? 0.28 : 0); P.z = B.g.position.z; P.y = B.g.position.y + 0.12; P.spd = 0; P.on = true; }
 
 /* 国を移る */
 function applyMap(to) { curMap = S.map = to; uyuniG.visible = to === 'uyuni'; cappaG.visible = to === 'cappa'; ground.visible = to === 'uyuni'; colliders = colliderSets[to]; underG.visible = to === 'under'; ZONES = { uyuni: ZONES_U, cappa: ZONES_C, under: ZONES_D }[to]; PLACES = { uyuni: PLACES_U, cappa: PLACES_C, under: PLACES_D }[to]; CHESTS = { uyuni: CHESTS_U, cappa: CHESTS_C, under: CHESTS_D }[to];
   enemies.slice().forEach(e => { scene.remove(e.root); disposeTree(e.inner); }); enemies.length = 0; ZONES.forEach(z => { z.alive = 0; z.timer = 0; }); boss = null; $('bossbar').hidden = true; P.ride = null; if (to === 'under') dismount();
   const M = MAPS[to]; if (npc) { npc.root.position.set(M.npc[0], heightAt(M.npc[0], M.npc[1]), M.npc[1]); } $('shopTitle').textContent = M.shop; $('chapT').textContent = M.chap; placeNow = null;
   rebuildPickups(); rebuildChests(); }
-function travel(to, at) { $('fade').classList.add('on'); setTimeout(() => { applyMap(to); const M = MAPS[to]; P.x = (at || M.spawn)[0]; P.z = (at || M.spawn)[1]; P.y = heightAt(P.x, P.z); P.fly = false; P.on = true; P.vy = 0; P.face = PI; camYaw = 0;
+function travel(to, at) { $('fade').classList.add('on'); setTimeout(() => { applyMap(to); const M = MAPS[to]; P.x = (at || M.spawn)[0]; P.z = (at || M.spawn)[1]; P.y = heightAt(P.x, P.z); P.fly = false; P.on = true; P.vy = 0; P.face = PI; camYaw = 0; lucaPlace();
   if (pet) { pet.x = P.x - 1.5; pet.z = P.z - 1.5; } syncButtons(); closeModals(); $('fade').classList.remove('on'); banner(M.name, M.sub); sfx('lv'); save(); if (to === 'under' && !S.underIntro) { S.underIntro = 1; setTimeout(() => toast('地下は灯りが頼り。坂を下るほど深い層になる', 6000), 1500); }
   if (to === 'cappa' && !S.cappaIntro) { S.cappaIntro = 1; setTimeout(() => toast('洞窟の宿に着いた。西の発着場には、誰でも乗れる気球がある', 6500), 1500); } }, 650); }
 function drawMarks(c, k, f, dot) { if (curMap === 'under') { for (let r = 0; r < UH; r++) for (let cc = 0; cc < UW; cc++) { const ch = UG[r][cc]; if (ch === '#') continue; c.fillStyle = { '1': 'rgba(230,200,150,.55)', a: 'rgba(210,170,120,.5)', '2': 'rgba(200,150,100,.55)', b: 'rgba(180,130,90,.5)', '3': 'rgba(170,110,80,.6)' }[ch]; c.fillRect(cc * UC * k, r * UC * k, UC * k + 0.5, UC * k + 0.5); }
@@ -1899,7 +1935,8 @@ function buildUnderGate(R) { const c = CAP.under, y = hCappa(c.x, c.z), ps = [];
 
 /* ---------- 馬（乗り物） ---------- */
 const HORSES = { bay: { n: '栗毛の馬', lv: 1, sp: 1.65, body: 0x8a4a26, mane: 0x2a1a12, leg: 0x3a2418, muz: 0x4a3024, blaze: 1, tame: { hits: 2, zone: 0.28, speed: 0.75 } },
-  grey: { n: '葦毛の馬', lv: 18, sp: 1.8, body: 0xc4c0b8, mane: 0x6e6a64, leg: 0x8a8680, muz: 0x5a5650, dapple: 1, tame: { hits: 3, zone: 0.17, speed: 1.15 } } };
+  grey: { n: '葦毛の馬', lv: 18, sp: 1.8, body: 0xc4c0b8, mane: 0x6e6a64, leg: 0x8a8680, muz: 0x5a5650, dapple: 1, tame: { hits: 3, zone: 0.17, speed: 1.15 } },
+  black: { n: '黒鹿毛の馬', lv: 99, sp: 1.8, body: 0x3a2418, mane: 0x14100c, leg: 0x1e1510, muz: 0x2a1c14, tame: { hits: 9, zone: 0.1, speed: 2 } } };
 const HORSE_ORDER = ['bay', 'grey'];
 const hasHorse = () => S.horses && Object.keys(S.horses).length > 0;
 /* なめらかな形：通り道に沿って楕円の断面をつなぐ */
@@ -1947,7 +1984,7 @@ function tamePress() { if (!tame.on || tame.lock > 0) return; const x = tamePos(
   if (Math.abs(x - tame.zc) <= tame.zw / 2 + 0.01) { tame.hit++; sfx('get'); burst(h.x, h.g.position.y + 2.1, h.z, 0xff8aa8, 6, 2);
     if (tame.hit >= tame.need) { tameClose(); const tries = S.tameTries[h.type]; S.horses[h.type] = 1; S.horse = h.type; h.gone = 120; h.g.visible = false;
       banner(H.n, (tries > 1 ? tries + '回目の挑戦で' : '一回で') + '仲間になった'); burst(P.x, P.y + 1.5, P.z, 0xff8aa8, 24, 5); burst(P.x, P.y + 1.5, P.z, 0xffe08a, 16, 6); spawnRing(P.x, P.y + 0.1, P.z, 0xffc0d0, 6); sfx('lv');
-      toast('右上の「騎乗」で乗れる。速さ ×' + H.sp, 6000); questCheck(); syncButtons(); save(); return; }
+      toast('右上の「騎乗」で乗れる。速さ ×' + H.sp, 6000); setTimeout(() => lucaLine('horse'), 2200); questCheck(); syncButtons(); save(); return; }
     $('tameMsg').textContent = ['いい感じ。耳がこちらを向いた', 'もう少し。鼻を寄せてきた', 'あと少し…'][Math.min(2, tame.hit - 1)];
     tame.zc = clamp(rnd(0.2, 0.8), tame.zw / 2, 1 - tame.zw / 2); tame.zw *= 0.85; tame.sp *= 1.12; tame.lock = 0.35; tameDraw(); return; }
   sfx('hurt'); $('tameMsg').textContent = '驚かせてしまった…　また近づいてみよう'; tame.lock = 99; $('tGo').disabled = true;
@@ -1994,13 +2031,89 @@ function tameHorse() { const h = nearHorse(); if (!h) return; const H = HORSES[h
   if (S.horses[h.type]) { toast(H.n + 'は、もう仲間にいる。鼻をすり寄せてきた'); return; }
   tameOpen(h); }
 
+/* ---------- 旅の連れ：ルカ ---------- */
+const LUCA_LOOK = { job: 0, skin: 1, hair: 5, bang: 2, hairC: 0, eye: 3, outfit: 1, outC: 4, accC: 1, sil: 1, build: 1, height: 2 };
+const LUCA_POST = { uyuni: [-5, 6], cappa: [-4, 9], under: [19, 17] };
+const LU = { rig: null, x: 0, z: 0, y: 0, face: 0, walk: 0, spd: 0, sit: false, sitT: 0, horse: null, sayT: 0, chatT: 70, atkCd: 2, healCd: 0, left: false, seen: {}, lastT: 6, lastPool: -1 };
+const lucaOn = () => S.luca && !S.lucaWait;
+function buildLuca() { LU.rig = buildHuman(LUCA_LOOK, { npc: true }); const r = LU.rig, sil = std(0xd8dce4, { metalness: 0.9, roughness: 0.25 });
+  [-1, 1].forEach(s => { const e = new T.Mesh(sph(0.012, 6, 5), sil); e.position.set(s * HR * 0.95, -0.045, 0.0); r.head.add(e); });
+  const nk = new T.Mesh(new T.TorusGeometry(0.075, 0.006, 4, 18), sil); nk.position.set(0, 1.4 - HIP, 0.05); nk.rotation.x = PI / 2 + 0.5; r.upper.add(nk); const pd = new T.Mesh(sph(0.014, 6, 5), sil); pd.position.set(0, 1.34 - HIP, 0.11); r.upper.add(pd);
+  scene.add(r.root); lucaPlace(true); }
+function lucaPlace(post) { if (!LU.rig) return; if (post || !lucaOn()) { const p = LUCA_POST[curMap] || [0, 0]; LU.x = p[0]; LU.z = p[1]; } else { LU.x = P.x + Math.cos(P.face) * 1.4; LU.z = P.z - Math.sin(P.face) * 1.4; }
+  LU.y = groundAt(LU.x, LU.z, 50); LU.face = P.face; LU.left = false; LU.sit = false; if (LU.horse) { scene.remove(LU.horse.g); disposeTree(LU.horse.g); LU.horse = null; } }
+function lucaSay(t, ms, force) { if (!LU.rig || (!force && LU.sayT > 0)) return; const b = $('lucaSay'); b.textContent = t; b.hidden = false; LU.sayT = (ms || 4200) / 1000; }
+function lucaLine(k) { const L = LUCA_LINES[k]; if (!L || !lucaOn()) return; lucaSay(Array.isArray(L) ? L[Math.floor(Math.random() * L.length)] : L, 4600, true); }
+const LUCA_LINES = {
+  join: '…一人で行くつもりでしたか、まりこ。ルカも行きますよ。', rejoin: 'お待たせしました。…待ってたのは、ルカの方ですけど。', wait: 'ここで待ってますよ。…早く戻ってきてくださいね。',
+  sunset: ['…夕焼けですね、まりこ。', '空の色が変わる時間、好きなんですよ。'], night: ['星がよく見えますよ。', '…夜になりましたね。足元、気をつけて。'], dawn: ['…おはようございます、まりこ。', '朝の光は、建物が一番きれいに見えるんです。'],
+  rain: ['濡れますよ。…こっちに。', '雨上がりは、ここが一番きれいになるらしいですよ。'], lv: ['強くなりましたね。…少しだけ、寂しいです。', 'また強くなった。ルカの出番が減りますね。'],
+  boss: ['…よくやりましたね、まりこ。', '怪我、ないですか。…なら、いいです。'], dead: '…まりこ。', heal: ['無理しないでください。…ルカが見てますから。', '下がって。少し治しますよ。'],
+  horse: ['似合ってますよ。…ルカの分の馬は、ありますか。', '馬と話してる顔、いい顔でしたよ。'], mount: ['並んで走りましょう。', '…置いていかれないようにしますよ。'],
+  balloon: ['狭いですね。…別に、困りませんけど。', '下、見ても平気ですか。ルカは平気ですよ。…たぶん。'], fly: ['…ルカは飛べないんですけど。', '下で待ってますよ。…早く降りてきてください。'], caught: '…置いていかないでください。',
+  sit1: ['…隣、いいですよね。', '座ると、景色が違って見えますね。'], sit2: ['こういう時間、好きですよ。', '…もう少し、このままでいましょうか。'], pet: ['…ルカも撫でてほしいくらいですよ。', '懐かれてますね。…少し妬けます。'],
+  place: { '塩のホテル': '塩でできた建物ですよ。…舐めないでくださいね。', 'フラミンゴの湖': '…ピンク色の鳥が、こんなに。', '列車の墓場': '錆びた鉄の色、嫌いじゃないです。', 'インカワシ島': 'サボテンの島ですよ。触ると痛いですからね。', '結晶の環': '…嫌な気配がします。ルカの後ろにいてください。',
+    '洞窟の宿': '岩をくり抜いて泊まるなんて、悪くないですね。', 'ウチヒサル城': '岩の砦ですよ。…建てた人に会ってみたい。', 'パシャバー': 'きのこみたいな岩。…まりこ、笑いすぎですよ。', '気球の発着場': '朝に来ると、空が全部気球になるらしいですよ。', 'ギョレメの谷': '人が作ったものじゃない形って、敵わないんですよ。',
+    'ローズバレー': '夕方に来たかった場所です。', '馬の放牧地': '…馬、好きなんですか。顔に出てますよ。', '地下都市の入口': '下は暗いですよ。…手、出してください。', '入口の広間': '…足元、気をつけて。ルカが先に行きます。', 'ワイン蔵': '何百年前のワインでしょうね。…飲みませんよ。', '岩の礼拝堂': '天井、見上げてみてください。', '最深部の大広間': '…下がっていてください。' },
+  talk: { all: ['…呼びました？', '前、見て歩いてくださいね。', '…なんですか、その顔。', '置いていきませんよ。', '疲れたら言ってください。おぶりますから。', '…この旅、悪くないですね。', '次はどこに行きますか。まりこの行きたい所でいいですよ。', 'ルカの分のおみやげも、拾っておいてくださいね。', 'その服、似合ってますよ。', '呼んだだけ、ですか。…別にいいですけど。'],
+    uyuni: ['髪に塩がついてますよ。…取りますね。', '空と地面の境目、分からなくなりますね。'], cappa: ['建物を見ると、つい止まってしまうんです。…待っててください。', '気球、また乗りましょう。今度は朝に。'], under: ['暗いところは平気ですか。…平気そうですね。', '昔の人は、ここで何年も暮らしていたんですよ。'], night: ['…星、数えますか。', '夜の散歩も、悪くないですね。'] } };
+function lucaTalk() { if (!S.luca) return; const T0 = LUCA_LINES.talk; let pool = T0.all.concat(T0[curMap] || []); if (nightNow) pool = pool.concat(T0.night); let i; do { i = Math.floor(Math.random() * pool.length); } while (pool.length > 1 && i === LU.lastPool); LU.lastPool = i; lucaSay(pool[i], 4600, true); }
+$('bLuca').addEventListener('click', () => { if (S.lucaWait) { toast('ルカは待ってもらっている。手帳から呼べる'); return; } lucaTalk(); });
+function lucaJoin() { S.luca = 1; S.lucaWait = 0; lucaSay(LUCA_LINES.join, 5200, true); sfx('lv'); syncButtons(); save(); if (!S.lucaTip) { S.lucaTip = 1; setTimeout(() => toast('右上の「ルカ」で話しかけられる。手帳で、待っていてもらうこともできる', 6500), 2600); } }
+const zapM = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 1, 6, 1, true), new T.MeshBasicMaterial({ color: C(0xffc070), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false })); zapM.geometry.rotateX(PI / 2); zapM.geometry.translate(0, 0, 0.5); zapM.visible = false; scene.add(zapM); let zapT = 9;
+function lucaMove(dt) { const r = LU.rig; let tx, tz, mv = false, want = 0;
+  if (P.ride) { const B = P.ride; LU.x = B.g.position.x + 0.3; LU.z = B.g.position.z; LU.y = B.g.position.y + 0.12; LU.face = P.face; LU.spd = 0; LU.sit = false; return; }
+  if (P.fly) { if (!LU.left) { LU.left = true; lucaLine('fly'); } tx = LU.x; tz = LU.z; }
+  else { if (LU.left) { LU.left = false; if (Math.hypot(P.x - LU.x, P.z - LU.z) > 14) { lucaPlace(); lucaLine('caught'); return; } }
+    const sx = Math.cos(P.face), sz = -Math.sin(P.face), side = P.sit ? 0.85 : 1.4, back = P.sit ? 0 : 0.6; tx = P.x + sx * side - Math.sin(P.face) * back; tz = P.z + sz * side - Math.cos(P.face) * back; }
+  const dx = tx - LU.x, dz = tz - LU.z, d = Math.hypot(dx, dz);
+  if (!P.fly && (d > 30 || curMap === 'under' && blockedU(LU.x, LU.z, 0.3))) { lucaPlace(); return; }
+  if (d > 0.35 && !P.fly) { want = Math.min(Math.max(P.spd * 1.12, 3.5), 2 + d * 3); const st = Math.min(d, want * dt), ox = LU.x, oz = LU.z; LU.x += dx / d * st; LU.z += dz / d * st; LU.face = Math.atan2(dx, dz); mv = true;
+    const o = { x: LU.x, z: LU.z, y: LU.y }; resolveCollide(o, P.mount ? 0.75 : 0.4); LU.x = o.x; LU.z = o.z; if (curMap === 'under' && blockedU(LU.x, LU.z, 0.35)) { LU.x = ox; LU.z = oz; } }
+  else { let a = P.sit ? P.face : Math.atan2(P.x - LU.x, P.z - LU.z); if (P.fly) a = Math.atan2(P.x - LU.x, P.z - LU.z); let dr = a - LU.face; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); LU.face += dr * Math.min(1, dt * 3); }
+  LU.spd = mv ? want : 0; const gy = groundAt(LU.x, LU.z, LU.y + 0.6); LU.y += (gy - LU.y) * Math.min(1, dt * 12); if (Math.abs(gy - LU.y) > 3) LU.y = gy;
+  LU.sit = P.sit && !mv && d < 0.6; if (LU.sit) LU.sitT += dt; else LU.sitT = 0;
+  if (P.sit) { P.sitLT = (P.sitLT || 0) + dt; if (P.sitLT > 4 && !P.sitL1) { P.sitL1 = 1; lucaLine('sit1'); } if (P.sitLT > 22 && !P.sitL2) { P.sitL2 = 1; lucaLine('sit2'); } } else { P.sitLT = 0; P.sitL1 = P.sitL2 = 0; } }
+function lucaFight(dt) { LU.atkCd -= dt; LU.healCd -= dt;
+  if (S.hp > 0 && S.hp < maxHP() * 0.3 && LU.healCd <= 0 && !P.dead) { LU.healCd = 45; const h = Math.round(maxHP() * 0.35); S.hp = Math.min(maxHP(), S.hp + h); dmgText(P.x, P.y + 2, P.z, '+' + h, 'heal'); burst(P.x, P.y + 1.2, P.z, 0xffc070, 12, 3); spawnRing(P.x, P.y + 0.1, P.z, 0xffc070, 3); lucaLine('heal'); }
+  if (LU.atkCd > 0 || P.fly || P.ride) return; let best = null, bd = 14; enemies.forEach(e => { if (e.dead || e.state === 'idle') return; const d = Math.hypot(e.x - LU.x, e.z - LU.z); if (d < bd) { bd = d; best = e; } }); if (!best) return;
+  LU.atkCd = 2.4; LU.face = Math.atan2(best.x - LU.x, best.z - LU.z); LU.cast = 0.35; const hx = LU.x + Math.sin(LU.face) * 0.4, hy = LU.y + (LU.horse ? 2.6 : 1.4), hz = LU.z + Math.cos(LU.face) * 0.4, ex = best.x, ey = best.y + best.def.h * 0.55, ez = best.z;
+  zapM.position.set(hx, hy, hz); zapM.lookAt(ex, ey, ez); zapM.scale.set(1, 1, Math.hypot(ex - hx, ey - hy, ez - hz)); zapM.visible = true; zapT = 0;
+  const l = Math.hypot(ex - LU.x, ez - LU.z) || 1; damageEnemy(best, 0.6, (ex - LU.x) / l, (ez - LU.z) / l, 0xffc070); flashAt(_pt.set(ex, ey, ez), 0xffc070, 1.1, 0.18); spawnRing(ex, heightAt(ex, ez) + 0.1, ez, 0xffc070, 1.8); sfx('magic'); }
+function lucaTriggers(dt) { const t = S.time, p = LU.lastT; LU.lastT = t; const cross = h => p < h && t >= h && t - p < 1;
+  if (cross(17.3)) lucaLine('sunset'); else if (cross(20.5)) lucaLine('night'); else if (cross(5.6)) lucaLine('dawn');
+  LU.chatT -= dt; if (LU.chatT <= 0) { LU.chatT = rnd(75, 120); if (!enemies.some(e => !e.dead && e.state !== 'idle' && Math.hypot(e.x - P.x, e.z - P.z) < 18)) lucaTalk(); } }
+function lucaAnim(dt) { const h = LU.rig, k = 1 - Math.pow(0.0005, dt); if (!h) return; const mounted = !!LU.horse, s = Math.sin(LU.walk), cs = Math.cos(LU.walk);
+  if (LU.spd > 0.5 && !mounted) LU.walk += dt * LU.spd * 1.5;
+  const q = { th0: 0, th1: 0, kn0: 0.04, kn1: 0.04, a0: 0.02, a1: 0.02, z0: 0.08, z1: 0.08, e0: -0.18, e1: -0.18, lean: 0, by: Math.sin(time * 1.6) * 0.006, hx: 0, lz: 0 };
+  if (mounted) { const m = Math.min(1, LU.spd / 10); q.th0 = q.th1 = -0.5; q.kn0 = q.kn1 = 0.85; q.a0 = q.a1 = -0.6; q.e0 = q.e1 = -0.85; q.z0 = q.z1 = 0.1; q.lean = 0.06 + m * 0.18; q.by = LU.horse.body.position.y * 0.8; q.lz = 0.42; }
+  else if (LU.sit) { q.th0 = q.th1 = -1.45; q.kn0 = 0.3; q.kn1 = 0.55; q.by = -0.74; q.lean = -0.2; q.a0 = 0.55; q.a1 = 0.75; q.z0 = q.z1 = 0.28; q.e0 = q.e1 = -0.15; q.hx = -0.15; }
+  else if (LU.spd > 0.5) { const m = Math.min(1, LU.spd / 7); q.th0 = s * 0.8 * m; q.th1 = -s * 0.8 * m; q.kn0 = (Math.max(0, -cs) * 1.1 + 0.12) * m; q.kn1 = (Math.max(0, cs) * 1.1 + 0.12) * m; q.a0 = -s * 0.6 * m; q.a1 = s * 0.6 * m; q.e0 = q.e1 = -0.5 * m; q.lean = 0.12 * m; q.by = Math.abs(cs) * 0.04 * m - 0.02 * m; }
+  if (LU.cast > 0) { LU.cast -= dt; q.a1 = -1.5; q.z1 = 0.05; q.e1 = -0.1; }
+  const L0 = h.legs[0], L1 = h.legs[1], A0 = h.arms[0], A1 = h.arms[1];
+  L0.th.rotation.z = lerp(L0.th.rotation.z, -q.lz, k); L1.th.rotation.z = lerp(L1.th.rotation.z, q.lz, k);
+  L0.th.rotation.x = lerp(L0.th.rotation.x, q.th0, k); L1.th.rotation.x = lerp(L1.th.rotation.x, q.th1, k); L0.kn.rotation.x = lerp(L0.kn.rotation.x, q.kn0, k); L1.kn.rotation.x = lerp(L1.kn.rotation.x, q.kn1, k);
+  A0.sh.rotation.x = lerp(A0.sh.rotation.x, q.a0, k); A1.sh.rotation.x = lerp(A1.sh.rotation.x, q.a1, k); A0.sh.rotation.z = lerp(A0.sh.rotation.z, A0.s * q.z0, k); A1.sh.rotation.z = lerp(A1.sh.rotation.z, A1.s * q.z1, k);
+  A0.el.rotation.x = lerp(A0.el.rotation.x, q.e0, k); A1.el.rotation.x = lerp(A1.el.rotation.x, q.e1, k); h.body.rotation.x = lerp(h.body.rotation.x, q.lean, k); h.body.position.y = HIP + q.by; h.head.rotation.x = lerp(h.head.rotation.x, q.hx, k);
+  const sp = Math.min(1, LU.spd / 9); h.tails.forEach((g, i) => { g.rotation.x = lerp(g.rotation.x, g.userData.rx + sp * 0.7 + Math.sin(time * 5 + i) * 0.05, k); });
+  let dr = LU.face - h.root.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); h.root.rotation.y += dr * Math.min(1, dt * 10);
+  h.root.position.set(LU.x, LU.y + (mounted ? 1.66 - HIP * h.root.scale.y : 0), LU.z);
+  if (mounted) { LU.horse.g.position.set(LU.x, LU.y, LU.z); LU.horse.g.rotation.y = h.root.rotation.y; animHorse(LU.horse, dt, LU.spd); } }
+function updateLuca(dt) { if (!LU.rig) return; const r = LU.rig; r.root.visible = mode !== 'create' && (S.luca ? true : true);
+  if (LU.sayT > 0) { LU.sayT -= dt; const b = $('lucaSay'); if (LU.sayT <= 0) b.hidden = true; else { _v.set(LU.x, LU.y + (LU.horse ? 3.2 : 2.25), LU.z).project(camera); if (_v.z > 1) b.style.opacity = 0; else { b.style.opacity = 1; b.style.left = ((_v.x * 0.5 + 0.5) * W) + 'px'; b.style.top = ((-_v.y * 0.5 + 0.5) * H) + 'px'; } } }
+  if (zapM.visible) { zapT += dt; zapM.material.opacity = Math.max(0, 0.9 - zapT * 5); if (zapT > 0.2) zapM.visible = false; }
+  if (mode !== 'play' || paused) { lucaAnim(dt); return; }
+  if (!lucaOn()) { LU.spd = 0; LU.sit = false; const d = Math.hypot(P.x - LU.x, P.z - LU.z); if (d < 10) { const a = Math.atan2(P.x - LU.x, P.z - LU.z); let dr = a - LU.face; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); LU.face += dr * Math.min(1, dt * 3); } LU.y = groundAt(LU.x, LU.z, LU.y + 0.6); lucaAnim(dt); return; }
+  if (P.mount && !LU.horse) { LU.horse = buildHorse('black', true); scene.add(LU.horse.g); lucaLine('mount'); } else if (!P.mount && LU.horse) { scene.remove(LU.horse.g); disposeTree(LU.horse.g); LU.horse = null; }
+  lucaMove(dt); lucaFight(dt); lucaTriggers(dt); lucaAnim(dt); }
+
 function travelHTML() { return '<div class="item"><div>国を移る<small>いま：' + MAPS[curMap].name + (S.boss ? '' : '。次の国へは、結晶の環の巨人を倒すと行ける') + '</small></div><div class="opts">' + Object.keys(MAPS).filter(k => !MAPS[k].hidden).map(k => { const open = k === 'uyuni' || S.boss; return '<button class="chip ' + (curMap === k ? 'sel' : '') + '" data-go="' + k + '" type="button"' + (open && curMap !== k ? '' : ' disabled') + '>' + MAPS[k].name + '</button>'; }).join('') + '</div></div>'; }
 
 /* ---------- 起動 ---------- */
 let npc = null;
 buildRoot = uyuniG; buildWorld(); buildRoot = cappaG; curMap = 'cappa'; colliders = colliderSets.cappa; buildCappa(); buildRoot = underG; curMap = 'under'; colliders = colliderSets.under; buildUnder(); buildRoot = scene; curMap = 'uyuni'; colliders = colliderSets.uyuni;
 npc = buildHuman({ skin: 3, hair: 5, bang: 2, hairC: 0, eye: 0, outfit: 2, outC: 1, accC: 0, sil: 0, build: 2, height: 0 }, { npc: true, hat: true }); npc.root.position.set(9, 0, 8.6); scene.add(npc.root); colliderSets.uyuni.push({ x: 9, z: 8.6, p: [[-1, 0.5], [1.9, 0.5]], R: 0.5 }); colliderSets.cappa.push({ x: 7, z: -13, p: [[-1, 0.5], [1.9, 0.5]], R: 0.5 });
-rebuildHero(); applyMap(MAPS[S.map] ? S.map : 'uyuni'); syncPet(); hero.root.position.set(0, 0, 16); hero.root.rotation.y = PI;
+rebuildHero(); applyMap(MAPS[S.map] ? S.map : 'uyuni'); syncPet(); buildLuca(); hero.root.position.set(0, 0, 16); hero.root.rotation.y = PI;
 if (window.matchMedia && matchMedia('(pointer: coarse)').matches === false) $('joyhint').textContent = 'WASD';
 $('bCont').hidden = !hasSave; if (hasSave) $('bCont').textContent = 'つづきから（' + S.name + '　Lv' + S.lv + '）'; if (!storeOK) $('tnote').textContent = 'この開き方では端末に自動保存できません。手帳の「セーブコード」で控えを取れます。'; resize(); updateSky(0);
 addEventListener('pagehide', () => save());
@@ -2017,13 +2130,14 @@ function frame(now) {
     if (S.autoPot && !P.dead && S.potions > 0 && S.hp > 0 && S.hp < maxHP() * 0.3) doPotion();
     hudT -= dt; if (hudT <= 0) { hudT = 0.2; updateHUD(); } saveT += dt; if (saveT > 12) { saveT = 0; save(); } }
   else if (mode === 'create' || mode === 'photo') { if (mode === 'create') { P.atk = null; P.fly = false; } animHero(dt); if (mode === 'photo') { weaponFx(dt); updateTwinkles(dt); } else orbitStars.forEach(o => o.visible = false); }
+  updateLuca(run ? g : dt);
   updateFx(dt);
   updateCamera(dt);
   shadowPlane.position.x = P.x; shadowPlane.position.z = P.z; shadowPlane.visible = (QUAL[S.quality] || QUAL.mid).sh > 0 && curMap === 'uyuni'; updateBalloons(dt); updateUnder(dt); if (mode === 'play' && !paused) updateHerd(dt);
   renderAll();
 }
 requestAnimationFrame(frame);
-window.__terra = { tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
+window.__terra = { LU, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
 })();
 </script>
 </body>
