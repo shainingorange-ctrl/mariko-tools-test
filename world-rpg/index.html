@@ -176,7 +176,7 @@
     <div id="bossbar" class="hud" hidden><div class="n" id="bossN">塩晶の巨人 サラール</div><div class="bar"><i id="bossI"></i></div></div>
     <div id="topr" class="hud safe-t">
       <div id="clock"><span id="ckT">06:30</span><b id="ckP">朝</b><span id="ckG">0 G</span></div>
-      <div id="mapwrap"><div class="btncol"><button class="ibtn" id="bMenu" type="button">手帳</button><button class="ibtn" id="bSit" type="button">座る</button></div><canvas id="map" width="168" height="168"></canvas></div>
+      <div id="mapwrap"><div class="btncol"><button class="ibtn" id="bMenu" type="button">手帳</button><button class="ibtn" id="bSit" type="button">座る</button><button class="ibtn" id="bMount" type="button" hidden>騎乗</button></div><canvas id="map" width="168" height="168"></canvas></div>
     </div>
     <div id="joyhint" class="hud">移動</div>
     <div id="joy" hidden><i></i></div>
@@ -262,7 +262,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const KEY = 'terra-route-v1';
 const LOOK0 = { job: 0, skin: 1, hair: 2, bang: 0, hairC: 0, eye: 0, outfit: 0, outC: 0, accC: 0, sil: 0, build: 1, height: 1 };
 function freshState() { return { name: '旅人', look: Object.assign({}, LOOK0), lv: 1, exp: 0, hp: 102, mp: 32, gold: 0, potions: 3, items: { salt: 0, flower: 0, gear: 0, star: 0, tuff: 0, wing: 0, ember: 0 },
-  wpn: 0, arm: 0, souv: {}, feather: false, boss: false, time: 6.4, pos: [0, 0, 16], quality: 'mid', mute: false, created: false, kills: {}, qdone: {}, seen: {}, chests: {}, pet: false, petType: 'rabbit', autoPot: false, saved: 0 }; }
+  wpn: 0, arm: 0, souv: {}, feather: false, boss: false, time: 6.4, pos: [0, 0, 16], quality: 'mid', mute: false, created: false, kills: {}, qdone: {}, seen: {}, chests: {}, horses: {}, horse: '', pet: false, petType: 'rabbit', autoPot: false, saved: 0 }; }
 let S = freshState();
 function applySave(j) { S = Object.assign(freshState(), j); S.look = Object.assign({}, LOOK0, j.look); S.items = Object.assign({ salt: 0, flower: 0, gear: 0, star: 0, tuff: 0, wing: 0, ember: 0 }, j.items); ['souv', 'kills', 'qdone', 'seen', 'chests'].forEach(k => { S[k] = Object.assign({}, j[k]); }); }
 let storeOK = true; try { localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); } catch (e) { storeOK = false; }
@@ -283,7 +283,7 @@ renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 const scene = new T.Scene();
 scene.fog = new T.FogExp2(0x8899aa, 0.00058);
-const camera = new T.PerspectiveCamera(55, 1, 0.3, 4000);
+const camera = new T.PerspectiveCamera(55, 1, 0.3, 4000); let baseFov = 55;
 const vcam = new T.PerspectiveCamera();
 const QUAL = { high: { pr: 2, refl: 0.75, sh: 2048, post: 4 }, mid: { pr: 1.5, refl: 0.45, sh: 1024, post: 2 }, low: { pr: 1, refl: 0, sh: 0, post: 0 } };
 let rt = null, W = 1, H = 1;
@@ -954,7 +954,7 @@ touch.addEventListener('pointermove', e => {
 const rel = e => { if (input.joy && e.pointerId === input.joy.id) { input.joy = null; input.jx = input.jy = 0; joyEl.hidden = true; } if (input.cam && e.pointerId === input.cam.id) input.cam = null; };
 touch.addEventListener('pointerup', rel); touch.addEventListener('pointercancel', rel);
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; keys[e.code] = true; if (mode !== 'play' || paused) return;
-  if (e.code === 'KeyJ') doAttack(); if (e.code === 'KeyK') doDodge(); if (e.code === 'Space') { doJump(); e.preventDefault(); } if (e.code === 'KeyL') doSkill(); if (e.code === 'KeyF') doFly(); if (e.code === 'KeyH') doPotion(); if (e.code === 'KeyE' && !$('bTalk').hidden) $('bTalk').click(); if (e.code === 'KeyM') openMap(); if (e.code === 'KeyZ') toggleSit(); });
+  if (e.code === 'KeyJ') doAttack(); if (e.code === 'KeyK') doDodge(); if (e.code === 'Space') { doJump(); e.preventDefault(); } if (e.code === 'KeyL') doSkill(); if (e.code === 'KeyF') doFly(); if (e.code === 'KeyH') doPotion(); if (e.code === 'KeyE' && !$('bTalk').hidden) $('bTalk').click(); if (e.code === 'KeyM') openMap(); if (e.code === 'KeyZ') toggleSit(); if (e.code === 'KeyR') toggleMount(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 function hold(id, on, off) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); on(); }); const u = () => { b.classList.remove('on'); if (off) off(); }; b.addEventListener('pointerup', u); b.addEventListener('pointercancel', u); b.addEventListener('pointerleave', u); }
 hold('bAtk', () => { input.atk = true; doAttack(); }, () => { input.atk = false; }); hold('bSkill', () => doSkill()); hold('bPot', () => doPotion()); hold('bFly', () => doFly());
@@ -962,21 +962,21 @@ hold('bJump', () => { input.up = true; doJump(); }, () => { input.up = false; })
 
 /* ---------- 行動 ---------- */
 function nearestEnemy(maxD) { let best = null, bd = maxD; enemies.forEach(e => { if (e.dead) return; const d = Math.hypot(e.x - P.x, e.z - P.z) - e.def.rad; if (d < bd) { bd = d; best = e; } }); return best; }
-function toggleSit() { if (P.sit) { standUp(); return; } if (P.fly && P.y - groundAt(P.x, P.z, P.y) < 0.6) { P.fly = false; P.on = true; P.vy = 0; P.y = groundAt(P.x, P.z, P.y); syncButtons(); } if (P.dead || P.fly || P.ride || P.atk || !P.on || paused) return; P.sit = true; P.sitT = 0; $('bSit').textContent = '立つ'; }
+function toggleSit() { if (P.sit) { standUp(); return; } if (P.mount) { toast('馬から降りてから座ろう'); return; } if (P.fly && P.y - groundAt(P.x, P.z, P.y) < 0.6) { P.fly = false; P.on = true; P.vy = 0; P.y = groundAt(P.x, P.z, P.y); syncButtons(); } if (P.dead || P.fly || P.ride || P.atk || !P.on || paused) return; P.sit = true; P.sitT = 0; $('bSit').textContent = '立つ'; }
 function standUp() { if (!P.sit) return; P.sit = false; $('bSit').textContent = '座る'; $('hud').classList.remove('calm'); }
 $('bSit').addEventListener('click', toggleSit);
-function doAttack() { if (P.dead || P.fly || paused || P.ride) return; standUp(); if (P.atk) { P.buf = true; return; } if (P.dodge > 0) return;
+function doAttack() { if (P.dead || P.fly || paused || P.ride) return; standUp(); dismount(); if (P.atk) { P.buf = true; return; } if (P.dodge > 0) return;
   const j = jobN(); if (j > 0) { if (P.shotCd > 0) { P.buf = true; return; } const J = JOBS[j]; P.atk = { t: 0, dur: J.cd + 0.04, hitAt: Math.min(0.13, J.cd * 0.45), hit: false, ranged: true }; P.buf = false; P.lunge = 0; P.shotCd = J.cd;
     P.tgt = nearestEnemy(J.range); if (P.tgt) P.face = Math.atan2(P.tgt.x - P.x, P.tgt.z - P.z); return; }
   P.combo = P.comboT > 0 ? (P.combo + 1) % 3 : 0; P.atk = { t: 0, dur: P.combo === 2 ? 0.42 : 0.3, hitAt: P.combo === 2 ? 0.2 : 0.12, hit: false, skill: false }; P.buf = false;
   const e = nearestEnemy(6.5); if (e) { P.face = Math.atan2(e.x - P.x, e.z - P.z); const d = Math.hypot(e.x - P.x, e.z - P.z) - e.def.rad; P.lunge = clamp(d - 1.4, 0, 3.2); } else P.lunge = 0.6; sfx('swing'); }
-function doSkill() { if (P.dead || P.fly || paused || P.atk || P.ride) return; standUp(); const j = jobN(), J = JOBS[j]; if (S.mp < J.mp) { toast('MPが足りない'); return; } S.mp -= J.mp;
+function doSkill() { if (P.dead || paused || P.ride) return; if (P.fly || P.mount) { doBoost(); return; } if (P.atk) return; standUp(); const j = jobN(), J = JOBS[j]; if (S.mp < J.mp) { toast('MPが足りない'); return; } S.mp -= J.mp;
   P.atk = [{ t: 0, dur: 0.5, hitAt: 0.18 }, { t: 0, dur: 0.6, hitAt: 0.22 }, { t: 0, dur: 0.8, hitAt: 0.48 }, { t: 0, dur: 0.75, hitAt: 0.3 }][j]; P.atk.hit = false; P.atk.skill = true; P.lunge = 0;
   const e = nearestEnemy(j ? 24 : 6); if (e) P.face = Math.atan2(e.x - P.x, e.z - P.z); sfx(j === 2 ? 'charge' : 'swing'); }
-function doDodge() { if (P.dead || P.fly || paused || P.dodgeCd > 0 || !P.on || P.ride) return; standUp(); P.atk = null; P.dodge = 0.32; P.dodgeCd = 0.75; P.inv = Math.max(P.inv, 0.42);
+function doDodge() { if (P.dead || P.fly || paused || P.dodgeCd > 0 || !P.on || P.ride) return; standUp(); dismount(); P.atk = null; P.dodge = 0.32; P.dodgeCd = 0.75; P.inv = Math.max(P.inv, 0.42);
   if (Math.hypot(input.jx, input.jy) > 0.2 || moveKeys()) P.face = moveAngle(); sfx('swing'); }
 function doJump() { if (P.dead || paused || P.fly || P.ride) return; standUp(); if (P.on) { P.vy = 8.2; P.on = false; } }
-function doFly() { if (P.dead || paused || P.ride) return; standUp(); if (curMap === 'under') { toast('ここでは天井が低くて飛べない'); return; } if (!S.feather) { toast('まだ飛べない。<b>西の湖</b>でフラミンゴの羽を探そう'); return; }
+function doFly() { if (P.dead || paused || P.ride) return; standUp(); dismount(); if (curMap === 'under') { toast('ここでは天井が低くて飛べない'); return; } if (!S.feather) { toast('まだ飛べない。<b>西の湖</b>でフラミンゴの羽を探そう'); return; }
   if (P.fly) { P.fly = false; P.vy = 0; } else { P.fly = true; P.atk = null; if (P.on) { P.y += 0.3; P.vy = 7; } else P.vy = Math.max(P.vy, 2); P.on = false; sfx('fly'); if (!S.flown) { S.flown = 1; toast('ジャンプで上昇、回避で下降。もう一度「飛ぶ」で降りる', 5000); } }
   syncButtons(); }
 function doPotion() { if (P.dead || paused) return; if (S.potions <= 0) { toast('回復薬がない。売店で買える'); return; } if (S.hp >= maxHP()) return; S.potions--; const h = Math.round(maxHP() * 0.5); S.hp = Math.min(maxHP(), S.hp + h); dmgText(P.x, P.y + 2, P.z, '+' + h, 'heal'); burst(P.x, P.y + 1, P.z, 0x8fe3b0, 8, 3); sfx('get'); }
@@ -985,7 +985,7 @@ function inputVec() { let x = input.jx, y = input.jy; if (keys.KeyA || keys.Arro
 function moveAngle() { const v = inputVec(); const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw); return Math.atan2(fx * -v[1] + rx * v[0], fz * -v[1] + rz * v[0]); }
 function hurtPlayer(raw, fx, fz) { if (P.inv > 0 || P.dead || P.ride) return; standUp(); const d = Math.max(1, Math.round((raw - DEF() * 0.6) * rnd(0.85, 1.15))); S.hp -= d; P.inv = 0.6; P.hurtT = 0.25; P.atk = null; P.kx = fx * 7; P.kz = fz * 7;
   dmgText(P.x, P.y + 2, P.z, '-' + d, 'me'); sfx('hurt'); if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {}
-  if (S.hp <= 0) { S.hp = 0; P.dead = true; P.deadT = 0; P.fly = false; toast('力尽きた… ' + (curMap === 'cappa' ? '洞窟の宿' : '塩のホテル') + 'で目を覚ます'); } }
+  if (S.hp <= 0) { S.hp = 0; dismount(); P.dead = true; P.deadT = 0; P.fly = false; toast('力尽きた… ' + (curMap === 'cappa' ? '洞窟の宿' : '塩のホテル') + 'で目を覚ます'); } }
 function hitEnemies(range, arc, mult) { let n = 0;
   enemies.forEach(e => { if (e.dead) return; const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz); if (d - e.def.rad > range) return; if (Math.abs(e.y - P.y) > 3.5) return;
     if (arc < PI) { let da = Math.atan2(dx, dz) - P.face; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > arc && d > e.def.rad + 1) return; }
@@ -1044,7 +1044,7 @@ function updatePlayer(dt) {
   if (P.dead) { P.deadT += dt; if (P.deadT > 2.2) { $('fade').classList.add('on'); } if (P.deadT > 3) { P.dead = false; P.x = MAPS[curMap].spawn[0]; P.z = MAPS[curMap].spawn[1]; P.y = heightAt(P.x, P.z); P.face = PI; S.hp = maxHP(); S.mp = maxMP(); P.inv = 2; camYaw = 0; $('fade').classList.remove('on'); } return; }
   if (P.ride) { P.inv -= dt; S.mp = Math.min(maxMP(), S.mp + dt * 1.6); rideUpdate(dt); return; }
   const ux0 = P.x, uz0 = P.z;
-  P.inv -= dt; P.dodgeCd -= dt; P.comboT -= dt; P.hurtT -= dt; P.shotCd = (P.shotCd || 0) - dt; if ((input.atk || keys.KeyJ) && !P.atk && !P.fly && P.dodge <= 0) doAttack(); S.mp = Math.min(maxMP(), S.mp + dt * 1.6);
+  P.boost = Math.max(0, (P.boost || 0) - dt); P.boostCd = Math.max(0, (P.boostCd || 0) - dt); P.inv -= dt; P.dodgeCd -= dt; P.comboT -= dt; P.hurtT -= dt; P.shotCd = (P.shotCd || 0) - dt; if ((input.atk || keys.KeyJ) && !P.atk && !P.fly && P.dodge <= 0) doAttack(); S.mp = Math.min(maxMP(), S.mp + dt * 1.6);
   const v = inputVec(), mag = Math.hypot(v[0], v[1]); let mx = 0, mz = 0, sp = 0;
   if (P.sit) { if (mag > 0.12 || !P.on || P.fly) standUp(); else { P.sitT += dt; if (P.sitT > 1.6) $('hud').classList.add('calm'); } }
   if (P.dodge > 0) { P.dodge -= dt; sp = 17; mx = Math.sin(P.face); mz = Math.cos(P.face); }
@@ -1055,10 +1055,12 @@ function updatePlayer(dt) {
       else if (A.skill) { slashM.rotation.set(PI / 2, 0, 0); slashM.scale.setScalar(1.9); hitEnemies(4.6, PI * 2, 2.6); castSkill(0); }
       else { slashM.rotation.set(PI / 2, P.combo === 2 ? 1.2 : (P.combo ? 0.35 : -0.35), 0); slashM.scale.setScalar(P.combo === 2 ? 1.25 : 1); hitEnemies(P.combo === 2 ? 3.3 : 2.9, 1.25, [1, 1.1, 1.7][P.combo]); } }
     if (A.t >= A.dur) { P.atk = null; P.comboT = 0.5; if (P.buf) doAttack(); } }
-  else if (mag > 0.12) { P.face = moveAngle(); sp = (P.fly ? 17 : 7.2) * Math.min(1, mag * 1.15); mx = Math.sin(P.face); mz = Math.cos(P.face); }
+  else if (mag > 0.12 || P.boost > 0 && (P.fly || P.mount)) { if (mag > 0.12) P.face = moveAngle(); const base = P.fly ? 17 : P.mount ? 7.2 * (HORSES[S.horse] || HORSES.bay).sp : (keys.ShiftLeft ? 3 : 7.2);
+    sp = base * (P.boost > 0 && (P.fly || P.mount) ? (P.fly ? 2.2 : 1.5) : 1) * (mag > 0.12 ? Math.min(1, mag * 1.15) : 1); mx = Math.sin(P.face); mz = Math.cos(P.face);
+    if (P.boost > 0) { const bx = P.x - mx * 1.1, bz = P.z - mz * 1.1; if (P.fly) burst(bx + rnd(-0.6, 0.6), P.y + 1.2, bz, Math.random() < 0.5 ? 0xffc0d0 : 0xffffff, 1, 1.5); else if (P.mount && P.on) burst(bx, P.y + 0.15, bz, 0xc8a882, 1, 2.5); } }
   P.kx = (P.kx || 0) * Math.pow(0.002, dt); P.kz = (P.kz || 0) * Math.pow(0.002, dt);
   P.x += (mx * sp + P.kx) * dt; P.z += (mz * sp + P.kz) * dt; P.spd = sp;
-  resolveCollide(P, 0.45);
+  resolveCollide(P, P.mount ? 0.75 : 0.45);
   const gy = groundAt(P.x, P.z, P.y);
   if (P.fly) { let ty = 0; if (input.up || keys.Space) ty = 9; if (input.down || keys.ShiftLeft) ty = -11; P.vy = lerp(P.vy, ty, 1 - Math.pow(0.02, dt)); P.y += P.vy * dt; P.y = Math.min(P.y, 170);
     if (P.y <= gy + 0.02) { P.y = gy; if (ty < 0 || P.vy < -1) { P.fly = false; P.on = true; P.vy = 0; syncButtons(); } else P.y = gy + 0.02; } }
@@ -1074,7 +1076,8 @@ function animHero(dt) {
   const w = P.walk, s = Math.sin(w), cs = Math.cos(w), k = 1 - Math.pow(0.0005, dt);
   /* a=肩の前後, z=肩の開き, e=ひじ。添字0が剣の腕 */
   const q = { th0: 0, th1: 0, kn0: 0.04, kn1: 0.04, a0: -0.08, a1: 0, z0: 0.09, z1: 0.09, e0: -0.22, e1: -0.15, tw: 0, lean: 0, by: Math.sin(time * 1.8) * 0.006, hx: 0, hy: 0 };
-  if (!play) { if (mode === 'photo') { if (photoPose === 1) { q.a1 = -2.75; q.z1 = 0.45; q.e1 = -0.5 + Math.sin(time * 7) * 0.35; q.hy = 0.12; } else if (photoPose === 2) { q.a0 = q.a1 = -2.9; q.z0 = q.z1 = 0.4; q.by = Math.abs(Math.sin(time * 4)) * 0.12; q.th0 = -0.2; q.kn0 = 0.5; } else if (photoPose === 3) { q.z1 = 0.55; q.e1 = -1.9; q.a1 = 0.25; q.tw = 0.25; q.hy = -0.2; q.th0 = -0.12; } } }
+  if (P.mount && mode !== 'create') { const m = Math.min(1, P.spd / 10); q.th0 = q.th1 = -0.5; q.kn0 = q.kn1 = 0.85; q.a0 = q.a1 = -0.6; q.e0 = q.e1 = -0.85; q.z0 = q.z1 = 0.1; q.lean = 0.06 + m * 0.18; q.by = mountObj ? mountObj.body.position.y * 0.8 : 0; q.hx = m * -0.12; }
+  else if (!play) { if (mode === 'photo') { if (photoPose === 1) { q.a1 = -2.75; q.z1 = 0.45; q.e1 = -0.5 + Math.sin(time * 7) * 0.35; q.hy = 0.12; } else if (photoPose === 2) { q.a0 = q.a1 = -2.9; q.z0 = q.z1 = 0.4; q.by = Math.abs(Math.sin(time * 4)) * 0.12; q.th0 = -0.2; q.kn0 = 0.5; } else if (photoPose === 3) { q.z1 = 0.55; q.e1 = -1.9; q.a1 = 0.25; q.tw = 0.25; q.hy = -0.2; q.th0 = -0.12; } } }
   else if (P.dead) { q.lean = Math.min(1.5, P.deadT * 3); q.by = -Math.min(0.62, P.deadT * 1.2); q.kn0 = q.kn1 = 0.6; }
   else if (P.sit) { q.th0 = q.th1 = -1.45; q.kn0 = 0.38; q.kn1 = 0.18; q.by = -0.74; q.lean = -0.24; q.a0 = q.a1 = 0.6; q.z0 = q.z1 = 0.3; q.e0 = q.e1 = -0.12; q.hx = -0.24 + Math.sin(time * 0.4) * 0.05; q.hy = Math.sin(time * 0.27) * 0.08; q.tw = 0; }
   else if (P.fly) { q.lean = 1.15; q.th0 = 0.25 + Math.sin(time * 3) * 0.08; q.th1 = 0.25 - Math.sin(time * 3) * 0.08; q.kn0 = q.kn1 = 0.25; q.a0 = q.a1 = 0.45; q.z0 = q.z1 = 0.22; q.e0 = q.e1 = -0.15; q.by = Math.sin(time * 2.4) * 0.1 - Math.cos(time * 5.4) * 0.05; q.hx = -0.7; }
@@ -1094,11 +1097,13 @@ function animHero(dt) {
   if (!atkNow && !P.fly && !(mode === 'photo' && photoPose)) { if (jb0 === 3) { q.e0 = Math.min(q.e0, -0.35); } if (jb0 === 2) { q.e0 = Math.min(q.e0, -0.3); } }
   if (h.wgrp && jb0 !== 0 && jb0 !== 2) { const tr = atkNow ? (jb0 === 3 && P.atk.skill ? PI : PI / 2) : 0; h.wgrp.rotation.x = lerp(h.wgrp.rotation.x, tr, Math.min(1, dt * 14)); }
   const L0 = h.legs[0], L1 = h.legs[1], A0 = h.arms[0], A1 = h.arms[1];
+  { const lz = P.mount ? 0.42 : 0; L0.th.rotation.z = lerp(L0.th.rotation.z, -lz, k); L1.th.rotation.z = lerp(L1.th.rotation.z, lz, k); }
   L0.th.rotation.x = lerp(L0.th.rotation.x, q.th0, k); L1.th.rotation.x = lerp(L1.th.rotation.x, q.th1, k); L0.kn.rotation.x = lerp(L0.kn.rotation.x, q.kn0, k); L1.kn.rotation.x = lerp(L1.kn.rotation.x, q.kn1, k);
   A0.sh.rotation.x = lerp(A0.sh.rotation.x, q.a0, k); A1.sh.rotation.x = lerp(A1.sh.rotation.x, q.a1, k); A0.sh.rotation.z = lerp(A0.sh.rotation.z, A0.s * q.z0, k); A1.sh.rotation.z = lerp(A1.sh.rotation.z, A1.s * q.z1, k);
   A0.el.rotation.x = lerp(A0.el.rotation.x, q.e0, k); A1.el.rotation.x = lerp(A1.el.rotation.x, q.e1, k);
   h.upper.rotation.y = play && P.atk && P.atk.skill ? q.tw : lerp(h.upper.rotation.y, q.tw, k); h.body.rotation.x = lerp(h.body.rotation.x, q.lean, k); h.body.position.y = HIP + q.by;
   h.head.rotation.x = lerp(h.head.rotation.x, q.hx, k); h.head.rotation.z = lerp(h.head.rotation.z, q.hy, k);
+  if (P.mount && mountObj) { h.root.position.y = P.y + 1.66 - HIP * h.root.scale.y; mountObj.g.position.set(P.x, P.y, P.z); mountObj.g.rotation.y = h.root.rotation.y; animHorse(mountObj, dt, play ? P.spd : 0); }
   const sp = play ? Math.min(1, P.spd / 9) : 0;
   if (h.cape) h.cape.rotation.x = lerp(h.cape.rotation.x, 0.1 + sp * 0.85 + (P.fly ? 0.3 : 0) + Math.sin(time * 5) * 0.05 * (0.3 + sp), k);
   for (let i = 0; i < h.tails.length; i++) { const g = h.tails[i]; g.rotation.x = lerp(g.rotation.x, g.userData.rx + sp * 0.75 + Math.sin(time * 6 + i) * 0.06 * (0.4 + sp), k); }
@@ -1143,7 +1148,7 @@ function updateWorld(dt) {
       if (p.s.id === 'feather') { S.feather = true; banner('フラミンゴの羽', '空を飛べるようになった'); toast('「飛ぶ」ボタンで空へ。ウユニの空は、どこまでも飛べる', 6000); syncButtons(); } else toast('おみやげ <b>' + p.s.n + '</b> を手に入れた'); save(); } }
   for (let i = 0; i < sparks.length; i++) { const s = sparks[i]; if (s.t <= 0) continue; s.t -= dt; s.vy -= 14 * dt; s.m.position.x += s.vx * dt; s.m.position.y += s.vy * dt; s.m.position.z += s.vz * dt; s.m.material.opacity = Math.min(1, s.t * 3); if (s.t <= 0) s.m.visible = false; }
   slashT += dt; slashM.material.opacity = Math.max(0, 0.75 - slashT * 4.5);
-  if (npc) { const d = Math.hypot(P.x - npc.root.position.x, P.z - npc.root.position.z); const nearPet = pet && Math.hypot(P.x - pet.x, P.z - pet.z) < 2.6 && P.spd < 0.5; talkMode = P.ride ? 'unride' : curMap === 'under' && Math.hypot(P.x - UNDER_EXIT.x, P.z - UNDER_EXIT.z) < 4 ? 'up' : curMap === 'cappa' && Math.hypot(P.x - CAP.under.x - 4.5, P.z - CAP.under.z) < 3.8 ? 'down' : d < 4.2 ? 'shop' : (curMap === 'cappa' && rideB && !P.fly && Math.hypot(P.x - rideB.g.position.x, P.z - rideB.g.position.z) < 3.8 ? 'ride' : (nearPet ? 'pet' : '')); $('bTalk').hidden = !(talkMode && !P.fly && !paused); $('bTalk').textContent = { pet: 'なでる', ride: '気球に乗る', unride: '降りる', down: '地下へ降りる', up: '地上へ出る' }[talkMode] || '話す'; if (d < 9) { const a = Math.atan2(P.x - npc.root.position.x, P.z - npc.root.position.z); npc.root.rotation.y += Math.atan2(Math.sin(a - npc.root.rotation.y), Math.cos(a - npc.root.rotation.y)) * Math.min(1, dt * 4); } npc.arms[0].sh.rotation.x = Math.sin(time * 1.5) * 0.05; }
+  if (npc) { const d = Math.hypot(P.x - npc.root.position.x, P.z - npc.root.position.z); const nearPet = pet && Math.hypot(P.x - pet.x, P.z - pet.z) < 2.6 && P.spd < 0.5; talkMode = P.ride ? 'unride' : nearHorse() ? 'tame' : curMap === 'under' && Math.hypot(P.x - UNDER_EXIT.x, P.z - UNDER_EXIT.z) < 4 ? 'up' : curMap === 'cappa' && Math.hypot(P.x - CAP.under.x - 4.5, P.z - CAP.under.z) < 3.8 ? 'down' : d < 4.2 ? 'shop' : (curMap === 'cappa' && rideB && !P.fly && Math.hypot(P.x - rideB.g.position.x, P.z - rideB.g.position.z) < 3.8 ? 'ride' : (nearPet ? 'pet' : '')); $('bTalk').hidden = !(talkMode && !P.fly && !paused); $('bTalk').textContent = { pet: 'なでる', ride: '気球に乗る', unride: '降りる', tame: 'なでる', down: '地下へ降りる', up: '地上へ出る' }[talkMode] || '話す'; if (d < 9) { const a = Math.atan2(P.x - npc.root.position.x, P.z - npc.root.position.z); npc.root.rotation.y += Math.atan2(Math.sin(a - npc.root.rotation.y), Math.cos(a - npc.root.rotation.y)) * Math.min(1, dt * 4); } npc.arms[0].sh.rotation.x = Math.sin(time * 1.5) * 0.05; }
   if (bossRespawn > 0) bossRespawn -= dt;
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('banner').classList.remove('on'); }
 }
@@ -1152,8 +1157,8 @@ function updateCamera(dt) {
   if (mode === 'title') { const a = time * 0.05 + 0.6, tx = Math.sin(a) * 44, tz = 24 + Math.cos(a) * 44; camera.position.set(tx, heightAt(tx, tz) + 5.5, tz); camera.lookAt(0, heightAt(0, -4) + 4, -4); return; }
   if (mode === 'create' && dbgCam) { hero.root.rotation.y = PI + (dbgCam[6] || 0); hero.root.position.set(0, 0, 16); camera.position.set(dbgCam[0], dbgCam[1], dbgCam[2]); camera.lookAt(dbgCam[3], dbgCam[4], dbgCam[5]); return; }
   if (mode === 'create') { hero.root.rotation.y = PI + heroSpin + 0.25; hero.root.position.set(0, 0, 16); hero.root.visible = true; const land = W > H && W >= 640; camera.position.set(land ? -0.9 : 0, 1.3, 16 - (land ? 2.9 : 5.2)); camera.lookAt(land ? -0.9 : 0, land ? 0.98 : -0.15, 16); return; }
-  const td = P.ride ? 14 : P.fly ? 10 : 6.5; camDist = lerp(camDist, td, 1 - Math.pow(0.05, dt));
-  camT.set(P.x, P.y + 1.55, P.z); const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+  const td = P.ride ? 14 : P.fly ? 10 : P.mount ? 8 : 6.5; camDist = lerp(camDist, td, 1 - Math.pow(0.05, dt));
+  camT.set(P.x, P.y + (P.mount ? 2.3 : 1.55), P.z); const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
   let cx = camT.x + Math.sin(camYaw) * cp * camDist, cy = camT.y + sp * camDist, cz = camT.z + Math.cos(camYaw) * cp * camDist;
   if (curMap === 'under') { const dx = cx - camT.x, dz = cz - camT.z, L = Math.hypot(dx, dz) || 1; let t = 0.3; while (t < L) { if (usolid(camT.x + dx / L * t, camT.z + dz / L * t)) break; t += 0.25; } t = Math.max(0.6, t - 0.5); if (t < L) { cx = camT.x + dx / L * t; cz = camT.z + dz / L * t; } cy = Math.min(cy, heightAt(cx, cz) + UCEIL - 0.6); }
   if (curMap !== 'under') { const L = camNear(camT.x, camT.z, camDist + 1); if (L.length) { const dx = cx - camT.x, dy = cy - camT.y, dz = cz - camT.z, Ln = Math.hypot(dx, dy, dz) || 1; let t = 0.4;
@@ -1161,6 +1166,7 @@ function updateCamera(dt) {
   const g = heightAt(cx, cz) + 0.35; if (cy < g) cy = g;
   if (shake > 0) { shake -= dt; cx += rnd(-1, 1) * shake * 0.5; cy += rnd(-1, 1) * shake * 0.5; }
   camera.position.set(cx, cy, cz); camera.lookAt(camT);
+  { const tf = baseFov + (P.boost > 0 && (P.fly || P.mount) ? 13 : 0); if (Math.abs(camera.fov - tf) > 0.05) { camera.fov = lerp(camera.fov, tf, 1 - Math.pow(0.03, dt)); camera.updateProjectionMatrix(); } }
 }
 /* 鏡像のカメラ（y=0の水面で反転） */
 const _bias = new T.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1), _look = new T.Vector3(), _rot = new T.Matrix4();
@@ -1177,8 +1183,9 @@ function renderReflection() {
 const mapC = $('map').getContext('2d'); let hudT = 0, saveT = 0;
 function goalText() { if (curMap === 'under') return S.boss3 ? '地下都市 踏破。入口の広間から地上へ戻れる' : '坂を下って最深部へ。石扉の番人が待っている（めやす Lv22）'; if (curMap === 'cappa') { if (!S.rides) return '西の発着場で気球に乗る'; if (!S.boss2) return '南のローズバレーで岩塔の主を倒す（めやす Lv20）'; return '第二章 踏破。おみやげを集めて、次の国を待つ'; }
   if (!S.feather) return '西の湖でフラミンゴの羽を探す'; if (!S.boss) return '南の「結晶の環」で塩晶の巨人を倒す（めやす Lv6）'; return '第一章 踏破。手帳の「ステータス」からカッパドキアへ旅立てる'; }
-function syncButtons() { $('bFly').classList.toggle('dis', !S.feather); $('bFly').textContent = P.fly ? '降りる' : '飛ぶ'; $('bJump').textContent = P.fly ? '上昇' : 'ジャンプ'; $('bDodge').textContent = P.fly ? '下降' : '回避'; $('bAtk').classList.toggle('dis', P.fly); $('bSkill').classList.toggle('dis', P.fly); $('bSkill').innerHTML = JOBS[jobN()].skl; }
-function updateHUD() {
+function syncButtons() { $('bFly').classList.toggle('dis', !S.feather); $('bFly').textContent = P.fly ? '降りる' : '飛ぶ'; $('bJump').textContent = P.fly ? '上昇' : 'ジャンプ'; $('bDodge').textContent = P.fly ? '下降' : '回避'; $('bAtk').classList.toggle('dis', P.fly); if (P.fly || P.mount) { const lb = P.fly ? '加速' : '疾走'; $('bSkill').innerHTML = P.boost > 0 ? lb + '<small>中</small>' : P.boostCd > 0 ? lb + '<small>' + Math.ceil(P.boostCd) + '</small>' : lb; $('bSkill').classList.toggle('dis', P.boostCd > 0 && P.boost <= 0); } else { $('bSkill').classList.remove('dis'); $('bSkill').innerHTML = JOBS[jobN()].skl; }
+  $('bMount').hidden = !hasHorse(); $('bMount').textContent = P.mount ? '降りる' : '騎乗'; $('bMount').classList.toggle('dis', curMap === 'under'); }
+function updateHUD() { syncButtons();
   $('hName').textContent = S.name; $('hLv').textContent = 'Lv ' + S.lv; const mh = maxHP(), mm = maxMP();
   $('hpb').firstElementChild.style.transform = 'scaleX(' + clamp(S.hp / mh, 0, 1) + ')'; $('mpb').firstElementChild.style.transform = 'scaleX(' + clamp(S.mp / mm, 0, 1) + ')'; $('xpb').firstElementChild.style.transform = 'scaleX(' + clamp(S.exp / needXP(), 0, 1) + ')';
   $('hNums').textContent = 'HP ' + Math.ceil(S.hp) + '/' + mh + '　MP ' + Math.floor(S.mp) + '/' + mm;
@@ -1200,6 +1207,7 @@ function renderMenu() {
     '<div class="list"><div class="item"><div>セーブ<small>' + (S.saved ? '最後のセーブ ' + new Date(S.saved).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '。12秒ごとに自動でも保存している' : 'まだセーブしていない') + '</small></div><button class="btn sm" id="oSave" type="button">セーブする</button></div>' +
     travelHTML() + '<div class="item"><div>職業<small>いつでも変えられる。武器の強さはそのまま　スキル：' + JOBS[jobN()].sk + '</small></div><div class="opts">' + JOBS.map((jj, i) => '<button class="chip ' + (jobN() === i ? 'sel' : '') + '" data-job="' + i + '" type="button">' + jj.n + '</button>').join('') + '</div></div>' +
     (S.pet ? '<div class="item"><div>相棒<small>いっしょに歩く小さな仲間をえらぶ</small></div><div class="opts">' + Object.keys(PETS).map(k => '<button class="chip ' + ((S.petType || 'rabbit') === k ? 'sel' : '') + '" data-pet="' + k + '" type="button">' + PETS[k].n + '</button>').join('') + '</div></div>' : '<div class="item"><div>相棒<small>依頼「ソルトゼリーを5体倒す」で仲間ができる</small></div><span></span></div>') +
+    (hasHorse() ? '<div class="item"><div>馬<small>右上の「騎乗」で乗る。次の国では別の乗り物も増えていく</small></div><div class="opts">' + HORSE_ORDER.map(k => S.horses[k] ? '<button class="chip ' + (S.horse === k ? 'sel' : '') + '" data-horse="' + k + '" type="button">' + HORSES[k].n + ' ×' + HORSES[k].sp + '</button>' : '<button class="chip" disabled style="opacity:.45" type="button">？？？（Lv' + HORSES[k].lv + '〜）</button>').join('') + '</div></div>' : '<div class="item"><div>馬<small>カッパドキアの東、馬の放牧地で野生の馬を仲間にできる</small></div><span></span></div>') +
     '<div class="item"><div>着替え<small>服・色・髪型を変える。服はレベルで増える</small></div><button class="btn sm" id="oLook" type="button">ひらく</button></div>' +
     '<div class="item"><div>つぎの服<small>' + (OUTFITS.filter(o => o.lv > S.lv).map(o => 'Lv' + o.lv + ' ' + o.n).join('　') || 'ぜんぶ着られる') + '</small></div><span></span></div></div>';
   else if (menuTab === 'q') h = '<div class="list">' + QUESTS.map(q => { const n = Math.min(q.n, qProg(q)), done = S.qdone[q.id]; return '<div class="item"><div class="' + (done ? 'none' : '') + '">' + q.t + '<small>' + n + ' / ' + q.n + '　ごほうび：' + questReward(q) + '</small></div>' + (done ? '<span class="got">済</span>' : '<button class="btn sm" data-claim="' + q.id + '" type="button"' + (n >= q.n ? '' : ' disabled') + '>受け取る</button>') + '</div>'; }).join('') + '</div>' +
@@ -1219,6 +1227,7 @@ function renderMenu() {
   el.querySelectorAll('[data-time]').forEach(b => b.addEventListener('click', () => { S.time = +b.dataset.time; closeModals(); }));
   el.querySelectorAll('[data-claim]').forEach(b => b.addEventListener('click', () => { const q = QUESTS.find(x => x.id === b.dataset.claim); S.qdone[q.id] = 1; S.gold += q.g; if (q.pot) S.potions += q.pot; if (q.pet) { S.pet = true; syncPet(); } sfx('lv'); questCheck(); save(); renderMenu(); }));
   el.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => travel(b.dataset.go)));
+  el.querySelectorAll('[data-horse]').forEach(b => b.addEventListener('click', () => { S.horse = b.dataset.horse; if (P.mount) { dismount(); mountUp(); } sfx('ui'); renderMenu(); }));
   el.querySelectorAll('[data-job]').forEach(b => b.addEventListener('click', () => { S.look.job = +b.dataset.job; rebuildHero(); syncButtons(); sfx('ui'); renderMenu(); }));
   el.querySelectorAll('[data-pet]').forEach(b => b.addEventListener('click', () => { S.petType = b.dataset.pet; syncPet(true); sfx('ui'); renderMenu(); }));
   const on = (id, f) => { const b = $(id); if (b) b.addEventListener('click', f); };
@@ -1228,8 +1237,8 @@ function renderMenu() {
 }
 $('bBack').addEventListener('click', () => { mode = 'play'; $('hud').hidden = false; $('photoBar').hidden = true; });
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-$('bTalk').addEventListener('click', () => { if (talkMode === 'pet') petPat(); else if (talkMode === 'ride') boardBalloon(); else if (talkMode === 'unride') leaveBalloon(); else if (talkMode === 'down') travel('under'); else if (talkMode === 'up') travel('cappa', [CAP.under.x + 8, CAP.under.z]); else openShop(); });
-function openShop() { if (curMap === 'cappa') { renderShop('ようこそ、洞窟の宿へ。' + (S.boss2 ? '岩塔の主を鎮めてくれたんだね。谷が静かになったよ。' : S.rides ? '南のローズバレーで、岩の塔が歩き回っているらしい。' : '西の発着場の赤い気球には、誰でも乗れるよ。')); openModal('shop'); return; } renderShop('いらっしゃい、' + esc(S.name) + '。' + (S.feather ? (S.boss ? '巨人を倒したんだってね。切符はなくさないで。' : '南の結晶の環には、塩の巨人が眠っているよ。') : '西の湖のフラミンゴが落とす羽を拾うと、空を飛べるんだよ。')); openModal('shop'); }
+$('bTalk').addEventListener('click', () => { if (talkMode === 'tame') tameHorse(); else if (talkMode === 'pet') petPat(); else if (talkMode === 'ride') boardBalloon(); else if (talkMode === 'unride') leaveBalloon(); else if (talkMode === 'down') travel('under'); else if (talkMode === 'up') travel('cappa', [CAP.under.x + 8, CAP.under.z]); else openShop(); });
+function openShop() { if (curMap === 'cappa') { renderShop('ようこそ、洞窟の宿へ。' + (hasHorse() ? '' : 'カッパドキアは「美しい馬の国」という意味なんだよ。東の放牧地に野生の馬がいる。走ると逃げるから、ゆっくり近づいてなでてごらん。') + (S.boss2 ? '岩塔の主を鎮めてくれたんだね。谷が静かになったよ。' : S.rides ? '南のローズバレーで、岩の塔が歩き回っているらしい。' : '西の発着場の赤い気球には、誰でも乗れるよ。')); openModal('shop'); return; } renderShop('いらっしゃい、' + esc(S.name) + '。' + (S.feather ? (S.boss ? '巨人を倒したんだってね。切符はなくさないで。' : '南の結晶の環には、塩の巨人が眠っているよ。') : '西の湖のフラミンゴが落とす羽を拾うと、空を飛べるんだよ。')); openModal('shop'); }
 function renderShop(say) { if (say) $('shopSay').innerHTML = say; const rows = [];
   rows.push(['回復薬', 'HPを半分回復する。いま ' + S.potions + ' 個', 25, null, () => { S.potions++; }]);
   if (S.wpn < WPN.length - 1) { const w = WPN[S.wpn + 1]; rows.push(['武器を鍛える → ' + wName(S.wpn + 1), '攻撃 +6。' + (TIERNEXT[S.wpn + 1] ? TIERNEXT[S.wpn + 1] + '。' : '') + ITEMN[w.need[0]] + ' ' + S.items[w.need[0]] + '/' + w.need[1] + ' 個が要る', w.g, w.need, () => { S.wpn++; applyWeaponLook(); burst(P.x, P.y + 1.2, P.z, tierCol(), 18, 6); return '鍛え上がった。<b>' + wName(S.wpn) + '</b>　' + (TIERMSG[S.wpn] || 'スキルの光がひと回り大きくなった'); }]); }
@@ -1248,7 +1257,7 @@ function renderCreate() { $('crows').innerHTML = CROWS.map(r => '<div class="row
   ? '<button type="button" class="sw ' + (S.look[r[1]] === i ? 'sel' : '') + '" style="background:#' + v.toString(16).padStart(6, '0') + '" data-k="' + r[1] + '" data-v="' + i + '" aria-label="' + r[0] + (i + 1) + '"></button>'
   : (r[1] === 'outfit' && OUTFITS[i].lv > S.lv ? '<button type="button" class="chip" disabled style="opacity:.45">' + v + '（Lv' + OUTFITS[i].lv + '）</button>' : '<button type="button" class="chip ' + (S.look[r[1]] === i ? 'sel' : '') + '" data-k="' + r[1] + '" data-v="' + i + '">' + v + '</button>')).join('') + '</div></div>').join('');
   $('crows').querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { S.look[b.dataset.k] = +b.dataset.v; rebuildHero(); renderCreate(); sfx('ui'); })); }
-function enterCreate(again) { recreate = !!again; if (OUTFITS[S.look.outfit].lv > S.lv) { S.look.outfit = 0; rebuildHero(); } mode = 'create'; $('title').hidden = true; $('hud').hidden = true; $('create').hidden = false; $('nm').value = S.created ? S.name : ''; heroSpin = 0; renderCreate(); if (!again) S.time = 6.6; }
+function enterCreate(again) { recreate = !!again; dismount(); if (OUTFITS[S.look.outfit].lv > S.lv) { S.look.outfit = 0; rebuildHero(); } mode = 'create'; $('title').hidden = true; $('hud').hidden = true; $('create').hidden = false; $('nm').value = S.created ? S.name : ''; heroSpin = 0; renderCreate(); if (!again) S.time = 6.6; }
 $('bRand').addEventListener('click', () => { CROWS.forEach(r => { S.look[r[1]] = Math.floor(Math.random() * r[2].length); }); if (OUTFITS[S.look.outfit].lv > S.lv) S.look.outfit = [0, 2][Math.floor(Math.random() * 2)]; rebuildHero(); renderCreate(); sfx('ui'); });
 $('bGo').addEventListener('click', () => { S.name = ($('nm').value || '').trim() || '旅人'; S.created = true; $('create').hidden = true; if (recreate) { P.x = S.pos[0]; P.z = S.pos[2]; } startPlay(!recreate); });
 $('bNew').addEventListener('click', () => { sfx('ui'); if (hasSave) { const lk = S.look, q = S.quality; S = freshState(); S.look = lk; S.look.outfit = OUTFITS[lk.outfit].lv > 1 ? 0 : lk.outfit; S.quality = q; rebuildHero(); applyMap('uyuni'); syncPet(); } enterCreate(false); });
@@ -1263,7 +1272,7 @@ function startPlay(fresh) {
 
 /* ---------- 大きさと画質 ---------- */
 function resize() { W = innerWidth; H = innerHeight; const q = QUAL[S.quality] || QUAL.mid; const pr = Math.min(devicePixelRatio || 1, q.pr); renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
-  camera.aspect = W / H; camera.fov = W > H ? 55 : 72; camera.updateProjectionMatrix();
+  camera.aspect = W / H; baseFov = W > H ? 55 : 72; camera.fov = baseFov; camera.updateProjectionMatrix();
   if (rt) { rt.dispose(); rt = null; } if (q.refl > 0) { rt = new T.WebGLRenderTarget(Math.max(64, Math.round(W * pr * q.refl)), Math.max(64, Math.round(H * pr * q.refl)), { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBFormat }); gU.tRefl.value = rt.texture; }
   [sceneRT, blA, blB, blC].forEach(r => { if (r) r.dispose(); }); sceneRT = blA = blB = blC = null;
   if (q.post) { const bw = Math.max(8, Math.round(W * pr)), bh = Math.max(8, Math.round(H * pr)), o = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat };
@@ -1387,9 +1396,9 @@ const QUESTS = [{ id: 'q1', t: 'ソルトゼリーを5体倒す', k: 'jelly', n:
   { id: 'q8', t: '［カッパドキア］岩ころを6体倒す', k: 'pebble', n: 6, g: 400, pot: 2 }, { id: 'q9', t: '［カッパドキア］洞窟コウモリを6体倒す', k: 'bat', n: 6, g: 450, pot: 2 },
   { id: 'q10', t: '［カッパドキア］夜のランプの精を5体倒す', k: 'lamp', n: 5, g: 600, pot: 3 }, { id: 'q11', t: '［カッパドキア］気球に3回乗る', k: 'balloon', n: 3, g: 300 },
   { id: 'q12', t: '［カッパドキア］おみやげを5つ集める', k: 'souvC', n: 5, g: 500 }, { id: 'q13', t: '［カッパドキア］岩塔の主を倒す', k: 'boss2', n: 1, g: 1200, pot: 5 },
-  { id: 'q14', t: '［地下都市］地下三層まで降りる', k: 'deep', n: 3, g: 400, pot: 2 }, { id: 'q15', t: '［地下都市］地下のかげを6体倒す', k: 'shade', n: 6, g: 700, pot: 3 }, { id: 'q16', t: '［地下都市］石扉の番人を倒す', k: 'warden', n: 1, g: 1600, pot: 5 }];
+  { id: 'q14', t: '［地下都市］地下三層まで降りる', k: 'deep', n: 3, g: 400, pot: 2 }, { id: 'q15', t: '［地下都市］地下のかげを6体倒す', k: 'shade', n: 6, g: 700, pot: 3 }, { id: 'q16', t: '［地下都市］石扉の番人を倒す', k: 'warden', n: 1, g: 1600, pot: 5 }, { id: 'q17', t: '［カッパドキア］放牧地で馬を仲間にする', k: 'horse', n: 1, g: 300, pot: 2 }];
 const qNote = {};
-function qProg(q) { if (q.k === 'balloon') return S.rides || 0; if (q.k === 'deep') return S.deep || 0; if (q.k === 'souvC') return SOUV.filter(o => o.map === 'cappa' && !o.boss && S.souv[o.id]).length; return q.k === 'chest' ? Object.keys(S.chests).length : q.k === 'souv' ? Object.keys(S.souv).length : (S.kills[q.k] || 0); }
+function qProg(q) { if (q.k === 'balloon') return S.rides || 0; if (q.k === 'deep') return S.deep || 0; if (q.k === 'horse') return Object.keys(S.horses || {}).length; if (q.k === 'souvC') return SOUV.filter(o => o.map === 'cappa' && !o.boss && S.souv[o.id]).length; return q.k === 'chest' ? Object.keys(S.chests).length : q.k === 'souv' ? Object.keys(S.souv).length : (S.kills[q.k] || 0); }
 function questCheck() { let any = false; QUESTS.forEach(q => { if (S.qdone[q.id] || qProg(q) < q.n) return; any = true; if (!qNote[q.id]) { qNote[q.id] = 1; toast('依頼達成：<b>' + q.t + '</b>　手帳の「依頼」で受け取れる', 5000); } }); $('bMenu').classList.toggle('dot', any); }
 function questReward(q) { let r = q.g + 'G'; if (q.pot) r += '・回復薬×' + q.pot; if (q.pet) r += '・小さな仲間ができる'; return r; }
 
@@ -1630,20 +1639,20 @@ const MAPS = {
   cappa: { name: 'カッパドキア', sub: 'Kapadokya ・ トルコ', chap: '第二章　カッパドキア', R: 330, spawn: [0, 14], npc: [7, -13], shop: '洞窟の宿の売店', edge: 'この先は、台地の崖が続いている', fog: 1.15 } };
 const uyuniG = new T.Group(), cappaG = new T.Group(), underG = new T.Group(); scene.add(uyuniG); scene.add(cappaG); scene.add(underG);
 const colliderSets = { uyuni: colliders, cappa: [], under: [] };
-const CAP = { under: { x: -70, z: 30 }, castle: { x: -150, z: -110 }, pasa: { x: 140, z: -90 }, launch: { x: -130, z: 90 }, rose: { x: 60, z: 228 }, valley: { x: 90, z: 60 } };
+const CAP = { pasture: { x: 185, z: 115 }, under: { x: -70, z: 30 }, castle: { x: -150, z: -110 }, pasa: { x: 140, z: -90 }, launch: { x: -130, z: 90 }, rose: { x: 60, z: 228 }, valley: { x: 90, z: 60 } };
 function flat(h, x, z, cx, cz, r, h0) { const d = Math.hypot(x - cx, z - cz); if (d >= r) return h; return lerp(h, h0, smooth(r, r * 0.55, d)); }
 function hCappa(x, z) { const d = Math.hypot(x, z);
   let h = 4.5 * noise2(x * 0.011 + 7, z * 0.011) + 2 * noise2(x * 0.035, z * 0.035 + 3) - 1.5;
   const rv = z - 50 * Math.sin(x * 0.009) - 30; h -= 3 * Math.exp(-rv * rv / 1200);
   h += 46 * smooth(255, 380, d);
-  h = flat(h, x, z, 0, 0, 52, 0); h = flat(h, x, z, CAP.launch.x, CAP.launch.z, 42, 1.5); h = flat(h, x, z, CAP.rose.x, CAP.rose.z, 40, 0.8);
+  h = flat(h, x, z, 0, 0, 52, 0); h = flat(h, x, z, CAP.launch.x, CAP.launch.z, 42, 1.5); h = flat(h, x, z, CAP.rose.x, CAP.rose.z, 40, 0.8); h = flat(h, x, z, CAP.pasture.x, CAP.pasture.z, 52, 1.0);
   return h; }
 const ZONES_C = [{ type: 'pebble', x: 90, z: 60, r: 40, n: 6 }, { type: 'pebble', x: -60, z: -80, r: 40, n: 5 }, { type: 'pebble', x: 20, z: 140, r: 35, n: 4 },
   { type: 'bat', x: 140, z: -90, r: 42, n: 6 }, { type: 'bat', x: -150, z: -60, r: 36, n: 4 }, { type: 'lamp', night: true, x: 0, z: 40, r: 160, n: 8 }];
 ZONES_C.forEach(z => { z.alive = 0; z.timer = 0; });
 const PLACES_C = [{ n: '洞窟の宿', s: 'Göreme', x: 0, z: -6, r: 32, w: [0, 14] }, { n: 'ウチヒサル城', s: '岩をくり抜いた砦', x: CAP.castle.x, z: CAP.castle.z, r: 48, w: [CAP.castle.x + 6, CAP.castle.z + 40] },
   { n: 'パシャバー', s: 'きのこ岩の谷', x: CAP.pasa.x, z: CAP.pasa.z, r: 42, w: [CAP.pasa.x, CAP.pasa.z + 46] }, { n: '気球の発着場', s: 'Balon Kalkış Alanı', x: CAP.launch.x, z: CAP.launch.z, r: 36, w: [CAP.launch.x + 10, CAP.launch.z + 22] },
-  { n: 'ギョレメの谷', s: '妖精の煙突', x: CAP.valley.x, z: CAP.valley.z, r: 38, w: [CAP.valley.x - 10, CAP.valley.z + 40] }, { n: 'ローズバレー', s: '岩塔の主が歩く谷', x: CAP.rose.x, z: CAP.rose.z, r: 46, w: [CAP.rose.x, CAP.rose.z - 48] }, { n: '地下都市の入口', s: 'Derinkuyu', x: CAP.under.x, z: CAP.under.z, r: 14, w: [CAP.under.x + 9, CAP.under.z] }];
+  { n: 'ギョレメの谷', s: '妖精の煙突', x: CAP.valley.x, z: CAP.valley.z, r: 38, w: [CAP.valley.x - 10, CAP.valley.z + 40] }, { n: 'ローズバレー', s: '岩塔の主が歩く谷', x: CAP.rose.x, z: CAP.rose.z, r: 46, w: [CAP.rose.x, CAP.rose.z - 48] }, { n: '馬の放牧地', s: '美しい馬の国', x: CAP.pasture.x, z: CAP.pasture.z, r: 46, w: [CAP.pasture.x - 52, CAP.pasture.z] }, { n: '地下都市の入口', s: 'Derinkuyu', x: CAP.under.x, z: CAP.under.z, r: 14, w: [CAP.under.x + 9, CAP.under.z] }];
 const CHESTS_C = [[-40, 40], [120, 20], [-190, -40], [180, -140], [-80, -150], [30, -180], [-200, 130], [150, 170]];
 const BOSSAT = { uyuni: ['boss', 0, 230], cappa: ['boss2', CAP.rose.x, CAP.rose.z + 6], under: ['warden', 195, 76] };
 
@@ -1666,7 +1675,7 @@ function buildCappa() {
       tc.copy(cream).lerp(ochre, smooth(0.35, 0.8, noise2(x * 0.02 + 5, z * 0.02)) * 0.6);
       tc.lerp(olive, smooth(0.58, 0.75, noise2(x * 0.03, z * 0.03 + 9)) * (1 - smooth(4, 10, y)) * 0.85);
       tc.lerp(white, smooth(0.5, 1, Math.sin(y * 0.55) * 0.5 + 0.5) * smooth(10, 25, y) * 0.6);
-      tc.lerp(pink, smooth(80, 30, Math.hypot(x - CAP.rose.x, z - CAP.rose.z)) * 0.75);
+      tc.lerp(pink, smooth(80, 30, Math.hypot(x - CAP.rose.x, z - CAP.rose.z)) * 0.75); tc.lerp(olive, smooth(52, 34, Math.hypot(x - CAP.pasture.x, z - CAP.pasture.z)) * 0.8);
       tc.lerp(pave, smooth(30, 18, Math.hypot(x, z - 4)) * 0.6);
       const n = 0.93 + noise2(x * 0.4, z * 0.4) * 0.07; col[i * 3] = tc.r * n; col[i * 3 + 1] = tc.g * n; col[i * 3 + 2] = tc.b * n; }
     g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = mesh(g, vmat({ roughness: 1 }), R); m.castShadow = false; m.frustumCulled = false; }
@@ -1682,7 +1691,7 @@ function buildCappa() {
     let ny = 0; const na = g.attributes.normal; for (let k = 0; k < na.count; k += 61) ny += na.getY(k); if (ny < 0) { for (let k = 0; k < idx.length; k += 3) { const tmp = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = tmp; } g.setIndex(idx); g.computeVertexNormals(); }
     const m = mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), R, false); m.frustumCulled = false; }
   /* 煙突の林 */
-  const keep = [[CAP.under.x, CAP.under.z, 14], [0, 0, 48], [CAP.launch.x, CAP.launch.z, 34], [CAP.rose.x, CAP.rose.z, 24], [CAP.castle.x, CAP.castle.z, 30]];
+  const keep = [[CAP.pasture.x, CAP.pasture.z, 48], [CAP.under.x, CAP.under.z, 14], [0, 0, 48], [CAP.launch.x, CAP.launch.z, 34], [CAP.rose.x, CAP.rose.z, 24], [CAP.castle.x, CAP.castle.z, 30]];
   const ok = (x, z) => keep.every(k => Math.hypot(x - k[0], z - k[1]) > k[2]) && Math.hypot(x, z) < 300;
   const lists = { A: [], B: [], C: [] }, cl = [[-55, -10, 18, 8, 'C'], [52, -2, 16, 8, 'C'], [CAP.valley.x, CAP.valley.z, 36, 26, 'A'], [CAP.pasa.x, CAP.pasa.z, 36, 20, 'B'], [-60, -80, 34, 14, 'A'], [CAP.castle.x, CAP.castle.z, 58, 12, 'C'], [CAP.rose.x, CAP.rose.z, 32, 14, 'R'], [CAP.rose.x, CAP.rose.z, 70, 12, 'R'], [-20, 120, 40, 10, 'A'], [170, 40, 40, 10, 'B'], [0, -150, 50, 12, 'A'], [-200, 40, 40, 8, 'A']];
   cl.forEach(q => { let n = 0, tries = 0; while (n < q[3] && tries++ < q[3] * 12) { const a = rnd(0, PI * 2), d = q[4] === 'R' && q[2] < 40 ? q[2] + rnd(-3, 4) : Math.sqrt(Math.random()) * q[2], x = q[0] + Math.cos(a) * d, z = q[1] + Math.sin(a) * d;
@@ -1726,7 +1735,7 @@ function buildCappa() {
   /* 発着場 */
   { const c = CAP.launch, ps = []; for (let i = 0; i < 4; i++) ps.push(part(box(4, 0.1, 0.3), { p: [c.x + rnd(-14, 14), hCappa(c.x, c.z) + 0.05, c.z + rnd(-14, 14)], r: [0, rnd(0, 3), 0], c: 0x8a6a46 }));
     ps.push(part(box(2, 1.2, 1.2), { p: [c.x + 14, 2.1, c.z - 6], c: 0x5a6a7a }), part(box(1.6, 1.0, 1.0), { p: [c.x + 16.2, 2.0, c.z - 6], c: 0x4a5a6a })); cBox(c.x + 13, c.x + 15, c.z - 6.6, c.z - 5.4, -1, 2.7); cBox(c.x + 15.4, c.x + 17, c.z - 6.5, c.z - 5.5, -1, 2.5); mesh(merge(ps), vmat(), R); }
-  buildBalloons(R); buildUnderGate(R);
+  buildBalloons(R); buildUnderGate(R); buildHerd(R);
 }
 let cappaFlag = null;
 
@@ -1766,7 +1775,7 @@ function updateBalloons(dt) { if (curMap !== 'cappa') return; const dawn = smoot
     b.burn -= dt; if (b.burn < 0) b.burn = rnd(3, 9); const on = b.burn < 0.8; b.fire.material.opacity = on ? 0.9 + Math.random() * 0.1 : 0.15 * night; b.em.material.emissiveIntensity = on ? 0.12 + 0.3 * night : 0.03; });
   if (rideB) { const on = P.ride && (input.up || keys.Space || rideB.auto > 0); rideB.fire.material.opacity = on ? 0.95 : (P.ride ? 0.3 : 0.1 * night); rideB.em.material.emissiveIntensity = on ? 0.12 + 0.3 * night : 0.03; }
   if (cappaFlag) { const p = cappaFlag.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, Math.sin(time * 4 + x * 2) * 0.15 * (x + 1.5)); } p.needsUpdate = true; } }
-function boardBalloon() { if (!rideB || P.ride) return; P.ride = rideB; rideB.auto = 4; P.fly = false; P.atk = null; S.rides = (S.rides || 0) + 1; sfx('fly'); toast('気球に乗った。ジャンプで上昇、回避で下降。「降りる」で着地', 5000); questCheck(); syncButtons(); }
+function boardBalloon() { if (!rideB || P.ride) return; dismount(); P.ride = rideB; rideB.auto = 4; P.fly = false; P.atk = null; S.rides = (S.rides || 0) + 1; sfx('fly'); toast('気球に乗った。ジャンプで上昇、回避で下降。「降りる」で着地', 5000); questCheck(); syncButtons(); }
 function leaveBalloon() { if (!P.ride) return; const B = P.ride, gy = groundAt(B.g.position.x, B.g.position.z, B.g.position.y); if (B.g.position.y - gy > 1) { B.landing = true; return; } B.landing = false; P.ride = null; P.x = B.g.position.x; P.z = B.g.position.z; P.y = gy; P.on = true; P.vy = 0; syncButtons(); }
 function rideUpdate(dt) { const B = P.ride, v = inputVec(), fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
   const mx = fx * -v[1] + rx * v[0], mz = fz * -v[1] + rz * v[0]; { const o = balloonPush(B, B.g.position.x + (mx * 7 + Math.sin(time * 0.1) * 0.6) * dt, B.g.position.z + (mz * 7 + 0.4) * dt); B.g.position.x = o.x; B.g.position.z = o.z; }
@@ -1777,7 +1786,7 @@ function rideUpdate(dt) { const B = P.ride, v = inputVec(), fx = -Math.sin(camYa
 
 /* 国を移る */
 function applyMap(to) { curMap = S.map = to; uyuniG.visible = to === 'uyuni'; cappaG.visible = to === 'cappa'; ground.visible = to === 'uyuni'; colliders = colliderSets[to]; underG.visible = to === 'under'; ZONES = { uyuni: ZONES_U, cappa: ZONES_C, under: ZONES_D }[to]; PLACES = { uyuni: PLACES_U, cappa: PLACES_C, under: PLACES_D }[to]; CHESTS = { uyuni: CHESTS_U, cappa: CHESTS_C, under: CHESTS_D }[to];
-  enemies.slice().forEach(e => { scene.remove(e.root); disposeTree(e.inner); }); enemies.length = 0; ZONES.forEach(z => { z.alive = 0; z.timer = 0; }); boss = null; $('bossbar').hidden = true; P.ride = null;
+  enemies.slice().forEach(e => { scene.remove(e.root); disposeTree(e.inner); }); enemies.length = 0; ZONES.forEach(z => { z.alive = 0; z.timer = 0; }); boss = null; $('bossbar').hidden = true; P.ride = null; if (to === 'under') dismount();
   const M = MAPS[to]; if (npc) { npc.root.position.set(M.npc[0], heightAt(M.npc[0], M.npc[1]), M.npc[1]); } $('shopTitle').textContent = M.shop; $('chapT').textContent = M.chap; placeNow = null;
   rebuildPickups(); rebuildChests(); }
 function travel(to, at) { $('fade').classList.add('on'); setTimeout(() => { applyMap(to); const M = MAPS[to]; P.x = (at || M.spawn)[0]; P.z = (at || M.spawn)[1]; P.y = heightAt(P.x, P.z); P.fly = false; P.on = true; P.vy = 0; P.face = PI; camYaw = 0;
@@ -1785,7 +1794,7 @@ function travel(to, at) { $('fade').classList.add('on'); setTimeout(() => { appl
   if (to === 'cappa' && !S.cappaIntro) { S.cappaIntro = 1; setTimeout(() => toast('洞窟の宿に着いた。西の発着場には、誰でも乗れる気球がある', 6500), 1500); } }, 650); }
 function drawMarks(c, k, f, dot) { if (curMap === 'under') { for (let r = 0; r < UH; r++) for (let cc = 0; cc < UW; cc++) { const ch = UG[r][cc]; if (ch === '#') continue; c.fillStyle = { '1': 'rgba(230,200,150,.55)', a: 'rgba(210,170,120,.5)', '2': 'rgba(200,150,100,.55)', b: 'rgba(180,130,90,.5)', '3': 'rgba(170,110,80,.6)' }[ch]; c.fillRect(cc * UC * k, r * UC * k, UC * k + 0.5, UC * k + 0.5); }
     dot(UNDER_EXIT.x, UNDER_EXIT.z, '#cfe4ff', 4); c.strokeStyle = S.boss3 ? '#ffd0c8' : '#ff7a6a'; c.lineWidth = 3 * f; c.beginPath(); c.arc(195 * k, 76 * k, 6 * f, 0, 7); c.stroke(); return; }
-  if (curMap === 'cappa') { dot(0, -28, '#f0e2c8', 7); dot(CAP.under.x, CAP.under.z, '#8a6a4a', 5); dot(CAP.castle.x, CAP.castle.z, '#d8bc96', 11); dot(CAP.pasa.x, CAP.pasa.z, '#b89a78', 8); dot(CAP.valley.x, CAP.valley.z, '#c8a882', 8);
+  if (curMap === 'cappa') { dot(CAP.pasture.x, CAP.pasture.z, 'rgba(150,190,90,.6)', 9); herd.forEach(h => { if (h.gone <= 0) dot(h.x, h.z, '#e8c090', 2); }); dot(0, -28, '#f0e2c8', 7); dot(CAP.under.x, CAP.under.z, '#8a6a4a', 5); dot(CAP.castle.x, CAP.castle.z, '#d8bc96', 11); dot(CAP.pasa.x, CAP.pasa.z, '#b89a78', 8); dot(CAP.valley.x, CAP.valley.z, '#c8a882', 8);
     if (rideB) dot(rideB.g.position.x, rideB.g.position.z, '#ff5a6a', 4); c.strokeStyle = S.boss2 ? '#ffd0c8' : '#ff7a6a'; c.lineWidth = 3 * f; c.beginPath(); c.arc(CAP.rose.x * k, CAP.rose.z * k, 7 * f, 0, 7); c.stroke(); return; }
   dot(LAKE.x, LAKE.z, 'rgba(255,143,166,.5)', 9); dot(ISLAND.x, ISLAND.z, '#6fae62', 10); dot(TRAIN.x, TRAIN.z, '#b0683a', 6); dot(0, -4, '#ffffff', 6);
   c.strokeStyle = S.boss ? '#9fd0ff' : '#ff7a6a'; c.lineWidth = 3 * f; c.beginPath(); c.arc(ARENA.x * k, ARENA.z * k, 7 * f, 0, 7); c.stroke(); }
@@ -1875,6 +1884,65 @@ function buildUnderGate(R) { const c = CAP.under, y = hCappa(c.x, c.z), ps = [];
   mesh(merge(ps), vmat({ roughness: 0.95, flatShading: true }), R); cProf(c.x - 3, c.z, [[y - 0.5, 5.6], [y + 1.5, 5.2], [y + 3.0, 3.6], [y + 4.0, 1.3], [y + 4.2, 0.5]]);
   [-1.9, 1.9].forEach(dz => { const g = glow(0xffa050, 3, R, 0); g.position.set(c.x + 3.3, y + 2.6, c.z + dz); nightGlows.push([g, 0.8]); const g2 = glow(0xffa050, 1.4, R, 0.5); g2.position.copy(g.position); }); }
 
+/* ---------- 馬（乗り物） ---------- */
+const HORSES = { bay: { n: '栗毛の馬', lv: 1, sp: 1.65, body: 0x8a4a26, mane: 0x2a1a12, leg: 0x3a2418, muz: 0x5a3a2a, blaze: 1 },
+  grey: { n: '葦毛の馬', lv: 18, sp: 1.8, body: 0xc4c0b8, mane: 0x6e6a64, leg: 0x8a8680, muz: 0x6a6660, dapple: 1 } };
+const HORSE_ORDER = ['bay', 'grey'];
+const hasHorse = () => S.horses && Object.keys(S.horses).length > 0;
+function buildHorse(type, saddle) { const H = HORSES[type] || HORSES.bay, g = new T.Group(), body = new T.Group(); g.add(body); const m = vmat({ roughness: 0.7 });
+  const ps = [part(sph(0.5, 18, 14), { p: [0, 1.18, 0], s: [0.74, 0.8, 1.5], c: H.body, j: H.dapple ? 0.12 : 0.04 }), part(sph(0.42, 14, 10), { p: [0, 1.2, 0.52], s: [0.82, 0.95, 1], c: H.body }), part(sph(0.42, 14, 10), { p: [0, 1.22, -0.58], s: [0.88, 0.92, 1], c: H.body, j: H.dapple ? 0.12 : 0.04 }),
+    part(cyl(0.17, 0.27, 0.85, 12), { p: [0, 1.62, 0.86], r: [-0.62, 0, 0], c: H.body }), part(sph(0.16, 14, 10), { p: [0, 1.98, 1.2], s: [0.8, 0.95, 1.9], r: [0.8, 0, 0], c: H.body }),
+    part(sph(0.12, 10, 8), { p: [0, 1.79, 1.43], s: [0.85, 0.8, 1.05], c: H.muz }), part(cone(0.045, 0.14, 6), { p: [0.07, 2.2, 1.08], r: [-0.2, 0, -0.15], c: H.body }), part(cone(0.045, 0.14, 6), { p: [-0.07, 2.2, 1.08], r: [-0.2, 0, 0.15], c: H.body }),
+    part(box(0.07, 0.2, 0.86), { p: [0, 1.8, 0.8], r: [-0.62, 0, 0], c: H.mane }), part(sph(0.06, 8, 6), { p: [0, 2.12, 1.18], s: [1, 0.6, 1.3], c: H.mane })];
+  if (H.blaze) ps.push(part(box(0.04, 0.05, 0.36), { p: [0, 2.03, 1.31], r: [0.8, 0, 0], c: 0xf4eee4 }));
+  if (saddle) ps.push(part(box(0.66, 0.05, 0.74), { p: [0, 1.56, -0.04], c: 0xa8323e }), part(box(0.46, 0.12, 0.56), { p: [0, 1.62, -0.06], c: 0x5a3a22 }), part(box(0.36, 0.14, 0.1), { p: [0, 1.72, -0.3], c: 0x4a2e1a }),
+    part(box(0.02, 0.5, 0.02), { p: [0.3, 1.32, 0], c: 0x3a2a1a }), part(box(0.02, 0.5, 0.02), { p: [-0.3, 1.32, 0], c: 0x3a2a1a }), part(new T.TorusGeometry(0.05, 0.012, 4, 8), { p: [0.31, 1.05, 0], c: 0xb0a080 }), part(new T.TorusGeometry(0.05, 0.012, 4, 8), { p: [-0.31, 1.05, 0], c: 0xb0a080 }),
+    part(cyl(0.008, 0.008, 0.9, 4), { p: [0.12, 1.72, 0.85], r: [1.05, 0, 0], c: 0x3a2a1a }), part(cyl(0.008, 0.008, 0.9, 4), { p: [-0.12, 1.72, 0.85], r: [1.05, 0, 0], c: 0x3a2a1a }));
+  const bm = new T.Mesh(merge(ps), m); bm.castShadow = true; body.add(bm);
+  const eye = new T.Mesh(merge([part(sph(0.028, 8, 6), { p: [0.12, 2.02, 1.2] }), part(sph(0.028, 8, 6), { p: [-0.12, 2.02, 1.2] })]), petEyeM); body.add(eye);
+  const lu = cyl(0.085, 0.06, 0.5, 8); lu.translate(0, -0.25, 0); const ll = cyl(0.055, 0.05, 0.42, 8); ll.translate(0, -0.21, 0); const hf = cyl(0.068, 0.075, 0.08, 8); hf.translate(0, -0.44, 0);
+  const legs = [[0.2, 0.62], [-0.2, 0.62], [0.2, -0.64], [-0.2, -0.64]].map(q => { const up = new T.Group(); up.position.set(q[0], 0.98, q[1]); body.add(up); const a = new T.Mesh(part(lu, { c: H.body }), m); a.castShadow = true; up.add(a);
+    const kn = new T.Group(); kn.position.y = -0.5; up.add(kn); const b2 = new T.Mesh(merge([part(ll, { c: H.leg }), part(hf, { c: 0x241a14 })]), m); b2.castShadow = true; kn.add(b2); return { up, kn }; });
+  const tail = new T.Group(); tail.position.set(0, 1.38, -0.95); body.add(tail); const tm = new T.Mesh(part(cone(0.11, 0.85, 8), { p: [0, -0.42, -0.06], r: [PI + 0.15, 0, 0], c: H.mane }), m); tm.castShadow = true; tail.add(tm);
+  return { g, body, legs, tail, phase: rnd(0, 6) }; }
+function animHorse(h, dt, spd) { const s = Math.min(1, spd / 10), gal = spd > 9; h.phase += dt * (2 + spd * 1.15); const p = h.phase;
+  h.legs.forEach((L, i) => { const off = gal ? [0, 0.5, PI, PI + 0.5][i] : [0, PI, PI, 0][i], ph = Math.sin(p + off), cp = Math.cos(p + off);
+    L.up.rotation.x = ph * 0.6 * s; L.kn.rotation.x = (i < 2 ? -1 : 1) * Math.max(0, cp) * 0.9 * s; });
+  h.body.position.y = Math.abs(Math.sin(p)) * 0.07 * s; h.body.rotation.x = gal ? Math.sin(p) * 0.06 : 0; h.tail.rotation.x = 0.25 + s * 0.6 + Math.sin(time * 3 + p * 0.2) * 0.08; h.tail.rotation.z = Math.sin(time * 2.1) * 0.15; }
+let mountObj = null;
+function mountUp() { if (P.mount || !hasHorse()) return; if (curMap === 'under') { toast('地下には馬を連れて入れない'); return; } if (P.fly || P.ride || P.dead || !P.on) return; standUp();
+  if (!S.horses[S.horse]) S.horse = HORSE_ORDER.find(k => S.horses[k]); mountObj = buildHorse(S.horse, true); scene.add(mountObj.g); P.mount = true; P.atk = null; sfx('fly'); syncButtons();
+  if (!S.mountTip) { S.mountTip = 1; toast('右の「疾走」で3秒だけ全力で走れる。もう一度「降りる」で馬から降りる', 6000); } }
+function dismount() { if (!P.mount) return; P.mount = false; P.boost = 0; if (mountObj) { scene.remove(mountObj.g); disposeTree(mountObj.g); mountObj = null; } syncButtons(); }
+function toggleMount() { if (P.mount) dismount(); else mountUp(); }
+$('bMount').addEventListener('click', toggleMount);
+function doBoost() { if (P.boostCd > 0) return; P.boost = 3; P.boostCd = 11; sfx(P.fly ? 'fly' : 'charge'); if (P.fly) spawnRing(P.x, P.y + 1.2, P.z, 0xffc0d0, 2.2); syncButtons(); }
+
+/* 放牧地の野生の馬 */
+const herd = [];
+function buildHerd(R) { const c = CAP.pasture, ps = [];
+  for (let i = 0; i < 34; i++) { const a = i / 34 * PI * 2; if (Math.abs(Math.atan2(Math.sin(a - PI), Math.cos(a - PI))) < 0.22) continue; const x = c.x + Math.cos(a) * 44, z = c.z + Math.sin(a) * 44, y = hCappa(x, z);
+    ps.push(part(cyl(0.09, 0.11, 1.3, 6), { p: [x, y + 0.6, z], c: 0x6a4a30, j: 0.1 })); if (i % 3 === 0) ps.push(part(box(0.3, 0.06, 0.02), { p: [x, y + 1.2, z], r: [0, -a, 0.3], c: [0xd8354a, 0x3a86ff, 0xf1c453][i % 9 / 3 | 0] })); cProf(x, z, [[y - 0.5, 0.14], [y + 1.25, 0.14]]); }
+  ps.push(part(box(2.6, 0.5, 0.8), { p: [c.x + 8, hCappa(c.x + 8, c.z - 10) + 0.25, c.z - 10], c: 0x7a5a3a }), part(box(2.4, 0.08, 0.6), { p: [c.x + 8, hCappa(c.x + 8, c.z - 10) + 0.48, c.z - 10], c: 0x6a8ac0 }));
+  for (let i = 0; i < 5; i++) ps.push(part(cyl(0.6, 0.6, 0.7, 10), { p: [c.x - 14 + i * 1.5, hCappa(c.x - 14, c.z + 16) + 0.35, c.z + 16 + (i % 2) * 0.8], r: [0, 0, PI / 2], c: 0xd8b860, j: 0.1 }));
+  mesh(merge(ps), vmat({ roughness: 0.95 }), R); cBox(c.x + 6.7, c.x + 9.3, c.z - 10.4, c.z - 9.6, -1, hCappa(c.x + 8, c.z - 10) + 0.52);
+  ['bay', 'bay', 'bay', 'bay', 'bay', 'grey', 'grey'].forEach((t, i) => { const h = buildHorse(t, false), a = rnd(0, PI * 2), d = rnd(5, 30); Object.assign(h, { type: t, x: c.x + Math.cos(a) * d, z: c.z + Math.sin(a) * d, face: rnd(0, 6), st: 'graze', t: rnd(1, 5), spd: 0, gone: 0 }); h.g.scale.setScalar(rnd(0.94, 1.05)); R.add(h.g); herd.push(h); }); }
+let spookTip = false;
+function updateHerd(dt) { if (curMap !== 'cappa') return; const c = CAP.pasture;
+  herd.forEach(h => { if (h.gone > 0) { h.gone -= dt; h.g.visible = h.gone <= 0; if (h.gone <= 0) { h.x = c.x + rnd(-20, 20); h.z = c.z + rnd(-20, 20); h.st = 'graze'; } return; }
+    const dx = h.x - P.x, dz = h.z - P.z, d = Math.hypot(dx, dz);
+    if (d < 9 && (P.spd > 3.6 || P.mount || P.fly && P.y - h.g.position.y < 6) && h.st !== 'flee') { h.st = 'flee'; h.t = rnd(2.5, 3.5); h.face = Math.atan2(dx, dz) + rnd(-0.5, 0.5); if (!spookTip && !P.mount) { spookTip = true; toast('走ると馬が逃げる。スティックを少しだけ倒して、ゆっくり近づこう（PCはShiftで歩く）', 6500); } }
+    h.t -= dt; if (h.t <= 0) { if (h.st === 'flee' || Math.random() < 0.45) { h.st = 'graze'; h.t = rnd(3, 7); } else { h.st = 'walk'; h.t = rnd(2, 4); h.face = Math.atan2(c.x + rnd(-25, 25) - h.x, c.z + rnd(-25, 25) - h.z); } }
+    const want = h.st === 'flee' ? 9 : h.st === 'walk' ? 1.6 : 0; h.spd += (want - h.spd) * Math.min(1, dt * 3); const ox = h.x, oz = h.z; h.x += Math.sin(h.face) * h.spd * dt; h.z += Math.cos(h.face) * h.spd * dt;
+    if (Math.hypot(h.x - c.x, h.z - c.z) > 40) { h.x = ox; h.z = oz; h.face = Math.atan2(c.x - h.x, c.z - h.z) + rnd(-0.6, 0.6); }
+    h.g.position.set(h.x, hCappa(h.x, h.z), h.z); let dr = h.face - h.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); h.g.rotation.y += dr * Math.min(1, dt * 4); animHorse(h, dt, h.spd);
+    h.body.rotation.x = h.st === 'graze' ? lerp(h.body.rotation.x, 0.16, dt * 2) : h.body.rotation.x; }); }
+function nearHorse() { if (curMap !== 'cappa' || P.mount || P.fly) return null; let best = null, bd = 3.2; herd.forEach(h => { if (h.gone > 0 || h.st === 'flee') return; const d = Math.hypot(h.x - P.x, h.z - P.z); if (d < bd) { bd = d; best = h; } }); return best; }
+function tameHorse() { const h = nearHorse(); if (!h) return; const H = HORSES[h.type]; burst(h.x, h.g.position.y + 2.2, h.z, 0xff8aa8, 8, 2);
+  if (S.lv < H.lv) { toast('この' + H.n + 'は、まだ気を許してくれない（Lv' + H.lv + 'から）'); h.st = 'flee'; h.t = 2.5; h.face = Math.atan2(h.x - P.x, h.z - P.z); return; }
+  if (S.horses[h.type]) { toast(H.n + 'は、もう仲間にいる。鼻をすり寄せてきた'); return; }
+  S.horses[h.type] = 1; S.horse = h.type; h.gone = 120; h.g.visible = false; banner(H.n, '仲間になった'); toast('右上の「騎乗」で乗れる。速さ ×' + H.sp, 6000); sfx('lv'); questCheck(); syncButtons(); save(); }
+
 function travelHTML() { return '<div class="item"><div>国を移る<small>いま：' + MAPS[curMap].name + (S.boss ? '' : '。次の国へは、結晶の環の巨人を倒すと行ける') + '</small></div><div class="opts">' + Object.keys(MAPS).filter(k => !MAPS[k].hidden).map(k => { const open = k === 'uyuni' || S.boss; return '<button class="chip ' + (curMap === k ? 'sel' : '') + '" data-go="' + k + '" type="button"' + (open && curMap !== k ? '' : ' disabled') + '>' + MAPS[k].name + '</button>'; }).join('') + '</div></div>'; }
 
 /* ---------- 起動 ---------- */
@@ -1900,11 +1968,11 @@ function frame(now) {
   else if (mode === 'create' || mode === 'photo') { if (mode === 'create') { P.atk = null; P.fly = false; } animHero(dt); if (mode === 'photo') { weaponFx(dt); updateTwinkles(dt); } else orbitStars.forEach(o => o.visible = false); }
   updateFx(dt);
   updateCamera(dt);
-  shadowPlane.position.x = P.x; shadowPlane.position.z = P.z; shadowPlane.visible = (QUAL[S.quality] || QUAL.mid).sh > 0 && curMap === 'uyuni'; updateBalloons(dt); updateUnder(dt);
+  shadowPlane.position.x = P.x; shadowPlane.position.z = P.z; shadowPlane.visible = (QUAL[S.quality] || QUAL.mid).sh > 0 && curMap === 'uyuni'; updateBalloons(dt); updateUnder(dt); if (mode === 'play' && !paused) updateHerd(dt);
   renderAll();
 }
 requestAnimationFrame(frame);
-window.__terra = { get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
+window.__terra = { get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
 })();
 </script>
 </body>
