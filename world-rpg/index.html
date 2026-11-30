@@ -1736,15 +1736,15 @@ const balloons = []; let rideB = null;
 function buildBalloon(pal, R) { const g = new T.Group(), env = new T.Group(); g.add(env);
   const pts = [[0.0, 0], [0.55, 0.1], [1.1, 0.8], [2.4, 3.0], [3.05, 5.0], [2.95, 6.8], [2.25, 8.2], [1.15, 9.0], [0, 9.25]].map(q => new T.Vector2(q[0], q[1])), seg = 24, lg = new T.LatheGeometry(pts, seg), n = lg.attributes.position.count, col = new Float32Array(n * 3);
   for (let i = 0; i <= seg; i++) for (let j = 0; j < pts.length; j++) { const k = i * pts.length + j; if (k >= n) continue; const c0 = C(j >= pts.length - 2 ? pal[1] : (j <= 1 ? pal[2] : pal[Math.floor(i / 2) % 2 ? 0 : 1])); col[k * 3] = c0.r; col[k * 3 + 1] = c0.g; col[k * 3 + 2] = c0.b; }
-  lg.setAttribute('color', new T.BufferAttribute(col, 3)); const em = new T.Mesh(lg, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: T.DoubleSide, emissive: C(0xff9a40), emissiveIntensity: 0 })); em.position.y = 2.3; em.castShadow = true; env.add(em);
+  lg.setAttribute('color', new T.BufferAttribute(col, 3)); const em = new T.Mesh(lg, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: T.DoubleSide, emissive: C(0xff9a40), emissiveIntensity: 0 })); em.position.y = 3.6; em.castShadow = true; env.add(em);
   const ps = [part(box(1.2, 0.9, 1.2), { p: [0, 0.45, 0], c: 0x8a6a3a, j: 0.1 }), part(box(1.3, 0.1, 1.3), { p: [0, 0.92, 0], c: 0x5a4028 })];
-  [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]].forEach(q => ps.push(part(cyl(0.015, 0.015, 1.5, 4), { p: [q[0] * 0.8, 1.65, q[1] * 0.8], r: [q[1] * 0.25, 0, -q[0] * 0.25], c: 0x3a3a3a })));
-  ps.push(part(cyl(0.25, 0.3, 0.3, 8), { p: [0, 2.2, 0], c: 0x6a6a6a })); const bm = new T.Mesh(merge(ps), vmat({ roughness: 0.8 })); bm.castShadow = true; g.add(bm);
-  const fire = glow(0xffa040, 1.6, g, 0); fire.position.y = 2.5; R.add(g); return { g, em, fire }; }
+  [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]].forEach(q => ps.push(part(cyl(0.015, 0.015, 2.75, 4), { p: [q[0] * 0.75, 2.3, q[1] * 0.75], r: [q[1] * 0.1, 0, -q[0] * 0.1], c: 0x3a3a3a })));
+  ps.push(part(cyl(0.25, 0.3, 0.3, 8), { p: [0, 3.45, 0], c: 0x6a6a6a }), part(box(0.9, 0.05, 0.05), { p: [0, 3.3, 0], c: 0x4a4a4a }), part(box(0.05, 0.05, 0.9), { p: [0, 3.3, 0], c: 0x4a4a4a })); const bm = new T.Mesh(merge(ps), vmat({ roughness: 0.8 })); bm.castShadow = true; g.add(bm);
+  const fire = glow(0xffa040, 1.6, g, 0); fire.position.y = 3.75; R.add(g); return { g, em, fire }; }
 function buildBalloons(R) { for (let i = 0; i < 20; i++) { const b = buildBalloon(BAL_PAL[i % BAL_PAL.length], R); const s = rnd(0.9, 1.25); b.g.scale.setScalar(s);
     Object.assign(b, { cx: rnd(-180, 180), cz: rnd(-180, 180), rad: rnd(20, 80), sp: rnd(0.008, 0.02) * (Math.random() < 0.5 ? -1 : 1), ph: rnd(0, 6), alt: rnd(40, 140), bob: rnd(0, 6), burn: rnd(0, 5) }); balloons.push(b); }
   rideB = buildBalloon([0xe63946, 0xffffff, 0x1d3557], R); rideB.g.position.set(CAP.launch.x, hCappa(CAP.launch.x, CAP.launch.z), CAP.launch.z); rideB.vy = 0; rideB.burn = 0;
-  for (let i = 0; i < 3; i++) { const b = buildBalloon(BAL_PAL[(i + 3) % BAL_PAL.length], R); b.g.position.set(CAP.launch.x - 12 + i * 9, hCappa(CAP.launch.x, CAP.launch.z), CAP.launch.z - 14 - (i % 2) * 6); b.parked = true; balloons.push(b); const bx = b.g.position.x, bz = b.g.position.z, gy = b.g.position.y; cProf(bx, bz, [[gy - 0.2, 0.75], [gy + 0.95, 0.75]]); cProf(bx, bz, [[gy + 2.3, 0.6], [gy + 3.2, 2.3], [gy + 5.2, 3.0], [gy + 7.0, 2.9], [gy + 8.4, 2.2], [gy + 9.2, 1.1], [gy + 9.5, 0.4]]); } }
+  for (let i = 0; i < 3; i++) { const b = buildBalloon(BAL_PAL[(i + 3) % BAL_PAL.length], R); b.g.position.set(CAP.launch.x - 12 + i * 9, hCappa(CAP.launch.x, CAP.launch.z), CAP.launch.z - 14 - (i % 2) * 6); b.parked = true; balloons.push(b); const bx = b.g.position.x, bz = b.g.position.z, gy = b.g.position.y; cProf(bx, bz, [[gy - 0.2, 0.75], [gy + 0.95, 0.75]]); cProf(bx, bz, [[gy + 3.6, 0.6], [gy + 4.5, 2.3], [gy + 6.5, 3.0], [gy + 8.3, 2.9], [gy + 9.7, 2.2], [gy + 10.5, 1.1], [gy + 10.8, 0.4]]); } }
 function updateBalloons(dt) { if (curMap !== 'cappa') return; const dawn = smooth(4.8, 6.2, S.time) * (1 - smooth(9.5, 11, S.time)), night = skyU.uStar.value;
   balloons.forEach(b => { if (b.parked) { b.fire.material.opacity = night * (0.4 + 0.3 * Math.sin(time * 9 + b.ph)); return; } b.ph += b.sp * dt * 6; const alt = b.alt * (0.35 + 0.65 * dawn) + 15;
     b.g.position.set(b.cx + Math.cos(b.ph) * b.rad, alt + Math.sin(time * 0.3 + b.bob) * 3, b.cz + Math.sin(b.ph) * b.rad);
@@ -1758,7 +1758,7 @@ function rideUpdate(dt) { const B = P.ride, v = inputVec(), fx = -Math.sin(camYa
   const d = Math.hypot(B.g.position.x, B.g.position.z), Rm = MAPS.cappa.R - 10; if (d > Rm) { B.g.position.x *= Rm / d; B.g.position.z *= Rm / d; }
   if (Math.hypot(mx, mz) > 0.1) P.face = Math.atan2(mx, mz); B.auto -= dt; let ty = 0; if (B.landing) ty = -6; else if (input.up || keys.Space || B.auto > 0) ty = 5; else if (input.down || keys.ShiftLeft) ty = -5;
   B.vy = lerp(B.vy, ty, 1 - Math.pow(0.1, dt)); B.g.position.y += B.vy * dt; const gy = heightAt(B.g.position.x, B.g.position.z); if (B.g.position.y < gy) { B.g.position.y = gy; B.vy = 0; if (B.landing) { B.landing = false; leaveBalloon(); return; } } B.g.position.y = Math.min(B.g.position.y, 160);
-  P.x = B.g.position.x; P.z = B.g.position.z; P.y = B.g.position.y + 0.9; P.spd = 0; P.on = true; }
+  P.x = B.g.position.x; P.z = B.g.position.z; P.y = B.g.position.y + 0.12; P.spd = 0; P.on = true; }
 
 /* 国を移る */
 function applyMap(to) { curMap = S.map = to; uyuniG.visible = to === 'uyuni'; cappaG.visible = to === 'cappa'; ground.visible = to === 'uyuni'; colliders = colliderSets[to]; underG.visible = to === 'under'; ZONES = { uyuni: ZONES_U, cappa: ZONES_C, under: ZONES_D }[to]; PLACES = { uyuni: PLACES_U, cappa: PLACES_C, under: PLACES_D }[to]; CHESTS = { uyuni: CHESTS_U, cappa: CHESTS_C, under: CHESTS_D }[to];
