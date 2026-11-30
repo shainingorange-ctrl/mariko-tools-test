@@ -983,7 +983,7 @@ function doPotion() { if (P.dead || paused) return; if (S.potions <= 0) { toast(
 function moveKeys() { return keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight; }
 function inputVec() { let x = input.jx, y = input.jy; if (keys.KeyA || keys.ArrowLeft) x -= 1; if (keys.KeyD || keys.ArrowRight) x += 1; if (keys.KeyW || keys.ArrowUp) y -= 1; if (keys.KeyS || keys.ArrowDown) y += 1; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } return [x, y]; }
 function moveAngle() { const v = inputVec(); const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw); return Math.atan2(fx * -v[1] + rx * v[0], fz * -v[1] + rz * v[0]); }
-function hurtPlayer(raw, fx, fz) { if (P.inv > 0 || P.dead) return; standUp(); const d = Math.max(1, Math.round((raw - DEF() * 0.6) * rnd(0.85, 1.15))); S.hp -= d; P.inv = 0.6; P.hurtT = 0.25; P.atk = null; P.kx = fx * 7; P.kz = fz * 7;
+function hurtPlayer(raw, fx, fz) { if (P.inv > 0 || P.dead || P.ride) return; standUp(); const d = Math.max(1, Math.round((raw - DEF() * 0.6) * rnd(0.85, 1.15))); S.hp -= d; P.inv = 0.6; P.hurtT = 0.25; P.atk = null; P.kx = fx * 7; P.kz = fz * 7;
   dmgText(P.x, P.y + 2, P.z, '-' + d, 'me'); sfx('hurt'); if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {}
   if (S.hp <= 0) { S.hp = 0; P.dead = true; P.deadT = 0; P.fly = false; toast('力尽きた… ' + (curMap === 'cappa' ? '洞窟の宿' : '塩のホテル') + 'で目を覚ます'); } }
 function hitEnemies(range, arc, mult) { let n = 0;
@@ -1103,7 +1103,7 @@ function animHero(dt) {
   if (h.cape) h.cape.rotation.x = lerp(h.cape.rotation.x, 0.1 + sp * 0.85 + (P.fly ? 0.3 : 0) + Math.sin(time * 5) * 0.05 * (0.3 + sp), k);
   for (let i = 0; i < h.tails.length; i++) { const g = h.tails[i]; g.rotation.x = lerp(g.rotation.x, g.userData.rx + sp * 0.75 + Math.sin(time * 6 + i) * 0.06 * (0.4 + sp), k); }
   h.wings.visible = play && P.fly; if (h.wings.visible) { const ph = time * 5.4, dn = Math.sin(ph); h.wings.rotation.x = PI / 2 - h.body.rotation.x - 0.08; h.wings.L.rotation.y = h.wings.R.rotation.y = 0.14 + dn * 0.62; h.wings.LH.rotation.y = h.wings.RH.rotation.y = 0.06 + Math.sin(ph - 1.35) * 0.85; h.wings.L.rotation.z = h.wings.R.rotation.z = 0.08 - Math.cos(ph) * 0.12; }
-  h.root.visible = !(play && P.inv > 0 && !P.dead && P.hurtT < 0 && P.dodge <= 0 && Math.floor(time * 20) % 2 === 0);
+  h.root.visible = !(play && !P.ride && P.inv > 0 && !P.dead && P.hurtT < 0 && P.dodge <= 0 && Math.floor(time * 20) % 2 === 0);
 }
 function updateEnemies(dt) {
   for (let i = enemies.length - 1; i >= 0; i--) { const e = enemies[i], d0 = e.def;
@@ -1758,7 +1758,7 @@ function rideUpdate(dt) { const B = P.ride, v = inputVec(), fx = -Math.sin(camYa
   const d = Math.hypot(B.g.position.x, B.g.position.z), Rm = MAPS.cappa.R - 10; if (d > Rm) { B.g.position.x *= Rm / d; B.g.position.z *= Rm / d; }
   if (Math.hypot(mx, mz) > 0.1) P.face = Math.atan2(mx, mz); B.auto -= dt; let ty = 0; if (B.landing) ty = -6; else if (input.up || keys.Space || B.auto > 0) ty = 5; else if (input.down || keys.ShiftLeft) ty = -5;
   B.vy = lerp(B.vy, ty, 1 - Math.pow(0.1, dt)); B.g.position.y += B.vy * dt; const gy = heightAt(B.g.position.x, B.g.position.z); if (B.g.position.y < gy) { B.g.position.y = gy; B.vy = 0; if (B.landing) { B.landing = false; leaveBalloon(); return; } } B.g.position.y = Math.min(B.g.position.y, 160);
-  P.x = B.g.position.x; P.z = B.g.position.z; P.y = B.g.position.y + 0.9; P.spd = 0; P.on = true; P.inv = 0.2; }
+  P.x = B.g.position.x; P.z = B.g.position.z; P.y = B.g.position.y + 0.9; P.spd = 0; P.on = true; }
 
 /* 国を移る */
 function applyMap(to) { curMap = S.map = to; uyuniG.visible = to === 'uyuni'; cappaG.visible = to === 'cappa'; ground.visible = to === 'uyuni'; colliders = colliderSets[to]; underG.visible = to === 'under'; ZONES = { uyuni: ZONES_U, cappa: ZONES_C, under: ZONES_D }[to]; PLACES = { uyuni: PLACES_U, cappa: PLACES_C, under: PLACES_D }[to]; CHESTS = { uyuni: CHESTS_U, cappa: CHESTS_C, under: CHESTS_D }[to];
@@ -1889,7 +1889,7 @@ function frame(now) {
   renderAll();
 }
 requestAnimationFrame(frame);
-window.__terra = { gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
+window.__terra = { get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
 })();
 </script>
 </body>
