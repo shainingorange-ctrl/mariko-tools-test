@@ -366,13 +366,17 @@ function groundAt(x, z, y) { let g = heightAt(x, z); const L = colliders.concat(
 
 
 /* ---------- 空 ---------- */
+/* 雲や地面の模様のもとになる乱数の表。計算で作るとスマホのGPUでは継ぎ目がずれてマス目に見えるので、表を引いてなめらかにつなぐ */
+const noiseTex = (() => { const N = 256, a = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) { const v = Math.random() * 255 | 0; a[i * 4] = v; a[i * 4 + 1] = v; a[i * 4 + 2] = v; a[i * 4 + 3] = 255; }
+  const t = new T.DataTexture(a, N, N, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = t.minFilter = T.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; })();
 const GLSL_NOISE = `
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
-float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x), mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x), f.y); }
+uniform sampler2D tNoise;
+float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return texture2D(tNoise,(i+f+0.5)/256.).r; }
 float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=p*2.03+vec2(17.,9.); a*=.5; } return s; }`;
 const skyU = { uZen: { value: new T.Color() }, uHor: { value: new T.Color() }, uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color() },
   uMoonDir: { value: new T.Vector3(0, 1, 0) }, uCloudCol: { value: new T.Color() }, uStar: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 1 },
-  uCov: { value: 0 }, uBow: { value: 0 }, uTwi: { value: 0 }, uEnv: { value: 0 } };
+  uCov: { value: 0 }, uBow: { value: 0 }, uTwi: { value: 0 }, uEnv: { value: 0 }, tNoise: { value: noiseTex } };
 const SKY_VS = `varying vec3 vDir; void main(){ vDir=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=p.xyww; }`;
 const SKY_FS = `uniform vec3 uZen,uHor,uSunDir,uSunCol,uMoonDir,uCloudCol; uniform float uStar,uTime,uGlow,uCov,uBow,uTwi,uEnv; varying vec3 vDir;` + GLSL_NOISE + `
   void main(){
@@ -429,7 +433,7 @@ sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
 /* ---------- 鏡の地面 ---------- */
 const gU = { tRefl: { value: null }, uTex: { value: new T.Matrix4() }, uUse: { value: 1 }, uTime: skyU.uTime, uZen: skyU.uZen, uHor: skyU.uHor,
   uLight: { value: new T.Color() }, uAmb: { value: new T.Color() }, uLY: { value: 1 }, uLD: { value: new T.Vector3(0, 1, 0) }, uExp: { value: 1 }, uLake: { value: new T.Vector2(LAKE.x, LAKE.z) },
-  uWetAdd: { value: 0 }, uRain: { value: 0 }, uCloud: { value: 0 } };
+  uWetAdd: { value: 0 }, uRain: { value: 0 }, uCloud: { value: 0 }, tNoise: { value: noiseTex } };
 const ground = new T.Mesh(new T.PlaneGeometry(9000, 9000), new T.ShaderMaterial({
   uniforms: gU, fog: false,
   vertexShader: `uniform mat4 uTex; varying vec4 vRefl; varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vRefl=uTex*w; gl_Position=projectionMatrix*viewMatrix*w; }`,
