@@ -633,9 +633,9 @@ function faceTexture(L) {
   let g = x.createLinearGradient(cx - 84, 0, cx + 84, 0); g.addColorStop(0, sh(0.3)); g.addColorStop(0.28, sh(0)); g.addColorStop(0.72, sh(0)); g.addColorStop(1, sh(0.3)); x.fillStyle = g; x.fillRect(cx - 84, 0, 168, 256); x.fillStyle = sh(0.3); x.fillRect(0, 0, cx - 84, 256); x.fillRect(cx + 84, 0, 512, 256);
   g = x.createLinearGradient(0, 172, 0, 214); g.addColorStop(0, sh(0)); g.addColorStop(1, sh(0.34)); x.fillStyle = g; x.fillRect(0, 172, 512, 42); x.fillStyle = sh(0.34); x.fillRect(0, 214, 512, 42);
   g = x.createRadialGradient(cx, 112, 2, cx, 112, 34); g.addColorStop(0, 'rgba(255,255,255,.13)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(cx - 40, 78, 80, 70);
-  [-1, 1].forEach(s => { g = x.createRadialGradient(cx + s * 33, 151, 0, cx + s * 33, 151, 17); g.addColorStop(0, 'rgba(255,105,110,.3)'); g.addColorStop(1, 'rgba(255,105,110,0)'); x.fillStyle = g; x.fillRect(cx + s * 33 - 17, 134, 34, 34); });
+  [-1, 1].forEach(s => { g = x.createRadialGradient(cx + s * 33, 151, 0, cx + s * 33, 151, 17); g.addColorStop(0, L.male ? 'rgba(220,120,100,.1)' : 'rgba(255,105,110,.3)'); g.addColorStop(1, 'rgba(255,105,110,0)'); x.fillStyle = g; x.fillRect(cx + s * 33 - 17, 134, 34, 34); });
   const eye = EYEC[L.eye], brow = mixHex(HAIRC[L.hairC], 0x1a1210, 0.45);
-  [-1, 1].forEach(s => { x.save(); x.translate(cx + s * 25.5, 132); x.scale(s, 1);
+  [-1, 1].forEach(s => { x.save(); x.translate(cx + s * 25.5, 132); x.scale(s, L.male ? 0.8 : 1);
     /* 目のくぼみの影 */
     g = x.createRadialGradient(0, -3, 2, 0, -3, 19); g.addColorStop(0, sh(0.2)); g.addColorStop(1, sh(0)); x.fillStyle = g; x.fillRect(-20, -22, 40, 38);
     x.beginPath(); x.moveTo(-11, 1.4); x.quadraticCurveTo(-4, -8, 5, -6.8); x.quadraticCurveTo(10.5, -5, 12.5, -0.8); x.quadraticCurveTo(6, 6, -2.5, 5.8); x.quadraticCurveTo(-8, 5, -11, 1.4); x.closePath();
@@ -649,19 +649,23 @@ function faceTexture(L) {
     x.lineWidth = 1.2; x.beginPath(); x.moveTo(11.5, -4); x.lineTo(15.6, -6.4); x.moveTo(13, -2.4); x.lineTo(16.4, -3.4); x.stroke();
     x.strokeStyle = sh(0.6); x.lineWidth = 0.9; x.beginPath(); x.moveTo(-5, 5.8); x.quadraticCurveTo(4, 6.9, 11, 1.8); x.stroke();
     x.strokeStyle = sh(0.45); x.lineWidth = 0.9; x.beginPath(); x.moveTo(-9, -6.5); x.quadraticCurveTo(-1, -12.8, 11, -8.6); x.stroke();
-    x.strokeStyle = brow; x.lineWidth = 3.1; x.beginPath(); x.moveTo(-12.5, -15.2); x.quadraticCurveTo(-3, -19.8, 5, -18.4); x.stroke(); x.lineWidth = 2; x.beginPath(); x.moveTo(5, -18.4); x.quadraticCurveTo(10, -17.6, 14.5, -14.6); x.stroke();
+    if (L.male) { x.strokeStyle = brow; x.lineWidth = 4.2; x.beginPath(); x.moveTo(-13, -12.5); x.quadraticCurveTo(-2, -17, 7, -16.2); x.stroke(); x.lineWidth = 2.6; x.beginPath(); x.moveTo(7, -16.2); x.quadraticCurveTo(12, -15.4, 15.5, -11.8); x.stroke(); }
+    else { x.strokeStyle = brow; x.lineWidth = 3.1; x.beginPath(); x.moveTo(-12.5, -15.2); x.quadraticCurveTo(-3, -19.8, 5, -18.4); x.stroke(); x.lineWidth = 2; x.beginPath(); x.moveTo(5, -18.4); x.quadraticCurveTo(10, -17.6, 14.5, -14.6); x.stroke(); }
     x.restore(); });
   /* 鼻 */
   x.strokeStyle = sh(0.5); x.lineWidth = 1.1; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx + 3.4, 138); x.quadraticCurveTo(cx + 5.6, 149, cx + 3.2, 152.6); x.stroke();
   x.fillStyle = sh(0.42); x.beginPath(); x.ellipse(cx - 2.9, 154, 1.5, 0.9, 0.3, 0, 7); x.fill(); x.beginPath(); x.ellipse(cx + 2.9, 154, 1.5, 0.9, -0.3, 0, 7); x.fill();
   x.fillStyle = 'rgba(255,255,255,.2)'; x.beginPath(); x.ellipse(cx - 0.6, 145, 1.7, 7, 0, 0, 7); x.fill();
   /* 口 */
-  const lip = mixHex(SKINS[L.skin], 0xc8404e, 0.62), lip2 = mixHex(SKINS[L.skin], 0xe06070, 0.55);
+  const lip = mixHex(SKINS[L.skin], 0xc8404e, L.male ? 0.3 : 0.62), lip2 = mixHex(SKINS[L.skin], 0xe06070, L.male ? 0.26 : 0.55);
   x.fillStyle = lip; x.beginPath(); x.moveTo(cx - 10.5, 166.4); x.quadraticCurveTo(cx - 5, 162.4, cx - 1.6, 163.6); x.quadraticCurveTo(cx, 164.5, cx + 1.6, 163.6); x.quadraticCurveTo(cx + 5, 162.4, cx + 10.5, 166.4); x.quadraticCurveTo(cx, 167.8, cx - 10.5, 166.4); x.fill();
   x.fillStyle = lip2; x.beginPath(); x.moveTo(cx - 10.5, 166.4); x.quadraticCurveTo(cx, 174.6, cx + 10.5, 166.4); x.quadraticCurveTo(cx, 167.6, cx - 10.5, 166.4); x.fill();
   x.strokeStyle = 'rgba(95,30,32,.8)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx - 11, 166.2); x.quadraticCurveTo(cx, 168, cx + 11, 166.2); x.stroke();
   x.fillStyle = 'rgba(255,255,255,.3)'; x.beginPath(); x.ellipse(cx, 169.8, 4, 1.1, 0, 0, 7); x.fill();
   x.fillStyle = sh(0.22); x.beginPath(); x.ellipse(cx, 177.5, 7, 1.6, 0, 0, 7); x.fill();
+  if (L.male) { /* 片方の口角だけ少し上がる */ x.strokeStyle = sh(0.55); x.lineWidth = 1; x.beginPath(); x.moveTo(cx + 9.5, 166.4); x.quadraticCurveTo(cx + 12.5, 165.6, cx + 13.6, 163.2); x.stroke(); }
+  if (L.mole) { x.fillStyle = 'rgba(60,32,24,.85)'; x.beginPath(); x.arc(cx - 31, 143.5, 1, 0, 7); x.fill(); }
+  if (L.tattoo) drawVine(x, 250, 138, 118, 1, 'rgba(38,34,40,.8)');
   const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t;
 }
 /* ---------- 鳥の羽（フラミンゴ色） ---------- */
@@ -695,12 +699,27 @@ function buildWing(pal) {
   return { root, hand };
 }
 
+/* ニットの編み目（縦の畝） */
+let knitT = null;
+function knitTex() { if (knitT) return knitT; const c = document.createElement('canvas'); c.width = 128; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#d8d8d8'; x.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 16; j++) { const cx = i * 16 + 8, cy = j * 8; x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(cx - 3, cy + 4, 3.2, 4.6, 0.5, 0, 7); x.fill(); x.beginPath(); x.ellipse(cx + 3, cy + 4, 3.2, 4.6, -0.5, 0, 7); x.fill(); }
+  x.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 8; i++) x.fillRect(i * 16, 0, 1.5, 128);
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(6, 5); t.encoding = T.sRGBEncoding; t.anisotropy = 4; knitT = t; return t; }
+/* 首から肩へのツタの模様 */
+function drawVine(x, x0, y0, len, sc, ink) { x.save(); x.translate(x0, y0); x.strokeStyle = ink; x.fillStyle = ink; x.lineCap = 'round';
+  const pt = t => [Math.sin(t * 5.2) * 4 * sc, t * len];
+  x.lineWidth = 1.1 * sc; x.beginPath(); for (let i = 0; i <= 30; i++) { const q = pt(i / 30); i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); } x.stroke();
+  for (let i = 1; i < 14; i++) { const t = i / 14, q = pt(t), sd = i % 2 ? 1 : -1, a = sd * (0.9 + 0.3 * Math.sin(i * 1.7)), L2 = (5.5 + 2 * Math.sin(i * 2.3)) * sc;
+    x.lineWidth = 0.6 * sc; x.beginPath(); x.moveTo(q[0], q[1]); const ex = q[0] + Math.sin(a) * L2, ey = q[1] - Math.cos(a) * L2 * 0.6; x.lineTo(ex, ey); x.stroke();
+    x.save(); x.translate(ex, ey); x.rotate(a * 0.9); x.beginPath(); x.ellipse(0, 0, 1.4 * sc, 3 * sc, 0, 0, 7); x.globalAlpha = 0.85; x.fill(); x.globalAlpha = 1; x.restore();
+    if (i % 3 === 0) { x.lineWidth = 0.45 * sc; x.beginPath(); x.moveTo(q[0], q[1]); x.quadraticCurveTo(q[0] - sd * 3 * sc, q[1] + 2 * sc, q[0] - sd * 5 * sc, q[1] - 1 * sc); x.stroke(); } }
+  x.restore(); }
 function buildHuman(L, opt) {
-  opt = opt || {}; const O = OUTFITS[L.outfit] || OUTFITS[0];
+  opt = opt || {}; const O = L.fit || OUTFITS[L.outfit] || OUTFITS[0];
   const root = new T.Group(), body = new T.Group(); root.add(body); body.position.y = HIP;
   const tex = [], y = v => v - HIP, DS = T.DoubleSide;
   const skin = std(SKINS[L.skin], { roughness: 0.55 }), hairM = std(HAIRC[L.hairC], { roughness: 0.52, metalness: 0.05, side: DS });
-  const main = std(OUTC[L.outC], { roughness: O.metal ? 0.3 : 0.8, metalness: O.metal ? 0.6 : 0, side: DS });
+  const main = std(L.mainHex != null ? L.mainHex : OUTC[L.outC], Object.assign({ roughness: O.metal ? 0.3 : 0.8, metalness: O.metal ? 0.6 : 0, side: DS }, opt.knit ? { map: knitTex(), bumpMap: knitTex(), bumpScale: 0.004, roughness: 0.95 } : {}));
   const acc = std(ACCC[L.accC], { roughness: 0.35, metalness: 0.45, side: DS }), metal = O.metal ? main : std(0xc9d2de, { roughness: 0.3, metalness: 0.6 });
   const trimM = new T.MeshStandardMaterial({ color: C(ACCC[L.accC]), emissive: C(ACCC[L.accC]), emissiveIntensity: 1.3, roughness: 0.3 });
   const dark = std(0x2a2d38), leather = std(0x4a3526, { roughness: 0.6 });
@@ -717,14 +736,15 @@ function buildHuman(L, opt) {
     const f = mk(sph(0.05, 12, 8), bootM, [0, -0.425, 0.042], kn); f.scale.set(0.95, 0.72, 1.95); return { th, kn }; });
   /* 胴 */
   const upper = new T.Group(); body.add(upper);
-  const prof = [[hemR, O.hem], [hipR * 1.03, 0.9], [waR, 1.07], [chR, 1.27], [shR, 1.385], [0.082, 1.432], [0.062, 1.478]];
+  const prof = [[hemR, O.hem], [hipR * 1.03, 0.9], [waR, 1.07], [chR, 1.27], [shR, 1.385]].concat(O.crew ? [[0.1, 1.425], [0.062, 1.44]] : [[0.082, 1.432], [0.062, 1.478]]);
   const torso = mk(new T.LatheGeometry(prof.map(p => new T.Vector2(p[0], y(p[1]))), 22), main, null, upper); torso.scale.set(bw, 1, 0.68);
   if (O.belt) { const b = mk(new T.TorusGeometry(waR + 0.006, 0.02, 6, 20), acc, [0, y(1.065), 0], upper); b.rotation.x = PI / 2; b.scale.set(bw, 0.68, 1.1); mk(box(0.045, 0.045, 0.02), metal, [0, y(1.065), (waR + 0.012) * 0.68], upper); }
   if (O.plate) { const pl = mk(new T.LatheGeometry([[waR + 0.012, 1.07], [chR + 0.016, 1.27], [shR + 0.012, 1.385], [0.085, 1.43]].map(p => new T.Vector2(p[0], y(p[1]))), 22), metal, null, upper); pl.scale.set(bw, 1, 0.7); }
   if (O.trim) { const t = mk(new T.TorusGeometry(hemR, 0.012, 6, 28), trimM, [0, y(O.hem + 0.01), 0], upper); t.rotation.x = PI / 2; t.scale.set(bw, 0.68, 1); }
   if (O.collar) { const c2 = mk(new T.TorusGeometry(0.072, 0.026, 8, 18), O.plate ? acc : main, [0, y(1.447), -0.004], upper); c2.rotation.x = PI / 2 + 0.18; }
+  if (O.crew) { const c2 = mk(new T.TorusGeometry(0.078, 0.012, 8, 22), main, [0, y(1.428), -0.004], upper); c2.rotation.x = PI / 2 + 0.12; }
   if (O.gem) { const gm = mk(oct(0.028), trimM, [0, y(1.3), chR * 0.68 + 0.012], upper); gm.scale.set(1, 1.4, 0.6); }
-  mk(cyl(0.037, 0.04, 0.12, 14), skin, [0, y(1.495), 0], upper);
+  mk(cyl(0.037, O.crew ? 0.043 : 0.04, O.crew ? 0.15 : 0.12, 14), skin, [0, y(O.crew ? 1.48 : 1.495), 0], upper);
   /* 頭と顔 */
   const head = new T.Group(); head.position.set(0, y(1.625), 0); upper.add(head);
   const ft = faceTexture(L); tex.push(ft);
@@ -1175,10 +1195,11 @@ function updateWorld(dt) {
   if (bossRespawn > 0) bossRespawn -= dt;
   if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('banner').classList.remove('on'); }
 }
-const camT = new T.Vector3(); let dbgCam = null;
+const camT = new T.Vector3(); let dbgCam = null, dbgLu = null;
 function updateCamera(dt) {
   if (mode === 'title') { const a = time * 0.05 + 0.6, tx = Math.sin(a) * 44, tz = 24 + Math.cos(a) * 44; camera.position.set(tx, heightAt(tx, tz) + 5.5, tz); camera.lookAt(0, heightAt(0, -4) + 4, -4); return; }
   if (mode === 'create' && dbgCam) { hero.root.rotation.y = PI + (dbgCam[6] || 0); hero.root.position.set(0, 0, 16); camera.position.set(dbgCam[0], dbgCam[1], dbgCam[2]); camera.lookAt(dbgCam[3], dbgCam[4], dbgCam[5]); return; }
+  if (dbgLu && LU.rig) { const r = LU.rig.root, a = r.rotation.y + dbgLu[2]; camera.position.set(r.position.x + Math.sin(a) * dbgLu[0], r.position.y + dbgLu[1], r.position.z + Math.cos(a) * dbgLu[0]); camera.lookAt(r.position.x, r.position.y + dbgLu[3], r.position.z); return; }
   if (mode === 'create') { hero.root.rotation.y = PI + heroSpin + 0.25; hero.root.position.set(0, 0, 16); hero.root.visible = true; const land = W > H && W >= 640; camera.position.set(land ? -0.9 : 0, 1.3, 16 - (land ? 2.9 : 5.2)); camera.lookAt(land ? -0.9 : 0, land ? 0.98 : -0.15, 16); return; }
   const td = P.ride ? 14 : P.fly ? 10 : P.mount ? 8 : 6.5; camDist = lerp(camDist, td, 1 - Math.pow(0.05, dt));
   camT.set(P.x, P.y + (P.mount ? 2.3 : 1.55), P.z); const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
@@ -2049,13 +2070,41 @@ function tameHorse() { const h = nearHorse(); if (!h) return; const H = HORSES[h
   tameOpen(h); }
 
 /* ---------- 旅の連れ：ルカ ---------- */
-const LUCA_LOOK = { job: 0, skin: 1, hair: 5, bang: 2, hairC: 0, eye: 3, outfit: 1, outC: 4, accC: 1, sil: 1, build: 1, height: 2 };
+const LUCA_LOOK = { job: 0, skin: 1, hair: 2, bang: 2, hairC: 0, eye: 0, outfit: 0, outC: 4, accC: 1, sil: 1, build: 1, height: 2, male: 1, mole: 1, tattoo: 1, mainHex: 0x231d1c,
+  fit: { n: '黒いニット', hem: 0.82, flare: 0.08, sleeve: 1, legs: 'pants', boots: 'short', crew: 1 } };
+/* ルカの髪（ゆるいおだんごと、ほどけて落ちる髪）・首のツタ・金のペンダント */
+function lucaExtras(r) {
+  const hm = std(HAIRC[0], { roughness: 0.5, metalness: 0.05, side: T.DoubleSide }), gold = std(0xd6a44c, { metalness: 0.9, roughness: 0.28 }), sil = std(0xd8dce4, { metalness: 0.9, roughness: 0.25 });
+  const add = (g, m, p, par) => { const me = new T.Mesh(g, m); me.castShadow = true; me.position.set(p[0], p[1], p[2]); par.add(me); return me; };
+  /* おだんご：丸い芯と、ほつれた輪 */
+  const bun = new T.Group(); bun.position.set(0, 0.105, -0.085); bun.rotation.x = -0.5; r.head.add(bun);
+  add(sph(0.048, 14, 10), hm, [0, 0, 0], bun).scale.set(1.1, 0.9, 1);
+  for (let i = 0; i < 5; i++) { const t = add(new T.TorusGeometry(0.036, 0.011, 6, 14, 4.2), hm, [Math.cos(i * 1.3) * 0.016, 0.012 * Math.sin(i * 2), Math.sin(i * 1.3) * 0.016], bun); t.rotation.set(i * 0.9, i * 1.4, i * 0.6); }
+  /* 細い房：上が太く、先が細い。少し後ろへ反る */
+  const lock = (px, py, pz, len, w, rx, rz, sway) => { const g = new T.CylinderGeometry(w, w * 0.12, len, 6, 6, true); g.translate(0, -len / 2, 0); const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const t = -p.getY(i) / len; p.setZ(i, p.getZ(i) * 0.45 - t * t * len * 0.12); p.setX(i, p.getX(i) + Math.sin(t * 3 + px * 40) * w * 0.8); } g.computeVertexNormals();
+    const grp = new T.Group(); grp.position.set(px, py, pz); grp.rotation.set(rx, 0, rz); grp.userData.rx = rx; r.head.add(grp); add(g, hm, [0, 0, 0], grp); if (sway) r.tails.push(grp); return grp; };
+  for (let i = 0; i < 9; i++) { const u = (i - 4) / 4; lock(u * 0.085, -0.02 - Math.abs(u) * 0.03, -0.1 + Math.abs(u) * 0.035, 0.5 + 0.12 * Math.sin(i * 2.1), 0.026, 0.12 + 0.06 * Math.sin(i), u * 0.12, true); }
+  [-1, 1].forEach(sd => { lock(sd * 0.112, 0.02, 0.035, 0.34, 0.018, 0.05, sd * 0.1, true); lock(sd * 0.106, 0.04, -0.03, 0.4, 0.02, 0.1, sd * 0.16, true); });
+  lock(-0.072, 0.085, 0.088, 0.13, 0.007, -0.36, 0.12); lock(0.078, 0.08, 0.085, 0.15, 0.008, -0.32, -0.1);
+  /* 首のツタ（左の首すじから鎖骨へ） */
+  const vc = document.createElement('canvas'); vc.width = 128; vc.height = 256; const vx = vc.getContext('2d'); drawVine(vx, 64, 0, 256, 2.6, 'rgba(38,34,40,.85)');
+  const vt = new T.CanvasTexture(vc); vt.encoding = T.sRGBEncoding; r.tex.push(vt);
+  const vm = new T.MeshStandardMaterial({ map: vt, transparent: true, alphaTest: 0.08, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false });
+  add(new T.CylinderGeometry(0.0385, 0.0445, 0.15, 14, 1, true, 0.75, 1.5), vm, [0, 1.48 - HIP, 0], r.upper);
+  /* 金の鎖とまるいペンダント */
+  const half = [[0.047, 1.437, -0.018], [0.072, 1.398, 0.062], [0.04, 1.335, 0.118], [0, 1.312, 0.124]];
+  const pts = half.map(q => new T.Vector3(q[0], q[1] - HIP, q[2])); const all = pts.concat(pts.slice(0, 3).reverse().map(v => new T.Vector3(-v.x, v.y, v.z)));
+  add(new T.TubeGeometry(new T.CatmullRomCurve3(all), 40, 0.0024, 4, false), gold, [0, 0, 0], r.upper);
+  const pd = add(new T.CylinderGeometry(0.021, 0.021, 0.005, 20), gold, [0, 1.288 - HIP, 0.127], r.upper); pd.rotation.x = PI / 2 - 0.15;
+  const em = add(new T.TorusGeometry(0.012, 0.0022, 4, 16), std(0xa8782c, { metalness: 0.9, roughness: 0.4 }), [0, 1.288 - HIP, 0.1305], r.upper); em.rotation.x = -0.15;
+  add(sph(0.004, 6, 5), gold, [0, 1.312 - HIP, 0.126], r.upper);
+  /* 耳の小さなピアス */
+  [[1, -0.045, 0], [-1, -0.045, 0], [1, -0.02, -0.006]].forEach(q => add(sph(0.009, 6, 5), sil, [q[0] * HR * 0.95, q[1], q[2]], r.head)); }
 const LUCA_POST = { uyuni: [-5, 6], cappa: [-4, 9], under: [19, 17] };
 const LU = { rig: null, x: 0, z: 0, y: 0, face: 0, walk: 0, spd: 0, sit: false, sitT: 0, horse: null, sayT: 0, chatT: 70, atkCd: 2, healCd: 0, left: false, seen: {}, lastT: 6, lastPool: -1 };
 const lucaOn = () => S.luca && !S.lucaWait;
-function buildLuca() { LU.rig = buildHuman(LUCA_LOOK, { npc: true }); const r = LU.rig, sil = std(0xd8dce4, { metalness: 0.9, roughness: 0.25 });
-  [-1, 1].forEach(s => { const e = new T.Mesh(sph(0.012, 6, 5), sil); e.position.set(s * HR * 0.95, -0.045, 0.0); r.head.add(e); });
-  const nk = new T.Mesh(new T.TorusGeometry(0.075, 0.006, 4, 18), sil); nk.position.set(0, 1.4 - HIP, 0.05); nk.rotation.x = PI / 2 + 0.5; r.upper.add(nk); const pd = new T.Mesh(sph(0.014, 6, 5), sil); pd.position.set(0, 1.34 - HIP, 0.11); r.upper.add(pd);
+function buildLuca() { LU.rig = buildHuman(LUCA_LOOK, { npc: true, knit: true }); const r = LU.rig; lucaExtras(r);
   const wg = new T.Group(); wg.position.set(0, 1.32 - HIP, -0.12); r.upper.add(wg); wg.visible = false; const wl = buildWing([0xe8e2da, 0x9a948e, 0x4a4648, 0x2a2628]), wr = buildWing([0xe8e2da, 0x9a948e, 0x4a4648, 0x2a2628]), mir = new T.Group(); mir.scale.x = -1; mir.add(wr.root); wg.add(wl.root); wg.add(mir);
   Object.assign(wg, { L: wl.root, R: wr.root, LH: wl.hand, RH: wr.hand }); wg.scale.setScalar(1.22); r.lwings = wg;
   scene.add(r.root); lucaPlace(true); }
@@ -2167,7 +2216,7 @@ function frame(now) {
   renderAll();
 }
 requestAnimationFrame(frame);
-window.__terra = { LU, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
+window.__terra = { LU, luCam: c => { dbgLu = c; }, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
 })();
 </script>
 </body>
