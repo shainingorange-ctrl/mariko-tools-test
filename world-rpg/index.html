@@ -613,19 +613,29 @@ function buildWorld() {
 const SKINS = [0xffe3d0, 0xf6cdb0, 0xe2ac86, 0xc48a62, 0x9a6645, 0x6e452f];
 const HAIRC = [0x2a2422, 0x5a3a26, 0x8a5a34, 0xd9b36a, 0xb8482e, 0xc9c9d4, 0xf0a0b8, 0x5a78c8, 0x6a4a9a];
 const EYEC = [0x6a4428, 0x2f6fb0, 0x3f8f5a, 0xb07a22, 0x7a4ab0, 0x5a6270];
-const OUTC = [0x2f5f9a, 0xa8323e, 0x2f7a5a, 0xf0ece4, 0x2b2b35, 0x7a4a9a, 0xd98a2a, 0xe07a9a];
-const ACCC = [0xf0c040, 0xe8e8ee, 0xd84a4a, 0x3aa0c8, 0x8ad06a, 0x2b2b35];
+const OUTC = [0x2f5f9a, 0xa8323e, 0x2f7a5a, 0xf0ece4, 0x2b2b35, 0x7a4a9a, 0xd98a2a, 0xe07a9a, 0xf6c4d2, 0xc4b2ec, 0xa6dcc8, 0xa8cdf0, 0xf4e6cc, 0x8a3a52];
+const ACCC = [0xf0c040, 0xe8e8ee, 0xd84a4a, 0x3aa0c8, 0x8ad06a, 0x2b2b35, 0xf28aaa, 0xb48ae0];
 const HAIRN = ['ショート', 'ボブ', 'ロング', 'ポニーテール', 'おだんご', 'ゆる結び', 'ツインテール'], BANGN = ['ぱっつん', '流し', 'センター分け'];
+/* 服。番号はセーブに入るので、並びは変えずに後ろへ足す
+   frill=すそのフリル(2で二段) apron=エプロン bow=リボン('back'|'chest'|'both') puff=ふくらんだ袖 socks=長い靴下 sailor=セーラー襟
+   head=頭の飾り('band'|'beret'|'ribbon') obi=太い帯 legs:'shorts'=短いズボン */
 const OUTFITS = [
   { n: '旅人のチュニック', lv: 1, hem: 0.74, flare: 0.22, sleeve: 1, legs: 'pants', boots: 'short', belt: 1 },
   { n: 'ロングコート', lv: 3, hem: 0.42, flare: 0.26, sleeve: 1, legs: 'pants', boots: 'tall', belt: 1, collar: 1 },
-  { n: 'ワンピース', lv: 1, hem: 0.5, flare: 0.4, sleeve: 0, legs: 'bare', boots: 'shoes', belt: 1 },
+  { n: 'ワンピース', lv: 1, hem: 0.5, flare: 0.42, sleeve: 0, puff: 1, legs: 'bare', boots: 'shoes', belt: 1, frill: 1, bow: 'back', socks: 'white' },
   { n: '冒険者の軽鎧', lv: 5, hem: 0.72, flare: 0.22, sleeve: 1, legs: 'pants', boots: 'tall', belt: 1, plate: 1, pauldron: 1, bracer: 1, collar: 1 },
   { n: '魔導士のローブ', lv: 8, hem: 0.16, flare: 0.3, sleeve: 2, legs: 'pants', boots: 'short', belt: 1, trim: 1, collar: 1, gem: 1 },
-  { n: '騎士の鎧', lv: 12, hem: 0.7, flare: 0.24, sleeve: 1, legs: 'pants', boots: 'metal', plate: 1, pauldron: 2, bracer: 1, cape: 1, metal: 1 },
-  { n: '星の礼装', lv: 16, hem: 0.36, flare: 0.3, sleeve: 1, legs: 'pants', boots: 'tall', belt: 1, pauldron: 1, cape: 1, trim: 1, circlet: 1, collar: 1, gem: 1 },
+  { n: '騎士の鎧', lv: 12, hem: 0.7, flare: 0.24, sleeve: 1, legs: 'pants', boots: 'metal', plate: 1, pauldron: 2, bracer: 1, metal: 1 },
+  { n: '星のドレス', lv: 16, hem: 0.42, flare: 0.5, sleeve: 0, puff: 1, legs: 'bare', boots: 'shoes', belt: 1, trim: 1, frill: 2, circlet: 1, gem: 1, bow: 'back' },
   { n: '気球乗りのジャケット', lv: 18, hem: 0.8, flare: 0.16, sleeve: 1, legs: 'pants', boots: 'tall', belt: 1, collar: 1, pauldron: 1, bracer: 1 },
-  { n: '夜明けの祭服', lv: 24, hem: 0.2, flare: 0.36, sleeve: 2, legs: 'pants', boots: 'short', belt: 1, trim: 1, cape: 1, circlet: 1, gem: 1, collar: 1 }];
+  { n: '夜明けの祭服', lv: 24, hem: 0.2, flare: 0.36, sleeve: 2, legs: 'pants', boots: 'short', belt: 1, trim: 1, circlet: 1, gem: 1, collar: 1, frill: 1 },
+  { n: 'エプロンドレス', lv: 2, hem: 0.52, flare: 0.44, sleeve: 1, puff: 1, legs: 'bare', boots: 'shoes', apron: 1, frill: 1, bow: 'back', socks: 'white', head: 'band' },
+  { n: 'セーラーワンピース', lv: 4, hem: 0.56, flare: 0.38, sleeve: 1, legs: 'bare', boots: 'shoes', sailor: 1, bow: 'chest', socks: 'dark', belt: 1 },
+  { n: 'ショートパンツの旅装', lv: 6, hem: 0.84, flare: 0.12, sleeve: 0, puff: 1, legs: 'shorts', boots: 'tall', belt: 1, socks: 'white', head: 'beret' },
+  { n: 'フリルのスカート', lv: 9, hem: 0.58, flare: 0.5, sleeve: 0, puff: 1, legs: 'bare', boots: 'shoes', belt: 1, frill: 2, bow: 'chest', socks: 'white', head: 'beret' },
+  { n: 'ゆかた', lv: 11, hem: 0.12, flare: 0.04, sleeve: 2, legs: 'pants', boots: 'shoes', obi: 1, bow: 'back' },
+  { n: 'ふんわりドレス', lv: 13, hem: 0.36, flare: 0.62, sleeve: 0, puff: 1, legs: 'bare', boots: 'shoes', frill: 2, bow: 'both', head: 'ribbon', belt: 1 },
+  { n: '魔法少女のワンピース', lv: 15, hem: 0.6, flare: 0.5, sleeve: 0, puff: 1, legs: 'bare', boots: 'short', trim: 1, frill: 1, bow: 'chest', gem: 1, socks: 'white', head: 'ribbon' }];
 const hexs = n => '#' + n.toString(16).padStart(6, '0');
 const HIP = 0.9, HR = 0.115;
 function headGeo() { const g = new T.SphereGeometry(HR, 36, 26), p = g.attributes.position;
@@ -733,10 +743,12 @@ function buildHuman(L, opt) {
   const mk = (g, m, p, par) => { const me = new T.Mesh(g, m); me.castShadow = true; if (p) me.position.set(p[0], p[1], p[2]); (par || body).add(me); return me; };
   const hipR = 0.15 * sl.hip, waR = 0.117 * sl.wa, chR = 0.148 * sl.ch, shR = 0.15 * sl.sh, hemR = hipR + 0.012 + O.flare * (0.9 - O.hem);
   /* 脚 */
-  const legM = O.legs === 'bare' ? skin : dark, bootM = O.boots === 'metal' ? metal : (O.boots === 'shoes' ? acc : leather);
+  const legM = O.legs === 'bare' || O.legs === 'shorts' ? skin : dark, sockM = O.socks === 'dark' ? std(0x2a2630, { roughness: 0.85 }) : std(0xf6f2ee, { roughness: 0.85 }), whiteM = std(0xfbf8f4, { roughness: 0.7, side: DS }), bootM = O.boots === 'metal' ? metal : (O.boots === 'shoes' ? acc : leather);
   const legs = [-1, 1].map(s => { const th = new T.Group(); th.position.set(s * 0.08 * sl.hip * bw, y(0.9), 0); body.add(th);
     mk(cyl(0.076, 0.056, 0.43, 12), legM, [0, -0.215, 0], th); mk(sph(0.074, 10, 8), legM, [0, -0.01, 0], th);
     const kn = new T.Group(); kn.position.y = -0.43; th.add(kn); mk(sph(0.055, 10, 8), legM, null, kn); mk(cyl(0.054, 0.04, 0.4, 12), legM, [0, -0.2, 0], kn);
+    if (O.socks) mk(cyl(0.0575, 0.0445, 0.3, 12), sockM, [0, -0.19, 0], kn);
+    if (O.legs === 'shorts') mk(cyl(0.084, 0.079, 0.15, 12), main, [0, -0.055, 0], th);
     if (O.boots === 'short') mk(cyl(0.054, 0.048, 0.17, 12), bootM, [0, -0.33, 0], kn);
     if (O.boots === 'tall' || O.boots === 'metal') { mk(cyl(0.062, 0.049, 0.34, 12), bootM, [0, -0.25, 0], kn); if (O.boots === 'metal') mk(sph(0.062, 10, 8), bootM, [0, 0, 0.012], kn); }
     const f = mk(sph(0.05, 12, 8), bootM, [0, -0.425, 0.042], kn); f.scale.set(0.95, 0.72, 1.95); return { th, kn }; });
@@ -749,7 +761,23 @@ function buildHuman(L, opt) {
   if (O.trim) { const t = mk(new T.TorusGeometry(hemR, 0.012, 6, 28), trimM, [0, y(O.hem + 0.01), 0], upper); t.rotation.x = PI / 2; t.scale.set(bw, 0.68, 1); }
   if (O.collar) { const c2 = mk(new T.TorusGeometry(0.072, 0.026, 8, 18), O.plate ? acc : main, [0, y(1.447), -0.004], upper); c2.rotation.x = PI / 2 + 0.18; }
   if (O.crew) { const c2 = mk(new T.TorusGeometry(0.078, 0.012, 8, 22), main, [0, y(1.428), -0.004], upper); c2.rotation.x = PI / 2 + 0.12; }
-  if (O.gem) { const gm = mk(oct(0.028), trimM, [0, y(1.3), chR * 0.68 + 0.012], upper); gm.scale.set(1, 1.4, 0.6); }
+  if (O.gem) { const gm = mk(oct(0.028), trimM, [0, y(1.3), chR * 0.68 + (O.bow === 'chest' || O.bow === 'both' ? 0.045 : 0.012)], upper); gm.scale.set(1, 1.4, 0.6); }
+  /* かわいい飾り */
+  const ribbon = (par, px, py, pz, sz, m, ry) => { const g = new T.Group(); g.position.set(px, py, pz); g.rotation.y = ry || 0; par.add(g);
+    [-1, 1].forEach(sd => { const l = mk(sph(sz, 12, 8), m, [sd * sz * 1.05, 0, 0], g); l.scale.set(1.25, 0.8, 0.42); l.rotation.z = sd * 0.35; const t = mk(box(sz * 0.55, sz * 1.9, sz * 0.18), m, [sd * sz * 0.55, -sz * 1.25, -sz * 0.05], g); t.rotation.z = sd * 0.3; });
+    mk(sph(sz * 0.42, 8, 6), m, [0, 0, sz * 0.05], g); return g; };
+  const bowM = std(ACCC[L.accC], { roughness: 0.55, side: DS });
+  if (O.frill) { const ring = (yy, r0, r1, m) => { const g = new T.LatheGeometry([new T.Vector2(r0, y(yy) + 0.02), new T.Vector2(r1, y(yy) - 0.055)], 48), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) { const px = p.getX(i), pz = p.getZ(i), a = Math.atan2(px, pz), lo = p.getY(i) < y(yy) ? 1 : 0, f = 1 + lo * 0.03 * Math.sin(a * 22); p.setX(i, px * f); p.setZ(i, pz * f); } g.computeVertexNormals();
+      const me = mk(g, m, null, upper); me.scale.set(bw, 1, 0.68); return me; };
+    ring(O.hem, hemR * 0.99, hemR * 1.1, whiteM); if (O.frill === 2) { const t = 0.42, yy = O.hem + (0.9 - O.hem) * t; ring(yy, lerp(hemR, hipR * 1.03, t) * 1.0, lerp(hemR, hipR * 1.03, t) * 1.09, whiteM); } }
+  if (O.apron) { const ap = mk(new T.LatheGeometry([[hemR * 1.03, O.hem + 0.06], [hipR * 1.07, 0.9], [waR * 1.07, 1.07], [chR * 1.035, 1.24]].map(q => new T.Vector2(q[0], y(q[1]))), 20, -0.62, 1.24), whiteM, null, upper); ap.scale.set(bw, 1, 0.68);
+    const st = mk(new T.TorusGeometry(waR + 0.008, 0.012, 6, 24), whiteM, [0, y(1.07), 0], upper); st.rotation.x = PI / 2; st.scale.set(bw * 1.04, 0.7, 1); ribbon(upper, 0, y(1.07), -(waR + 0.02) * 0.7, 0.045, whiteM, PI); }
+  if (O.bow === 'back' || O.bow === 'both') ribbon(upper, 0, y(1.075), -(waR + 0.022) * 0.72, 0.055, bowM, PI);
+  if (O.bow === 'chest' || O.bow === 'both') ribbon(upper, 0, y(1.34), chR * 0.68 + 0.03, 0.034, bowM);
+  if (O.sailor) { const sc = mk(box(0.27, 0.16, 0.012), whiteM, [0, y(1.35), -(shR * 0.68 + 0.004)], upper); sc.rotation.x = 0.32;
+    [-1, 1].forEach(sd => { const v = mk(box(0.032, 0.16, 0.01), whiteM, [sd * 0.045, y(1.36), chR * 0.68 + 0.006], upper); v.rotation.set(-0.15, 0, sd * 0.5); }); }
+  if (O.obi) { const ob = mk(cyl(waR * 1.08, waR * 1.1, 0.11, 22, 1, true), bowM, [0, y(1.08), 0], upper); ob.scale.set(bw, 1, 0.7); }
   mk(cyl(0.037, O.crew ? 0.043 : 0.04, O.crew ? 0.15 : 0.12, 14), skin, [0, y(O.crew ? 1.48 : 1.495), 0], upper);
   /* 頭と顔 */
   const head = new T.Group(); head.position.set(0, y(1.625), 0); upper.add(head);
@@ -773,12 +801,16 @@ function buildHuman(L, opt) {
   if (hs === 4) mk(sph(0.058, 12, 10), hairM, [0, 0.155, -0.075], head);
   if (hs === 5) { mk(sph(0.026, 8, 6), acc, [0, -0.14, -0.1], head); tail(0, -0.14, -0.105, 0.042, 0.44, 0.1); }
   if (hs === 6) [-1, 1].forEach(s => { mk(sph(0.026, 8, 6), acc, [s * 0.118, 0.05, -0.03], head); tail(s * 0.126, 0.05, -0.035, 0.044, 0.46, 0.08, s * 0.28); });
+  if (O.head === 'band') { const hb = mk(new T.TorusGeometry(HR * 1.17, 0.011, 6, 24, PI), bowM, [0, 0.02, 0.0], head); hb.rotation.set(-0.35, 0, 0); ribbon(head, HR * 0.72, 0.1, 0.02, 0.028, bowM, 0.6); }
+  if (O.head === 'beret') { const be = mk(sph(0.13, 18, 10), main, [0.025, 0.112, -0.02], head); be.scale.set(1, 0.36, 1); be.rotation.z = -0.22; mk(sph(0.014, 6, 5), main, [0.01, 0.16, -0.02], head); }
+  if (O.head === 'ribbon') ribbon(head, 0.0, 0.115, -0.085, 0.05, bowM, PI);
   if (O.circlet) { const c3 = mk(new T.TorusGeometry(HR * 1.12, 0.007, 6, 28), trimM, [0, 0.082, -0.004], head); c3.rotation.x = PI / 2 - 0.22; c3.scale.set(1, 1.06, 1); }
   if (opt.hat) { mk(new T.SphereGeometry(0.12, 16, 8, 0, PI * 2, 0, PI / 2), dark, [0, 0.11, -0.01], head).scale.y = 0.85; mk(cyl(0.2, 0.2, 0.014, 20), dark, [0, 0.112, -0.01], head); }
   /* 腕 */
   const arms = [-1, 1].map(s => { const shd = new T.Group(); shd.position.set(s * (shR * bw + 0.014), y(1.372), 0); upper.add(shd); shd.userData.s = s; shd.rotation.z = s * 0.09;
     const upM = O.sleeve ? main : skin; mk(sph(0.05, 16, 12), O.sleeve ? main : skin, null, shd); mk(cyl(0.049, 0.04, 0.27, 16), upM, [0, -0.135, 0], shd);
     if (!O.sleeve) mk(cyl(0.058, 0.056, 0.1, 10), main, [0, -0.04, 0], shd);
+    if (O.puff) { const pf = mk(sph(0.074, 14, 10), main, [s * 0.008, -0.035, 0], shd); pf.scale.set(1, 0.9, 1); if (!O.sleeve) { const cu = mk(new T.TorusGeometry(0.052, 0.009, 6, 16), whiteM, [0, -0.095, 0], shd); cu.rotation.x = PI / 2; } }
     if (O.pauldron) { const r = O.pauldron === 2 ? 0.092 : 0.074; const pa = mk(new T.SphereGeometry(r, 14, 8, 0, PI * 2, 0, PI / 2), metal, [s * 0.008, 0.012, 0], shd); pa.scale.set(1.15, 0.85, 1.15); if (O.pauldron === 2) mk(new T.TorusGeometry(r * 1.1, 0.012, 6, 16), acc, [s * 0.008, 0.014, 0], shd).rotation.x = PI / 2; }
     const el = new T.Group(); el.position.y = -0.27; shd.add(el); mk(sph(0.04, 14, 10), upM, null, el);
     if (O.sleeve === 2) { mk(cyl(0.042, 0.088, 0.26, 12, 1, true), main, [0, -0.13, 0], el); const t = mk(new T.TorusGeometry(0.088, 0.008, 6, 16), trimM, [0, -0.26, 0], el); t.rotation.x = PI / 2; mk(cyl(0.03, 0.028, 0.24, 8), skin, [0, -0.13, 0], el); }
@@ -2021,9 +2053,9 @@ function buildUnderGate(R) { const c = CAP.under, y = hCappa(c.x, c.z), ps = [];
   [-1.9, 1.9].forEach(dz => { const g = glow(0xffa050, 3, R, 0); g.position.set(c.x + 3.3, y + 2.6, c.z + dz); nightGlows.push([g, 0.8]); const g2 = glow(0xffa050, 1.4, R, 0.5); g2.position.copy(g.position); }); }
 
 /* ---------- 馬（乗り物） ---------- */
-const HORSES = { bay: { n: '栗毛の馬', lv: 1, sp: 1.65, body: 0x8a4a26, mane: 0x2a1a12, leg: 0x3a2418, muz: 0x4a3024, blaze: 1, tame: { hits: 2, zone: 0.28, speed: 0.75 } },
-  grey: { n: '葦毛の馬', lv: 18, sp: 1.8, body: 0xc4c0b8, mane: 0x6e6a64, leg: 0x8a8680, muz: 0x5a5650, dapple: 1, tame: { hits: 3, zone: 0.17, speed: 1.15 } },
-  black: { n: '黒鹿毛の馬', lv: 99, sp: 1.8, body: 0x3a2418, mane: 0x14100c, leg: 0x1e1510, muz: 0x2a1c14, tame: { hits: 9, zone: 0.1, speed: 2 } } };
+const HORSES = { bay: { n: '栗毛の馬', lv: 1, sp: 1.65, body: 0x8a4a26, mane: 0x2a1a12, leg: 0x3a2418, muz: 0x4a3024, blaze: 1, tame: { hits: 2, zone: 0.42, speed: 0.45, miss: 2 } },
+  grey: { n: '葦毛の馬', lv: 18, sp: 1.8, body: 0xc4c0b8, mane: 0x6e6a64, leg: 0x8a8680, muz: 0x5a5650, dapple: 1, tame: { hits: 3, zone: 0.24, speed: 0.85, miss: 1 } },
+  black: { n: '黒鹿毛の馬', lv: 99, sp: 1.8, body: 0x3a2418, mane: 0x14100c, leg: 0x1e1510, muz: 0x2a1c14, tame: { hits: 9, zone: 0.1, speed: 2, miss: 0 } } };
 const HORSE_ORDER = ['bay', 'grey'];
 const hasHorse = () => S.horses && Object.keys(S.horses).length > 0;
 /* なめらかな形：通り道に沿って楕円の断面をつなぐ */
@@ -2061,19 +2093,21 @@ function buildHorse(type, saddle) { const H = HORSES[type] || HORSES.bay, g = ne
   return { g, body, legs, tail, phase: rnd(0, 6) }; }
 
 /* 手懐ける：揺れる針をちょうどいい所で合わせる */
-const tame = { on: false, h: null, need: 0, hit: 0, zc: 0.5, zw: 0.25, sp: 1, t: 0, raf: 0, lock: 0 };
-function tameOpen(h) { const H = HORSES[h.type], T0 = H.tame; Object.assign(tame, { on: true, h, need: T0.hits, hit: 0, zw: T0.zone, sp: T0.speed, t: rnd(0, 3), zc: rnd(0.3, 0.7), lock: 0 }); S.tameTries = S.tameTries || {}; S.tameTries[h.type] = (S.tameTries[h.type] || 0) + 1;
-  h.st = 'graze'; h.t = 99; h.spd = 0; $('tameT').textContent = H.n; $('tameMsg').textContent = '針が緑に重なった時に「なでる」。' + T0.hits + '回続けて合わせると心を開いてくれる'; tameDraw(); openModal('tamem'); tame.last = performance.now(); tameLoop(); }
-function tameDraw() { const z = $('tzone'); z.style.left = ((tame.zc - tame.zw / 2) * 100) + '%'; z.style.width = (tame.zw * 100) + '%'; $('thearts').innerHTML = Array.from({ length: tame.need }, (_, i) => '<span class="' + (i < tame.hit ? 'on' : '') + '">♥</span>').join(''); }
+const tame = { on: false, h: null, need: 0, hit: 0, zc: 0.5, zw: 0.25, sp: 1, t: 0, raf: 0, lock: 0, miss: 0 };
+function tameOpen(h) { const H = HORSES[h.type], T0 = H.tame; S.tameTries = S.tameTries || {}; const fails = S.tameTries[h.type] || 0, ease = Math.min(0.5, fails * 0.12); /* 失敗するたび、少しずつ心を許してくれる */
+  Object.assign(tame, { on: true, h, need: T0.hits, hit: 0, zw: Math.min(0.6, T0.zone * (1 + ease)), sp: T0.speed * (1 - ease * 0.5), t: rnd(0, 3), zc: rnd(0.32, 0.68), lock: 0, miss: T0.miss || 0 }); S.tameTries[h.type] = fails + 1;
+  h.st = 'graze'; h.t = 99; h.spd = 0; $('tameT').textContent = H.n; $('tameMsg').textContent = '針が緑に重なった時に「なでる」。' + T0.hits + '回合わせると心を開いてくれる' + (tame.miss ? '（' + tame.miss + '回までは外しても大丈夫）' : ''); tameDraw(); openModal('tamem'); tame.last = performance.now(); tameLoop(); }
+function tameDraw() { const z = $('tzone'); z.style.left = ((tame.zc - tame.zw / 2) * 100) + '%'; z.style.width = (tame.zw * 100) + '%'; $('thearts').innerHTML = Array.from({ length: tame.need }, (_, i) => '<span class="' + (i < tame.hit ? 'on' : '') + '">♥</span>').join('') + (tame.miss ? '<small style="margin-left:10px;opacity:.75;font-size:12px;letter-spacing:0">あと' + tame.miss + '回まで外せる</small>' : ''); }
 function tamePos() { return Math.sin(tame.t * tame.sp * PI) * 0.5 + 0.5; }
 function tameLoop() { if (!tame.on) return; const n = performance.now(); tame.t += Math.min(0.05, (n - tame.last) / 1000) * (tame.lock > 0 ? 0 : 1); tame.lock -= (n - tame.last) / 1000; tame.last = n; $('tneedle').style.left = (tamePos() * 100) + '%'; tame.raf = requestAnimationFrame(tameLoop); }
 function tamePress() { if (!tame.on || tame.lock > 0) return; const x = tamePos(), h = tame.h, H = HORSES[h.type];
-  if (Math.abs(x - tame.zc) <= tame.zw / 2 + 0.01) { tame.hit++; sfx('get'); burst(h.x, h.g.position.y + 2.1, h.z, 0xff8aa8, 6, 2);
+  if (Math.abs(x - tame.zc) <= tame.zw / 2 + 0.035) { tame.hit++; sfx('get'); burst(h.x, h.g.position.y + 2.1, h.z, 0xff8aa8, 6, 2);
     if (tame.hit >= tame.need) { tameClose(); const tries = S.tameTries[h.type]; S.horses[h.type] = 1; S.horse = h.type; h.gone = 120; h.g.visible = false;
       banner(H.n, (tries > 1 ? tries + '回目の挑戦で' : '一回で') + '仲間になった'); burst(P.x, P.y + 1.5, P.z, 0xff8aa8, 24, 5); burst(P.x, P.y + 1.5, P.z, 0xffe08a, 16, 6); spawnRing(P.x, P.y + 0.1, P.z, 0xffc0d0, 6); sfx('lv');
       toast('右上の「騎乗」で乗れる。速さ ×' + H.sp, 6000); setTimeout(() => lucaLine('horse'), 2200); questCheck(); syncButtons(); save(); return; }
     $('tameMsg').textContent = ['いい感じ。耳がこちらを向いた', 'もう少し。鼻を寄せてきた', 'あと少し…'][Math.min(2, tame.hit - 1)];
-    tame.zc = clamp(rnd(0.2, 0.8), tame.zw / 2, 1 - tame.zw / 2); tame.zw *= 0.85; tame.sp *= 1.12; tame.lock = 0.35; tameDraw(); return; }
+    tame.zc = clamp(rnd(0.25, 0.75), tame.zw / 2, 1 - tame.zw / 2); tame.zw *= 0.93; tame.sp *= 1.06; tame.lock = 0.35; tameDraw(); return; }
+  if (tame.miss > 0) { tame.miss--; sfx('ui'); $('tameMsg').textContent = ['少し驚いたみたい。でも、まだ逃げない', 'じっとこちらを見ている。落ち着いて'][tame.miss % 2]; tame.lock = 0.6; tameDraw(); return; }
   sfx('hurt'); $('tameMsg').textContent = '驚かせてしまった…　また近づいてみよう'; tame.lock = 99; $('tGo').disabled = true;
   setTimeout(() => { tameClose(); h.st = 'flee'; h.t = 3.2; h.face = Math.atan2(h.x - P.x, h.z - P.z) + rnd(-0.4, 0.4); }, 900); }
 function tameClose() { tame.on = false; cancelAnimationFrame(tame.raf); $('tamem').hidden = true; $('tGo').disabled = false; paused = false; if (tame.h && !S.horses[tame.h.type]) { tame.h.t = 1; } }
@@ -2274,7 +2308,7 @@ function frame(now) {
   renderAll();
 }
 requestAnimationFrame(frame);
-window.__terra = { LU, get sunDir() { return sunDir; }, bowFoot, goldStar, get photoLu() { return photoLu; }, luCam: c => { dbgLu = c; }, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
+window.__terra = { LU, tameOpen: h => tameOpen(h), get sunDir() { return sunDir; }, bowFoot, goldStar, get photoLu() { return photoLu; }, luCam: c => { dbgLu = c; }, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
 })();
 </script>
 </body>
