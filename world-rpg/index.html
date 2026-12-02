@@ -78,6 +78,8 @@
   .toast b { color: var(--gold); }
   @keyframes tin { from { opacity: 0; transform: translateY(-6px); } }
   .dmg { position: absolute; font-weight: 700; font-size: 18px; text-shadow: 0 1px 0 #000, 0 0 6px #000; pointer-events: none; animation: dm .8s ease-out forwards; font-variant-numeric: tabular-nums; }
+  #bWish { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); padding: 10px 22px; border-radius: 999px; border: 1px solid rgba(255,224,150,.8); background: rgba(40,30,10,.55); color: #ffe7a8; font-size: 15px; font-weight: 700; letter-spacing: .08em; box-shadow: 0 0 22px rgba(255,200,90,.55); animation: wishGlow 1.1s ease-in-out infinite alternate; z-index: 6; }
+  @keyframes wishGlow { from { box-shadow: 0 0 10px rgba(255,200,90,.35); } to { box-shadow: 0 0 28px rgba(255,210,110,.85); } }
   #lucaSay { position: absolute; transform: translate(-50%, -100%); max-width: min(62vw, 300px); padding: 6px 11px; border-radius: 12px; background: rgba(250,246,240,.94); color: #2a2018; font-size: 13px; line-height: 1.5; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: opacity .2s; }
   #lucaSay::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-top-color: rgba(250,246,240,.94); border-bottom: 0; }
   .dmg.zz { color: #cfe4ff; font-size: 15px; }
@@ -198,12 +200,13 @@
     </div>
     <button id="bTalk" type="button" hidden>話す</button>
   </div>
-  <div id="photoBar" hidden><button id="bPose" type="button">ポーズ：なし</button><button id="bBack" type="button">写真モードを終える</button></div>
+  <div id="photoBar" hidden><button id="bPose" type="button">ポーズ：なし</button><button id="bLuPose" type="button" hidden>ルカ：となり</button><button id="bBack" type="button">写真モードを終える</button></div>
   <div id="combo" class="hud"></div>
   <div id="flash"></div>
   <div id="banner" class="hud"></div>
   <div id="toasts" class="hud"></div>
   <div id="lucaSay" hidden></div>
+  <button id="bWish" type="button" hidden>流れ星に願う</button>
   <div id="dmgs"></div>
 
   <div id="title" class="screen">
@@ -278,10 +281,10 @@ const lerp = (a, b, t) => a + (b - a) * t;
 /* ---------- 保存 ---------- */
 const KEY = 'terra-route-v1';
 const LOOK0 = { job: 0, skin: 1, hair: 2, bang: 0, hairC: 0, eye: 0, outfit: 0, outC: 0, accC: 0, sil: 0, build: 1, height: 1 };
-function freshState() { return { name: '旅人', look: Object.assign({}, LOOK0), lv: 1, exp: 0, hp: 102, mp: 32, gold: 0, potions: 3, items: { salt: 0, flower: 0, gear: 0, star: 0, tuff: 0, wing: 0, ember: 0 },
+function freshState() { return { name: '旅人', look: Object.assign({}, LOOK0), lv: 1, exp: 0, hp: 102, mp: 32, gold: 0, potions: 3, items: { salt: 0, flower: 0, gear: 0, star: 0, tuff: 0, wing: 0, ember: 0, prism: 0 },
   wpn: 0, arm: 0, souv: {}, feather: false, boss: false, time: 6.4, pos: [0, 0, 16], quality: 'mid', mute: false, created: false, kills: {}, qdone: {}, seen: {}, chests: {}, horses: {}, horse: '', petBond: 0, petName: '', luca: 0, lucaWait: 0, pet: false, petType: 'rabbit', autoPot: false, saved: 0 }; }
 let S = freshState();
-function applySave(j) { S = Object.assign(freshState(), j); S.look = Object.assign({}, LOOK0, j.look); S.items = Object.assign({ salt: 0, flower: 0, gear: 0, star: 0, tuff: 0, wing: 0, ember: 0 }, j.items); ['souv', 'kills', 'qdone', 'seen', 'chests'].forEach(k => { S[k] = Object.assign({}, j[k]); }); }
+function applySave(j) { S = Object.assign(freshState(), j); S.look = Object.assign({}, LOOK0, j.look); S.items = Object.assign({ salt: 0, flower: 0, gear: 0, star: 0, tuff: 0, wing: 0, ember: 0, prism: 0 }, j.items); ['souv', 'kills', 'qdone', 'seen', 'chests'].forEach(k => { S[k] = Object.assign({}, j[k]); }); }
 let storeOK = true; try { localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); } catch (e) { storeOK = false; }
 function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.created) { applySave(j); return true; } } catch (e) {} return false; }
 function save(manual) { if (!S.created) return false; try { S.pos = [P.x, 0, P.z]; S.saved = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); if (manual) toast('セーブした'); return true; }
@@ -376,9 +379,9 @@ float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return textu
 float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=p*2.03+vec2(17.,9.); a*=.5; } return s; }`;
 const skyU = { uZen: { value: new T.Color() }, uHor: { value: new T.Color() }, uSunDir: { value: new T.Vector3(0, 1, 0) }, uSunCol: { value: new T.Color() },
   uMoonDir: { value: new T.Vector3(0, 1, 0) }, uCloudCol: { value: new T.Color() }, uStar: { value: 0 }, uTime: { value: 0 }, uGlow: { value: 1 },
-  uCov: { value: 0 }, uBow: { value: 0 }, uTwi: { value: 0 }, uEnv: { value: 0 }, tNoise: { value: noiseTex } };
+  uCov: { value: 0 }, uBow: { value: 0 }, uBow2: { value: 0 }, uTwi: { value: 0 }, uEnv: { value: 0 }, tNoise: { value: noiseTex } };
 const SKY_VS = `varying vec3 vDir; void main(){ vDir=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=p.xyww; }`;
-const SKY_FS = `uniform vec3 uZen,uHor,uSunDir,uSunCol,uMoonDir,uCloudCol; uniform float uStar,uTime,uGlow,uCov,uBow,uTwi,uEnv; varying vec3 vDir;` + GLSL_NOISE + `
+const SKY_FS = `uniform vec3 uZen,uHor,uSunDir,uSunCol,uMoonDir,uCloudCol; uniform float uStar,uTime,uGlow,uCov,uBow,uBow2,uTwi,uEnv; varying vec3 vDir;` + GLSL_NOISE + `
   void main(){
     vec3 d=normalize(vDir); float below=0.;
     if(uEnv>0.5 && d.y<0.){ below=1.; d.y=-d.y; }
@@ -405,9 +408,12 @@ const SKY_FS = `uniform vec3 uZen,uHor,uSunDir,uSunCol,uMoonDir,uCloudCol; unifo
     }
     col+=uSunCol*smoothstep(0.9993,0.9998,sd)*30.*(1.-uCov*0.85);
     if(uBow>0.01 && below<0.5){
-      float ad=dot(d,-uSunDir); float r=(ad-0.743)/0.02;
+      float ad=dot(d,-uSunDir), hz=smoothstep(0.0,0.07,d.y); float r=(ad-0.743)/0.022;
       vec3 bow=clamp(vec3(1.-abs(r+0.75)*1.3,1.-abs(r)*1.3,1.-abs(r-0.75)*1.3),0.,1.);
-      col+=(bow*0.6+vec3(0.06)*smoothstep(0.76,0.86,ad))*uBow*smoothstep(0.0,0.08,d.y);
+      /* 外側の副虹（色が逆）と、二本のあいだの暗い帯 */
+      float r2=(ad-0.629)/0.034; vec3 b2=clamp(vec3(1.-abs(r2-0.75)*1.3,1.-abs(r2)*1.3,1.-abs(r2+0.75)*1.3),0.,1.);
+      col*=1.-0.14*uBow*hz*smoothstep(0.645,0.665,ad)*smoothstep(0.735,0.715,ad);
+      col+=(bow*0.9+vec3(0.08)*smoothstep(0.76,0.88,ad))*uBow*hz+b2*0.34*uBow*uBow2*hz;
     }
     if(d.y>0.005){
       vec2 uv=d.xz/(d.y+0.14)*1.1+uTime*0.004;
@@ -817,7 +823,7 @@ let hero = null;
 function rebuildHero() { if (hero) { scene.remove(hero.root); disposeTree(hero.root); hero.tex.forEach(t => t.dispose()); } hero = buildHuman(S.look); scene.add(hero.root); applyWeaponLook(); }
 const WPN = [{ n: '旅人の剣', c: 0xcfd8e3 }, { n: '塩晶の剣', g: 60, need: ['salt', 4], c: 0xe6f6ff, e: 0x4a90c8 }, { n: '棘花の剣', g: 150, need: ['flower', 4], c: 0xa8e8a0, e: 0x2a8a3a },
   { n: '鉄路の大剣', g: 320, need: ['gear', 4], c: 0xe0a070, e: 0xa04a10 }, { n: '星屑の剣', g: 600, need: ['star', 6], c: 0xb8c4ff, e: 0x5a6aff }, { n: '岩塔の剣', g: 1000, need: ['ember', 5], c: 0xffe4ec, e: 0xd8508a }];
-const ITEMN = { salt: '塩の結晶', flower: 'サボテンの花', gear: 'さびた歯車', star: '星のかけら', tuff: '凝灰石', wing: 'コウモリの羽', ember: '灯の欠片' };
+const ITEMN = { salt: '塩の結晶', flower: 'サボテンの花', gear: 'さびた歯車', star: '星のかけら', tuff: '凝灰石', wing: 'コウモリの羽', ember: '灯の欠片', prism: '虹のかけら' };
 function applyWeaponLook() { if (!hero || !hero.blade) return; const w = WPN[S.wpn], j = jobN(); if (j !== 3) { hero.blade.material.color.copy(C(w.c)); hero.blade.material.emissive.copy(C(w.e || 0)); hero.blade.material.emissiveIntensity = w.e ? 0.6 : 0; } else { hero.blade.material.emissive.copy(C(w.e || 0xff8030)); hero.blade.material.emissiveIntensity = 0.7 + Math.min(S.wpn, 6) * 0.12; hero.blade.material.color.copy(C(S.wpn ? lite(tierCol(), 0.3) : 0xffd090)); hero.blade.scale.set(1 + S.wpn * 0.08, 1.6 + S.wpn * 0.1, 1 + S.wpn * 0.08); } if (j === 0) hero.blade.scale.set(1 + S.wpn * 0.12, 1, 1 + S.wpn * 0.05); slashM.material.color.copy(C(S.wpn ? tierCol() : 0xffffff)).lerp(new T.Color(1, 1, 1), 0.35);
   if (hero.aura) { if (hero.aura.parent) hero.aura.parent.remove(hero.aura); hero.aura = null; }
   const t = tierLv(); if (t > 0 && hero.wgrp) { const ps = [[0, 0, 0.55], [0, 0, 0], [0, -0.3, 0.02], [0, 1.02, 0.06]][j]; hero.aura = glow(tierCol(), 0.5 + 0.16 * Math.min(t, 8), hero.wgrp, 0.3); hero.aura.position.set(ps[0], ps[1], ps[2]); } }
@@ -1110,7 +1116,7 @@ function updatePlayer(dt) {
   const dr = Math.hypot(P.x, P.z); if (dr > MAPS[curMap].R) { P.x *= MAPS[curMap].R / dr; P.z *= MAPS[curMap].R / dr; if (!P.edgeT || time - P.edgeT > 6) { P.edgeT = time; toast(MAPS[curMap].edge); } }
   if (curMap === 'under') { if (blockedU(P.x, uz0)) P.x = ux0; if (blockedU(P.x, P.z)) P.z = uz0; if (blockedU(P.x, P.z)) { P.x = ux0; P.z = uz0; } }
 }
-let photoPose = 0;
+let photoPose = 0, photoLu = 0; const LUPOSE = ['いない', 'となり', 'まりこを見る'];
 function animHero(dt) {
   const h = hero; h.root.position.set(P.x, P.y, P.z);
   let dr = P.face - h.root.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); h.root.rotation.y += dr * Math.min(1, dt * 16);
@@ -1269,7 +1275,7 @@ function renderMenu() {
     '<div class="item"><div>セーブコード<small>旅の控えを文字で取る。別の端末や開き方に持っていける</small></div><button class="chip" id="oCode" type="button">ひらく</button></div></div>';
   el.innerHTML = h;
   el.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { S.quality = b.dataset.q; resize(); renderMenu(); }));
-  el.querySelectorAll('[data-wx]').forEach(b => b.addEventListener('click', () => { setWeather(b.dataset.wx, true); const k = b.dataset.wx; WX.k = { clear: 0, cloudy: 0.55, rain: 0.95, after: 0.22 }[k]; WX.rain = k === 'rain' ? 1 : 0; WX.wet = k === 'rain' || k === 'after' ? 1 : 0; closeModals(); }));
+  el.querySelectorAll('[data-wx]').forEach(b => b.addEventListener('click', () => { setWeather(b.dataset.wx, true); const k = b.dataset.wx; WX.k = WXK[k]; WX.rain = WXR[k] || 0; WX.wet = k === 'rain' || k === 'after' || k === 'shower' ? 1 : 0; closeModals(); }));
   el.querySelectorAll('[data-time]').forEach(b => b.addEventListener('click', () => { S.time = +b.dataset.time; closeModals(); }));
   el.querySelectorAll('[data-claim]').forEach(b => b.addEventListener('click', () => { const q = QUESTS.find(x => x.id === b.dataset.claim); S.qdone[q.id] = 1; S.gold += q.g; if (q.pot) S.potions += q.pot; if (q.pet) { S.pet = true; syncPet(); } sfx('lv'); questCheck(); save(); renderMenu(); }));
   el.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => travel(b.dataset.go)));
@@ -1280,10 +1286,11 @@ function renderMenu() {
   on('oLuca', () => { if (S.lucaWait) { S.lucaWait = 0; lucaPlace(); lucaSay(LUCA_LINES.rejoin, 4600, true); } else { lucaSay(LUCA_LINES.wait, 4600, true); S.lucaWait = 1; } syncButtons(); renderMenu(); });
   on('oPetNm', () => { S.petName = ($('petNm').value || '').trim().slice(0, 8); sfx('ui'); save(); renderMenu(); });
   on('oSave', () => { save(true); renderMenu(); }); on('oMute', () => { S.mute = !S.mute; renderMenu(); }); on('oAuto', () => { S.autoPot = !S.autoPot; renderMenu(); });
-  on('oPhoto', () => { closeModals(); mode = 'photo'; photoPose = 0; $('bPose').textContent = 'ポーズ：なし'; $('hud').hidden = true; $('photoBar').hidden = false; });
+  on('oPhoto', () => { closeModals(); mode = 'photo'; photoPose = 0; $('bPose').textContent = 'ポーズ：なし'; $('hud').hidden = true; $('photoBar').hidden = false; photoLu = lucaOn() ? 1 : 0; $('bLuPose').hidden = !lucaOn(); $('bLuPose').textContent = 'ルカ：' + LUPOSE[photoLu]; });
   on('oLook', () => { closeModals(); enterCreate(true); }); on('oCode', () => { $('menu').hidden = true; openCode(false); });
 }
-$('bBack').addEventListener('click', () => { mode = 'play'; $('hud').hidden = false; $('photoBar').hidden = true; });
+$('bBack').addEventListener('click', () => { mode = 'play'; $('hud').hidden = false; $('photoBar').hidden = true; if (LU.photo) { LU.photo = 0; if (LU.rig) LU.rig.head.rotation.y = 0; lucaPlace(); } });
+$('bLuPose').addEventListener('click', () => { photoLu = (photoLu + 1) % 3; $('bLuPose').textContent = 'ルカ：' + LUPOSE[photoLu]; });
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 $('bTalk').addEventListener('click', () => { if (talkMode === 'luca') { if (!S.luca) lucaJoin(); else { S.lucaWait = 0; lucaSay(LUCA_LINES.rejoin, 4600, true); syncButtons(); } } else if (talkMode === 'tame') tameHorse(); else if (talkMode === 'pet') petPat(); else if (talkMode === 'ride') boardBalloon(); else if (talkMode === 'unride') leaveBalloon(); else if (talkMode === 'down') travel('under'); else if (talkMode === 'up') travel('cappa', [CAP.under.x + 8, CAP.under.z]); else openShop(); });
 function openShop() { if (curMap === 'cappa') { renderShop('ようこそ、洞窟の宿へ。' + (hasHorse() ? '' : 'カッパドキアは「美しい馬の国」という意味なんだよ。東の放牧地に野生の馬がいる。走ると逃げるから、ゆっくり近づいてなでてごらん。') + (S.boss2 ? '岩塔の主を鎮めてくれたんだね。谷が静かになったよ。' : S.rides ? '南のローズバレーで、岩の塔が歩き回っているらしい。' : '西の発着場の赤い気球には、誰でも乗れるよ。')); openModal('shop'); return; } renderShop('いらっしゃい、' + esc(S.name) + '。' + (S.feather ? (S.boss ? '巨人を倒したんだってね。切符はなくさないで。' : '南の結晶の環には、塩の巨人が眠っているよ。') : '西の湖のフラミンゴが落とす羽を拾うと、空を飛べるんだよ。')); openModal('shop'); }
@@ -1387,18 +1394,21 @@ function updateEnv(dt) { if (curMap === 'under') { if (scene.environment) scene.
 
 /* ---------- 天気 ---------- */
 const WX = { st: 'clear', t: rnd(200, 320), k: 0, rain: 0, bow: 0, wet: 0 };
-const WXN = { clear: '晴れ', cloudy: 'くもり', rain: '雨', after: '雨上がり' };
-function setWeather(s, quiet) { WX.st = s; WX.t = s === 'rain' ? rnd(70, 100) : s === 'after' ? rnd(130, 170) : s === 'cloudy' ? rnd(40, 60) : rnd(240, 380);
-  if (!quiet) { if (s === 'rain') lucaLine('rain'); if (s === 'rain') toast('雨が降ってきた。塩湖が一面の鏡になる'); if (s === 'after') toast('雨が上がった。' + (sunDir.y > 0.02 && sunDir.y < 0.6 ? '太陽の反対側の空を見て' : '鏡がいちばん澄む時間')); } }
+const WXN = { clear: '晴れ', cloudy: 'くもり', rain: '雨', shower: '天気雨', after: '雨上がり' };
+const WXK = { clear: 0, cloudy: 0.55, rain: 0.95, shower: 0.3, after: 0.22 }, WXR = { rain: 1, shower: 0.45 };
+function setWeather(s, quiet) { WX.st = s; WX.t = s === 'rain' ? rnd(70, 100) : s === 'shower' ? rnd(40, 55) : s === 'after' ? rnd(130, 170) : s === 'cloudy' ? rnd(40, 60) : rnd(240, 380);
+  if (!quiet) { if (s === 'rain') lucaLine('rain'); if (s === 'rain') toast('雨が降ってきた。塩湖が一面の鏡になる'); if (s === 'shower') toast('日が差したまま、雨が降ってきた。天気雨だ'); if (s === 'after') toast('雨が上がった。' + (sunDir.y > 0.02 && sunDir.y < 0.6 ? '太陽の反対側の空を見て' : '鏡がいちばん澄む時間')); } }
 const RAIN_N = 900, rainP = new Float32Array(RAIN_N * 6); const rainG = new T.BufferGeometry(); rainG.setAttribute('position', new T.BufferAttribute(rainP, 3));
 const rainL = new T.LineSegments(rainG, new T.LineBasicMaterial({ color: C(0xe6f0fa), transparent: true, opacity: 0, depthWrite: false, fog: false })); rainL.frustumCulled = false; rainL.visible = false; scene.add(rainL);
 for (let i = 0; i < RAIN_N; i++) { const k = i * 6; rainP[k] = rnd(-24, 24); rainP[k + 1] = rnd(0, 26); rainP[k + 2] = rnd(-24, 24); }
 function updateWeather(dt) {
-  WX.t -= dt; if (WX.t <= 0) setWeather({ clear: 'cloudy', cloudy: 'rain', rain: 'after', after: 'clear' }[WX.st]);
-  const tk = { clear: 0, cloudy: 0.55, rain: 0.95, after: 0.22 }[WX.st], up = sunDir.y > 0.02 && sunDir.y < 0.62;
-  WX.k += (tk - WX.k) * Math.min(1, dt * 0.22); WX.rain += ((WX.st === 'rain' ? 1 : 0) - WX.rain) * Math.min(1, dt * 0.45);
-  const wt = WX.st === 'rain' || WX.st === 'after' ? 1 : 0; WX.wet += (wt - WX.wet) * Math.min(1, dt * (wt ? 0.3 : 0.04));
-  WX.bow += ((WX.st === 'after' && up ? 1 : 0) - WX.bow) * Math.min(1, dt * 0.25);
+  WX.t -= dt; if (WX.t <= 0) { const sunny = sunDir.y > 0.08 && sunDir.y < 0.55; setWeather(WX.st === 'clear' && sunny && Math.random() < 0.18 ? 'shower' : { clear: 'cloudy', cloudy: 'rain', rain: 'after', shower: 'after', after: 'clear' }[WX.st]); }
+  const tk = WXK[WX.st], up = sunDir.y > 0.02 && sunDir.y < 0.62;
+  WX.k += (tk - WX.k) * Math.min(1, dt * 0.22); WX.rain += ((WXR[WX.st] || 0) - WX.rain) * Math.min(1, dt * 0.45);
+  const wt = WX.st === 'rain' || WX.st === 'after' || WX.st === 'shower' ? 1 : 0; WX.wet += (wt - WX.wet) * Math.min(1, dt * (wt ? 0.3 : 0.04));
+  WX.bow += (((WX.st === 'after' || WX.st === 'shower') && up && curMap !== 'under' ? 1 : 0) - WX.bow) * Math.min(1, dt * 0.25);
+  if (WX.bow > 0.45 && !WX.bowOn) { WX.bowOn = true; bowEvent(); } else if (WX.bow < 0.08 && WX.bowOn) { WX.bowOn = false; bowFoot.on = false; }
+  skyU.uBow2.value = WX.dbl ? 1 : 0; updateBowFoot(dt);
   rainL.visible = WX.rain > 0.02 && curMap !== 'under'; if (rainL.visible) { rainL.material.opacity = 0.6 * WX.rain; const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
     for (let i = 0; i < RAIN_N; i++) { const k = i * 6; rainP[k + 1] -= 30 * dt; rainP[k] -= 3 * dt; if (rainP[k + 1] < cy - 6 || rainP[k + 1] < -0.5) { rainP[k + 1] = cy + rnd(8, 22); }
       if (rainP[k] - cx > 24) rainP[k] -= 48; else if (rainP[k] - cx < -24) rainP[k] += 48; if (rainP[k + 2] - cz > 24) rainP[k + 2] -= 48; else if (rainP[k + 2] - cz < -24) rainP[k + 2] += 48;
@@ -1428,7 +1438,45 @@ function updateFx(dt) {
   for (let i = 0; i < rings.length; i++) { const r = rings[i]; if (!r.m.visible) continue; r.t += dt; const k = r.t / 0.4; r.m.scale.setScalar(r.s * (0.3 + k)); r.m.material.opacity = Math.max(0, 0.9 * (1 - k)); if (k >= 1) r.m.visible = false; }
   if (pillar.visible) { pillarT += dt; pillar.position.set(P.x, P.y + 8, P.z); pillar.scale.set(1 + pillarT * 0.6, 1, 1 + pillarT * 0.6); pillar.material.opacity = Math.max(0, 0.6 * (1 - pillarT / 1.2)); if (pillarT > 1.2) pillar.visible = false; }
   if (chainT > 0) { chainT -= dt; if (chainT <= 0) { chain = 0; $('combo').classList.remove('on'); } }
+  updateGoldStar(dt, st);
 }
+
+/* ---------- 虹のふもと・金の流れ星 ---------- */
+const bowTex = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const x = c.getContext('2d');
+  for (let i = 0; i < 128; i++) { const g = x.createLinearGradient(0, 0, 0, 128); const col = 'hsla(' + (i / 128 * 360) + ',95%,66%,'; g.addColorStop(0, col + '0)'); g.addColorStop(0.55, col + '.35)'); g.addColorStop(1, col + '.95)'); x.fillStyle = g; x.fillRect(i, 0, 1, 128); }
+  const t = new T.CanvasTexture(c); t.wrapS = T.RepeatWrapping; return t; })();
+const bowFoot = { on: false, g: new T.Group(), x: 0, z: 0, y: 0, t: 0 };
+(() => { const mk = (r0, r1, op, rep) => { const tx = bowTex.clone(); tx.needsUpdate = true; tx.repeat.set(rep, 1); const m = new T.Mesh(new T.CylinderGeometry(r0, r1, 70, 32, 1, true), new T.MeshBasicMaterial({ map: tx, transparent: true, opacity: op, blending: T.AdditiveBlending, side: T.FrontSide, depthWrite: false, fog: false })); m.geometry.translate(0, 35, 0); bowFoot.g.add(m); return m; };
+  bowFoot.outer = mk(2.4, 3.2, 0.5, 1); bowFoot.inner = mk(0.9, 1.3, 0.4, 1); const gl = glow(0xf0e6ff, 4, bowFoot.g, 0.6); gl.position.y = 1.2; bowFoot.gl = gl; bowFoot.g.visible = false; scene.add(bowFoot.g); })();
+function bowEvent() { WX.dbl = Math.random() < 0.4; S.bows = (S.bows || 0) + 1;
+  toast(WX.dbl ? '虹が二重にかかった。めったに見られない' : '虹が出た。太陽を背にして、空を見て', 6000); setTimeout(() => lucaLine(WX.dbl ? 'bow2' : 'bow'), 1500);
+  /* 太陽と反対の方角、少し先の地面に「虹のふもと」が光る */
+  const MM = MAPS[curMap], hx = -sunDir.x, hz = -sunDir.z, hl = Math.hypot(hx, hz) || 1, lim = (MM.mapR || MM.R || 200) - 25, cx = MM.cx || 0, cz = MM.cz || 0;
+  let d = 70, x, z; for (let i = 0; i < 6; i++) { x = P.x + hx / hl * d; z = P.z + hz / hl * d; if (Math.hypot(x - cx, z - cz) < lim) break; d *= 0.7; }
+  bowFoot.x = x; bowFoot.z = z; bowFoot.y = groundAt(x, z, 400); bowFoot.t = 0; bowFoot.on = true; bowFoot.g.position.set(x, bowFoot.y, z); }
+function updateBowFoot(dt) { const F = bowFoot; F.g.visible = F.on && curMap !== 'under'; if (!F.g.visible) return; F.t += dt;
+  const a = Math.min(1, F.t / 3) * Math.min(1, WX.bow * 1.6); F.outer.material.opacity = 0.42 * a * (0.85 + 0.15 * Math.sin(time * 2)); F.inner.material.opacity = 0.32 * a; F.gl.material.opacity = 0.6 * a;
+  F.outer.material.map.offset.x = time * 0.05; F.inner.material.map.offset.x = -time * 0.09;
+  if (mode === 'play' && Math.hypot(P.x - F.x, P.z - F.z) < 2.8 && P.y - F.y > -2 && P.y - F.y < 7) { F.on = false; S.items.prism = (S.items.prism || 0) + 1; S.gold += 150; S.bowFeet = (S.bowFeet || 0) + 1; if (S.pet) addBond(6);
+    banner('虹のふもと', '虹のかけら と 150G を見つけた'); sfx('lv'); burst(P.x, P.y + 1, P.z, 0xffffff, 22, 6); spawnRing(F.x, F.y + 0.1, F.z, 0xb8a0ff, 8); setTimeout(() => lucaLine('bowfoot'), 1800); save(); } }
+
+const goldStar = (() => { const l = new T.Group(); l.visible = false; scene.add(l); const tr = [];
+  for (let i = 0; i < 14; i++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: C(i ? 0xffc860 : 0xfff2c8), blending: T.AdditiveBlending, transparent: true, depthWrite: false, depthTest: false, fog: false })); sp.renderOrder = 5; sp.scale.setScalar(i ? 20 * (1 - i / 17) : 30); l.add(sp); tr.push(sp); }
+  return { l, tr, t: 0, wait: rnd(25, 45), a: new T.Vector3(), v: new T.Vector3() }; })();
+const WISH = [() => { const g = 100 + Math.floor(Math.random() * 100); S.gold += g; return '星が小さく光った　<b>' + g + 'G</b>'; },
+  () => { S.potions += 2; return '足元に、星のしずくが落ちてきた　<b>回復薬×2</b>'; },
+  () => { S.hp = maxHP(); S.mp = maxMP(); S.items.star += 2; return '体が軽くなった　<b>HPとMPが全回復・星のかけら×2</b>'; },
+  () => { if (!S.pet) { S.gold += 120; return '星が小さく光った　<b>120G</b>'; } addBond(8); return petName() + 'が、そっとすり寄ってきた　<b>なつき度アップ</b>'; }];
+function updateGoldStar(dt, st) { const G = goldStar;
+  if (st > 0.6 && mode === 'play' && curMap !== 'under' && !G.l.visible) { G.wait -= dt; if (G.wait <= 0) { G.wait = rnd(45, 100); G.t = 0; G.l.visible = true;
+    /* 画面の上のほうを、横切るように流れる（カメラから見た向きで決める） */
+    const sd = Math.random() < 0.5 ? -1 : 1, asp = camera.aspect, th = Math.tan(camera.fov * PI / 360);
+    G.a.set(sd * rnd(0.28, 0.42) * th * asp, rnd(0.74, 0.86) * th, -1).normalize().multiplyScalar(300); G.v.set(sd, -0.3, 0).normalize().multiplyScalar(55); $('bWish').hidden = false; sfx('get'); } }
+  if (!G.l.visible) return; G.t += dt; const fade = Math.min(1, G.t * 3) * Math.min(1, (3.4 - G.t) * 2);
+  /* 画面にはりつけたまま流す。カメラを回しても見失わない */
+  G.tr.forEach((sp, i) => { const k = G.t - Math.min(G.t, 1.1) * i / 13; sp.position.copy(G.v).multiplyScalar(k).add(G.a).applyQuaternion(camera.quaternion).add(camera.position); sp.material.opacity = fade * (i ? 0.85 * (1 - i / 15) : 0.85 + 0.15 * Math.sin(time * 30)); });
+  if (G.t > 3.4 || mode !== 'play') { G.l.visible = false; $('bWish').hidden = true; } }
+$('bWish').addEventListener('click', () => { $('bWish').hidden = true; const msg = WISH[Math.floor(Math.random() * WISH.length)](); S.wishes = (S.wishes || 0) + 1; toast('流れ星に願った。' + msg, 5200); sfx('lv'); burst(P.x, P.y + 1.2, P.z, 0xffe08a, 16, 4); setTimeout(() => lucaLine('wish'), 1600); save(); });
 
 /* ---------- 宝箱 ---------- */
 const CHESTS_U = [[-70, 60], [100, -60], [-170, 40], [205, 95], [62, -246], [-60, 180], [120, 180], [-30, -110], [-230, -120], [240, -40]], chestObjs = []; let CHESTS = CHESTS_U;
@@ -1545,6 +1593,7 @@ function petPat() { if (!pet || pet.pat > -3) return; pet.pat = 0.8; burst(pet.x
 function drawMap(c, R, big) { const MM = MAPS[curMap], ox = MM.cx || 0, oz = MM.cz || 0, k = R / ((MM.mapR || MM.R) + 20), f = R / 84; c.clearRect(0, 0, R * 2, R * 2); c.save(); c.translate(R, R); if (big) { c.fillStyle = 'rgba(14,20,36,.7)'; c.beginPath(); c.arc(0, 0, R - 2, 0, 7); c.fill(); } c.translate(-ox * k, -oz * k);
   const dot = (x, z, col, r) => { c.fillStyle = col; c.beginPath(); c.arc(x * k, z * k, r * f, 0, 7); c.fill(); };
   drawMarks(c, k, f, dot);
+  if (bowFoot.on) { dot(bowFoot.x, bowFoot.z, 'rgba(190,160,255,.5)', 7); dot(bowFoot.x, bowFoot.z, '#f4e8ff', 3.2); }
   pickups.forEach(p => dot(p.s.x, p.s.z, '#ffe08a', 3.5)); if (big) chestObjs.forEach(o => dot(o.g.position.x, o.g.position.z, '#f0a030', 2.2));
   enemies.forEach(e => { if (!e.dead && !e.def.boss) dot(e.x, e.z, 'rgba(255,107,125,.8)', 2); });
   if (big) { c.fillStyle = '#f4f7fb'; c.font = '700 ' + (11 * f / 3.2 + 9) + 'px sans-serif'; c.textAlign = 'center'; PLACES.forEach((p, i) => { if (i === 0 || S.seen[seenKey(i)]) c.fillText(p.n, p.x * k, p.z * k - 14 * f); }); }
@@ -2119,6 +2168,9 @@ const LUCA_LINES = {
   boss: ['…よくやりましたね、まりこ。', '怪我、ないですか。…なら、いいです。'], dead: '…まりこ。', heal: ['無理しないでください。…ルカが見てますから。', '下がって。少し治しますよ。'],
   horse: ['似合ってますよ。…ルカの分の馬は、ありますか。', '馬と話してる顔、いい顔でしたよ。'], mount: ['並んで走りましょう。', '…置いていかれないようにしますよ。'],
   balloon: ['狭いですね。…別に、困りませんけど。', '下、見ても平気ですか。ルカは平気ですよ。…たぶん。'], fly: ['…ルカも行きますよ。', '置いていかれるのは、嫌ですから。', '空の上だと、まりこの顔がよく見えますね。'], land: ['いい場所を見つけましたね。', '…ここ、二人だけの特等席ですね。'],
+  bow: ['…まりこ、後ろ。虹ですよ。', '虹ですね。…ふもとが光ってますよ。行ってみますか。'], bow2: '…二重の虹。まりこといると、珍しいものばかり見ますね。',
+  bowfoot: ['虹のふもと、本当にあったんですね。…まりことなら、来られると思ってましたよ。', '…着きましたね。誰にも言わないでおきましょうか。'],
+  wish: ['何を願ったんですか。…言わなくていいです。', '…ルカも、ひとつ願っておきました。内緒ですけど。', '流れ星より、まりこの顔の方が忙しかったですよ。'],
   sit1: ['…隣、いいですよね。', '座ると、景色が違って見えますね。'], sit2: ['こういう時間、好きですよ。', '…もう少し、このままでいましょうか。'], pet: ['…ルカも撫でてほしいくらいですよ。', '懐かれてますね。…少し妬けます。'],
   place: { '塩のホテル': '塩でできた建物ですよ。…舐めないでくださいね。', 'フラミンゴの湖': '…ピンク色の鳥が、こんなに。', '列車の墓場': '錆びた鉄の色、嫌いじゃないです。', 'インカワシ島': 'サボテンの島ですよ。触ると痛いですからね。', '結晶の環': '…嫌な気配がします。ルカの後ろにいてください。',
     '洞窟の宿': '岩をくり抜いて泊まるなんて、悪くないですね。', 'ウチヒサル城': '岩の砦ですよ。…建てた人に会ってみたい。', 'パシャバー': 'きのこみたいな岩。…まりこ、笑いすぎですよ。', '気球の発着場': '朝に来ると、空が全部気球になるらしいですよ。', 'ギョレメの谷': '人が作ったものじゃない形って、敵わないんですよ。',
@@ -2164,6 +2216,9 @@ function lucaAnim(dt) { const h = LU.rig, k = 1 - Math.pow(0.0005, dt); if (!h) 
   if (LU.spd > 0.5 && !mounted) LU.walk += dt * LU.spd * 1.5;
   const q = { th0: 0, th1: 0, kn0: 0.04, kn1: 0.04, a0: 0.02, a1: 0.02, z0: 0.08, z1: 0.08, e0: -0.18, e1: -0.18, lean: 0, by: Math.sin(time * 1.6) * 0.006, hx: 0, lz: 0 };
   if (mounted) { const m = Math.min(1, LU.spd / 10); q.th0 = q.th1 = -0.5; q.kn0 = q.kn1 = 0.85; q.a0 = q.a1 = -0.6; q.e0 = q.e1 = -0.85; q.z0 = q.z1 = 0.1; q.lean = 0.06 + m * 0.18; q.by = LU.horse.body.position.y * 0.8; q.lz = 0.42; }
+  else if (mode === 'photo' && LU.photo) { const pp = LU.photo === 2 ? 0 : photoPose;
+    if (pp === 1) { q.a1 = -2.75; q.z1 = 0.45; q.e1 = -0.5 + Math.sin(time * 7 + 1) * 0.35; } else if (pp === 2) { q.a0 = q.a1 = -2.9; q.z0 = q.z1 = 0.4; q.by = Math.abs(Math.sin(time * 4 + 0.6)) * 0.12; q.th0 = -0.2; q.kn0 = 0.5; }
+    else if (pp === 3) { q.z0 = q.z1 = 0.55; q.e0 = q.e1 = -1.9; q.a0 = q.a1 = 0.25; } else if (LU.photo === 2) { q.a0 = q.a1 = 0.35; q.z0 = q.z1 = 0.12; q.e0 = q.e1 = -0.35; q.hx = 0.12; q.lean = 0.04; } }
   else if (LU.sit) { q.th0 = q.th1 = -1.45; q.kn0 = 0.3; q.kn1 = 0.55; q.by = -0.74; q.lean = -0.2; q.a0 = 0.55; q.a1 = 0.75; q.z0 = q.z1 = 0.28; q.e0 = q.e1 = -0.15; q.hx = -0.15; }
   else if (LU.spd > 0.5) { const m = Math.min(1, LU.spd / 7); q.th0 = s * 0.8 * m; q.th1 = -s * 0.8 * m; q.kn0 = (Math.max(0, -cs) * 1.1 + 0.12) * m; q.kn1 = (Math.max(0, cs) * 1.1 + 0.12) * m; q.a0 = -s * 0.6 * m; q.a1 = s * 0.6 * m; q.e0 = q.e1 = -0.5 * m; q.lean = 0.12 * m; q.by = Math.abs(cs) * 0.04 * m - 0.02 * m; }
   if (LU.fly && !mounted) { q.lean = 1.15; q.th0 = 0.25 + Math.sin(time * 3 + 1) * 0.08; q.th1 = 0.25 - Math.sin(time * 3 + 1) * 0.08; q.kn0 = q.kn1 = 0.25; q.a0 = q.a1 = 0.45; q.z0 = q.z1 = 0.22; q.e0 = q.e1 = -0.15; q.hx = -0.7; q.by = Math.sin(time * 2.2 + 1) * 0.1; }
@@ -2172,7 +2227,7 @@ function lucaAnim(dt) { const h = LU.rig, k = 1 - Math.pow(0.0005, dt); if (!h) 
   L0.th.rotation.z = lerp(L0.th.rotation.z, -q.lz, k); L1.th.rotation.z = lerp(L1.th.rotation.z, q.lz, k);
   L0.th.rotation.x = lerp(L0.th.rotation.x, q.th0, k); L1.th.rotation.x = lerp(L1.th.rotation.x, q.th1, k); L0.kn.rotation.x = lerp(L0.kn.rotation.x, q.kn0, k); L1.kn.rotation.x = lerp(L1.kn.rotation.x, q.kn1, k);
   A0.sh.rotation.x = lerp(A0.sh.rotation.x, q.a0, k); A1.sh.rotation.x = lerp(A1.sh.rotation.x, q.a1, k); A0.sh.rotation.z = lerp(A0.sh.rotation.z, A0.s * q.z0, k); A1.sh.rotation.z = lerp(A1.sh.rotation.z, A1.s * q.z1, k);
-  A0.el.rotation.x = lerp(A0.el.rotation.x, q.e0, k); A1.el.rotation.x = lerp(A1.el.rotation.x, q.e1, k); h.body.rotation.x = lerp(h.body.rotation.x, q.lean, k); h.body.position.y = HIP + q.by; h.head.rotation.x = lerp(h.head.rotation.x, q.hx, k);
+  A0.el.rotation.x = lerp(A0.el.rotation.x, q.e0, k); A1.el.rotation.x = lerp(A1.el.rotation.x, q.e1, k); h.body.rotation.x = lerp(h.body.rotation.x, q.lean, k); h.body.position.y = HIP + q.by; h.head.rotation.x = lerp(h.head.rotation.x, q.hx, k); h.head.rotation.y = lerp(h.head.rotation.y, mode === 'photo' && LU.photo === 2 ? -0.5 : 0, k);
   const sp = Math.min(1, LU.spd / 9); h.tails.forEach((g, i) => { g.rotation.x = lerp(g.rotation.x, g.userData.rx + sp * 0.7 + Math.sin(time * 5 + i) * 0.05, k); });
   const W = h.lwings; if (W) { W.visible = !!LU.fly && !mounted; if (W.visible) { const ph = time * 5.1 + 1.3, dn = Math.sin(ph); W.rotation.x = PI / 2 - h.body.rotation.x - 0.08; W.L.rotation.y = W.R.rotation.y = 0.14 + dn * 0.6; W.LH.rotation.y = W.RH.rotation.y = 0.06 + Math.sin(ph - 1.35) * 0.85; W.L.rotation.z = W.R.rotation.z = 0.08 - Math.cos(ph) * 0.12; } }
   let dr = LU.face - h.root.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); h.root.rotation.y += dr * Math.min(1, dt * 10);
@@ -2181,6 +2236,9 @@ function lucaAnim(dt) { const h = LU.rig, k = 1 - Math.pow(0.0005, dt); if (!h) 
 function updateLuca(dt) { if (!LU.rig) return; const r = LU.rig; r.root.visible = mode !== 'create' && (S.luca ? true : true);
   if (LU.sayT > 0) { LU.sayT -= dt; const b = $('lucaSay'); if (LU.sayT <= 0) b.hidden = true; else { _v.set(LU.x, LU.y + (LU.horse ? 3.2 : 2.25), LU.z).project(camera); if (_v.z > 1) b.style.opacity = 0; else { b.style.opacity = 1; b.style.left = ((_v.x * 0.5 + 0.5) * W) + 'px'; b.style.top = ((-_v.y * 0.5 + 0.5) * H) + 'px'; } } }
   if (zapM.visible) { zapT += dt; zapM.material.opacity = Math.max(0, 0.9 - zapT * 5); if (zapT > 0.2) zapM.visible = false; }
+  if (mode === 'photo' && LU.rig && lucaOn() && !P.mount && !P.ride && !P.fly) { LU.photo = photoLu; r.root.visible = photoLu > 0;
+    if (photoLu) { const ry = hero.root.rotation.y, lx = Math.cos(ry), lz = -Math.sin(ry), fx = Math.sin(ry), fz = Math.cos(ry); if (LU.horse) { scene.remove(LU.horse.g); disposeTree(LU.horse.g); LU.horse = null; }
+      LU.x = P.x + lx * 0.68 - fx * 0.06; LU.z = P.z + lz * 0.68 - fz * 0.06; const g = groundAt(LU.x, LU.z, P.y + 0.6); LU.y = Math.abs(g - P.y) < 0.6 ? g : P.y; LU.face = ry - (photoLu === 2 ? 0.55 : 0.08); LU.spd = 0; LU.sit = false; LU.fly = false; } }
   if (mode !== 'play' || paused) { lucaAnim(dt); return; }
   if (!lucaOn()) { LU.spd = 0; LU.sit = false; const d = Math.hypot(P.x - LU.x, P.z - LU.z); if (d < 10) { const a = Math.atan2(P.x - LU.x, P.z - LU.z); let dr = a - LU.face; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); LU.face += dr * Math.min(1, dt * 3); } LU.y = groundAt(LU.x, LU.z, LU.y + 0.6); lucaAnim(dt); return; }
   if (P.mount && !LU.horse) { LU.horse = buildHorse('black', true); scene.add(LU.horse.g); lucaLine('mount'); } else if (!P.mount && LU.horse) { scene.remove(LU.horse.g); disposeTree(LU.horse.g); LU.horse = null; }
@@ -2216,7 +2274,7 @@ function frame(now) {
   renderAll();
 }
 requestAnimationFrame(frame);
-window.__terra = { LU, luCam: c => { dbgLu = c; }, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
+window.__terra = { LU, get sunDir() { return sunDir; }, bowFoot, goldStar, get photoLu() { return photoLu; }, luCam: c => { dbgLu = c; }, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
 })();
 </script>
 </body>
