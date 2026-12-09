@@ -1042,7 +1042,7 @@ const SOUV = [{ id: 'postcard', n: '塩のホテルの絵はがき', x: 6, y: 0,
   { id: 'ticket2', n: '二枚目の切符', boss: true, map: 'cappa' },
   { id: 'amph', n: 'ワインの壺', map: 'under', x: 125, y: -1, z: 24 }, { id: 'fresco', n: '壁画のかけら', map: 'under', x: 105, y: -1, z: 84 }, { id: 'oil', n: '地下の油ランプ', map: 'under', x: 201, y: -1, z: 27 }, { id: 'stonekey', n: '石扉の鍵', boss: true, map: 'under' },
   { id: 'krama', n: '格子柄のクロマー', map: 'angkor', x: -22, y: -1, z: -6 }, { id: 'palm', n: '砂糖椰子の実', map: 'angkor', x: 64, y: -1, z: -12 }, { id: 'apsara', n: 'アプサラの浮き彫りの写し', map: 'angkor', x: 170 - 19, y: 3.2, z: 12 },
-  { id: 'awtop', n: '中央祠堂の風', map: 'angkor', x: 170 - 6.4, y: 12.5, z: 2.5 }, { id: 'lily', n: '堀の睡蓮', map: 'angkor', x: 180, y: 0.15, z: 68 }, { id: 'roots', n: '密林の木の実', map: 'angkor', x: -144, y: -1, z: -162 },
+  { id: 'awtop', n: '中央祠堂の風', map: 'angkor', x: 170 - 3.9, y: 12.5 + 4.4, z: 3.0 }, { id: 'lily', n: '堀の睡蓮', map: 'angkor', x: 180, y: 0.15, z: 68 }, { id: 'roots', n: '密林の木の実', map: 'angkor', x: -144, y: -1, z: -162 },
   { id: 'bakheng', n: '丘の上の夕日', map: 'angkor', x: -150, y: () => hAngkor(-150, 140) + 3.15, z: 137 }, { id: 'awdawn', n: '朝焼けの逆さアンコール', boss: true, map: 'angkor' }, { id: 'ticket3', n: '三枚目の切符', boss: true, map: 'angkor' }];
 const pickups = [];
 function buildPickups() { SOUV.forEach(s => { if (s.boss || S.souv[s.id] || (s.map || 'uyuni') !== curMap) return; const g = new T.Group(); const y = typeof s.y === 'function' ? s.y() : s.y < 0 ? heightAt(s.x, s.z) : s.y; g.position.set(s.x, y + 1.3, s.z);
@@ -1161,13 +1161,13 @@ function updateSky(dt) {
   sky.visible = curMap !== 'under';
   if (curMap === 'under') { sun.intensity = 0; hemi.color.setRGB(1, 0.84, 0.66); hemi.groundColor.setRGB(0.2, 0.16, 0.13); hemi.intensity = 0.5; renderer.toneMappingExposure = 1.05; scene.fog.color.setRGB(0.045, 0.032, 0.024); scene.fog.density = 0.026; }
 }
-function resolveCollide(o, r) { const L = colliders.concat(chestCols());
+function resolveCollide(o, r) { const L = colliders.concat(chestCols()), hh = o.hh || 1.7;
   for (let i = 0; i < L.length; i++) { const c = normC(L[i]);
-    if (c.box) { const b = c.box; if (o.y + 1.7 < c.b || o.y > c.t - 0.05 || c.t <= o.y + 0.6 && o.x > b[0] && o.x < b[1] && o.z > b[2] && o.z < b[3]) continue;
+    if (c.box) { const b = c.box; if (o.y + hh < c.b || o.y > c.t - 0.05 || c.t <= o.y + 0.6 && o.x > b[0] && o.x < b[1] && o.z > b[2] && o.z < b[3]) continue;
       if (o.x > b[0] - r && o.x < b[1] + r && o.z > b[2] - r && o.z < b[3] + r) { if (c.t <= o.y + 0.6) continue; const pl = o.x - (b[0] - r), pr = (b[1] + r) - o.x, pf = o.z - (b[2] - r), pb = (b[3] + r) - o.z, m = Math.min(pl, pr, pf, pb);
         if (m === pl) o.x = b[0] - r; else if (m === pr) o.x = b[1] + r; else if (m === pf) o.z = b[2] - r; else o.z = b[3] + r; } continue; }
     const dx = o.x - c.x, dz = o.z - c.z, d = Math.hypot(dx, dz); if (d > c.R + r + 0.1) continue; const base = c.p[0][0], top = c.p[c.p.length - 1][0];
-    if (o.y + 1.7 < base || o.y > top - 0.05) continue; const sf = profSurf(c.p, d); if (sf && sf[1] && sf[0] <= o.y + 0.6) continue;
+    if (o.y + hh < base || o.y > top - 0.05) continue; const sf = profSurf(c.p, d); if (sf && sf[1] && sf[0] <= o.y + 0.6) continue;
     const rr = profR(c.p, Math.max(base, o.y + 0.3)); if (rr <= 0) continue; const m = rr + r; if (d < m) { if (d < 0.001) { o.x = c.x + m; continue; } o.x = c.x + dx / d * m; o.z = c.z + dz / d * m; } } }
 function updatePlayer(dt) {
   if (P.dead) { P.deadT += dt; if (P.deadT > 2.2) { $('fade').classList.add('on'); } if (P.deadT > 3) { P.dead = false; P.x = MAPS[curMap].spawn[0]; P.z = MAPS[curMap].spawn[1]; P.y = heightAt(P.x, P.z); P.face = PI; S.hp = maxHP(); S.mp = maxMP(); P.inv = 2; camYaw = 0; $('fade').classList.remove('on'); } return; }
@@ -1189,7 +1189,7 @@ function updatePlayer(dt) {
     if (P.boost > 0) { const bx = P.x - mx * 1.1, bz = P.z - mz * 1.1; if (P.fly) burst(bx + rnd(-0.6, 0.6), P.y + 1.2, bz, Math.random() < 0.5 ? 0xffc0d0 : 0xffffff, 1, 1.5); else if (P.mount && P.on) burst(bx, Math.max(P.y, 0) + 0.15, bz, curMap === 'angkor' ? (deepAt(bx, bz) > 0.05 ? 0xe0f0f0 : 0xb8704a) : 0xc8a882, 1, 2.5); } }
   P.kx = (P.kx || 0) * Math.pow(0.002, dt); P.kz = (P.kz || 0) * Math.pow(0.002, dt);
   P.x += (mx * sp + P.kx) * dt; P.z += (mz * sp + P.kz) * dt; P.spd = sp;
-  resolveCollide(P, P.mount ? (eleNow() ? 1.25 : 0.75) : 0.45);
+  P.hh = P.mount ? (eleNow() ? 4.3 : 2.4) : 1.7; resolveCollide(P, P.mount ? (eleNow() ? 1.25 : 0.75) : 0.45);
   if (curMap === 'angkor' && !P.fly) { if (!wetBlock(ux0, uz0, eleNow() ? 2.7 : 0.95) && !eleNow() && deepAt(P.x, P.z) > 0.25) { P.x = ux0 + (P.x - ux0) * 0.6; P.z = uz0 + (P.z - uz0) * 0.6; } if (deepAt(P.x, P.z) > 0.05 && P.spd > 1 && Math.random() < dt * 10) burst(P.x + rnd(-0.5, 0.5), 0.05, P.z + rnd(-0.5, 0.5), 0xe8f4f4, 1, 2); }
   const gy = groundAt(P.x, P.z, P.y);
   if (P.fly) { let ty = 0; if (input.up || keys.Space) ty = 9; if (input.down || keys.ShiftLeft) ty = -11; P.vy = lerp(P.vy, ty, 1 - Math.pow(0.02, dt)); P.y += P.vy * dt; P.y = Math.min(P.y, 170);
@@ -2122,7 +2122,7 @@ function buildUnderGate(R) { const c = CAP.under, y = hCappa(c.x, c.z), ps = [];
   [-1.9, 1.9].forEach(dz => { const g = glow(0xffa050, 3, R, 0); g.position.set(c.x + 3.3, y + 2.6, c.z + dz); nightGlows.push([g, 0.8]); const g2 = glow(0xffa050, 1.4, R, 0.5); g2.position.copy(g.position); }); }
 
 /* ---------- アンコール・ワット ---------- */
-const AW = { x: 170, z: 0 }, MOAT = { o: 75, i: 61, bed: -2.1 }, AWT = [[24, 21, 3.2], [16, 14, 7.2], [9.5, 9.5, 12.5]];
+const AW = { x: 170, z: 0 }, MOAT = { o: 75, i: 61, bed: -2.1 }, AWT = [[24, 21, 3.2], [16, 14, 7.2], [9.5, 9.5, 12.5]], AWTOP = 4.4;
 const ANG = { bath: { x: -46, z: 50 }, herd: { x: -44, z: 40 }, jungle: { x: -130, z: -150 }, hill: { x: -150, z: 140 }, pond: { x: 132, z: 22 } };
 const ANG_PATHS = [[[6, 2], [AW.x - MOAT.o - 7, 0]], [[0, 0], [-44, 38]], [[-6, -6], [-60, -70], [-108, -128]], [[-44, 38], [-108, 98], [-138, 128]], [[4, -6], [34, -62], [82, -112]]];
 function riverZ(x) { return 66 + 22 * Math.sin(x * 0.014 + 0.6) + 8 * Math.sin(x * 0.041); }
@@ -2166,38 +2166,59 @@ function weather(g, k0, mossC) { const p = g.attributes.position, c = g.attribut
 function angStairs(ps, xEdge, zc, hw, y0, y1, d, col, dir) { const n = Math.ceil((y1 - y0) / 0.48), h = (y1 - y0) / n, s = dir || -1;
   for (let k = 1; k <= n; k++) { const front = xEdge + s * (n - k + 1) * d, top = y0 + k * h, x0 = Math.min(front, xEdge), x1 = Math.max(front, xEdge);
     ps.push(part(box(x1 - x0, top - y0 + 0.3, hw * 2), { p: [(x0 + x1) / 2, (top + y0 - 0.3) / 2, zc], c: col, j: 0.06 })); cBox(x0, x1, zc - hw, zc + hw, -3, top); } }
-/* 回廊：柱の列と屋根。開口部には門の塔 */
-function angGallery(ps, X, Z, hx, hz, y0, hgt, ow, tower) { const th = 1.5, ins = 0.5, st = 0x8a867a, dk = 0x5e5a50, pil = 0x9a968a;
-  const seg = (along, a0, a1, cross, out) => { const L = a1 - a0, mid = (a0 + a1) / 2, ci = cross - out * (ins + th / 2), co = cross - out * ins;
-    const P3 = (u, y, v) => along === 'z' ? [v, y, u] : [u, y, v], S3 = (l, h, w) => along === 'z' ? [w, h, l] : [l, h, w];
-    const wall = S3(L, hgt, th * 0.5); ps.push(part(box(wall[0], wall[1], wall[2]), { p: P3(mid, y0 + hgt / 2, ci - out * th * 0.2), c: st, j: 0.06 }));
-    for (let u = a0 + 0.8; u < a1 - 0.4; u += 1.7) { const pp = P3(u, y0 + hgt * 0.45, co - out * 0.25); ps.push(part(box(0.42, hgt * 0.9, 0.42), { p: pp, c: pil, j: 0.08 })); }
-    const lt = S3(L, 0.38, th + 0.2); ps.push(part(box(lt[0], lt[1], lt[2]), { p: P3(mid, y0 + hgt + 0.1, ci), c: st, j: 0.05 }));
-    ps.push(part(prism(L, th + 1.1, 1.25), { p: P3(mid, y0 + hgt + 0.28, ci), r: [0, along === 'z' ? 0 : PI / 2, 0], c: dk, j: 0.1 }));
-    const b0 = along === 'z' ? [ci - th / 2 - 0.3, ci + th / 2 + 0.3, a0, a1] : [a0, a1, ci - th / 2 - 0.3, ci + th / 2 + 0.3]; cBox(b0[0], b0[1], b0[2], b0[3], y0 - 0.5, y0 + hgt + 1.5); };
-  [[-1, 'z', X - hx], [1, 'z', X + hx], [-1, 'x', Z - hz], [1, 'x', Z + hz]].forEach(q => { const out = q[0], along = q[1], cross = q[2], c0 = along === 'z' ? Z : X, half = along === 'z' ? hz : hx;
-    seg(along, c0 - half, c0 - ow / 2, cross, out); seg(along, c0 + ow / 2, c0 + half, cross, out);
-    const ci = cross - out * (ins + th / 2), P3 = (u, y, v) => along === 'z' ? [v, y, u] : [u, y, v];
-    [-1, 1].forEach(sd => ps.push(part(box(along === 'z' ? th + 0.6 : 1.2, hgt + 0.5, along === 'z' ? 1.2 : th + 0.6), { p: P3(c0 + sd * (ow / 2 + 0.3), y0 + (hgt + 0.5) / 2, ci), c: st, j: 0.06 })));
-    const ln = along === 'z' ? [th + 0.6, 0.9, ow + 1.8] : [ow + 1.8, 0.9, th + 0.6]; ps.push(part(box(ln[0], ln[1], ln[2]), { p: P3(c0, y0 + hgt + 0.2, ci), c: st, j: 0.05 }));
-    const lb = along === 'z' ? [ci - th / 2 - 0.3, ci + th / 2 + 0.3, c0 - ow / 2, c0 + ow / 2] : [c0 - ow / 2, c0 + ow / 2, ci - th / 2 - 0.3, ci + th / 2 + 0.3]; cBox(lb[0], lb[1], lb[2], lb[3], y0 + hgt - 0.3, y0 + hgt + 0.65);
-    if (tower) ps.push(part(prasatGeo(tower, tower * 3.4), { p: P3(c0, y0 + hgt + 0.6, ci), c: st, j: 0.06 })); });
-  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const cx = X + q[0] * (hx - ins - th / 2), cz = Z + q[1] * (hz - ins - th / 2); ps.push(part(box(th + 1.2, hgt + 0.7, th + 1.2), { p: [cx, y0 + (hgt + 0.7) / 2, cz], c: st, j: 0.06 }));
-    if (tower) ps.push(part(prasatGeo(tower * 0.8, tower * 2.6), { p: [cx, y0 + hgt + 0.7, cz], c: st, j: 0.06 })); cBox(cx - th / 2 - 0.6, cx + th / 2 + 0.6, cz - th / 2 - 0.6, cz + th / 2 + 0.6, y0 - 0.5, y0 + hgt + 0.7); }); }
+/* 回廊：内側の壁（浮き彫り）と外側の柱の列のあいだを歩ける。屋根の下はくぐれる。開口部には門の塔 */
+function angGallery(ps, X, Z, hx, hz, y0, hgt, ow, tower, th) { const ins = 0.5, st = 0x8a867a, dk = 0x5e5a50, pil = 0x9a968a, rel = 0x6c675a;
+  const seg = (along, a0, a1, cross, out, w0, w1) => { const L = a1 - a0, mid = (a0 + a1) / 2, gc = cross - out * (ins + th / 2), wc = cross - out * (ins + th - 0.25), co = cross - out * ins;
+    const P3 = (u, y, v) => along === 'z' ? [v, y, u] : [u, y, v], S3 = (l, h, w) => along === 'z' ? [w, h, l] : [l, h, w], B4 = (u0, u1, v0, v1) => along === 'z' ? [v0, v1, u0, u1] : [u0, u1, v0, v1];
+    const WL = w1 - w0, wm = (w0 + w1) / 2, wall = S3(WL, hgt, 0.5); ps.push(part(box(wall[0], wall[1], wall[2]), { p: P3(wm, y0 + hgt / 2, wc), c: st, j: 0.06 }));
+    const rb = S3(WL - 0.3, hgt * 0.42, 0.06); ps.push(part(box(rb[0], rb[1], rb[2]), { p: P3(wm, y0 + hgt * 0.46, wc + out * 0.27), c: rel, j: 0.14 }));
+    for (let u = a0 + 0.8; u < a1 - 0.4; u += 1.7) { ps.push(part(box(0.42, hgt * 0.9, 0.42), { p: P3(u, y0 + hgt * 0.45, co - out * 0.25), c: pil, j: 0.08 })); }
+    const lt = S3(L, 0.38, th + 0.2); ps.push(part(box(lt[0], lt[1], lt[2]), { p: P3(mid, y0 + hgt + 0.1, gc), c: st, j: 0.05 }));
+    ps.push(part(prism(L, th + 1.1, 1.25), { p: P3(mid, y0 + hgt + 0.28, gc), r: [0, along === 'z' ? 0 : PI / 2, 0], c: dk, j: 0.1 }));
+    const bw = B4(w0, w1, Math.min(wc - 0.3, wc + 0.3), Math.max(wc - 0.3, wc + 0.3)); cBox(bw[0], bw[1], bw[2], bw[3], y0 - 0.5, y0 + hgt + 0.2);
+    const br = B4(a0, a1, gc - th / 2 - 0.3, gc + th / 2 + 0.3); cBox(br[0], br[1], br[2], br[3], y0 + hgt - 0.02, y0 + hgt + 1.5); };
+  [[-1, 'z', X - hx], [1, 'z', X + hx], [-1, 'x', Z - hz], [1, 'x', Z + hz]].forEach(q => { const out = q[0], along = q[1], cross = q[2], c0 = along === 'z' ? Z : X, half = along === 'z' ? hz : hx, hin = (along === 'z' ? hz : hx) - ins - th;
+    seg(along, c0 - half, c0 - ow / 2, cross, out, c0 - hin - 0.5, c0 - ow / 2); seg(along, c0 + ow / 2, c0 + half, cross, out, c0 + ow / 2, c0 + hin + 0.5);
+    const gc = cross - out * (ins + th / 2), wc = cross - out * (ins + th - 0.25), co = cross - out * ins, P3 = (u, y, v) => along === 'z' ? [v, y, u] : [u, y, v];
+    [-1, 1].forEach(sd => [[wc, 0.6], [co - out * 0.3, 0.6]].forEach(v => ps.push(part(box(along === 'z' ? v[1] : 1.2, hgt + 0.5, along === 'z' ? 1.2 : v[1]), { p: P3(c0 + sd * (ow / 2 + 0.3), y0 + (hgt + 0.5) / 2, v[0]), c: st, j: 0.06 }))));
+    const ln = along === 'z' ? [th + 0.6, 0.9, ow + 1.8] : [ow + 1.8, 0.9, th + 0.6]; ps.push(part(box(ln[0], ln[1], ln[2]), { p: P3(c0, y0 + hgt + 0.2, gc), c: st, j: 0.05 }));
+    const lb = along === 'z' ? [gc - th / 2 - 0.3, gc + th / 2 + 0.3, c0 - ow / 2, c0 + ow / 2] : [c0 - ow / 2, c0 + ow / 2, gc - th / 2 - 0.3, gc + th / 2 + 0.3]; cBox(lb[0], lb[1], lb[2], lb[3], y0 + hgt - 0.3, y0 + hgt + 0.65);
+    if (tower) ps.push(part(prasatGeo(tower, tower * 3.4), { p: P3(c0, y0 + hgt + 0.6, gc), c: st, j: 0.06 })); });
+  /* 角の小さな堂：四本の柱と屋根。下を通れる */
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const cx = X + q[0] * (hx - ins - th / 2), cz = Z + q[1] * (hz - ins - th / 2), hs = th / 2 + 0.6;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(k => ps.push(part(box(0.6, hgt, 0.6), { p: [cx + k[0] * (hs - 0.3), y0 + hgt / 2, cz + k[1] * (hs - 0.3)], c: st, j: 0.06 })));
+    ps.push(part(box(hs * 2, 0.7, hs * 2), { p: [cx, y0 + hgt + 0.35, cz], c: st, j: 0.06 }));
+    if (tower) ps.push(part(prasatGeo(tower * 0.8, tower * 2.6), { p: [cx, y0 + hgt + 0.7, cz], c: st, j: 0.06 })); cBox(cx - hs, cx + hs, cz - hs, cz + hs, y0 + hgt - 0.02, y0 + hgt + 0.7); }); }
 function buildAW(R) { const ps = [], X = AW.x, Z = AW.z, st = 0x8e8a7e, st2 = 0x7a766a;
   AWT.forEach((t, i) => { const y0 = i ? AWT[i - 1][2] : 0.7, y1 = t[2], hg = y1 - y0 + 1.2;
     ps.push(part(box(t[0] * 2, hg, t[1] * 2), { p: [X, y1 - hg / 2, Z], c: st, j: 0.06 }), part(box(t[0] * 2 + 0.6, 0.4, t[1] * 2 + 0.6), { p: [X, y0 + 0.2, Z], c: st2, j: 0.06 }), part(box(t[0] * 2 + 0.35, 0.28, t[1] * 2 + 0.35), { p: [X, y1 - 0.14, Z], c: st2, j: 0.06 }));
     for (let k = 1; k < 4; k++) ps.push(part(box(t[0] * 2 + 0.12, 0.12, t[1] * 2 + 0.12), { p: [X, y0 + (y1 - y0) * k / 4, Z], c: st2, j: 0.05 }));
     cBox(X - t[0], X + t[0], Z - t[1], Z + t[1], -3, y1);
     angStairs(ps, X - t[0], Z, i === 2 ? 1.6 : 2.0, y0, y1, i === 2 ? 0.5 : 0.75, st2); angStairs(ps, X + t[0], Z, 1.6, y0, y1, i === 2 ? 0.5 : 0.75, st2, 1); });
-  angGallery(ps, X, Z, AWT[0][0], AWT[0][1], AWT[0][2], 3.0, 5.0, 1.5); angGallery(ps, X, Z, AWT[1][0], AWT[1][1], AWT[1][2], 3.0, 4.4, 1.7); angGallery(ps, X, Z, AWT[2][0], AWT[2][1], AWT[2][2], 3.2, 3.4, 0);
+  angGallery(ps, X, Z, AWT[0][0], AWT[0][1], AWT[0][2], 3.0, 5.0, 1.5, 2.4); angGallery(ps, X, Z, AWT[1][0], AWT[1][1], AWT[1][2], 3.0, 4.4, 1.7, 2.2); angGallery(ps, X, Z, AWT[2][0], AWT[2][1], AWT[2][2], 3.2, 3.4, 0, 1.8);
   const y3 = AWT[2][2];
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const cx = X + q[0] * 7.4, cz = Z + q[1] * 7.4; ps.push(part(box(5, 4.6, 5), { p: [cx, y3 + 2.3, cz], c: st, j: 0.06 }), part(prasatGeo(2.5, 15.5), { p: [cx, y3 + 4.4, cz], c: st, j: 0.07 }));
     cBox(cx - 2.6, cx + 2.6, cz - 2.6, cz + 2.6, y3 - 0.5, y3 + 4.6); });
-  ps.push(part(box(9, 2.3, 9), { p: [X, y3 + 1.15, Z], c: st2, j: 0.06 }), part(box(6.4, 5.5, 6.4), { p: [X, y3 + 2.3 + 2.75, Z], c: st, j: 0.06 }), part(prasatGeo(3.4, 25), { p: [X, y3 + 7.4, Z], c: st, j: 0.07 }));
-  [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(q => ps.push(part(box(q[0] ? 0.3 : 1.4, 2.4, q[0] ? 1.4 : 0.3), { p: [X + q[0] * 3.22, y3 + 2.3 + 1.2, Z + q[1] * 3.22], c: 0x1e1a16 })));
-  cBox(X - 4.5, X + 4.5, Z - 4.5, Z + 4.5, y3 - 0.5, y3 + 2.3); cBox(X - 3.2, X + 3.2, Z - 3.2, Z + 3.2, y3 + 2.0, y3 + 7.8); cProf(X, Z, [[y3 + 7.4, 3.6], [y3 + 15, 3.6], [y3 + 24, 2.0], [y3 + 31, 0.3]]);
-  angStairs(ps, X - 4.5, Z, 1.2, y3, y3 + 2.3, 0.5, st2);
+  /* 中央のテラス：回廊の屋根より高く、ここから景色が見渡せる */
+  const yb = y3 + AWTOP; ps.push(part(box(9, AWTOP, 9), { p: [X, y3 + AWTOP / 2, Z], c: st2, j: 0.06 }), part(box(9.4, 0.3, 9.4), { p: [X, yb - 0.15, Z], c: st, j: 0.06 }), part(box(9.3, 0.25, 9.3), { p: [X, y3 + 0.12, Z], c: st, j: 0.06 }));
+  for (let k = 1; k < 4; k++) ps.push(part(box(9.12, 0.12, 9.12), { p: [X, y3 + AWTOP * k / 4, Z], c: st, j: 0.05 }));
+  cBox(X - 4.5, X + 4.5, Z - 4.5, Z + 4.5, y3 - 0.5, yb); angStairs(ps, X - 4.5, Z, 1.2, y3, yb, 0.25, st2); angStairs(ps, X + 4.5, Z, 1.2, y3, yb, 0.25, st2, 1);
+  /* 祠堂：四方に入口。中に仏さま */
+  { const hw = 3.2, t = 0.6, dw = 0.8, dh = 2.6, wh = 5.5;
+    [[-1, 'z'], [1, 'z'], [-1, 'x'], [1, 'x']].forEach(q => { const v = q[0] * (hw - t / 2), P3 = (u, y) => q[1] === 'z' ? [X + v, y, Z + u] : [X + u, y, Z + v];
+      [[-hw, -dw], [dw, hw]].forEach(r => { const L = r[1] - r[0], m = (r[0] + r[1]) / 2, sz = q[1] === 'z' ? [t, wh, L] : [L, wh, t], pp = P3(m, yb + wh / 2); ps.push(part(box(sz[0], sz[1], sz[2]), { p: pp, c: st, j: 0.06 })); cBox(pp[0] - sz[0] / 2, pp[0] + sz[0] / 2, pp[2] - sz[2] / 2, pp[2] + sz[2] / 2, yb - 0.5, yb + wh); });
+      const lz = q[1] === 'z' ? [t, wh - dh, dw * 2] : [dw * 2, wh - dh, t], lp = P3(0, yb + dh + (wh - dh) / 2); ps.push(part(box(lz[0], lz[1], lz[2]), { p: lp, c: st, j: 0.06 }));
+      const fr = q[1] === 'z' ? [t + 0.2, 0.3, dw * 2 + 0.6] : [dw * 2 + 0.6, 0.3, t + 0.2]; ps.push(part(box(fr[0], fr[1], fr[2]), { p: P3(0, yb + dh + 0.15), c: st2, j: 0.06 }));
+      cBox(lp[0] - lz[0] / 2, lp[0] + lz[0] / 2, lp[2] - lz[2] / 2, lp[2] + lz[2] / 2, yb + dh, yb + wh); });
+    ps.push(part(box(hw * 2, 0.4, hw * 2), { p: [X, yb + wh - 0.2, Z], c: st2, j: 0.06 }), part(box(hw * 2 - 1.2, 0.04, hw * 2 - 1.2), { p: [X, yb + 0.02, Z], c: 0x5e5848, j: 0.08 }));
+    ps.push(part(prasatGeo(3.4, 25), { p: [X, yb + wh - 0.4, Z], c: st, j: 0.07 }));
+    cProf(X, Z, [[yb + wh - 0.4, 3.6], [yb + 12.7, 3.6], [yb + 21.7, 2.0], [yb + 28.7, 0.3]]);
+    /* 仏さま：蓮の台に座り、西の入口を向く */
+    const gm = vmat({ roughness: 0.42, metalness: 0.45, emissive: 0x3a2808 }), G = 0xd0a850;
+    mesh(merge([part(cyl(0.95, 1.05, 0.35, 16), { p: [X + 0.4, yb + 0.18, Z], c: 0x8a7a5a }), part(cyl(0.85, 0.95, 0.2, 16), { p: [X + 0.4, yb + 0.45, Z], c: 0xb08a48 }),
+      part(sph(1, 14, 10), { p: [X + 0.35, yb + 0.78, Z], s: [0.62, 0.3, 0.95], c: G }), part(sph(1, 14, 10), { p: [X + 0.45, yb + 1.35, Z], s: [0.42, 0.62, 0.55], c: G }),
+      part(sph(0.3, 14, 10), { p: [X + 0.38, yb + 2.18, Z], c: G }), part(cone(0.12, 0.36, 10), { p: [X + 0.38, yb + 2.58, Z], c: G }), part(sph(0.13, 10, 8), { p: [X + 0.12, yb + 0.95, Z], s: [1, 0.6, 1.6], c: G })]), gm, R);
+    glow(0xffd890, 3.2, R, 0.45).position.set(X - 0.2, yb + 1.5, Z); cProf(X + 0.4, Z, [[yb, 1.1], [yb + 2.8, 0.6]]); }
   /* 外壁と西の大門 */
   const WR = 57, wH = 4.0, wc = 0x8c7a66;
   const wall = (x0, x1, z0, z1) => { ps.push(part(box(x1 - x0, wH, z1 - z0), { p: [(x0 + x1) / 2, 0.7 + wH / 2 - 0.4, (z0 + z1) / 2], c: wc, j: 0.1 }), part(box(x1 - x0 + 0.3, 0.3, z1 - z0 + 0.3), { p: [(x0 + x1) / 2, 0.7 + wH - 0.4, (z0 + z1) / 2], c: 0x7a6a58, j: 0.08 })); cBox(x0, x1, z0, z1, -3, 0.7 + wH - 0.25); };
@@ -2214,7 +2235,7 @@ function buildAW(R) { const ps = [], X = AW.x, Z = AW.z, st = 0x8e8a7e, st2 = 0x
       /* 七つの頭の扇 */
       for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.42, hx = x0 - 0.4, hy = 1.05 + 1.1 + Math.cos(a) * 1.25, hz = zz + Math.sin(a) * 1.25;
         ps.push(part(sph(0.26, 8, 6), { p: [hx, hy, hz], s: [1.15, 0.9, 0.8], c: 0x9a907c, j: 0.08 }), part(cone(0.16, 0.3, 6), { p: [hx - 0.25, hy - 0.05, hz], r: [0, 0, PI / 2], c: 0x8a8070 })); }
-      ps.push(part(sph(1.0, 10, 8), { p: [x0 - 0.2, 1.05 + 1.15, zz], s: [0.3, 1.25, 1.25], c: 0x8a8070, j: 0.08 }));
+      ps.push(part(sph(1.0, 10, 8), { p: [x0 - 0.2, 1.05 + 1.15, zz], s: [0.3, 1.25, 1.25], c: 0x8a8070, j: 0.08 })); cProf(x0 - 0.3, zz, [[-1, 1.3], [3.6, 1.1]]);
       /* 獅子 */
       const lx = x0 - 2.2, lz = Z + s * 6.4; ps.push(part(box(1.2, 1.0, 0.8), { p: [lx, 0.7 + 0.5, lz], c: 0x8a8272, j: 0.1 }), part(box(0.8, 1.1, 0.75), { p: [lx - 0.25, 0.7 + 1.45, lz], c: 0x8a8272, j: 0.1 }), part(sph(0.5, 8, 6), { p: [lx - 0.35, 0.7 + 2.15, lz], s: [0.9, 1, 1], c: 0x7e7666, j: 0.1 }), part(box(1.6, 0.4, 1.1), { p: [lx, 0.7 + 0.2, lz], c: 0x7a7264 }));
       cProf(lx, lz, [[0, 0.95], [3.0, 0.7]]); }); }
@@ -2367,6 +2388,9 @@ function buildAngkor() { const R = buildRoot;
 function updateAngkor(dt) { if (curMap !== 'angkor') return; const night = skyU.uStar.value;
   angChunks.forEach(c => { if (c.sh) c.im.castShadow = Math.abs(c.x - P.x) < 72 && Math.abs(c.z - P.z) < 72; });
   fireflies.forEach(f => { f.g.visible = night > 0.05; if (!f.g.visible) return; const t = time * f.sp + f.ph; f.g.position.set(f.x + Math.sin(t * 0.7) * 1.5, f.y + Math.sin(t * 1.3) * 0.5, f.z + Math.cos(t * 0.6) * 1.5); const b = Math.max(0, Math.sin(t * 3.1)); f.g.material.opacity = night * (0.15 + 0.85 * b * b * b); });
+  if (mode === 'play' && !P.fly) { const dx = P.x - AW.x, dz = P.z - AW.z, yb = AWT[2][2] + AWTOP;
+    if (!S.awView && Math.abs(dx) < 4.6 && Math.abs(dz) < 4.6 && P.y > yb - 0.4) { S.awView = 1; banner('天上のテラス', '回廊の屋根の向こうに、密林が続く'); sfx('lv'); setTimeout(() => lucaLine('awView'), 1800); }
+    if (!S.awIn && Math.abs(dx) < 2.5 && Math.abs(dz) < 2.5 && P.y > yb - 0.4) { S.awIn = 1; banner('中央祠堂', '塔の真下に、仏さまが座っている'); setTimeout(() => lucaLine('awIn'), 1600); } }
   if (!S.dawnAW && mode === 'play' && S.time > 5.2 && S.time < 7.4 && Math.abs(P.x - ANG.pond.x) < 20 && Math.abs(Math.abs(P.z) - ANG.pond.z) < 16 && P.y < 4) {
     S.dawnAW = 1; S.souv.awdawn = 1; banner('逆さアンコール', '朝焼けの寺院が、聖池に映った'); sfx('lv'); spawnRing(P.x, P.y + 0.1, P.z, 0xffc890, 8); burst(P.x, P.y + 1.4, P.z, 0xffd8a0, 20, 5); setTimeout(() => lucaLine('dawnAW'), 2200); toast('おみやげ <b>朝焼けの逆さアンコール</b> を心に残した', 6000); questCheck(); save(); } }
 
@@ -2502,6 +2526,9 @@ function updateHerd(dt) {
     h.t -= dt; if (h.t <= 0) { if (h.st === 'flee' || Math.random() < 0.45) { h.st = 'graze'; h.t = rnd(3, 7); } else { h.st = 'walk'; h.t = rnd(2, 4); h.face = Math.atan2(c.x + rnd(-h.hr * 0.6, h.hr * 0.6) - h.x, c.z + rnd(-h.hr * 0.6, h.hr * 0.6) - h.z); } }
     const want = h.st === 'flee' ? (el ? 5.5 : 9) : h.st === 'walk' ? (el ? 1.2 : 1.6) : 0; h.spd += (want - h.spd) * Math.min(1, dt * (el ? 1.5 : 3)); const ox = h.x, oz = h.z; h.x += Math.sin(h.face) * h.spd * dt; h.z += Math.cos(h.face) * h.spd * dt;
     if (Math.hypot(h.x - c.x, h.z - c.z) > h.hr) { h.x = ox; h.z = oz; h.face = Math.atan2(c.x - h.x, c.z - h.z) + rnd(-0.6, 0.6); }
+    { const rh = el ? 1.5 : 0.8; herd.forEach(o => { if (o === h || o.map !== curMap || o.gone > 0) return; const ex = h.x - o.x, ez = h.z - o.z, ed = Math.hypot(ex, ez), m = rh + (o.ele ? 1.5 : 0.8); if (ed < m) { if (ed < 0.001) { h.x += rnd(-0.1, 0.1); h.z += rnd(-0.1, 0.1); return; } const k = (m - ed) / ed * 0.5; h.x += ex * k; h.z += ez * k; o.x -= ex * k; o.z -= ez * k; } });
+      if (!P.fly && Math.abs(P.y - heightAt(h.x, h.z)) < 3) { const ex = h.x - P.x, ez = h.z - P.z, ed = Math.hypot(ex, ez), m = rh + (P.mount ? (eleNow() ? 1.4 : 0.8) : 0.45); if (ed < m && ed > 0.001) { h.x = P.x + ex / ed * m; h.z = P.z + ez / ed * m; } }
+      const o2 = { x: h.x, z: h.z, y: heightAt(h.x, h.z), hh: el ? 4 : 2.2 }; resolveCollide(o2, rh); h.x = o2.x; h.z = o2.z; }
     h.g.position.set(h.x, heightAt(h.x, h.z), h.z); let dr = h.face - h.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); h.g.rotation.y += dr * Math.min(1, dt * (el ? 1.2 : 4)); h.curl = el && h.st === 'graze' ? 0.35 + Math.sin(time * 0.8 + h.phase) * 0.25 : 0; animHorse(h, dt, h.spd);
     if (!el) h.body.rotation.x = h.st === 'graze' ? lerp(h.body.rotation.x, 0.16, dt * 2) : h.body.rotation.x; }); }
 function nearHorse() { if (P.mount || P.fly) return null; let best = null, bd = 3.2; herd.forEach(h => { if (h.map !== curMap || h.gone > 0 || h.st === 'flee') return; const d = Math.hypot(h.x - P.x, h.z - P.z) - (h.ele ? 1.3 : 0); if (d < bd) { bd = d; best = h; } }); return best; }
@@ -2561,6 +2588,7 @@ const LUCA_LINES = {
   horse: ['似合ってますよ。…ルカの分の馬は、ありますか。', '馬と話してる顔、いい顔でしたよ。'],
   eleTame: ['…大きいですね。まりこの方が、すっかり懐かれてますよ。', '象に選ばれる人って、いるんですね。…知ってましたけど。'], ele: ['後ろ、ルカの席ですよね。…落ちないでくださいよ、まりこ。', '高いですね。…前、よく見えますか。', 'ゆっくりでいいですよ。急ぐ旅じゃないですから。'],
   eleWater: ['…象の足、どこまで沈むんでしょうね。', '堀を渡るなんて、昔の王様みたいですね。'],
+  awView: ['…ここまで来ると、密林の果てまで見えますね。少し、座っていきませんか。', '風が通りますね。…下で見上げていた塔が、すぐそこです。'], awIn: ['…静かですね。外の音が、全部遠くなる。', '塔の真下です。…まりこ、声、ちょっと響きますよ。'],
   dawnAW: ['…まりこ、池を見てください。寺院が逆さに映ってますよ。', '五つの塔、蓮のつぼみの形なんです。…朝が一番きれいですね。'], mount: ['並んで走りましょう。', '…置いていかれないようにしますよ。'],
   balloon: ['狭いですね。…別に、困りませんけど。', '下、見ても平気ですか。ルカは平気ですよ。…たぶん。'], fly: ['…ルカも行きますよ。', '置いていかれるのは、嫌ですから。', '空の上だと、まりこの顔がよく見えますね。'], land: ['いい場所を見つけましたね。', '…ここ、二人だけの特等席ですね。'],
   bow: ['…まりこ、後ろ。虹ですよ。', '虹ですね。…ふもとが光ってますよ。行ってみますか。'], bow2: '…二重の虹。まりこといると、珍しいものばかり見ますね。',
