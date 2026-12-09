@@ -101,6 +101,7 @@
   #bFly { right: 152px; bottom: 44px; } #bPot { right: 148px; bottom: 110px; }
   #bTalk { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(26px + env(safe-area-inset-bottom, 0px)); padding: 10px 22px; border-radius: 999px;
     background: var(--dawn); color: #2a1608; font-weight: 700; box-shadow: 0 4px 18px #0008; }
+  @media (max-width: 720px) { #bTalk { left: auto; right: calc(40px + env(safe-area-inset-right, 0px)); transform: none; bottom: calc(232px + env(safe-area-inset-bottom, 0px)); } }
   #photoBar { position: absolute; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; justify-content: center; pointer-events: none; }
   #photoBar button { pointer-events: auto; padding: 8px 16px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); }
   #tbar { position: relative; height: 24px; border-radius: 12px; background: rgba(255,255,255,.1); border: 1px solid var(--line); }
@@ -154,7 +155,7 @@
   .tabs { display: flex; gap: 6px; }
   .list { display: grid; gap: 6px; }
   .item { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.06); }
-  .item div { min-width: 0; } .item small { display: block; color: var(--mute); font-size: 11px; line-height: 1.4; }
+  .item div { min-width: 0; } .item.wide { grid-template-columns: 1fr; } .item small { display: block; color: var(--mute); font-size: 11px; line-height: 1.4; }
   .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-variant-numeric: tabular-nums; }
   .kv dt { color: var(--mute); } .kv dd { margin: 0; }
   .got { color: var(--gold); } .none { color: var(--mute); }
@@ -2385,7 +2386,7 @@ function loft(raw, seg, sub) { const P = catmull(raw.map(q => q.slice(0, 5).conc
   P.forEach((q, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; t.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(); up.crossVectors(t, side).normalize(); const s2 = new T.Vector3().crossVectors(up, t).normalize();
     c.set(q[5].c).convertSRGBToLinear(); for (let k = 0; k < seg; k++) { const ang = k / seg * PI * 2, cx = Math.cos(ang) * q[3], cy = Math.sin(ang) * q[4];
       pos.push(q[0] + s2.x * cx + up.x * cy, q[1] + s2.y * cx + up.y * cy, q[2] + s2.z * cx + up.z * cy); const n = 0.94 + Math.random() * 0.06; col.push(c.r * n, c.g * n, c.b * n); } });
-  for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < seg; k++) { const a = i * seg + k, b = i * seg + (k + 1) % seg, cc = a + seg, d = b + seg; idx.push(a, cc, b, b, cc, d); }
+  for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < seg; k++) { const a = i * seg + k, b = i * seg + (k + 1) % seg, cc = a + seg, d = b + seg; idx.push(a, b, cc, b, d, cc); } /* 外向きの面 */
   [0, P.length - 1].forEach((ri, e) => { const q = P[ri], ci = pos.length / 3; pos.push(q[0], q[1], q[2]); const c0 = new T.Color(q[5].c).convertSRGBToLinear(); col.push(c0.r, c0.g, c0.b); for (let k = 0; k < seg; k++) { const a = ri * seg + k, b = ri * seg + (k + 1) % seg; e ? idx.push(ci, a, b) : idx.push(ci, b, a); } });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g.toNonIndexed(); }
 function buildHorse(type, saddle) { if (HORSES[type] && HORSES[type].ele) return buildElephant(type, saddle); const H = HORSES[type] || HORSES.bay, g = new T.Group(), body = new T.Group(); g.add(body); const m = vmat({ roughness: 0.62 }), B = H.body, Mz = H.muz, Mn = H.mane;
@@ -2404,6 +2405,7 @@ function buildHorse(type, saddle) { if (HORSES[type] && HORSES[type].ele) return
   const eye = new T.Mesh(merge([part(sph(0.024, 8, 6), { p: [0.088, 1.99, 1.13] }), part(sph(0.024, 8, 6), { p: [-0.088, 1.99, 1.13] })]), petEyeM); body.add(eye);
   const mkLeg = (front, x, z) => { const up = new T.Group(); up.position.set(x, 1.0, z); body.add(up); const kn = new T.Group(); kn.position.y = -0.5; up.add(kn);
     const a = new T.Mesh(loft(front ? [[0, 0.1, 0, 0.1, 0.12, B], [0, -0.2, 0, 0.075, 0.085, B], [0, -0.48, 0, 0.055, 0.06, B], [0, -0.52, 0, 0.06, 0.06, B]] : [[0, 0.1, -0.02, 0.11, 0.14, B], [0, -0.18, -0.06, 0.08, 0.1, B], [0, -0.44, -0.02, 0.055, 0.07, B], [0, -0.52, 0, 0.065, 0.065, B]], 10, 3), m); a.castShadow = true; up.add(a);
+    const jt = new T.Mesh(part(sph(front ? 0.062 : 0.068, 10, 8), { p: [0, -0.5, 0], c: B }), m); up.add(jt);
     const b2 = new T.Mesh(merge([loft([[0, 0.02, 0, 0.055, 0.058, H.leg], [0, -0.22, 0, 0.042, 0.045, H.leg], [0, -0.36, 0.01, 0.05, 0.052, H.leg], [0, -0.4, 0.02, 0.045, 0.045, H.leg]], 10, 3),
       part(cyl(0.05, 0.068, 0.09, 10), { p: [0, -0.455, 0.025], c: 0x221812 })]), m); b2.castShadow = true; kn.add(b2); return { up, kn }; };
   const legs = [mkLeg(1, 0.15, 0.48), mkLeg(1, -0.15, 0.48), mkLeg(0, 0.17, -0.62), mkLeg(0, -0.17, -0.62)];
@@ -2415,25 +2417,31 @@ function buildHorse(type, saddle) { if (HORSES[type] && HORSES[type].ele) return
 function buildElephant(type, saddle) { const H = HORSES[type], g = new T.Group(), body = new T.Group(); g.add(body); body.position.z = -0.35; const m = vmat({ roughness: 0.92, envMapIntensity: 0.6 }), B = H.body, B2 = H.dark, E = H.ear;
   const torso = loft([[0, 2.05, -1.8, 0.08, 0.08, B], [0, 2.08, -1.68, 0.55, 0.62, B], [0, 2.12, -1.4, 0.95, 1.0, B], [0, 2.18, -0.9, 1.1, 1.08, B], [0, 2.25, -0.3, 1.12, 1.1, B], [0, 2.32, 0.3, 1.08, 1.12, B], [0, 2.4, 0.85, 0.96, 1.05, B], [0, 2.5, 1.25, 0.76, 0.86, B], [0, 2.58, 1.45, 0.5, 0.62, B]], 18, 3);
   const ps = [torso, part(sph(0.78, 14, 10), { p: [0, 2.72, 1.72], s: [0.92, 1.05, 0.95], c: B }), part(sph(0.55, 12, 8), { p: [0, 3.18, 1.78], s: [1.1, 0.8, 0.9], c: B }), part(sph(0.4, 10, 8), { p: [0, 2.45, 2.1], s: [1, 0.8, 1], c: B2 }),
-    part(cone(0.075, 0.62, 8), { p: [0.3, 2.05, 2.42], r: [1.95, 0, -0.18], c: 0xf4ecd8 }), part(cone(0.075, 0.62, 8), { p: [-0.3, 2.05, 2.42], r: [1.95, 0, 0.18], c: 0xf4ecd8 })];
+    /* 牙：下へ出て、先が前へ反り上がる */
+    ...[1, -1].map(sd => loft([[sd * 0.3, 2.2, 2.28, 0.085, 0.085, 0xf4ecd8], [sd * 0.32, 1.96, 2.46, 0.078, 0.078, 0xf4ecd8], [sd * 0.34, 1.8, 2.72, 0.064, 0.064, 0xf4ecd8], [sd * 0.35, 1.8, 2.98, 0.046, 0.046, 0xf4ecd8], [sd * 0.34, 1.92, 3.16, 0.024, 0.024, 0xf4ecd8], [sd * 0.33, 2.01, 3.22, 0.006, 0.006, 0xf4ecd8]], 8, 3))];
   if (saddle) { ps.push(part(box(2.3, 0.08, 2.4), { p: [0, 3.28, -0.25], c: 0xb8323a }), part(box(2.42, 0.06, 2.52), { p: [0, 3.25, -0.25], c: 0xd8a838 }), part(box(0.06, 1.05, 2.2), { p: [1.18, 2.78, -0.25], c: 0xb8323a }), part(box(0.06, 1.05, 2.2), { p: [-1.18, 2.78, -0.25], c: 0xb8323a }),
-      part(box(0.07, 0.1, 2.3), { p: [1.19, 2.25, -0.25], c: 0xd8a838 }), part(box(0.07, 0.1, 2.3), { p: [-1.19, 2.25, -0.25], c: 0xd8a838 }), part(box(1.3, 0.2, 2.0), { p: [0, 3.4, -0.25], c: 0x6a4028 }),
-      part(box(1.36, 0.06, 0.06), { p: [0, 3.82, -1.25], c: 0x5a3820 }), part(box(0.06, 0.06, 2.0), { p: [0.66, 3.75, -0.25], c: 0x5a3820 }), part(box(0.06, 0.06, 2.0), { p: [-0.66, 3.75, -0.25], c: 0x5a3820 }));
-    [[0.66, -1.25], [-0.66, -1.25], [0.66, 0.75], [-0.66, 0.75], [0.66, -0.25], [-0.66, -0.25]].forEach(q => ps.push(part(cyl(0.035, 0.035, 0.42, 5), { p: [q[0], 3.6, q[1]], c: 0x5a3820 })));
-    ps.push(part(box(0.9, 0.5, 0.05), { p: [0, 3.15, 2.38], r: [-0.45, 0, 0], c: 0xb8323a }), part(box(0.96, 0.08, 0.06), { p: [0, 2.93, 2.5], r: [-0.45, 0, 0], c: 0xd8a838 }), part(sph(0.07, 6, 5), { p: [0, 3.15, 2.42], c: 0xf0c040 })); }
+      part(box(0.07, 0.1, 2.3), { p: [1.19, 2.25, -0.25], c: 0xd8a838 }), part(box(0.07, 0.1, 2.3), { p: [-1.19, 2.25, -0.25], c: 0xd8a838 }),
+      /* ふくらんだ座布団と、丸い背もたれ。肘かけは低い弧 */
+      part(sph(1, 16, 8), { p: [0, 3.4, -0.25], s: [0.66, 0.12, 1.02], c: 0x8a3a2a }), part(sph(1, 16, 8), { p: [0, 3.47, -0.25], s: [0.58, 0.12, 0.92], c: 0xc8503e }),
+      part(new T.TorusGeometry(0.6, 0.035, 6, 20), { p: [0, 3.47, -0.25], r: [PI / 2, 0, 0], s: [1, 1.53, 1], c: 0xd8a838 }),
+      /* 背もたれ：後ろをぐるりと囲む、ふくらんだ低い輪 */
+      part(new T.TorusGeometry(0.56, 0.11, 8, 18, PI), { p: [0, 3.62, -0.62], r: [-PI / 2, 0, 0], c: 0xc8503e }), part(new T.TorusGeometry(0.56, 0.035, 6, 18, PI), { p: [0, 3.76, -0.62], r: [-PI / 2, 0, 0], c: 0xd8a838 }));
+    [1, -1].forEach(sd => { ps.push(part(new T.TorusGeometry(0.8, 0.04, 6, 16, PI), { p: [sd * 0.6, 3.46, -0.3], r: [0, PI / 2, 0], s: [1, 0.36, 1], c: 0x6a4028 }), part(sph(0.07, 8, 6), { p: [sd * 0.6, 3.46, 0.5], c: 0xf0c040 }), part(sph(0.07, 8, 6), { p: [sd * 0.6, 3.46, -1.1], c: 0xf0c040 })); });
+  }
   const bm = new T.Mesh(merge(ps), m); bm.castShadow = true; body.add(bm);
-  const eye = new T.Mesh(merge([part(sph(0.05, 8, 6), { p: [0.55, 2.86, 2.06] }), part(sph(0.05, 8, 6), { p: [-0.55, 2.86, 2.06] })]), petEyeM); body.add(eye);
+  const eye = new T.Mesh(merge([1, -1].map(sd => part(sph(0.105, 14, 10), { p: [sd * 0.54, 2.9, 2.04], r: [0, sd * 0.5, 0], s: [0.55, 1, 1] }))), petEyeM); body.add(eye);
+  const eyeHi = new T.Mesh(merge([1, -1].map(sd => part(sph(0.032, 8, 6), { p: [sd * 0.59, 2.95, 2.09] }))), petHiM); body.add(eyeHi);
   const trunk = new T.Group(); trunk.position.set(0, 2.62, 2.28); body.add(trunk);
   const tk = new T.Mesh(loft([[0, 0, -0.1, 0.33, 0.3, B], [0, -0.35, 0.22, 0.27, 0.25, B], [0, -0.95, 0.36, 0.21, 0.2, B], [0, -1.55, 0.36, 0.17, 0.16, B], [0, -2.05, 0.44, 0.14, 0.13, B2], [0, -2.25, 0.6, 0.13, 0.12, B2], [0, -2.3, 0.72, 0.1, 0.1, B2]], 10, 3), m); tk.castShadow = true; trunk.add(tk);
   const ears = [1, -1].map(s => { const eg = new T.Group(); eg.position.set(s * 0.62, 2.9, 1.55); body.add(eg); const em = new T.Mesh(merge([part(sph(0.82, 12, 8), { p: [s * 0.08, -0.2, -0.5], s: [0.1, 1.0, 0.78], c: E }), part(sph(0.7, 10, 8), { p: [s * 0.13, -0.22, -0.48], s: [0.05, 0.85, 0.65], c: H.earIn || B2 })]), m); em.castShadow = true; eg.add(em); return eg; });
   const mkLeg = (front, x, z) => { const up = new T.Group(); up.position.set(x, 1.7, z); body.add(up); const kn = new T.Group(); kn.position.y = -0.82; up.add(kn);
-    const a = new T.Mesh(loft([[0, 0.25, 0, 0.42, 0.45, B], [0, -0.3, 0, 0.36, 0.38, B], [0, -0.85, 0, 0.33, 0.34, B]], 12, 2), m); a.castShadow = true; up.add(a);
+    const a = new T.Mesh(merge([loft([[0, 0.25, 0, 0.42, 0.45, B], [0, -0.3, 0, 0.36, 0.38, B], [0, -0.85, 0, 0.33, 0.34, B]], 12, 2), part(sph(0.345, 12, 8), { p: [0, -0.82, 0], c: B })]), m); a.castShadow = true; up.add(a);
     const b2 = new T.Mesh(merge([loft([[0, 0, 0, 0.33, 0.34, B], [0, -0.6, 0, 0.32, 0.33, B], [0, -0.85, 0, 0.37, 0.38, B2], [0, -0.9, 0, 0.36, 0.37, B2]], 12, 2), part(sph(0.07, 6, 5), { p: [0.14, -0.82, 0.32], c: 0xe8e0d0 }), part(sph(0.07, 6, 5), { p: [-0.14, -0.82, 0.32], c: 0xe8e0d0 }), part(sph(0.07, 6, 5), { p: [0, -0.82, 0.36], c: 0xe8e0d0 })]), m); b2.castShadow = true; kn.add(b2); return { up, kn }; };
   const legs = [mkLeg(1, 0.6, 0.85), mkLeg(1, -0.6, 0.85), mkLeg(0, 0.62, -1.05), mkLeg(0, -0.62, -1.05)];
   const tail = new T.Group(); tail.position.set(0, 2.2, -1.78); body.add(tail); const tm = new T.Mesh(merge([loft([[0, 0, 0, 0.06, 0.06, B], [0, -0.5, -0.12, 0.045, 0.045, B], [0, -1.0, -0.12, 0.035, 0.035, B]], 6, 2), part(cone(0.09, 0.3, 6), { p: [0, -1.12, -0.12], r: [PI, 0, 0], c: 0x2a2420 })]), m); tail.add(tm);
   return { g, body, legs, tail, trunk, ears, ele: true, seat: 3.62, petSeat: [0, 3.38, 0.9], phase: rnd(0, 6) }; }
 function animEle(h, dt, spd) { const s = Math.min(1, spd / 9); h.phase += dt * (1.1 + spd * 0.42); const p = h.phase;
-  h.legs.forEach((L, i) => { const ph = Math.sin(p + [0, PI, PI * 0.5, PI * 1.5][i]), cp = Math.cos(p + [0, PI, PI * 0.5, PI * 1.5][i]); L.up.rotation.x = ph * 0.32 * s; L.kn.rotation.x = (i < 2 ? -0.5 : 0.5) * Math.max(0, cp) * s; });
+  h.legs.forEach((L, i) => { const ph = Math.sin(p + [0, PI, PI * 0.5, PI * 1.5][i]), cp = Math.cos(p + [0, PI, PI * 0.5, PI * 1.5][i]); L.up.rotation.x = ph * 0.32 * s; L.kn.rotation.x = 0.5 * Math.max(0, cp) * s; });
   h.body.position.y = Math.abs(Math.sin(p)) * 0.07 * s; h.body.rotation.z = Math.sin(p) * 0.025 * s;
   const fl = Math.sin(time * (1.3 + s) + p * 0.3); h.ears[0].rotation.y = 0.25 + fl * 0.3; h.ears[1].rotation.y = -0.25 - fl * 0.3;
   h.trunk.rotation.x = Math.sin(time * 0.9 + h.phase * 0.2) * 0.12 + s * 0.12 + (h.curl || 0); h.trunk.rotation.z = Math.sin(time * 0.7 + 1) * 0.08; h.tail.rotation.x = 0.15 + Math.sin(time * 2.2) * 0.1; h.tail.rotation.z = Math.sin(time * 1.7) * 0.25; }
@@ -2466,7 +2474,7 @@ addEventListener('keydown', e => { if (tame.on && (e.code === 'Space' || e.code 
 
 function animHorse(h, dt, spd) { if (h.ele) { animEle(h, dt, spd); return; } const s = Math.min(1, spd / 10), gal = spd > 9; h.phase += dt * (2 + spd * 1.15); const p = h.phase;
   h.legs.forEach((L, i) => { const off = gal ? [0, 0.5, PI, PI + 0.5][i] : [0, PI, PI, 0][i], ph = Math.sin(p + off), cp = Math.cos(p + off);
-    L.up.rotation.x = ph * 0.6 * s; L.kn.rotation.x = (i < 2 ? -1 : 1) * Math.max(0, cp) * 0.9 * s; });
+    L.up.rotation.x = ph * 0.6 * s; L.kn.rotation.x = (i < 2 ? 1 : -0.8) * Math.max(0, cp) * 0.9 * s; });
   h.body.position.y = Math.abs(Math.sin(p)) * 0.07 * s; h.body.rotation.x = gal ? Math.sin(p) * 0.06 : 0; h.tail.rotation.x = 0.25 + s * 0.6 + Math.sin(time * 3 + p * 0.2) * 0.08; h.tail.rotation.z = Math.sin(time * 2.1) * 0.15; }
 let mountObj = null;
 function mountUp() { if (P.mount || !hasHorse()) return; if (curMap === 'under') { toast('地下には馬を連れて入れない'); return; } if (P.fly || P.ride || P.dead || !P.on) return; standUp();
@@ -2636,7 +2644,7 @@ function updateLuca(dt) { if (!LU.rig) return; const r = LU.rig; r.root.visible 
   if (P.mount && !eN && !LU.horse) { LU.horse = buildHorse('black', true); scene.add(LU.horse.g); lucaLine('mount'); } else if ((!P.mount || eN) && LU.horse) { scene.remove(LU.horse.g); disposeTree(LU.horse.g); LU.horse = null; }
   lucaMove(dt); lucaFight(dt); lucaTriggers(dt); lucaAnim(dt); }
 
-function travelHTML() { return '<div class="item"><div>国を移る<small>いま：' + MAPS[curMap].name + (S.boss ? (S.boss2 ? '' : '。アンコール・ワットへは、岩塔の主を倒すと行ける') : '。次の国へは、結晶の環の巨人を倒すと行ける') + '</small></div><div class="opts">' + Object.keys(MAPS).filter(k => !MAPS[k].hidden).map(k => { const open = k === 'uyuni' || (k === 'angkor' ? S.boss2 : S.boss); return '<button class="chip ' + (curMap === k ? 'sel' : '') + '" data-go="' + k + '" type="button"' + (open && curMap !== k ? '' : ' disabled') + '>' + MAPS[k].name + '</button>'; }).join('') + '</div></div>'; }
+function travelHTML() { return '<div class="item wide"><div>国を移る<small>いま：' + MAPS[curMap].name + (S.boss ? (S.boss2 ? '' : '。アンコール・ワットへは、岩塔の主を倒すと行ける') : '。次の国へは、結晶の環の巨人を倒すと行ける') + '</small></div><div class="opts">' + Object.keys(MAPS).filter(k => !MAPS[k].hidden).map(k => { const open = k === 'uyuni' || (k === 'angkor' ? S.boss2 : S.boss); return '<button class="chip ' + (curMap === k ? 'sel' : '') + '" data-go="' + k + '" type="button"' + (open && curMap !== k ? '' : ' disabled') + '>' + MAPS[k].name + '</button>'; }).join('') + '</div></div>'; }
 
 /* ---------- 起動 ---------- */
 let npc = null;
@@ -2666,7 +2674,7 @@ function frame(now) {
   renderAll();
 }
 requestAnimationFrame(frame);
-window.__terra = { LU, get renderer() { return renderer; }, get scene() { return scene; }, get angChunks() { return angChunks; }, get angWater() { return angWater; }, tameOpen: h => tameOpen(h), get sunDir() { return sunDir; }, bowFoot, goldStar, get photoLu() { return photoLu; }, luCam: c => { dbgLu = c; }, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
+window.__terra = { LU, loft, get renderer() { return renderer; }, get scene() { return scene; }, get angChunks() { return angChunks; }, get angWater() { return angWater; }, tameOpen: h => tameOpen(h), get sunDir() { return sunDir; }, bowFoot, goldStar, get photoLu() { return photoLu; }, luCam: c => { dbgLu = c; }, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
 })();
 </script>
 </body>
