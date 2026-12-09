@@ -1206,7 +1206,7 @@ function animHero(dt) {
   const w = P.walk, s = Math.sin(w), cs = Math.cos(w), k = 1 - Math.pow(0.0005, dt);
   /* a=肩の前後, z=肩の開き, e=ひじ。添字0が剣の腕 */
   const q = { th0: 0, th1: 0, kn0: 0.04, kn1: 0.04, a0: -0.08, a1: 0, z0: 0.09, z1: 0.09, e0: -0.22, e1: -0.15, tw: 0, lean: 0, by: Math.sin(time * 1.8) * 0.006, hx: 0, hy: 0 };
-  if (P.mount && mode !== 'create') { const m = Math.min(1, P.spd / 10); q.th0 = q.th1 = -0.5; q.kn0 = q.kn1 = 0.85; q.a0 = q.a1 = -0.6; q.e0 = q.e1 = -0.85; q.z0 = q.z1 = 0.1; q.lean = 0.06 + m * 0.18; q.by = mountObj ? mountObj.body.position.y * 0.8 : 0; q.hx = m * -0.12; }
+  if (P.mount && mode !== 'create') { const m = Math.min(1, P.spd / 10); q.th0 = q.th1 = -0.5; q.kn0 = q.kn1 = 0.85; q.a0 = q.a1 = -0.6; q.e0 = q.e1 = -0.85; q.z0 = q.z1 = 0.1; q.lean = 0.06 + m * 0.18; q.by = mountObj ? mountObj.body.position.y * 0.8 : 0; q.hx = m * -0.12; if (eleNow()) { q.th0 = q.th1 = -1.42; q.kn0 = q.kn1 = 0.32; q.lean = 0.02 + m * 0.06; } }
   else if (!play) { if (mode === 'photo') { if (photoPose === 1) { q.a1 = -2.75; q.z1 = 0.45; q.e1 = -0.5 + Math.sin(time * 7) * 0.35; q.hy = 0.12; } else if (photoPose === 2) { q.a0 = q.a1 = -2.9; q.z0 = q.z1 = 0.4; q.by = Math.abs(Math.sin(time * 4)) * 0.12; q.th0 = -0.2; q.kn0 = 0.5; } else if (photoPose === 3) { q.z1 = 0.55; q.e1 = -1.9; q.a1 = 0.25; q.tw = 0.25; q.hy = -0.2; q.th0 = -0.12; } } }
   else if (P.dead) { q.lean = Math.min(1.5, P.deadT * 3); q.by = -Math.min(0.62, P.deadT * 1.2); q.kn0 = q.kn1 = 0.6; }
   else if (P.sit) { q.th0 = q.th1 = -1.45; q.kn0 = 0.38; q.kn1 = 0.18; q.by = -0.74; q.lean = -0.24; q.a0 = q.a1 = 0.6; q.z0 = q.z1 = 0.3; q.e0 = q.e1 = -0.12; q.hx = -0.24 + Math.sin(time * 0.4) * 0.05; q.hy = Math.sin(time * 0.27) * 0.08; q.tw = 0; }
@@ -1227,7 +1227,7 @@ function animHero(dt) {
   if (!atkNow && !P.fly && !(mode === 'photo' && photoPose)) { if (jb0 === 3) { q.e0 = Math.min(q.e0, -0.35); } if (jb0 === 2) { q.e0 = Math.min(q.e0, -0.3); } }
   if (h.wgrp && jb0 !== 0 && jb0 !== 2) { const tr = atkNow ? (jb0 === 3 && P.atk.skill ? PI : PI / 2) : 0; h.wgrp.rotation.x = lerp(h.wgrp.rotation.x, tr, Math.min(1, dt * 14)); }
   const L0 = h.legs[0], L1 = h.legs[1], A0 = h.arms[0], A1 = h.arms[1];
-  { const lz = P.mount ? (eleNow() ? 0.72 : 0.42) : 0; L0.th.rotation.z = lerp(L0.th.rotation.z, -lz, k); L1.th.rotation.z = lerp(L1.th.rotation.z, lz, k); }
+  { const lz = P.mount ? (eleNow() ? 0.2 : 0.42) : 0; L0.th.rotation.z = lerp(L0.th.rotation.z, -lz, k); L1.th.rotation.z = lerp(L1.th.rotation.z, lz, k); }
   L0.th.rotation.x = lerp(L0.th.rotation.x, q.th0, k); L1.th.rotation.x = lerp(L1.th.rotation.x, q.th1, k); L0.kn.rotation.x = lerp(L0.kn.rotation.x, q.kn0, k); L1.kn.rotation.x = lerp(L1.kn.rotation.x, q.kn1, k);
   A0.sh.rotation.x = lerp(A0.sh.rotation.x, q.a0, k); A1.sh.rotation.x = lerp(A1.sh.rotation.x, q.a1, k); A0.sh.rotation.z = lerp(A0.sh.rotation.z, A0.s * q.z0, k); A1.sh.rotation.z = lerp(A1.sh.rotation.z, A1.s * q.z1, k);
   A0.el.rotation.x = lerp(A0.el.rotation.x, q.e0, k); A1.el.rotation.x = lerp(A1.el.rotation.x, q.e1, k);
@@ -2433,17 +2433,17 @@ function buildElephant(type, saddle) { const H = HORSES[type], g = new T.Group()
   const eyeHi = new T.Mesh(merge([1, -1].map(sd => part(sph(0.032, 8, 6), { p: [sd * 0.59, 2.95, 2.09] }))), petHiM); body.add(eyeHi);
   const trunk = new T.Group(); trunk.position.set(0, 2.62, 2.28); body.add(trunk);
   const tk = new T.Mesh(loft([[0, 0, -0.1, 0.33, 0.3, B], [0, -0.35, 0.22, 0.27, 0.25, B], [0, -0.95, 0.36, 0.21, 0.2, B], [0, -1.55, 0.36, 0.17, 0.16, B], [0, -2.05, 0.44, 0.14, 0.13, B2], [0, -2.25, 0.6, 0.13, 0.12, B2], [0, -2.3, 0.72, 0.1, 0.1, B2]], 10, 3), m); tk.castShadow = true; trunk.add(tk);
-  const ears = [1, -1].map(s => { const eg = new T.Group(); eg.position.set(s * 0.62, 2.9, 1.55); body.add(eg); const em = new T.Mesh(merge([part(sph(0.82, 12, 8), { p: [s * 0.08, -0.2, -0.5], s: [0.1, 1.0, 0.78], c: E }), part(sph(0.7, 10, 8), { p: [s * 0.13, -0.22, -0.48], s: [0.05, 0.85, 0.65], c: H.earIn || B2 })]), m); em.castShadow = true; eg.add(em); return eg; });
+  const ears = [1, -1].map(s => { const eg = new T.Group(); eg.position.set(s * 0.66, 2.92, 1.6); body.add(eg); const em = new T.Mesh(merge([part(sph(0.82, 12, 8), { p: [s * 0.08, -0.2, -0.5], s: [0.1, 1.0, 0.78], c: E }), part(sph(0.7, 10, 8), { p: [s * 0.13, -0.22, -0.48], s: [0.05, 0.85, 0.65], c: H.earIn || B2 })]), m); em.castShadow = true; eg.add(em); return eg; });
   const mkLeg = (front, x, z) => { const up = new T.Group(); up.position.set(x, 1.7, z); body.add(up); const kn = new T.Group(); kn.position.y = -0.82; up.add(kn);
     const a = new T.Mesh(merge([loft([[0, 0.25, 0, 0.42, 0.45, B], [0, -0.3, 0, 0.36, 0.38, B], [0, -0.85, 0, 0.33, 0.34, B]], 12, 2), part(sph(0.345, 12, 8), { p: [0, -0.82, 0], c: B })]), m); a.castShadow = true; up.add(a);
     const b2 = new T.Mesh(merge([loft([[0, 0, 0, 0.33, 0.34, B], [0, -0.6, 0, 0.32, 0.33, B], [0, -0.85, 0, 0.37, 0.38, B2], [0, -0.9, 0, 0.36, 0.37, B2]], 12, 2), part(sph(0.07, 6, 5), { p: [0.14, -0.82, 0.32], c: 0xe8e0d0 }), part(sph(0.07, 6, 5), { p: [-0.14, -0.82, 0.32], c: 0xe8e0d0 }), part(sph(0.07, 6, 5), { p: [0, -0.82, 0.36], c: 0xe8e0d0 })]), m); b2.castShadow = true; kn.add(b2); return { up, kn }; };
   const legs = [mkLeg(1, 0.6, 0.85), mkLeg(1, -0.6, 0.85), mkLeg(0, 0.62, -1.05), mkLeg(0, -0.62, -1.05)];
   const tail = new T.Group(); tail.position.set(0, 2.2, -1.78); body.add(tail); const tm = new T.Mesh(merge([loft([[0, 0, 0, 0.06, 0.06, B], [0, -0.5, -0.12, 0.045, 0.045, B], [0, -1.0, -0.12, 0.035, 0.035, B]], 6, 2), part(cone(0.09, 0.3, 6), { p: [0, -1.12, -0.12], r: [PI, 0, 0], c: 0x2a2420 })]), m); tail.add(tm);
-  return { g, body, legs, tail, trunk, ears, ele: true, seat: 3.62, petSeat: [0, 3.38, 0.9], phase: rnd(0, 6) }; }
+  return { g, body, legs, tail, trunk, ears, ele: true, seat: 3.7, petSeat: [0, 3.38, 0.9], phase: rnd(0, 6) }; }
 function animEle(h, dt, spd) { const s = Math.min(1, spd / 9); h.phase += dt * (1.1 + spd * 0.42); const p = h.phase;
   h.legs.forEach((L, i) => { const ph = Math.sin(p + [0, PI, PI * 0.5, PI * 1.5][i]), cp = Math.cos(p + [0, PI, PI * 0.5, PI * 1.5][i]); L.up.rotation.x = ph * 0.32 * s; L.kn.rotation.x = 0.5 * Math.max(0, cp) * s; });
   h.body.position.y = Math.abs(Math.sin(p)) * 0.07 * s; h.body.rotation.z = Math.sin(p) * 0.025 * s;
-  const fl = Math.sin(time * (1.3 + s) + p * 0.3); h.ears[0].rotation.y = 0.25 + fl * 0.3; h.ears[1].rotation.y = -0.25 - fl * 0.3;
+  const fl = Math.sin(time * (1.3 + s) + p * 0.3); h.ears[0].rotation.y = -0.42 - fl * 0.22; h.ears[1].rotation.y = 0.42 + fl * 0.22; /* 耳は外へ開く */
   h.trunk.rotation.x = Math.sin(time * 0.9 + h.phase * 0.2) * 0.12 + s * 0.12 + (h.curl || 0); h.trunk.rotation.z = Math.sin(time * 0.7 + 1) * 0.08; h.tail.rotation.x = 0.15 + Math.sin(time * 2.2) * 0.1; h.tail.rotation.z = Math.sin(time * 1.7) * 0.25; }
 const eleNow = () => !!(P.mount && mountObj && mountObj.ele);
 const hasEle = () => Object.keys(S.horses || {}).some(k => HORSES[k] && HORSES[k].ele);
@@ -2613,7 +2613,7 @@ function lucaTriggers(dt) { const t = S.time, p = LU.lastT; LU.lastT = t; const 
 function lucaAnim(dt) { const h = LU.rig, k = 1 - Math.pow(0.0005, dt); if (!h) return; const onE = !!LU.onEle && eleNow(), mounted = !!LU.horse || onE, s = Math.sin(LU.walk), cs = Math.cos(LU.walk);
   if (LU.spd > 0.5 && !mounted) LU.walk += dt * LU.spd * 1.5;
   const q = { th0: 0, th1: 0, kn0: 0.04, kn1: 0.04, a0: 0.02, a1: 0.02, z0: 0.08, z1: 0.08, e0: -0.18, e1: -0.18, lean: 0, by: Math.sin(time * 1.6) * 0.006, hx: 0, lz: 0 };
-  if (mounted) { const m = Math.min(1, LU.spd / 10); q.th0 = q.th1 = -0.5; q.kn0 = q.kn1 = 0.85; q.a0 = q.a1 = -0.6; q.e0 = q.e1 = -0.85; q.z0 = q.z1 = 0.1; q.lean = 0.06 + m * 0.18; q.by = (onE ? mountObj : LU.horse).body.position.y * 0.8; q.lz = onE ? 0.72 : 0.42; if (onE) { q.a0 = -0.35; q.z0 = 0.35; q.e0 = -1.2; } }
+  if (mounted) { const m = Math.min(1, LU.spd / 10); q.th0 = q.th1 = -0.5; q.kn0 = q.kn1 = 0.85; q.a0 = q.a1 = -0.6; q.e0 = q.e1 = -0.85; q.z0 = q.z1 = 0.1; q.lean = 0.06 + m * 0.18; q.by = (onE ? mountObj : LU.horse).body.position.y * 0.8; q.lz = onE ? 0.2 : 0.42; if (onE) { q.a0 = -0.35; q.z0 = 0.35; q.e0 = -1.2; q.th0 = q.th1 = -1.42; q.kn0 = q.kn1 = 0.32; q.lean = 0.02; } }
   else if (mode === 'photo' && LU.photo) { const pp = LU.photo === 2 ? 0 : photoPose;
     if (pp === 1) { q.a1 = -2.75; q.z1 = 0.45; q.e1 = -0.5 + Math.sin(time * 7 + 1) * 0.35; } else if (pp === 2) { q.a0 = q.a1 = -2.9; q.z0 = q.z1 = 0.4; q.by = Math.abs(Math.sin(time * 4 + 0.6)) * 0.12; q.th0 = -0.2; q.kn0 = 0.5; }
     else if (pp === 3) { q.z0 = q.z1 = 0.55; q.e0 = q.e1 = -1.9; q.a0 = q.a1 = 0.25; } else if (LU.photo === 2) { q.a0 = q.a1 = 0.35; q.z0 = q.z1 = 0.12; q.e0 = q.e1 = -0.35; q.hx = 0.12; q.lean = 0.04; } }
