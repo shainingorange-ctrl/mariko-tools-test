@@ -113,6 +113,7 @@
   #combo { right: calc(20px + env(safe-area-inset-right, 0px)); top: 40%; font-family: var(--display); font-weight: 800; font-size: 26px; color: var(--gold); text-shadow: 0 2px 10px #000, 0 0 18px rgba(255,190,90,.6); opacity: 0; pointer-events: none; }
   #combo.on { animation: cb 2.6s ease-out forwards; }
   @keyframes cb { 0% { opacity: 1; transform: scale(1.5); } 12% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+  .ibtn.love { border-color: rgba(255, 176, 196, 0.75); }
   .ibtn.dot { position: relative; } .ibtn.dot::after { content: ""; position: absolute; right: -2px; top: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--hp); border: 2px solid var(--ink); }
   #map { cursor: pointer; }
   #codeT { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0,0,0,.35); color: var(--paper); font: 12px/1.5 ui-monospace, monospace; word-break: break-all; -webkit-user-select: text; user-select: text; resize: vertical; }
@@ -187,7 +188,7 @@
     <div id="bossbar" class="hud" hidden><div class="n" id="bossN">塩晶の巨人 サラール</div><div class="bar"><i id="bossI"></i></div></div>
     <div id="topr" class="hud safe-t">
       <div id="clock"><span id="ckT">06:30</span><b id="ckP">朝</b><span id="ckG">0 G</span></div>
-      <div id="mapwrap"><div class="btncol"><button class="ibtn" id="bMenu" type="button">手帳</button><button class="ibtn" id="bSit" type="button">座る</button><button class="ibtn" id="bMount" type="button" hidden>騎乗</button><button class="ibtn" id="bLuca" type="button" hidden>ルカ</button></div><canvas id="map" width="168" height="168"></canvas></div>
+      <div id="mapwrap"><div class="btncol"><button class="ibtn" id="bMenu" type="button">手帳</button><button class="ibtn" id="bSit" type="button">座る</button><button class="ibtn" id="bMount" type="button" hidden>騎乗</button><button class="ibtn" id="bLuca" type="button" hidden>ルカ</button><button class="ibtn love" id="bLove" type="button" hidden>手をつなぐ</button></div><canvas id="map" width="168" height="168"></canvas></div>
     </div>
     <div id="joyhint" class="hud">移動</div>
     <div id="joy" hidden><i></i></div>
@@ -1092,7 +1093,7 @@ hold('bJump', () => { input.up = true; doJump(); }, () => { input.up = false; })
 /* ---------- 行動 ---------- */
 function nearestEnemy(maxD) { let best = null, bd = maxD; enemies.forEach(e => { if (e.dead) return; const d = Math.hypot(e.x - P.x, e.z - P.z) - e.def.rad; if (d < bd) { bd = d; best = e; } }); return best; }
 function toggleSit() { if (P.sit) { standUp(); return; } if (P.mount) { toast('馬から降りてから座ろう'); return; } if (P.fly && P.y - groundAt(P.x, P.z, P.y) < 0.6) { P.fly = false; P.on = true; P.vy = 0; P.y = groundAt(P.x, P.z, P.y); syncButtons(); } if (P.dead || P.fly || P.ride || P.atk || !P.on || paused) return; P.sit = true; P.sitT = 0; $('bSit').textContent = '立つ'; }
-function standUp() { if (!P.sit) return; P.sit = false; $('bSit').textContent = '座る'; $('hud').classList.remove('calm'); }
+function standUp() { if (!P.sit) return; P.sit = false; P.lean = false; P.coverT = 0; P.cover = false; $('bSit').textContent = '座る'; $('hud').classList.remove('calm'); }
 $('bSit').addEventListener('click', toggleSit);
 function doAttack() { if (P.dead || P.fly || paused || P.ride) return; standUp(); dismount(); if (P.atk) { P.buf = true; return; } if (P.dodge > 0) return;
   const j = jobN(); if (j > 0) { if (P.shotCd > 0) { P.buf = true; return; } const J = JOBS[j]; P.atk = { t: 0, dur: J.cd + 0.04, hitAt: Math.min(0.13, J.cd * 0.45), hit: false, ranged: true }; P.buf = false; P.lunge = 0; P.shotCd = J.cd;
@@ -1123,9 +1124,9 @@ function hitEnemies(range, arc, mult) { let n = 0;
 function killEnemy(e) { e.dead = true; e.deadT = 0; e.bg.visible = e.fg.visible = false; const d = e.def; S.gold += d.gold; S.kills[e.type] = (S.kills[e.type] || 0) + 1; spawnRing(e.x, heightAt(e.x, e.z) + 0.1, e.z, e.type === 'star' ? 0x8a9cff : 0xdff2ff, d.rad * 5); let msg = '<b>' + d.n + '</b>を倒した　+' + d.gold + 'G';
   if (d.drop && Math.random() < 0.65) { S.items[d.drop]++; msg += '　' + ITEMN[d.drop]; }
   if (d.boss) { S.potions += 3; msg += '　回復薬×3'; const RW = { boss: ['boss', 'ticket', '次の国への切符', '第一章　踏破', '<b>次の国への切符</b>を手に入れた。手帳の「ステータス」から旅立てる'], boss2: ['boss2', 'ticket2', '二枚目の切符', '第二章　踏破', '<b>二枚目の切符</b>を手に入れた。地図の「国を移る」から、アンコール・ワットへ旅立てる'], naga: ['boss4', 'ticket3', '三枚目の切符', '第三章　踏破', '<b>三枚目の切符</b>を手に入れた。次の旅先は準備中'], warden: ['boss3', 'stonekey', '石扉の鍵', '地下都市　踏破', '<b>石扉の鍵</b>を手に入れた。地下都市の最深部まで来た'] }[e.type];
-    if (RW && !S[RW[0]]) { setTimeout(() => lucaLine('boss'), 2600); S[RW[0]] = true; S.souv[RW[1]] = 1; setTimeout(() => { banner(RW[2], RW[3]); toast(RW[4], 7000); sfx('lv'); }, 900); } $('bossbar').hidden = true; sfx('boss'); }
+    if (RW && !S[RW[0]]) { setTimeout(() => lucaLine('boss'), 2600); setTimeout(() => lucaPat(), 2300); S[RW[0]] = true; S.souv[RW[1]] = 1; setTimeout(() => { banner(RW[2], RW[3]); toast(RW[4], 7000); sfx('lv'); }, 900); } $('bossbar').hidden = true; sfx('boss'); }
   toast(msg); burst(e.x, e.y + d.h * 0.5, e.z, e.type === 'star' ? 0x8a9cff : 0xdff2ff, e.def.boss ? 36 : 12, e.def.boss ? 12 : 6); gainXP(d.exp); questCheck(); }
-function gainXP(n) { const lv0 = S.lv; S.exp += n; let up = false; while (S.exp >= needXP()) { S.exp -= needXP(); S.lv++; up = true; } if (up) { setTimeout(() => lucaLine('lv'), 1800); S.hp = maxHP(); S.mp = maxMP(); banner('LEVEL ' + S.lv, 'HPとMPが全回復した'); sfx('lv'); burst(P.x, P.y + 1, P.z, 0xffe08a, 16, 5); pillar.visible = true; pillarT = 0; spawnRing(P.x, P.y + 0.1, P.z, 0xffe08a, 7); OUTFITS.forEach(o => { if (o.lv > lv0 && o.lv <= S.lv) toast('新しい服 <b>' + o.n + '</b> が着られるようになった。手帳の「着替え」から', 7000); }); save(); } }
+function gainXP(n) { const lv0 = S.lv; S.exp += n; let up = false; while (S.exp >= needXP()) { S.exp -= needXP(); S.lv++; up = true; } if (up) { setTimeout(() => lucaLine('lv'), 1800); setTimeout(() => lucaPat(), 1300); S.hp = maxHP(); S.mp = maxMP(); banner('LEVEL ' + S.lv, 'HPとMPが全回復した'); sfx('lv'); burst(P.x, P.y + 1, P.z, 0xffe08a, 16, 5); pillar.visible = true; pillarT = 0; spawnRing(P.x, P.y + 0.1, P.z, 0xffe08a, 7); OUTFITS.forEach(o => { if (o.lv > lv0 && o.lv <= S.lv) toast('新しい服 <b>' + o.n + '</b> が着られるようになった。手帳の「着替え」から', 7000); }); save(); } }
 
 /* ---------- 毎フレーム ---------- */
 let shake = 0, time = 0, nightNow = false;
@@ -1184,7 +1185,7 @@ function updatePlayer(dt) {
       else if (A.skill) { slashM.rotation.set(PI / 2, 0, 0); slashM.scale.setScalar(1.9); hitEnemies(4.6, PI * 2, 2.6); castSkill(0); }
       else { slashM.rotation.set(PI / 2, P.combo === 2 ? 1.2 : (P.combo ? 0.35 : -0.35), 0); slashM.scale.setScalar(P.combo === 2 ? 1.25 : 1); hitEnemies(P.combo === 2 ? 3.3 : 2.9, 1.25, [1, 1.1, 1.7][P.combo]); } }
     if (A.t >= A.dur) { P.atk = null; P.comboT = 0.5; if (P.buf) doAttack(); } }
-  else if (mag > 0.12 || P.boost > 0 && (P.fly || P.mount)) { let turnK = 1; if (mag > 0.12) { const ta = moveAngle(); if (eleNow()) { let da = ta - P.face; da = Math.atan2(Math.sin(da), Math.cos(da)); const rr = (P.boost > 0 ? 1.15 : 1.5) * dt; P.face += clamp(da, -rr, rr); turnK = 1 - Math.min(0.55, Math.abs(da) / PI); } else P.face = ta; } const base = P.fly ? 17 : P.mount ? 7.2 * (HORSES[S.horse] || HORSES.bay).sp * turnK : (keys.ShiftLeft ? 3 : 7.2);
+  else if (mag > 0.12 || P.boost > 0 && (P.fly || P.mount)) { let turnK = 1; if (mag > 0.12) { const ta = moveAngle(); if (eleNow()) { let da = ta - P.face; da = Math.atan2(Math.sin(da), Math.cos(da)); const rr = (P.boost > 0 ? 1.15 : 1.5) * dt; P.face += clamp(da, -rr, rr); turnK = 1 - Math.min(0.55, Math.abs(da) / PI); } else P.face = ta; } const base = P.fly ? 17 : P.mount ? 7.2 * (HORSES[S.horse] || HORSES.bay).sp * turnK : (keys.ShiftLeft || P.hand ? 3.2 : 7.2);
     sp = base * (P.boost > 0 && (P.fly || P.mount) ? (P.fly ? 2.2 : eleNow() ? 1.35 : 1.5) : 1) * (mag > 0.12 ? Math.min(1, mag * 1.15) : 1); mx = Math.sin(P.face); mz = Math.cos(P.face);
     if (P.boost > 0) { const bx = P.x - mx * 1.1, bz = P.z - mz * 1.1; if (P.fly) burst(bx + rnd(-0.6, 0.6), P.y + 1.2, bz, Math.random() < 0.5 ? 0xffc0d0 : 0xffffff, 1, 1.5); else if (P.mount && P.on) burst(bx, Math.max(P.y, 0) + 0.15, bz, curMap === 'angkor' ? (deepAt(bx, bz) > 0.05 ? 0xe0f0f0 : 0xb8704a) : 0xc8a882, 1, 2.5); } }
   P.kx = (P.kx || 0) * Math.pow(0.002, dt); P.kz = (P.kz || 0) * Math.pow(0.002, dt);
@@ -1198,7 +1199,7 @@ function updatePlayer(dt) {
   const dr = Math.hypot(P.x, P.z); if (dr > MAPS[curMap].R) { P.x *= MAPS[curMap].R / dr; P.z *= MAPS[curMap].R / dr; if (!P.edgeT || time - P.edgeT > 6) { P.edgeT = time; toast(MAPS[curMap].edge); } }
   if (curMap === 'under') { if (blockedU(P.x, uz0)) P.x = ux0; if (blockedU(P.x, P.z)) P.z = uz0; if (blockedU(P.x, P.z)) { P.x = ux0; P.z = uz0; } }
 }
-let photoPose = 0, photoLu = 0; const LUPOSE = ['いない', 'となり', 'まりこを見る'];
+let photoPose = 0, photoLu = 0; const LUPOSE = ['いない', 'となり', 'まりこを見る', '手つなぎ', '寄り添う', '後ろから', 'お姫様抱っこ'];
 function animHero(dt) {
   const h = hero; h.root.position.set(P.x, P.y, P.z);
   let dr = P.face - h.root.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); h.root.rotation.y += dr * Math.min(1, dt * 16);
@@ -1207,9 +1208,10 @@ function animHero(dt) {
   /* a=肩の前後, z=肩の開き, e=ひじ。添字0が剣の腕 */
   const q = { th0: 0, th1: 0, kn0: 0.04, kn1: 0.04, a0: -0.08, a1: 0, z0: 0.09, z1: 0.09, e0: -0.22, e1: -0.15, tw: 0, lean: 0, by: Math.sin(time * 1.8) * 0.006, hx: 0, hy: 0 };
   if (P.mount && mode !== 'create') { const m = Math.min(1, P.spd / 10); q.th0 = q.th1 = -0.5; q.kn0 = q.kn1 = 0.85; q.a0 = q.a1 = -0.6; q.e0 = q.e1 = -0.85; q.z0 = q.z1 = 0.1; q.lean = 0.06 + m * 0.18; q.by = mountObj ? mountObj.body.position.y * 0.8 : 0; q.hx = m * -0.12; if (eleNow()) { q.th0 = q.th1 = -1.42; q.kn0 = q.kn1 = 0.32; q.lean = 0.02 + m * 0.06; } }
-  else if (!play) { if (mode === 'photo') { if (photoPose === 1) { q.a1 = -2.75; q.z1 = 0.45; q.e1 = -0.5 + Math.sin(time * 7) * 0.35; q.hy = 0.12; } else if (photoPose === 2) { q.a0 = q.a1 = -2.9; q.z0 = q.z1 = 0.4; q.by = Math.abs(Math.sin(time * 4)) * 0.12; q.th0 = -0.2; q.kn0 = 0.5; } else if (photoPose === 3) { q.z1 = 0.55; q.e1 = -1.9; q.a1 = 0.25; q.tw = 0.25; q.hy = -0.2; q.th0 = -0.12; } } }
+  else if (!play) { if (coupleNow()) coupleHero(q); else if (mode === 'photo') { if (photoPose === 1) { q.a1 = -2.75; q.z1 = 0.45; q.e1 = -0.5 + Math.sin(time * 7) * 0.35; q.hy = 0.12; } else if (photoPose === 2) { q.a0 = q.a1 = -2.9; q.z0 = q.z1 = 0.4; q.by = Math.abs(Math.sin(time * 4)) * 0.12; q.th0 = -0.2; q.kn0 = 0.5; } else if (photoPose === 3) { q.z1 = 0.55; q.e1 = -1.9; q.a1 = 0.25; q.tw = 0.25; q.hy = -0.2; q.th0 = -0.12; } } }
   else if (P.dead) { q.lean = Math.min(1.5, P.deadT * 3); q.by = -Math.min(0.62, P.deadT * 1.2); q.kn0 = q.kn1 = 0.6; }
-  else if (P.sit) { q.th0 = q.th1 = -1.45; q.kn0 = 0.38; q.kn1 = 0.18; q.by = -0.74; q.lean = -0.24; q.a0 = q.a1 = 0.6; q.z0 = q.z1 = 0.3; q.e0 = q.e1 = -0.12; q.hx = -0.24 + Math.sin(time * 0.4) * 0.05; q.hy = Math.sin(time * 0.27) * 0.08; q.tw = 0; }
+  else if (P.sit) { q.th0 = q.th1 = -1.45; q.kn0 = 0.38; q.kn1 = 0.18; q.by = -0.74; q.lean = -0.24; q.a0 = q.a1 = 0.6; q.z0 = q.z1 = 0.3; q.e0 = q.e1 = -0.12; q.hx = -0.24 + Math.sin(time * 0.4) * 0.05; q.hy = Math.sin(time * 0.27) * 0.08; q.tw = 0;
+    if (P.lean) { q.rz = -0.3; q.hy = -0.34; q.hx = -0.08; q.a1 = 0.5; } if (P.cover) { q.z1 = 0.42; q.a1 = 0.62; } }
   else if (P.fly) { q.lean = 1.15; q.th0 = 0.25 + Math.sin(time * 3) * 0.08; q.th1 = 0.25 - Math.sin(time * 3) * 0.08; q.kn0 = q.kn1 = 0.25; q.a0 = q.a1 = 0.45; q.z0 = q.z1 = 0.22; q.e0 = q.e1 = -0.15; q.by = Math.sin(time * 2.4) * 0.1 - Math.cos(time * 5.4) * 0.05; q.hx = -0.7; }
   else if (P.dodge > 0) { q.lean = 0.8; q.th0 = -1.0; q.kn0 = 1.3; q.th1 = 0.7; q.kn1 = 0.4; q.a0 = q.a1 = 0.9; q.by = -0.2; }
   else if (P.atk) { const A = P.atk, t = A.t / A.dur, sw = smooth(0, A.hitAt / A.dur * 1.6, t);
@@ -1223,16 +1225,18 @@ function animHero(dt) {
   else if (!P.on) { q.th0 = -0.55; q.kn0 = 1.0; q.th1 = 0.35; q.kn1 = 0.45; q.a0 = -0.6; q.a1 = -0.9; q.z1 = 0.5; }
   else if (moving) { const m = Math.min(1, P.spd / 7); q.th0 = s * 0.82 * m; q.th1 = -s * 0.82 * m; q.kn0 = (Math.max(0, -cs) * 1.15 + 0.12) * m; q.kn1 = (Math.max(0, cs) * 1.15 + 0.12) * m;
     q.a0 = -s * 0.45 * m - 0.2; q.a1 = s * 0.75 * m; q.e0 = -0.55 * m; q.e1 = -0.7 * m; q.lean = 0.14 * m; q.by = Math.abs(cs) * 0.045 * m - 0.02 * m; q.tw = -s * 0.12 * m; }
+  if (play && P.hand && !P.atk) { const m = moving ? Math.min(1, P.spd / 7) : 0; q.a1 = -0.1 + s * 0.15 * m; q.z1 = 0.27; q.e1 = -0.12; q.hry = 0.12; }
+  if (play && LU.patOn && !P.atk && !P.sit) { q.hx = 0.2; q.hy = 0; }
   const jb0 = S.look.job || 0, atkNow = play && P.atk && !P.dead && !P.fly;
-  if (!atkNow && !P.fly && !(mode === 'photo' && photoPose)) { if (jb0 === 3) { q.e0 = Math.min(q.e0, -0.35); } if (jb0 === 2) { q.e0 = Math.min(q.e0, -0.3); } }
+  if (!atkNow && !P.fly && !(mode === 'photo' && (photoPose || coupleNow()))) { if (jb0 === 3) { q.e0 = Math.min(q.e0, -0.35); } if (jb0 === 2) { q.e0 = Math.min(q.e0, -0.3); } }
   if (h.wgrp && jb0 !== 0 && jb0 !== 2) { const tr = atkNow ? (jb0 === 3 && P.atk.skill ? PI : PI / 2) : 0; h.wgrp.rotation.x = lerp(h.wgrp.rotation.x, tr, Math.min(1, dt * 14)); }
   const L0 = h.legs[0], L1 = h.legs[1], A0 = h.arms[0], A1 = h.arms[1];
   { const lz = P.mount ? (eleNow() ? 0.2 : 0.42) : 0; L0.th.rotation.z = lerp(L0.th.rotation.z, -lz, k); L1.th.rotation.z = lerp(L1.th.rotation.z, lz, k); }
   L0.th.rotation.x = lerp(L0.th.rotation.x, q.th0, k); L1.th.rotation.x = lerp(L1.th.rotation.x, q.th1, k); L0.kn.rotation.x = lerp(L0.kn.rotation.x, q.kn0, k); L1.kn.rotation.x = lerp(L1.kn.rotation.x, q.kn1, k);
   A0.sh.rotation.x = lerp(A0.sh.rotation.x, q.a0, k); A1.sh.rotation.x = lerp(A1.sh.rotation.x, q.a1, k); A0.sh.rotation.z = lerp(A0.sh.rotation.z, A0.s * q.z0, k); A1.sh.rotation.z = lerp(A1.sh.rotation.z, A1.s * q.z1, k);
   A0.el.rotation.x = lerp(A0.el.rotation.x, q.e0, k); A1.el.rotation.x = lerp(A1.el.rotation.x, q.e1, k);
-  h.upper.rotation.y = play && P.atk && P.atk.skill ? q.tw : lerp(h.upper.rotation.y, q.tw, k); h.body.rotation.x = lerp(h.body.rotation.x, q.lean, k); h.body.position.y = HIP + q.by;
-  h.head.rotation.x = lerp(h.head.rotation.x, q.hx, k); h.head.rotation.z = lerp(h.head.rotation.z, q.hy, k);
+  h.upper.rotation.y = play && P.atk && P.atk.skill ? q.tw : lerp(h.upper.rotation.y, q.tw, k); h.body.rotation.x = lerp(h.body.rotation.x, q.lean, k); h.body.rotation.z = lerp(h.body.rotation.z, q.rz || 0, k); h.body.position.y = HIP + q.by;
+  h.head.rotation.x = lerp(h.head.rotation.x, q.hx, k); h.head.rotation.z = lerp(h.head.rotation.z, q.hy, k); h.head.rotation.y = lerp(h.head.rotation.y, q.hry || 0, k); if (q.lift) h.root.position.y += q.lift; if (h.wgrp) h.wgrp.visible = !coupleNow();
   if (P.mount && mountObj) { h.root.position.y = P.y + (mountObj.seat || 1.66) - HIP * h.root.scale.y; mountObj.g.position.set(P.x, P.y, P.z); mountObj.g.rotation.y = h.root.rotation.y; animHorse(mountObj, dt, play ? P.spd : 0); }
   const sp = play ? Math.min(1, P.spd / 9) : 0;
   if (h.cape) h.cape.rotation.x = lerp(h.cape.rotation.x, 0.1 + sp * 0.85 + (P.fly ? 0.3 : 0) + Math.sin(time * 5) * 0.05 * (0.3 + sp), k);
@@ -1374,7 +1378,7 @@ function renderMenu() {
   on('oLook', () => { closeModals(); enterCreate(true); }); on('oCode', () => { $('menu').hidden = true; openCode(false); });
 }
 $('bBack').addEventListener('click', () => { mode = 'play'; $('hud').hidden = false; $('photoBar').hidden = true; if (LU.photo) { LU.photo = 0; if (LU.rig) LU.rig.head.rotation.y = 0; lucaPlace(); } });
-$('bLuPose').addEventListener('click', () => { photoLu = (photoLu + 1) % 3; $('bLuPose').textContent = 'ルカ：' + LUPOSE[photoLu]; });
+$('bLuPose').addEventListener('click', () => { photoLu = (photoLu + 1) % LUPOSE.length; $('bLuPose').textContent = 'ルカ：' + LUPOSE[photoLu]; });
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 $('bTalk').addEventListener('click', () => { if (talkMode === 'luca') { if (!S.luca) lucaJoin(); else { S.lucaWait = 0; lucaSay(LUCA_LINES.rejoin, 4600, true); syncButtons(); } } else if (talkMode === 'tame') tameHorse(); else if (talkMode === 'pet') petPat(); else if (talkMode === 'ride') boardBalloon(); else if (talkMode === 'unride') leaveBalloon(); else if (talkMode === 'down') travel('under'); else if (talkMode === 'up') travel('cappa', [CAP.under.x + 8, CAP.under.z]); else openShop(); });
 function openShop() { if (curMap === 'angkor') { renderShop('ようこそ、象使いの村へ。' + (hasEle() ? '' : '川辺の水浴び場に象がいるよ。象は気位が高いから、馬よりずっと手ごわい。走らずに、そっと近づいてね。') + (S.boss4 ? 'ナーガを鎮めてくれたんだね。密林に風が通るようになったよ。' : S.dawnAW ? '北西の密林の寺院に、七つ頭の水神がいるんだって。' : '朝いちばんに聖池へ行くと、寺院が池に逆さに映るよ。')); openModal('shop'); return; }
@@ -1554,7 +1558,7 @@ const WISH = [() => { const g = 100 + Math.floor(Math.random() * 100); S.gold +=
   () => { S.hp = maxHP(); S.mp = maxMP(); S.items.star += 2; return '体が軽くなった　<b>HPとMPが全回復・星のかけら×2</b>'; },
   () => { if (!S.pet) { S.gold += 120; return '星が小さく光った　<b>120G</b>'; } addBond(8); return petName() + 'が、そっとすり寄ってきた　<b>なつき度アップ</b>'; }];
 function updateGoldStar(dt, st) { const G = goldStar;
-  if (st > 0.6 && mode === 'play' && curMap !== 'under' && !G.l.visible) { G.wait -= dt; if (G.wait <= 0) { G.wait = rnd(45, 100); G.t = 0; G.l.visible = true;
+  if (st > 0.6 && mode === 'play' && curMap !== 'under' && !G.l.visible) { G.wait -= dt * (P.lean ? 4 : 1); if (G.wait <= 0) { G.wait = rnd(45, 100); G.t = 0; G.l.visible = true;
     /* 画面の上のほうを、横切るように流れる（カメラから見た向きで決める） */
     const sd = Math.random() < 0.5 ? -1 : 1, asp = camera.aspect, th = Math.tan(camera.fov * PI / 360);
     G.a.set(sd * rnd(0.28, 0.42) * th * asp, rnd(0.74, 0.86) * th, -1).normalize().multiplyScalar(300); G.v.set(sd, -0.3, 0).normalize().multiplyScalar(55); $('bWish').hidden = false; sfx('get'); } }
@@ -2597,6 +2601,9 @@ const LUCA_LINES = {
   bow: ['…まりこ、後ろ。虹ですよ。', '虹ですね。…ふもとが光ってますよ。行ってみますか。'], bow2: '…二重の虹。まりこといると、珍しいものばかり見ますね。',
   bowfoot: ['虹のふもと、本当にあったんですね。…まりことなら、来られると思ってましたよ。', '…着きましたね。誰にも言わないでおきましょうか。'],
   wish: ['何を願ったんですか。…言わなくていいです。', '…ルカも、ひとつ願っておきました。内緒ですけど。', '流れ星より、まりこの顔の方が忙しかったですよ。'],
+  hand: ['…はい。離さないでくださいね。', '手、冷たいですね。…しばらく貸してください。', '…ゆっくり歩きましょうか。'], handOff: ['…もういいんですか。', 'はい。…また、いつでも。'], handPout: ['…今の、わざとですか。', '急に離さないでください。…別に、いいですけど。', '…まだ、つないでたかったんですけど。'], handNarrow: '…狭いですね。少しだけ、離しますよ。',
+  lean: ['…重くないですよ。もう少し、このままで。', '…眠いなら、寝てもいいですよ。起こしますから。'], leanNight: ['…流れ星、待ちましょうか。このままで。', '星、まりこの代わりに数えておきますよ。'], umb: ['…入ってください。ルカは、半分で足りますから。', 'もう少し寄ってください。…濡れますよ。'], umbWet: '肩ですか。…まりこが濡れてないなら、それでいいんですよ。',
+  pat: ['…よく頑張りましたね。', 'えらいですよ、まりこ。…じっとしててください。'],
   sit1: ['…隣、いいですよね。', '座ると、景色が違って見えますね。'], sit2: ['こういう時間、好きですよ。', '…もう少し、このままでいましょうか。'], pet: ['…ルカも撫でてほしいくらいですよ。', '懐かれてますね。…少し妬けます。'],
   place: { '塩のホテル': '塩でできた建物ですよ。…舐めないでくださいね。', 'フラミンゴの湖': '…ピンク色の鳥が、こんなに。', '列車の墓場': '錆びた鉄の色、嫌いじゃないです。', 'インカワシ島': 'サボテンの島ですよ。触ると痛いですからね。', '結晶の環': '…嫌な気配がします。ルカの後ろにいてください。',
     '洞窟の宿': '岩をくり抜いて泊まるなんて、悪くないですね。', 'ウチヒサル城': '岩の砦ですよ。…建てた人に会ってみたい。', 'パシャバー': 'きのこみたいな岩。…まりこ、笑いすぎですよ。', '気球の発着場': '朝に来ると、空が全部気球になるらしいですよ。', 'ギョレメの谷': '人が作ったものじゃない形って、敵わないんですよ。',
@@ -2609,6 +2616,54 @@ function lucaTalk() { if (!S.luca) return; const T0 = LUCA_LINES.talk; let pool 
 $('bLuca').addEventListener('click', () => { if (S.lucaWait) { toast('ルカは待ってもらっている。手帳から呼べる'); return; } lucaTalk(); });
 function lucaJoin() { S.luca = 1; S.lucaWait = 0; lucaSay(LUCA_LINES.join, 5200, true); sfx('lv'); syncButtons(); save(); if (!S.lucaTip) { S.lucaTip = 1; setTimeout(() => toast('右上の「ルカ」で話しかけられる。手帳で、待っていてもらうこともできる', 6500), 2600); } }
 const zapM = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 1, 6, 1, true), new T.MeshBasicMaterial({ color: C(0xffc070), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false })); zapM.geometry.rotateX(PI / 2); zapM.geometry.translate(0, 0, 0.5); zapM.visible = false; scene.add(zapM); let zapT = 9;
+/* ---------- ふたりで（手をつなぐ・寄りかかる・相合傘・なでる・重ねる手） ---------- */
+const LOVE = { lab: null, umb: false, umbT: -999, wetT: 0 };
+const COUPLE = { 3: [0.6, 0, 0], 4: [0.4, -0.06, 0], 5: [0.15, -0.22, -0.1], 6: [-0.34, 0.02, PI / 2] };
+function coupleNow() { return mode === 'photo' && photoLu >= 3 && lucaOn() && !!LU.rig && !P.mount && !P.ride && !P.fly; }
+function coupleHero(q) { const c = photoLu;
+  if (c === 3) { q.a1 = -0.1; q.z1 = 0.27; q.e1 = -0.12; q.hry = 0.35; q.hx = -0.08; }
+  else if (c === 4) { q.rz = -0.2; q.hy = -0.32; q.hry = 0.2; q.a1 = -0.55; q.z1 = -0.42; q.e1 = -1.25; q.a0 = -0.15; q.th1 = -0.05; q.kn1 = 0.12; }
+  else if (c === 5) { q.a0 = q.a1 = -0.3; q.z0 = q.z1 = -0.2; q.e0 = q.e1 = -0.9; q.hx = -0.1; q.hy = -0.12; q.hry = 0.2; }
+  else if (c === 6) { q.lean = -1.15; q.th0 = q.th1 = -0.42; q.kn0 = 1.25; q.kn1 = 1.05; q.a0 = -2.3; q.z0 = -0.25; q.e0 = -0.9; q.a1 = -0.75; q.z1 = -0.2; q.e1 = -0.9; q.hx = -0.25; q.hry = -0.55; q.by = 0; q.lift = 0.12; } }
+function coupleLuca(q) { const c = LU.photo;
+  if (c === 3) { q.a0 = -0.1; q.z0 = 0.27; q.e0 = -0.12; q.hry = -0.35; q.hx = 0.1; }
+  else if (c === 4) { q.a0 = -0.35; q.z0 = 1.2; q.e0 = -1.5; q.hry = -0.3; q.hz = 0.12; q.hx = 0.18; }
+  else if (c === 5) { q.a0 = q.a1 = -0.6; q.z0 = q.z1 = -0.4; q.e0 = q.e1 = -1.05; q.hx = 0.14; q.lean = 0.05; q.hz = 0.1; q.hry = -0.25; }
+  else if (c === 6) { q.a0 = q.a1 = -0.5; q.z0 = 0.32; q.z1 = 0.28; q.e0 = q.e1 = -1.1; q.hx = 0.42; q.lean = -0.06; q.th0 = -0.08; q.th1 = 0.1; } }
+function handOK() { return lucaOn() && mode === 'play' && !P.dead && !P.mount && !P.fly && !P.ride && P.on && !P.atk && !(P.dodge > 0) && !eleNow() && !LU.fly && !LU.horse && !(LU.pat > 0); }
+function handOff(why) { if (!P.hand) return; P.hand = false; if (why) lucaLine(why); }
+function loveTap() { if (P.sit) { if (!LU.sit && !P.lean) return; P.lean = !P.lean; P.leanSaid = 0; return; }
+  if (P.hand) { handOff('handOff'); return; } if (!handOK() || Math.hypot(LU.x - P.x, LU.z - P.z) > 3.2) return; P.hand = true; lucaLine('hand'); }
+$('bLove').addEventListener('click', loveTap);
+function lucaPat() { if (!lucaOn() || !LU.rig || P.mount || P.fly || P.ride || P.dead || LU.fly || LU.horse || eleNow()) return; P.hand = false; LU.pat = 2.8; LU.patW = 0; LU.patA = 0; LU.patOn = false; setTimeout(() => { if (LU.patOn) lucaLine('pat'); }, 1500); }
+function lucaPatMove(dt) { LU.patW += dt; const fx = Math.sin(P.face), fz = Math.cos(P.face), tx = P.x + fx * 0.55, tz = P.z + fz * 0.55, dx = tx - LU.x, dz = tz - LU.z, d = Math.hypot(dx, dz);
+  if (P.sit || P.dead || LU.patW > 8 || LU.patOn && (P.spd > 0.5 || P.atk)) { LU.pat = 0; LU.patOn = false; return false; } if (P.spd > 0.5 || P.atk) return false;
+  if (!LU.patOn && d > 0.2) { LU.patA = (LU.patA || 0) + dt; } if (!LU.patOn && d > 0.2 && LU.patA < 3) { const st = Math.min(d, (2 + d * 3) * dt), o = { x: LU.x + dx / d * st, z: LU.z + dz / d * st, y: LU.y }; resolveCollide(o, 0.3); LU.x = o.x; LU.z = o.z; LU.face = Math.atan2(dx, dz); LU.spd = 3; }
+  else { LU.patOn = true; LU.spd = 0; LU.pat -= dt; let dr = Math.atan2(P.x - LU.x, P.z - LU.z) - LU.face; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); LU.face += dr * Math.min(1, dt * 8); if (LU.pat <= 0) LU.patOn = false; }
+  const gy = groundAt(LU.x, LU.z, LU.y + 0.6); LU.y += (gy - LU.y) * Math.min(1, dt * 12); LU.sit = false; LU.sitT = 0; return true; }
+function lucaHandMove(dt) { const lx = Math.cos(P.face), lz = -Math.sin(P.face), tx = P.x + lx * 0.6, tz = P.z + lz * 0.6, o = { x: tx, z: tz, y: P.y }; resolveCollide(o, 0.3); const g = groundAt(o.x, o.z, P.y + 0.6);
+  if (Math.hypot(o.x - tx, o.z - tz) > 0.3 || Math.abs(g - P.y) > 0.6 || deepAt(o.x, o.z) > 0.95 || curMap === 'under' && blockedU(o.x, o.z, 0.3)) { handOff('handNarrow'); return false; }
+  const kk = Math.min(1, dt * 10); LU.x += (o.x - LU.x) * kk; LU.z += (o.z - LU.z) * kk; LU.y += (g - LU.y) * Math.min(1, dt * 12); LU.face = P.face; LU.spd = P.spd; LU.walk = P.walk; LU.sit = false; LU.sitT = 0; return true; }
+function sceneSpot() { if (curMap !== 'angkor') return false; if (Math.abs(P.x - ANG.pond.x) < 22 && Math.abs(Math.abs(P.z) - ANG.pond.z) < 19 && P.y < 4) return true;
+  if (Math.abs(P.x - AW.x) < 14 && Math.abs(P.z - AW.z) < 14 && P.y > AWT[2][2] + AWTOP - 0.5) return true; return Math.hypot(P.x - ANG.hill.x, P.z - ANG.hill.z) < 14; }
+const umb = (() => { const g = new T.Group(), cm = new T.MeshStandardMaterial({ color: C(0x2b3150), roughness: 0.55, side: T.DoubleSide, flatShading: true }), rm = std(0xd8d0c2, { roughness: 0.35, metalness: 0.5 });
+  const can = new T.Mesh(new T.ConeGeometry(1.02, 0.36, 8, 1, true), cm); can.position.y = -0.18; can.castShadow = true; g.add(can);
+  const rim = new T.Mesh(new T.TorusGeometry(1.0, 0.012, 4, 8), rm); rim.rotation.x = PI / 2; rim.rotation.z = PI / 8; rim.position.y = -0.36; g.add(rim);
+  const tip = new T.Mesh(new T.SphereGeometry(0.03, 8, 6), rm); tip.position.y = 0.04; g.add(tip);
+  const pole = new T.Mesh(new T.CylinderGeometry(0.013, 0.013, 1, 6), rm); pole.geometry.translate(0, -0.5, 0); g.add(pole); g.pole = pole; g.visible = false; scene.add(g); return g; })();
+const _uh = new T.Vector3(), _ud = new T.Vector3(), _uy = new T.Vector3(0, 1, 0);
+function updateLove(dt) {
+  if (P.hand && P.sit) P.hand = false; if (P.hand && !handOK()) handOff(P.atk || P.dodge > 0 || P.fly || P.mount || !P.on ? 'handPout' : '');
+  if (!P.sit) P.lean = false; if (P.lean && mode === 'play') { P.leanT = (P.leanT || 0) + dt; if (P.leanT > 5 && !P.leanSaid) { P.leanSaid = 1; lucaLine(nightNow ? 'leanNight' : 'lean'); } } else P.leanT = 0;
+  if (mode === 'play') { if (P.sit && LU.sit && lucaOn() && sceneSpot()) P.coverT = (P.coverT || 0) + dt; else if (!P.sit) P.coverT = 0; P.cover = P.coverT > 7; }
+  let lab = ''; if (lucaOn() && mode === 'play' && !P.dead && !paused) { if (P.sit) lab = P.lean ? '離れる' : LU.sit ? '寄りかかる' : ''; else if (P.hand) lab = '手をはなす'; else if (handOK() && Math.hypot(LU.x - P.x, LU.z - P.z) < 3.2) lab = '手をつなぐ'; }
+  if (lab !== LOVE.lab) { LOVE.lab = lab; const b = $('bLove'); b.hidden = !lab; if (lab) b.textContent = lab; }
+  const r = LU.rig, on = !!r && r.root.visible && lucaOn() && (mode === 'play' || mode === 'photo') && WX.rain > 0.3 && curMap !== 'under' && !LU.fly && !LU.horse && !(LU.onEle && eleNow()) && !P.fly && !P.ride && !coupleNow() && Math.hypot(LU.x - P.x, LU.z - P.z) < 3;
+  if (on && !LOVE.umb && mode === 'play' && time - LOVE.umbT > 150) { LOVE.umbT = time; setTimeout(() => lucaLine('umb'), 700); } LOVE.umb = on; umb.visible = on; if (!on) return;
+  r.root.updateMatrixWorld(true); r.arms[1].el.localToWorld(_uh.set(0, -0.27, 0)); const mx = LU.x + (P.x - LU.x) * 0.55, mz = LU.z + (P.z - LU.z) * 0.55;
+  umb.position.set(mx, Math.max(LU.y, P.y) + 2.32, mz); _ud.subVectors(umb.position, _uh); const L = _ud.length(); umb.quaternion.setFromUnitVectors(_uy, _ud.multiplyScalar(1 / L)); umb.pole.scale.y = L;
+  if (mode === 'play' && Math.random() < dt * 4) { const sx = Math.cos(LU.face), sz = -Math.sin(LU.face); burst(LU.x + sx * 0.22, LU.y + 1.55, LU.z + sz * 0.22, 0xd4e8ff, 1, 0.6); }
+  LOVE.wetT += dt; if (mode === 'play' && P.sit && LOVE.wetT > 40 && !LOVE.wetSaid) { LOVE.wetSaid = 1; lucaLine('umbWet'); } }
 function lucaSpot(side, back) { const sx = Math.cos(P.face), sz = -Math.sin(P.face), fx = Math.sin(P.face), fz = Math.cos(P.face), elev = P.y - heightAt(P.x, P.z) > 0.8;
   const C0 = [[side, -back], [-side, -back], [0, -side - back], [side * 0.6, side * 0.6], [-side * 0.6, side * 0.6], [side * 0.5, 0], [-side * 0.5, 0]];
   for (let i = 0; i < C0.length; i++) { const x = P.x + sx * C0[i][0] + fx * C0[i][1], z = P.z + sz * C0[i][0] + fz * C0[i][1]; if (!elev && i > 1) break; const g = groundAt(x, z, P.y + 0.6); if (Math.abs(g - P.y) < 0.5) return [x, z, g]; }
@@ -2620,7 +2675,8 @@ function lucaMove(dt) { const r = LU.rig; let tx, tz, ty = null, mv = false, wan
     const dx = tx - LU.x, dz = tz - LU.z, d = Math.hypot(dx, dz); if (d > 40) { LU.x = tx; LU.z = tz; LU.y = P.y; }
     const sp = Math.min(Math.max(P.spd * 1.15, 6), 3 + d * 4), st = Math.min(d, sp * dt); if (d > 0.05) { LU.x += dx / d * st; LU.z += dz / d * st; } LU.face = d > 0.4 ? Math.atan2(dx, dz) : P.face; LU.spd = d > 0.4 ? sp : 0;
     const gy = groundAt(LU.x, LU.z, LU.y + 0.6), wantY = Math.max(P.y + 0.25, gy + 0.3); LU.y += (wantY - LU.y) * Math.min(1, dt * 4); const o = { x: LU.x, z: LU.z, y: LU.y }; resolveCollide(o, 0.4); LU.x = o.x; LU.z = o.z; LU.sit = false; return; }
-  const spot = lucaSpot(P.sit ? 0.85 : 1.4, P.sit ? 0 : 0.6); tx = spot[0]; tz = spot[1];
+  if (LU.pat > 0 && lucaPatMove(dt)) return; if (P.hand && lucaHandMove(dt)) return;
+  const spot = lucaSpot(P.sit ? (P.lean ? 0.6 : 0.85) : (LOVE.umb ? 0.74 : 1.4), P.sit ? 0 : (LOVE.umb ? 0.12 : 0.6)); tx = spot[0]; tz = spot[1];
   if (LU.fly) { const dx = tx - LU.x, dz = tz - LU.z, d = Math.hypot(dx, dz), gy = spot[2] !== null ? spot[2] : groundAt(tx, tz, P.y + 0.6), st = Math.min(d, (5 + d * 3) * dt);
     if (d > 0.05) { LU.x += dx / d * st; LU.z += dz / d * st; LU.face = Math.atan2(dx, dz); } LU.y += (gy - LU.y) * Math.min(1, dt * 5); LU.spd = 0;
     if (d < 0.15 && Math.abs(LU.y - gy) < 0.08) { LU.fly = false; LU.y = gy; if (P.y - heightAt(P.x, P.z) > 3) lucaLine('land'); } return; }
@@ -2628,7 +2684,7 @@ function lucaMove(dt) { const r = LU.rig; let tx, tz, ty = null, mv = false, wan
   if (d > 30 || curMap === 'under' && blockedU(LU.x, LU.z, 0.3) || Math.abs(LU.y - P.y) > 4 && d < 4) { lucaPlace(); return; }
   if (d > 0.35) { want = Math.min(Math.max(P.spd * 1.12, 3.5), 2 + d * 3); const st = Math.min(d, want * dt), ox = LU.x, oz = LU.z; LU.x += dx / d * st; LU.z += dz / d * st; LU.face = Math.atan2(dx, dz); mv = true;
     const o = { x: LU.x, z: LU.z, y: LU.y }; resolveCollide(o, P.mount ? 0.75 : 0.4); LU.x = o.x; LU.z = o.z; if (curMap === 'under' && blockedU(LU.x, LU.z, 0.35) || deepAt(LU.x, LU.z) > 0.95 && deepAt(LU.x, LU.z) > deepAt(ox, oz)) { LU.x = ox; LU.z = oz; } }
-  else { let a = P.sit ? P.face : Math.atan2(P.x - LU.x, P.z - LU.z); let dr = a - LU.face; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); LU.face += dr * Math.min(1, dt * 3); }
+  else { if (P.sit && d > 0.02) { const kk = Math.min(1, dt * 2.5); LU.x += dx * kk; LU.z += dz * kk; } let a = P.sit ? P.face : Math.atan2(P.x - LU.x, P.z - LU.z); let dr = a - LU.face; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); LU.face += dr * Math.min(1, dt * 3); }
   LU.spd = mv ? want : 0; const gy = groundAt(LU.x, LU.z, LU.y + 0.6); LU.y += (gy - LU.y) * Math.min(1, dt * 12); if (Math.abs(gy - LU.y) > 3) LU.y = gy;
   LU.sit = P.sit && !mv && d < 0.6; if (LU.sit) LU.sitT += dt; else LU.sitT = 0;
   if (P.sit) { P.sitLT = (P.sitLT || 0) + dt; if (P.sitLT > 4 && !P.sitL1) { P.sitL1 = 1; lucaLine('sit1'); } if (P.sitLT > 22 && !P.sitL2) { P.sitL2 = 1; lucaLine('sit2'); } } else { P.sitLT = 0; P.sitL1 = P.sitL2 = 0; } }
@@ -2645,18 +2701,23 @@ function lucaAnim(dt) { const h = LU.rig, k = 1 - Math.pow(0.0005, dt); if (!h) 
   if (LU.spd > 0.5 && !mounted) LU.walk += dt * LU.spd * 1.5;
   const q = { th0: 0, th1: 0, kn0: 0.04, kn1: 0.04, a0: 0.02, a1: 0.02, z0: 0.08, z1: 0.08, e0: -0.18, e1: -0.18, lean: 0, by: Math.sin(time * 1.6) * 0.006, hx: 0, lz: 0 };
   if (mounted) { const m = Math.min(1, LU.spd / 10); q.th0 = q.th1 = -0.5; q.kn0 = q.kn1 = 0.85; q.a0 = q.a1 = -0.6; q.e0 = q.e1 = -0.85; q.z0 = q.z1 = 0.1; q.lean = 0.06 + m * 0.18; q.by = (onE ? mountObj : LU.horse).body.position.y * 0.8; q.lz = onE ? 0.2 : 0.42; if (onE) { q.a0 = -0.35; q.z0 = 0.35; q.e0 = -1.2; q.th0 = q.th1 = -1.42; q.kn0 = q.kn1 = 0.32; q.lean = 0.02; } }
+  else if (mode === 'photo' && LU.photo >= 3) coupleLuca(q);
   else if (mode === 'photo' && LU.photo) { const pp = LU.photo === 2 ? 0 : photoPose;
     if (pp === 1) { q.a1 = -2.75; q.z1 = 0.45; q.e1 = -0.5 + Math.sin(time * 7 + 1) * 0.35; } else if (pp === 2) { q.a0 = q.a1 = -2.9; q.z0 = q.z1 = 0.4; q.by = Math.abs(Math.sin(time * 4 + 0.6)) * 0.12; q.th0 = -0.2; q.kn0 = 0.5; }
     else if (pp === 3) { q.z0 = q.z1 = 0.55; q.e0 = q.e1 = -1.9; q.a0 = q.a1 = 0.25; } else if (LU.photo === 2) { q.a0 = q.a1 = 0.35; q.z0 = q.z1 = 0.12; q.e0 = q.e1 = -0.35; q.hx = 0.12; q.lean = 0.04; } }
-  else if (LU.sit) { q.th0 = q.th1 = -1.45; q.kn0 = 0.3; q.kn1 = 0.55; q.by = -0.74; q.lean = -0.2; q.a0 = 0.55; q.a1 = 0.75; q.z0 = q.z1 = 0.28; q.e0 = q.e1 = -0.15; q.hx = -0.15; }
+  else if (LU.sit) { q.th0 = q.th1 = -1.45; q.kn0 = 0.3; q.kn1 = 0.55; q.by = -0.74; q.lean = -0.2; q.a0 = 0.55; q.a1 = 0.75; q.z0 = q.z1 = 0.28; q.e0 = q.e1 = -0.15; q.hx = -0.15;
+    if (P.lean && LU.sitT > 3.5) { q.hz = 0.24; q.rz = 0.07; q.hx = -0.05; } if (P.cover) { q.z0 = 0.62; q.a0 = 0.5; } }
   else if (LU.spd > 0.5) { const m = Math.min(1, LU.spd / 7); q.th0 = s * 0.8 * m; q.th1 = -s * 0.8 * m; q.kn0 = (Math.max(0, -cs) * 1.1 + 0.12) * m; q.kn1 = (Math.max(0, cs) * 1.1 + 0.12) * m; q.a0 = -s * 0.6 * m; q.a1 = s * 0.6 * m; q.e0 = q.e1 = -0.5 * m; q.lean = 0.12 * m; q.by = Math.abs(cs) * 0.04 * m - 0.02 * m; }
   if (LU.fly && !mounted) { q.lean = 1.15; q.th0 = 0.25 + Math.sin(time * 3 + 1) * 0.08; q.th1 = 0.25 - Math.sin(time * 3 + 1) * 0.08; q.kn0 = q.kn1 = 0.25; q.a0 = q.a1 = 0.45; q.z0 = q.z1 = 0.22; q.e0 = q.e1 = -0.15; q.hx = -0.7; q.by = Math.sin(time * 2.2 + 1) * 0.1; }
+  if (P.hand && !mounted && mode === 'play') { const m = Math.min(1, LU.spd / 7); q.a0 = -0.1 + s * 0.15 * m; q.z0 = 0.27; q.e0 = -0.12; q.hry = -0.12; }
+  if (LU.patOn && !mounted) { const pt = Math.max(0, Math.sin(time * 7)); q.a0 = -2.02 + pt * 0.12; q.z0 = -0.26; q.e0 = -0.12 - pt * 0.1; q.hx = 0.32; q.lean = 0.04; }
+  if (LOVE.umb && !mounted) { q.a1 = -1.0; q.z1 = -0.1; q.e1 = -1.15; }
   if (LU.cast > 0) { LU.cast -= dt; q.a1 = -1.5; q.z1 = 0.05; q.e1 = -0.1; }
   const L0 = h.legs[0], L1 = h.legs[1], A0 = h.arms[0], A1 = h.arms[1];
   L0.th.rotation.z = lerp(L0.th.rotation.z, -q.lz, k); L1.th.rotation.z = lerp(L1.th.rotation.z, q.lz, k);
   L0.th.rotation.x = lerp(L0.th.rotation.x, q.th0, k); L1.th.rotation.x = lerp(L1.th.rotation.x, q.th1, k); L0.kn.rotation.x = lerp(L0.kn.rotation.x, q.kn0, k); L1.kn.rotation.x = lerp(L1.kn.rotation.x, q.kn1, k);
   A0.sh.rotation.x = lerp(A0.sh.rotation.x, q.a0, k); A1.sh.rotation.x = lerp(A1.sh.rotation.x, q.a1, k); A0.sh.rotation.z = lerp(A0.sh.rotation.z, A0.s * q.z0, k); A1.sh.rotation.z = lerp(A1.sh.rotation.z, A1.s * q.z1, k);
-  A0.el.rotation.x = lerp(A0.el.rotation.x, q.e0, k); A1.el.rotation.x = lerp(A1.el.rotation.x, q.e1, k); h.body.rotation.x = lerp(h.body.rotation.x, q.lean, k); h.body.position.y = HIP + q.by; h.head.rotation.x = lerp(h.head.rotation.x, q.hx, k); h.head.rotation.y = lerp(h.head.rotation.y, mode === 'photo' && LU.photo === 2 ? -0.5 : 0, k);
+  A0.el.rotation.x = lerp(A0.el.rotation.x, q.e0, k); A1.el.rotation.x = lerp(A1.el.rotation.x, q.e1, k); h.body.rotation.x = lerp(h.body.rotation.x, q.lean, k); h.body.position.y = HIP + q.by; h.head.rotation.x = lerp(h.head.rotation.x, q.hx, k); h.head.rotation.y = lerp(h.head.rotation.y, mode === 'photo' && LU.photo === 2 ? -0.5 : q.hry || 0, k); h.head.rotation.z = lerp(h.head.rotation.z, q.hz || 0, k); h.body.rotation.z = lerp(h.body.rotation.z, q.rz || 0, k);
   const sp = Math.min(1, LU.spd / 9); h.tails.forEach((g, i) => { g.rotation.x = lerp(g.rotation.x, g.userData.rx + sp * 0.7 + Math.sin(time * 5 + i) * 0.05, k); });
   const W = h.lwings; if (W) { W.visible = !!LU.fly && !mounted; if (W.visible) { const ph = time * 5.1 + 1.3, dn = Math.sin(ph); W.rotation.x = PI / 2 - h.body.rotation.x - 0.08; W.L.rotation.y = W.R.rotation.y = 0.14 + dn * 0.6; W.LH.rotation.y = W.RH.rotation.y = 0.06 + Math.sin(ph - 1.35) * 0.85; W.L.rotation.z = W.R.rotation.z = 0.08 - Math.cos(ph) * 0.12; } }
   let dr = LU.face - h.root.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); h.root.rotation.y += dr * Math.min(1, dt * 10);
@@ -2667,7 +2728,7 @@ function updateLuca(dt) { if (!LU.rig) return; const r = LU.rig; r.root.visible 
   if (zapM.visible) { zapT += dt; zapM.material.opacity = Math.max(0, 0.9 - zapT * 5); if (zapT > 0.2) zapM.visible = false; }
   if (mode === 'photo' && LU.rig && lucaOn() && !P.mount && !P.ride && !P.fly) { LU.photo = photoLu; r.root.visible = photoLu > 0;
     if (photoLu) { const ry = hero.root.rotation.y, lx = Math.cos(ry), lz = -Math.sin(ry), fx = Math.sin(ry), fz = Math.cos(ry); if (LU.horse) { scene.remove(LU.horse.g); disposeTree(LU.horse.g); LU.horse = null; }
-      LU.x = P.x + lx * 0.68 - fx * 0.06; LU.z = P.z + lz * 0.68 - fz * 0.06; const g = groundAt(LU.x, LU.z, P.y + 0.6); LU.y = Math.abs(g - P.y) < 0.6 ? g : P.y; LU.face = ry - (photoLu === 2 ? 0.55 : 0.08); LU.spd = 0; LU.sit = false; LU.fly = false; } }
+      const CP = COUPLE[photoLu] || [0.68, -0.06, photoLu === 2 ? -0.55 : -0.08]; LU.x = P.x + lx * CP[0] + fx * CP[1]; LU.z = P.z + lz * CP[0] + fz * CP[1]; const g = groundAt(LU.x, LU.z, P.y + 0.6); LU.y = Math.abs(g - P.y) < 0.6 ? g : P.y; LU.face = ry + CP[2]; LU.spd = 0; LU.sit = false; LU.fly = false; } }
   if (mode !== 'play' || paused) { lucaAnim(dt); return; }
   if (!lucaOn()) { LU.spd = 0; LU.sit = false; const d = Math.hypot(P.x - LU.x, P.z - LU.z); if (d < 10) { const a = Math.atan2(P.x - LU.x, P.z - LU.z); let dr = a - LU.face; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); LU.face += dr * Math.min(1, dt * 3); } LU.y = groundAt(LU.x, LU.z, LU.y + 0.6); lucaAnim(dt); return; }
   const eN = eleNow(); if (eN && !LU.onEle) { LU.onEle = true; lucaLine('ele'); } else if (!eN && LU.onEle) { LU.onEle = false; }
@@ -2698,14 +2759,14 @@ function frame(now) {
     if (S.autoPot && !P.dead && S.potions > 0 && S.hp > 0 && S.hp < maxHP() * 0.3) doPotion();
     hudT -= dt; if (hudT <= 0) { hudT = 0.2; updateHUD(); } saveT += dt; if (saveT > 12) { saveT = 0; save(); } }
   else if (mode === 'create' || mode === 'photo') { if (mode === 'create') { P.atk = null; P.fly = false; } animHero(dt); if (mode === 'photo') { weaponFx(dt); updateTwinkles(dt); } else orbitStars.forEach(o => o.visible = false); }
-  updateLuca(run ? g : dt);
+  updateLuca(run ? g : dt); updateLove(run ? g : dt);
   updateFx(dt);
   updateCamera(dt);
   shadowPlane.position.x = P.x; shadowPlane.position.z = P.z; shadowPlane.visible = (QUAL[S.quality] || QUAL.mid).sh > 0 && curMap === 'uyuni'; updateBalloons(dt); updateUnder(dt); updateAngkor(dt); if (mode === 'play' && !paused) updateHerd(dt);
   renderAll();
 }
 requestAnimationFrame(frame);
-window.__terra = { LU, loft, get renderer() { return renderer; }, get scene() { return scene; }, get angChunks() { return angChunks; }, get angWater() { return angWater; }, tameOpen: h => tameOpen(h), get sunDir() { return sunDir; }, bowFoot, goldStar, get photoLu() { return photoLu; }, luCam: c => { dbgLu = c; }, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
+window.__terra = { LU, loft, lucaPat, loveTap, LOVE, setPhotoLu: v => { photoLu = v; }, setPhotoPose: v => { photoPose = v; }, get renderer() { return renderer; }, get scene() { return scene; }, get angChunks() { return angChunks; }, get angWater() { return angWater; }, tameOpen: h => tameOpen(h), get sunDir() { return sunDir; }, bowFoot, goldStar, get photoLu() { return photoLu; }, luCam: c => { dbgLu = c; }, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
 })();
 </script>
 </body>
