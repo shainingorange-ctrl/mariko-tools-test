@@ -191,7 +191,7 @@
     <div id="bossbar" class="hud" hidden><div class="n" id="bossN">塩晶の巨人 サラール</div><div class="bar"><i id="bossI"></i></div></div>
     <div id="topr" class="hud safe-t">
       <div id="clock"><span id="ckT">06:30</span><b id="ckP">朝</b><span id="ckG">0 G</span></div>
-      <div id="mapwrap"><div class="btncol"><button class="ibtn" id="bMenu" type="button">手帳</button><button class="ibtn" id="bSit" type="button">座る</button><button class="ibtn" id="bMount" type="button" hidden>騎乗</button><button class="ibtn" id="bLuca" type="button" hidden>ルカ</button><button class="ibtn love" id="bLove" type="button" hidden>手をつなぐ</button></div><canvas id="map" width="168" height="168"></canvas></div>
+      <div id="mapwrap"><div class="btncol"><button class="ibtn" id="bMenu" type="button">手帳</button><button class="ibtn" id="bSit" type="button">座る</button><button class="ibtn" id="bSleep" type="button" hidden>眠る</button><button class="ibtn" id="bMount" type="button" hidden>騎乗</button><button class="ibtn" id="bLuca" type="button" hidden>ルカ</button><button class="ibtn love" id="bLove" type="button" hidden>手をつなぐ</button></div><canvas id="map" width="168" height="168"></canvas></div>
     </div>
     <div id="joyhint" class="hud">移動</div>
     <div id="joy" hidden><i></i></div>
@@ -554,6 +554,7 @@ function buildWorld() {
     cBox(-9.2, 9.2, -13.7, -4.3, -1, 4.8); cProf(0, -9, [[4.6, 3.4], [5.9, 3.0], [6.9, 2.0], [7.35, 0.6]]); cBox(-15.2, -7.8, -11.2, -4.8, -1, 3.4); cBox(7.8, 15.2, -11.2, -4.8, -1, 3.4); [-11.5, 11.5].forEach(x => cProf(x, -8, [[3.3, 3.0], [4.4, 2.5], [5.2, 1.4], [5.5, 0.5]])); cBox(-11, 11, -5, 2, -1, 0.25);
     for (let i = 0; i < 4; i++) { const x = -7.5 + i * 5; cProf(x, 0.2, [[0, 0.92], [0.95, 0.92]]); cBox(x - 1.85, x - 1.15, -0.15, 0.55, -1, 0.7); cBox(x + 1.15, x + 1.85, -0.15, 0.55, -1, 0.7); }
     [[-3, -3.6], [3, -3.6]].forEach(p => { const g = glow(0xffb060, 5, buildRoot, 0); g.position.set(p[0], 2.6, p[1]); nightGlows.push([g, 0.4]); });
+    buildHome();
     /* 売店の屋台 */
     const st = [];
     st.push(part(box(3.4, 1, 1.1), { p: [9, 0.5, 7], c: 0x8a5a3a }), part(cyl(0.06, 0.06, 2.8, 6), { p: [7.4, 1.4, 6.5], c: 0x5a4030 }), part(cyl(0.06, 0.06, 2.8, 6), { p: [10.6, 1.4, 6.5], c: 0x5a4030 }));
@@ -625,7 +626,7 @@ const HAIRC = [0x2a2422, 0x5a3a26, 0x8a5a34, 0xd9b36a, 0xb8482e, 0xc9c9d4, 0xf0a
 const EYEC = [0x6a4428, 0x2f6fb0, 0x3f8f5a, 0xb07a22, 0x7a4ab0, 0x5a6270];
 const OUTC = [0x2f5f9a, 0xa8323e, 0x2f7a5a, 0xf0ece4, 0x2b2b35, 0x7a4a9a, 0xd98a2a, 0xe07a9a, 0xf6c4d2, 0xc4b2ec, 0xa6dcc8, 0xa8cdf0, 0xf4e6cc, 0x8a3a52];
 const ACCC = [0xf0c040, 0xe8e8ee, 0xd84a4a, 0x3aa0c8, 0x8ad06a, 0x2b2b35, 0xf28aaa, 0xb48ae0];
-const HAIRN = ['ショート', 'ボブ', 'ロング', 'ポニーテール', 'おだんご', 'ゆる結び', 'ツインテール'], BANGN = ['ぱっつん', '流し', 'センター分け'];
+const HAIRN = ['ショート', 'ボブ', 'ロング', 'ポニーテール', 'おだんご', 'ゆる結び', 'ツインテール', 'ツンツン', 'くせっ毛', 'ウルフ', 'うしろ結び'], BANGN = ['ぱっつん', '流し', 'センター分け'];
 /* 服。番号はセーブに入るので、並びは変えずに後ろへ足す
    frill=すそのフリル(2で二段) apron=エプロン bow=リボン('back'|'chest'|'both') puff=ふくらんだ袖 socks=長い靴下 sailor=セーラー襟
    head=頭の飾り('band'|'beret'|'ribbon') obi=太い帯 legs:'shorts'=短いズボン */
@@ -667,9 +668,29 @@ function faceTexture(L) {
   let g = x.createLinearGradient(cx - 84, 0, cx + 84, 0); g.addColorStop(0, sh(0.3)); g.addColorStop(0.28, sh(0)); g.addColorStop(0.72, sh(0)); g.addColorStop(1, sh(0.3)); x.fillStyle = g; x.fillRect(cx - 84, 0, 168, 256); x.fillStyle = sh(0.3); x.fillRect(0, 0, cx - 84, 256); x.fillRect(cx + 84, 0, 512, 256);
   g = x.createLinearGradient(0, 172, 0, 214); g.addColorStop(0, sh(0)); g.addColorStop(1, sh(0.34)); x.fillStyle = g; x.fillRect(0, 172, 512, 42); x.fillStyle = sh(0.34); x.fillRect(0, 214, 512, 42);
   g = x.createRadialGradient(cx, 112, 2, cx, 112, 34); g.addColorStop(0, 'rgba(255,255,255,.13)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(cx - 40, 78, 80, 70);
-  [-1, 1].forEach(s => { g = x.createRadialGradient(cx + s * 33, 151, 0, cx + s * 33, 151, 17); g.addColorStop(0, L.male ? 'rgba(220,120,100,.1)' : 'rgba(255,105,110,.3)'); g.addColorStop(1, 'rgba(255,105,110,0)'); x.fillStyle = g; x.fillRect(cx + s * 33 - 17, 134, 34, 34); });
+  [-1, 1].forEach(s => { const bx = cx + s * (L.male ? 33 : 34), by = L.male ? 151 : 154, br = L.male ? 17 : 19; g = x.createRadialGradient(bx, by, 0, bx, by, br); g.addColorStop(0, L.male ? 'rgba(220,120,100,.1)' : 'rgba(255,110,120,.42)'); g.addColorStop(1, 'rgba(255,105,110,0)'); x.fillStyle = g; x.fillRect(bx - br, by - br, br * 2, br * 2);
+    if (!L.male) { x.strokeStyle = 'rgba(235,90,100,.38)'; x.lineWidth = 0.9; for (let i = -1; i <= 1; i++) { x.beginPath(); x.moveTo(bx + i * 4.2 - 1.6, by + 2.4); x.lineTo(bx + i * 4.2 + 1.6, by - 2.4); x.stroke(); } } });
   const eye = EYEC[L.eye], brow = mixHex(HAIRC[L.hairC], 0x1a1210, 0.45);
-  [-1, 1].forEach(s => { x.save(); x.translate(cx + s * 25.5, 132); x.scale(s, L.male ? 0.8 : 1);
+  /* 女の子の目：大きめの瞳、上は濃く下は明るい、光は三つ、まつげ */
+  const femEye = s => { x.save(); x.translate(cx + s * 24.5, 137); x.scale(s * 1.18, 1.18);
+    g = x.createRadialGradient(0, -3, 2, 0, -3, 21); g.addColorStop(0, sh(0.16)); g.addColorStop(1, sh(0)); x.fillStyle = g; x.fillRect(-22, -24, 44, 42);
+    const lid = () => { x.beginPath(); x.moveTo(-12, 2); x.quadraticCurveTo(-6, -11.5, 5, -10.5); x.quadraticCurveTo(12, -8.6, 14.2, -1.6); x.quadraticCurveTo(8.5, 8.6, -1, 8); x.quadraticCurveTo(-8, 7.2, -12, 2); x.closePath(); };
+    lid(); x.fillStyle = '#fbf6f4'; x.fill(); x.save(); x.clip();
+    g = x.createLinearGradient(0, -11, 0, 9); g.addColorStop(0, mixHex(eye, 0x000000, 0.7)); g.addColorStop(0.45, hexs(eye)); g.addColorStop(1, mixHex(eye, 0xffffff, 0.45)); x.fillStyle = g; x.beginPath(); x.ellipse(1.2, -1.2, 8.4, 9.6, 0, 0, 7); x.fill();
+    x.strokeStyle = mixHex(eye, 0x000000, 0.6); x.lineWidth = 0.9; x.stroke();
+    x.fillStyle = 'rgba(16,8,6,.92)'; x.beginPath(); x.ellipse(1.2, -1.8, 3.6, 4.6, 0, 0, 7); x.fill();
+    g = x.createLinearGradient(0, -11, 0, -1); g.addColorStop(0, 'rgba(25,12,8,.55)'); g.addColorStop(1, 'rgba(25,12,8,0)'); x.fillStyle = g; x.fillRect(-14, -11, 30, 10);
+    x.fillStyle = '#fff'; x.beginPath(); x.ellipse(1.2 - 3.2 * s, -4.6, 2.5, 3, -0.3, 0, 7); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(1.2 + 3.4 * s, 3.4, 1.3, 0, 7); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.5)'; x.beginPath(); x.arc(1.2 - 1 * s, 5.2, 0.8, 0, 7); x.fill();
+    x.restore();
+    x.strokeStyle = '#160d0a'; x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = 3.4; x.beginPath(); x.moveTo(-12.4, 1.8); x.quadraticCurveTo(-6, -12.2, 5, -11.2); x.quadraticCurveTo(12, -9.4, 15.2, -2.6); x.stroke();
+    x.lineWidth = 1.5; x.beginPath(); x.moveTo(13.4, -5.2); x.quadraticCurveTo(16.4, -7.4, 18.4, -9.6); x.moveTo(14.6, -3.4); x.quadraticCurveTo(17.6, -4.4, 19.4, -5.8); x.moveTo(10.2, -8.6); x.quadraticCurveTo(12.6, -11.6, 14.2, -13.4); x.stroke();
+    x.strokeStyle = 'rgba(40,20,16,.75)'; x.lineWidth = 1.1; x.beginPath(); x.moveTo(1, 8.2); x.quadraticCurveTo(8.6, 7.8, 13.8, 0.4); x.stroke();
+    x.strokeStyle = sh(0.5); x.lineWidth = 0.9; x.beginPath(); x.moveTo(-8.6, -9.6); x.quadraticCurveTo(0, -15.6, 12, -11.6); x.stroke();
+    x.strokeStyle = brow; x.globalAlpha = 0.85; x.lineWidth = 2.1; x.beginPath(); x.moveTo(-10.5, -19.5); x.quadraticCurveTo(-1, -23.4, 7, -22.4); x.quadraticCurveTo(11.5, -21.4, 14.5, -18.6); x.stroke(); x.globalAlpha = 1;
+    x.restore(); };
+  [-1, 1].forEach(s => { if (!L.male) return femEye(s); x.save(); x.translate(cx + s * 25.5, 132); x.scale(s, L.male ? 0.8 : 1);
     /* 目のくぼみの影 */
     g = x.createRadialGradient(0, -3, 2, 0, -3, 19); g.addColorStop(0, sh(0.2)); g.addColorStop(1, sh(0)); x.fillStyle = g; x.fillRect(-20, -22, 40, 38);
     x.beginPath(); x.moveTo(-11, 1.4); x.quadraticCurveTo(-4, -8, 5, -6.8); x.quadraticCurveTo(10.5, -5, 12.5, -0.8); x.quadraticCurveTo(6, 6, -2.5, 5.8); x.quadraticCurveTo(-8, 5, -11, 1.4); x.closePath();
@@ -686,6 +707,7 @@ function faceTexture(L) {
     if (L.male) { x.strokeStyle = brow; x.lineWidth = 4.2; x.beginPath(); x.moveTo(-13, -12.5); x.quadraticCurveTo(-2, -17, 7, -16.2); x.stroke(); x.lineWidth = 2.6; x.beginPath(); x.moveTo(7, -16.2); x.quadraticCurveTo(12, -15.4, 15.5, -11.8); x.stroke(); }
     else { x.strokeStyle = brow; x.lineWidth = 3.1; x.beginPath(); x.moveTo(-12.5, -15.2); x.quadraticCurveTo(-3, -19.8, 5, -18.4); x.stroke(); x.lineWidth = 2; x.beginPath(); x.moveTo(5, -18.4); x.quadraticCurveTo(10, -17.6, 14.5, -14.6); x.stroke(); }
     x.restore(); });
+  if (L.male) {
   /* 鼻 */
   x.strokeStyle = sh(0.5); x.lineWidth = 1.1; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx + 3.4, 138); x.quadraticCurveTo(cx + 5.6, 149, cx + 3.2, 152.6); x.stroke();
   x.fillStyle = sh(0.42); x.beginPath(); x.ellipse(cx - 2.9, 154, 1.5, 0.9, 0.3, 0, 7); x.fill(); x.beginPath(); x.ellipse(cx + 2.9, 154, 1.5, 0.9, -0.3, 0, 7); x.fill();
@@ -697,6 +719,16 @@ function faceTexture(L) {
   x.strokeStyle = 'rgba(95,30,32,.8)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx - 11, 166.2); x.quadraticCurveTo(cx, 168, cx + 11, 166.2); x.stroke();
   x.fillStyle = 'rgba(255,255,255,.3)'; x.beginPath(); x.ellipse(cx, 169.8, 4, 1.1, 0, 0, 7); x.fill();
   x.fillStyle = sh(0.22); x.beginPath(); x.ellipse(cx, 177.5, 7, 1.6, 0, 0, 7); x.fill();
+  } else {
+  /* 女の子：小さな鼻と、ほほえむ口 */
+  x.fillStyle = sh(0.32); x.beginPath(); x.ellipse(cx + 1.6, 153, 2.4, 1.2, 0, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.28)'; x.beginPath(); x.ellipse(cx - 0.4, 147, 1.2, 4, 0, 0, 7); x.fill();
+  const lipF = mixHex(SKINS[L.skin], 0xb83848, 0.72);
+  x.fillStyle = lipF; x.beginPath(); x.moveTo(cx - 8.6, 165.4); x.quadraticCurveTo(cx, 168.4, cx + 8.6, 165.4); x.quadraticCurveTo(cx, 175.4, cx - 8.6, 165.4); x.fill();
+  x.fillStyle = mixHex(SKINS[L.skin], 0xf07888, 0.7); x.beginPath(); x.ellipse(cx, 171.2, 4.2, 1.9, 0, 0, 7); x.fill();
+  x.strokeStyle = 'rgba(110,34,40,.85)'; x.lineWidth = 1.2; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx - 10.6, 163.6); x.quadraticCurveTo(cx - 9.6, 165.4, cx - 8, 165.6); x.quadraticCurveTo(cx, 168.6, cx + 8, 165.6); x.quadraticCurveTo(cx + 9.6, 165.4, cx + 10.6, 163.6); x.stroke();
+  x.fillStyle = sh(0.18); x.beginPath(); x.ellipse(cx, 179, 6, 1.4, 0, 0, 7); x.fill();
+  }
   if (L.male) { /* 片方の口角だけ少し上がる */ x.strokeStyle = sh(0.55); x.lineWidth = 1; x.beginPath(); x.moveTo(cx + 9.5, 166.4); x.quadraticCurveTo(cx + 12.5, 165.6, cx + 13.6, 163.2); x.stroke(); }
   if (L.mole) { x.fillStyle = 'rgba(60,32,24,.85)'; x.beginPath(); x.arc(cx - 31, 143.5, 1, 0, 7); x.fill(); }
   if (L.tattoo) drawVine(x, 250, 138, 118, 1, 'rgba(38,34,40,.8)');
@@ -805,7 +837,7 @@ function buildHuman(L, opt) {
   mk(sph(0.011, 10, 8), skin, [0, -0.026, HR * 0.945], head).scale.set(0.9, 1.3, 0.85);
   [-1, 1].forEach(s => mk(sph(0.024, 8, 8), skin, [s * HR * 0.93, -0.008, -0.004], head).scale.set(0.45, 1, 0.72));
   /* 髪 */
-  const hs = L.hair, shellLen = [1.35, 1.85, 1.65, 1.35, 1.35, 1.55, 1.35][hs] || 1.35, HS = [1.03, 1.2, 1.07];
+  const hs = L.hair, shellLen = [1.35, 1.85, 1.65, 1.35, 1.35, 1.55, 1.35, 1.2, 1.25, 1.72, 1.42][hs] || 1.35, HS = [1.03, 1.2, 1.07];
   const cap = mk(new T.SphereGeometry(HR * 1.1, 28, 14, 0, PI * 2, 0, 1.36), hairM, [0, 0.012, -0.012], head); cap.rotation.x = -0.4; cap.scale.set(1.01, 1.2, 1.06);
   const shell = mk(new T.SphereGeometry(HR * 1.12, 28, 16, PI / 2 + 0.98, PI * 2 - 1.96, 0.45, shellLen), hairM, [0, 0.01, -0.008], head); shell.scale.set(HS[0], HS[1], HS[2]);
   const fringe = (p0, pl, t1, rz, ry) => { const m = mk(new T.SphereGeometry(HR * 1.1, 18, 10, PI / 2 + p0, pl, 0.5, t1 - 0.5), hairM, [0, 0.012, -0.004], head); m.scale.set(HS[0], HS[1], 1.09); m.rotation.set(0, ry || 0, rz || 0); return m; };
@@ -820,6 +852,15 @@ function buildHuman(L, opt) {
   if (hs === 4) mk(sph(0.058, 12, 10), hairM, [0, 0.155, -0.075], head);
   if (hs === 5) { mk(sph(0.026, 8, 6), acc, [0, -0.14, -0.1], head); tail(0, -0.14, -0.105, 0.042, 0.44, 0.1); }
   if (hs === 6) [-1, 1].forEach(s => { mk(sph(0.026, 8, 6), acc, [s * 0.118, 0.05, -0.03], head); tail(s * 0.126, 0.05, -0.035, 0.044, 0.46, 0.08, s * 0.28); });
+  /* 男の子向けの髪（7〜10） */
+  const spike = (th, ph, r, len, tilt) => { const d = new T.Vector3(Math.sin(th) * Math.sin(ph), Math.cos(th), Math.sin(th) * Math.cos(ph)), m = mk(cone(r, len, 6), hairM, [d.x * HR * 1.02, 0.012 + d.y * HR * 1.12, -0.01 + d.z * HR * 1.04], head);
+    const up = d.clone(); up.y += tilt || 0; up.normalize(); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), up); m.translateY(len * 0.4); return m; };
+  if (hs === 7) { for (let i = 0; i < 16; i++) { const ring = i < 6 ? 0 : 1, k = ring ? i - 6 : i, n = ring ? 10 : 6, ph = PI + (k / (n - 1) - 0.5) * (ring ? 4.2 : 3.2); spike(ring ? 1.0 : 0.5, ph, 0.042, ring ? 0.075 : 0.085, ring ? 0.2 : 0.35); }
+    for (let i = 0; i < 5; i++) spike(0.95, (i - 2) * 0.32, 0.034, 0.06, -0.5); }
+  if (hs === 8) { for (let i = 0; i < 46; i++) { const th = 0.1 + (i % 7) * 0.19 + (i % 2) * 0.06, ph = (i * 2.4) % (PI * 2); if (th > 1.0 && Math.cos(ph) > 0.45) continue; const d = new T.Vector3(Math.sin(th) * Math.sin(ph), Math.cos(th), Math.sin(th) * Math.cos(ph));
+      mk(sph(0.03 + (i % 3) * 0.004, 8, 6), hairM, [d.x * HR * 1.12, 0.012 + d.y * HR * 1.2, -0.01 + d.z * HR * 1.12], head); } }
+  if (hs === 9) { for (let i = 0; i < 7; i++) { const ph = PI + (i - 3) * 0.42; spike(2.0 + Math.abs(i - 3) * 0.06, ph, 0.034, 0.12, -1.4); } [-1, 1].forEach(sd => spike(1.75, sd * 1.5, 0.03, 0.1, -1.2)); }
+  if (hs === 10) { mk(sph(0.02, 8, 6), acc, [0, -0.07, -0.122], head); tail(0, -0.07, -0.126, 0.028, 0.16, 0.25); }
   if (O.head === 'band') { const hb = mk(new T.TorusGeometry(HR * 1.17, 0.011, 6, 24, PI), bowM, [0, 0.02, 0.0], head); hb.rotation.set(-0.35, 0, 0); ribbon(head, HR * 0.72, 0.1, 0.02, 0.028, bowM, 0.6); }
   if (O.head === 'beret') { const be = mk(sph(0.13, 18, 10), main, [0.025, 0.112, -0.02], head); be.scale.set(1, 0.36, 1); be.rotation.z = -0.22; mk(sph(0.014, 6, 5), main, [0.01, 0.16, -0.02], head); }
   if (O.head === 'ribbon') ribbon(head, 0.0, 0.115, -0.085, 0.05, bowM, PI);
@@ -1111,9 +1152,9 @@ hold('bJump', () => { input.up = true; doJump(); }, () => { input.up = false; })
 
 /* ---------- 行動 ---------- */
 function nearestEnemy(maxD) { let best = null, bd = maxD; enemies.forEach(e => { if (e.dead) return; const d = Math.hypot(e.x - P.x, e.z - P.z) - e.def.rad; if (d < bd) { bd = d; best = e; } }); return best; }
-function toggleSit() { if (P.sit) { standUp(); return; } if (P.mount) { toast('馬から降りてから座ろう'); return; } if (P.fly && P.y - groundAt(P.x, P.z, P.y) < 0.6) { P.fly = false; P.on = true; P.vy = 0; P.y = groundAt(P.x, P.z, P.y); syncButtons(); } if (P.dead || P.fly || P.ride || P.atk || !P.on || paused) return; P.sit = true; P.sitT = 0; $('bSit').textContent = '立つ'; }
-function standUp() { if (!P.sit) return; P.sit = false; P.lean = false; P.coverT = 0; P.cover = false; $('bSit').textContent = '座る'; $('hud').classList.remove('calm'); }
-$('bSit').addEventListener('click', toggleSit);
+function toggleSit() { if (P.sit) { standUp(); return; } { const sp = nearLie(); if (sp && !paused) { lieDown(sp); return; } } if (P.mount) { toast('馬から降りてから座ろう'); return; } if (P.fly && P.y - groundAt(P.x, P.z, P.y) < 0.6) { P.fly = false; P.on = true; P.vy = 0; P.y = groundAt(P.x, P.z, P.y); syncButtons(); } if (P.dead || P.fly || P.ride || P.atk || !P.on || paused) return; P.sit = true; P.sitT = 0; $('bSit').textContent = '立つ'; }
+function standUp() { if (!P.sit) return; if (P.lie) getUp(); P.sit = false; P.lean = false; P.coverT = 0; P.cover = false; $('bSit').textContent = '座る'; $('hud').classList.remove('calm'); }
+$('bSit').addEventListener('click', toggleSit); $('bSleep').addEventListener('click', () => sleepNow());
 function doAttack() { if (P.dead || P.fly || paused || P.ride) return; standUp(); dismount(); if (P.atk) { P.buf = true; return; } if (P.dodge > 0) return;
   const j = jobN(); if (j > 0) { if (P.shotCd > 0) { P.buf = true; return; } const J = JOBS[j]; P.atk = { t: 0, dur: J.cd + 0.04, hitAt: Math.min(0.13, J.cd * 0.45), hit: false, ranged: true }; P.buf = false; P.lunge = 0; P.shotCd = J.cd;
     P.tgt = nearestEnemy(J.range); if (P.tgt) P.face = Math.atan2(P.tgt.x - P.x, P.tgt.z - P.z); return; }
@@ -1227,6 +1268,8 @@ function animHero(dt) {
   /* a=肩の前後, z=肩の開き, e=ひじ。添字0が剣の腕 */
   const q = { th0: 0, th1: 0, kn0: 0.04, kn1: 0.04, a0: -0.08, a1: 0, z0: 0.09, z1: 0.09, e0: -0.22, e1: -0.15, tw: 0, lean: 0, by: Math.sin(time * 1.8) * 0.006, hx: 0, hy: 0 };
   if (P.mount && mode !== 'create') { const m = Math.min(1, P.spd / 10); q.th0 = q.th1 = -0.5; q.kn0 = q.kn1 = 0.85; q.a0 = q.a1 = -0.6; q.e0 = q.e1 = -0.85; q.z0 = q.z1 = 0.1; q.lean = 0.06 + m * 0.18; q.by = mountObj ? mountObj.body.position.y * 0.8 : 0; q.hx = m * -0.12; if (eleNow()) { q.th0 = q.th1 = -1.42; q.kn0 = q.kn1 = 0.32; q.lean = 0.02 + m * 0.06; } }
+  else if (P.lie && (play || mode === 'photo')) { q.lean = -1.52; q.th0 = q.th1 = 0.02; q.kn0 = 0.05; q.kn1 = 0.12; q.a0 = q.a1 = 0.06; q.z0 = q.z1 = 0.14; q.e0 = q.e1 = -0.25; q.by = 0.12 + (P.lie.lift || 0) - HIP; q.hry = 0.42; q.tw = 0;
+    if (P.lean) { q.roll = 0.5; q.hry = 0.3; q.hy = -0.1; } }
   else if (!play) { if (coupleNow()) coupleHero(q); else if (mode === 'photo') { if (photoPose === 1) { q.a1 = -2.75; q.z1 = 0.45; q.e1 = -0.5 + Math.sin(time * 7) * 0.35; q.hy = 0.12; } else if (photoPose === 2) { q.a0 = q.a1 = -2.9; q.z0 = q.z1 = 0.4; q.by = Math.abs(Math.sin(time * 4)) * 0.12; q.th0 = -0.2; q.kn0 = 0.5; } else if (photoPose === 3) { q.z1 = 0.55; q.e1 = -1.9; q.a1 = 0.25; q.tw = 0.25; q.hy = -0.2; q.th0 = -0.12; } } }
   else if (P.dead) { q.lean = Math.min(1.5, P.deadT * 3); q.by = -Math.min(0.62, P.deadT * 1.2); q.kn0 = q.kn1 = 0.6; }
   else if (P.sit) { q.th0 = q.th1 = -1.45; q.kn0 = 0.38; q.kn1 = 0.18; q.by = -0.74; q.lean = -0.24; q.a0 = q.a1 = 0.6; q.z0 = q.z1 = 0.3; q.e0 = q.e1 = -0.12; q.hx = -0.24 + Math.sin(time * 0.4) * 0.05; q.hy = Math.sin(time * 0.27) * 0.08; q.tw = 0;
@@ -1254,8 +1297,8 @@ function animHero(dt) {
   L0.th.rotation.x = lerp(L0.th.rotation.x, q.th0, k); L1.th.rotation.x = lerp(L1.th.rotation.x, q.th1, k); L0.kn.rotation.x = lerp(L0.kn.rotation.x, q.kn0, k); L1.kn.rotation.x = lerp(L1.kn.rotation.x, q.kn1, k);
   A0.sh.rotation.x = lerp(A0.sh.rotation.x, q.a0, k); A1.sh.rotation.x = lerp(A1.sh.rotation.x, q.a1, k); A0.sh.rotation.z = lerp(A0.sh.rotation.z, A0.s * q.z0, k); A1.sh.rotation.z = lerp(A1.sh.rotation.z, A1.s * q.z1, k);
   A0.el.rotation.x = lerp(A0.el.rotation.x, q.e0, k); A1.el.rotation.x = lerp(A1.el.rotation.x, q.e1, k);
-  h.upper.rotation.y = play && P.atk && P.atk.skill ? q.tw : lerp(h.upper.rotation.y, q.tw, k); h.body.rotation.x = lerp(h.body.rotation.x, q.lean, k); h.body.rotation.z = lerp(h.body.rotation.z, q.rz || 0, k); h.body.position.y = HIP + q.by;
-  h.head.rotation.x = lerp(h.head.rotation.x, q.hx, k); h.head.rotation.z = lerp(h.head.rotation.z, q.hy, k); h.head.rotation.y = lerp(h.head.rotation.y, q.hry || 0, k); if (q.lift) h.root.position.y += q.lift; if (h.wgrp) h.wgrp.visible = !coupleNow();
+  h.upper.rotation.y = play && P.atk && P.atk.skill ? q.tw : lerp(h.upper.rotation.y, q.tw, k); h.body.rotation.x = lerp(h.body.rotation.x, q.lean, k); h.body.rotation.z = lerp(h.body.rotation.z, q.rz || 0, k); h.body.rotation.y = lerp(h.body.rotation.y, q.roll || 0, k); h.body.position.y = HIP + q.by;
+  h.head.rotation.x = lerp(h.head.rotation.x, q.hx, k); h.head.rotation.z = lerp(h.head.rotation.z, q.hy, k); h.head.rotation.y = lerp(h.head.rotation.y, q.hry || 0, k); if (q.lift) h.root.position.y += q.lift; if (h.wgrp) h.wgrp.visible = !coupleNow() && !P.lie;
   if (P.mount && mountObj) { h.root.position.y = P.y + (mountObj.seat || 1.66) - HIP * h.root.scale.y; mountObj.g.position.set(P.x, P.y, P.z); mountObj.g.rotation.y = h.root.rotation.y; animHorse(mountObj, dt, play ? P.spd : 0); }
   const sp = play ? Math.min(1, P.spd / 9) : 0;
   if (h.cape) h.cape.rotation.x = lerp(h.cape.rotation.x, 0.1 + sp * 0.85 + (P.fly ? 0.3 : 0) + Math.sin(time * 5) * 0.05 * (0.3 + sp), k);
@@ -1313,11 +1356,13 @@ function updateCamera(dt) {
   if (mode === 'create' && dbgCam) { hero.root.rotation.y = PI + (dbgCam[6] || 0); hero.root.position.set(0, 0, 16); camera.position.set(dbgCam[0], dbgCam[1], dbgCam[2]); camera.lookAt(dbgCam[3], dbgCam[4], dbgCam[5]); return; }
   if (dbgLu && LU.rig) { const r = LU.rig.root, a = r.rotation.y + dbgLu[2]; camera.position.set(r.position.x + Math.sin(a) * dbgLu[0], r.position.y + dbgLu[1], r.position.z + Math.cos(a) * dbgLu[0]); camera.lookAt(r.position.x, r.position.y + dbgLu[3], r.position.z); return; }
   if (mode === 'create') { const gy = heightAt(0, 16); hero.root.rotation.y = PI + heroSpin + 0.25; hero.root.position.set(0, gy, 16); hero.root.visible = true; const land = W > H && W >= 640; camera.position.set(land ? -0.9 : 0, gy + 1.3, 16 - (land ? 2.9 : 5.2)); camera.lookAt(land ? -0.9 : 0, gy + (land ? 0.98 : -0.15), 16); return; }
-  const td = P.ride ? 14 : P.fly ? 10 : P.mount ? (eleNow() ? 10.5 : 8) : 6.5; camDist = lerp(camDist, td, 1 - Math.pow(0.05, dt));
-  camT.set(P.x, P.y + (P.mount ? (eleNow() ? 4.1 : 2.3) : 1.55), P.z); const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+  if (mode === 'play' && P.lie && P.sitT > 0.4) { const sp = P.lie, fx = Math.sin(sp.f), fz = Math.cos(sp.f), mx = sp.x - fx * 0.3, mz = sp.z - fz * 0.3, my = P.y + 0.2 + (sp.lift || 0), kk = 1 - Math.pow(0.08, dt);
+    _v.set(mx + fx * 1.2, my + 2.5, mz + fz * 1.2); camera.position.lerp(_v, kk); camera.lookAt(mx, my, mz); return; }
+  const inH = inHome(), td = inH ? 5.4 : P.ride ? 14 : P.fly ? 10 : P.mount ? (eleNow() ? 10.5 : 8) : 6.5; camDist = lerp(camDist, td, 1 - Math.pow(0.05, dt));
+  camT.set(P.x, P.y + (P.mount ? (eleNow() ? 4.1 : 2.3) : 1.55), P.z); const pit = inH ? Math.max(camPitch, 0.95) : camPitch, cp = Math.cos(pit), sp = Math.sin(pit);
   let cx = camT.x + Math.sin(camYaw) * cp * camDist, cy = camT.y + sp * camDist, cz = camT.z + Math.cos(camYaw) * cp * camDist;
   if (curMap === 'under') { const dx = cx - camT.x, dz = cz - camT.z, L = Math.hypot(dx, dz) || 1; let t = 0.3; while (t < L) { if (usolid(camT.x + dx / L * t, camT.z + dz / L * t)) break; t += 0.25; } t = Math.max(0.6, t - 0.5); if (t < L) { cx = camT.x + dx / L * t; cz = camT.z + dz / L * t; } cy = Math.min(cy, heightAt(cx, cz) + UCEIL - 0.6); }
-  if (curMap !== 'under') { const L = camNear(camT.x, camT.z, camDist + 1); if (L.length) { const dx = cx - camT.x, dy = cy - camT.y, dz = cz - camT.z, Ln = Math.hypot(dx, dy, dz) || 1; let t = 0.4;
+  if (curMap !== 'under' && !inH) { const L = camNear(camT.x, camT.z, camDist + 1); if (L.length) { const dx = cx - camT.x, dy = cy - camT.y, dz = cz - camT.z, Ln = Math.hypot(dx, dy, dz) || 1; let t = 0.4;
     while (t < Ln) { if (camBlocked(L, camT.x + dx / Ln * t, camT.y + dy / Ln * t, camT.z + dz / Ln * t)) break; t += 0.3; } if (t < Ln) { t = Math.max(0.7, t - 0.45); cx = camT.x + dx / Ln * t; cy = camT.y + dy / Ln * t; cz = camT.z + dz / Ln * t; } } }
   const g = heightAt(cx, cz) + 0.35; if (cy < g) cy = g;
   if (shake > 0) { shake -= dt; cx += rnd(-1, 1) * shake * 0.5; cy += rnd(-1, 1) * shake * 0.5; }
@@ -1363,7 +1408,7 @@ function renderMenu() {
   document.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('sel', b.dataset.tab === menuTab); if (b.dataset.tab === 'q') b.classList.toggle('dot', QUESTS.some(q => !S.qdone[q.id] && qProg(q) >= q.n)); }); const el = $('menuBody'); let h = '';
   if (menuTab === 'st') h = '<dl class="kv"><dt>名前</dt><dd>' + esc(S.name) + '</dd><dt>レベル</dt><dd>' + S.lv + '（つぎまで ' + (needXP() - S.exp) + '）</dd><dt>HP / MP</dt><dd>' + Math.ceil(S.hp) + ' / ' + maxHP() + '　' + Math.floor(S.mp) + ' / ' + maxMP() + '</dd><dt>攻撃 / 防御</dt><dd>' + ATK() + ' / ' + DEF() + '</dd><dt>職業</dt><dd>' + JOBS[jobN()].n + '</dd><dt>武器</dt><dd>' + wName(S.wpn) + '</dd><dt>服</dt><dd>' + OUTFITS[S.look.outfit].n + '（旅装 +' + S.arm + '）</dd><dt>所持金</dt><dd>' + S.gold + ' G</dd></dl>' +
     '<div class="list"><div class="item"><div>セーブ<small>' + (S.saved ? '最後のセーブ ' + new Date(S.saved).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '。12秒ごとに自動でも保存している' : 'まだセーブしていない') + '</small></div><button class="btn sm" id="oSave" type="button">セーブする</button></div>' +
-    travelHTML() + '<div class="item wide"><div>職業<small>いつでも変えられる。武器の強さはそのまま　スキル：' + JOBS[jobN()].sk + '</small></div><div class="opts">' + JOBS.map((jj, i) => '<button class="chip ' + (jobN() === i ? 'sel' : '') + '" data-job="' + i + '" type="button">' + jj.n + '</button>').join('') + '</div></div>' +
+    travelHTML() + homeHTML() + '<div class="item wide"><div>職業<small>いつでも変えられる。武器の強さはそのまま　スキル：' + JOBS[jobN()].sk + '</small></div><div class="opts">' + JOBS.map((jj, i) => '<button class="chip ' + (jobN() === i ? 'sel' : '') + '" data-job="' + i + '" type="button">' + jj.n + '</button>').join('') + '</div></div>' +
     (S.luca ? '<div class="item"><div>ルカ<small>' + (S.lucaWait ? 'いまは待ってもらっている' : '一緒に旅をしている。右上の「ルカ」で話しかけられる') + '</small></div><button class="chip" id="oLuca" type="button">' + (S.lucaWait ? '呼ぶ' : '待ってもらう') + '</button></div>' : '<div class="item"><div>旅の連れ<small>塩のホテルの前（カッパドキアは洞窟の宿の前）に、誰か立っている</small></div><span></span></div>') +
     (S.pet ? '<div class="item"><div>' + esc(petName()) + '<small>得意なこと：' + PET_SKILL[S.petType || 'rabbit'][1] + '　なつき度 ' + '♥'.repeat(bondLv()) + '♡'.repeat(3 - bondLv()) + '（' + Math.floor(S.petBond || 0) + '）　なでる・一緒にいるとなつく</small></div><div class="opts"><input id="petNm" maxlength="8" placeholder="名前" value="' + esc(S.petName || '') + '" style="width:6.5em;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--paper);font:inherit;-webkit-user-select:text;user-select:text"><button class="chip" id="oPetNm" type="button">名付ける</button></div></div>' : '') +
     (S.pet ? '<div class="item"><div>相棒<small>いっしょに歩く小さな仲間をえらぶ</small></div><div class="opts">' + Object.keys(PETS).map(k => '<button class="chip ' + ((S.petType || 'rabbit') === k ? 'sel' : '') + '" data-pet="' + k + '" type="button">' + PETS[k].n + '</button>').join('') + '</div></div>' : '<div class="item"><div>相棒<small>依頼「ソルトゼリーを5体倒す」で仲間ができる</small></div><span></span></div>') +
@@ -1391,6 +1436,7 @@ function renderMenu() {
   if ($('qFold')) $('qFold').addEventListener('click', () => { qFoldOpen = !qFoldOpen; renderMenu(); });
   el.querySelectorAll('[data-claim]').forEach(b => b.addEventListener('click', () => { const q = QUESTS.find(x => x.id === b.dataset.claim); S.qdone[q.id] = 1; S.gold += q.g; if (q.pot) S.potions += q.pot; if (q.pet) { S.pet = true; syncPet(); } sfx('lv'); questCheck(); save(); renderMenu(); }));
   el.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => travel(b.dataset.go)));
+  if ($('oHome')) { $('oHome').addEventListener('click', goHome); $('oTent').addEventListener('click', () => { if (placeTent()) closeModals(); }); if ($('oTentOff')) $('oTentOff').addEventListener('click', () => { if (P.lie && P.lie.tent) { standUp(); } S.tent = null; syncTent(); sfx('ui'); renderMenu(); }); }
   el.querySelectorAll('[data-horse]').forEach(b => b.addEventListener('click', () => { S.horse = b.dataset.horse; if (P.mount) { dismount(); mountUp(); } sfx('ui'); renderMenu(); }));
   el.querySelectorAll('[data-job]').forEach(b => b.addEventListener('click', () => { S.look.job = +b.dataset.job; rebuildHero(); syncButtons(); sfx('ui'); renderMenu(); }));
   el.querySelectorAll('[data-pet]').forEach(b => b.addEventListener('click', () => { S.petType = b.dataset.pet; syncPet(true); sfx('ui'); renderMenu(); }));
@@ -1429,7 +1475,7 @@ function renderCreate() { $('crows').innerHTML = CROWS.map(r => '<div class="row
   : (r[1] === 'outfit' && S.look.male && femOut(OUTFITS[i]) ? '' : r[1] === 'outfit' && OUTFITS[i].lv > S.lv ? '<button type="button" class="chip" disabled style="opacity:.45">' + v + '（Lv' + OUTFITS[i].lv + '）</button>' : '<button type="button" class="chip ' + (S.look[r[1]] === i ? 'sel' : '') + '" data-k="' + r[1] + '" data-v="' + i + '">' + v + '</button>')).join('') + '</div></div>').join('');
   $('crows').querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { const k0 = b.dataset.k, v0 = +b.dataset.v; if (k0 === 'male' && v0 !== (S.look.male || 0)) setMale(v0); else S.look[k0] = v0; rebuildHero(); renderCreate(); sfx('ui'); })); }
 function enterCreate(again) { recreate = !!again; dismount(); if (OUTFITS[S.look.outfit].lv > S.lv) { S.look.outfit = 0; rebuildHero(); } mode = 'create'; $('title').hidden = true; $('hud').hidden = true; $('create').hidden = false; $('nm').value = S.created ? S.name : ''; heroSpin = 0; renderCreate(); if (!again) S.time = 6.6; }
-$('bRand').addEventListener('click', () => { const mm = S.look.male || 0; CROWS.forEach(r => { if (r[1] !== 'male') S.look[r[1]] = Math.floor(Math.random() * r[2].length); }); if (OUTFITS[S.look.outfit].lv > S.lv || mm && femOut(OUTFITS[S.look.outfit])) S.look.outfit = mm ? [16, 17][Math.floor(Math.random() * 2)] : [0, 2][Math.floor(Math.random() * 2)]; rebuildHero(); renderCreate(); sfx('ui'); });
+$('bRand').addEventListener('click', () => { const mm = S.look.male || 0; CROWS.forEach(r => { if (r[1] !== 'male') S.look[r[1]] = Math.floor(Math.random() * r[2].length); }); if (mm) S.look.hair = [0, 7, 8, 9, 10][Math.floor(Math.random() * 5)]; else if (S.look.hair > 6) S.look.hair = Math.floor(Math.random() * 7); if (OUTFITS[S.look.outfit].lv > S.lv || mm && femOut(OUTFITS[S.look.outfit])) S.look.outfit = mm ? [16, 17][Math.floor(Math.random() * 2)] : [0, 2][Math.floor(Math.random() * 2)]; rebuildHero(); renderCreate(); sfx('ui'); });
 $('bGo').addEventListener('click', () => { S.name = ($('nm').value || '').trim() || '旅人'; S.created = true; $('create').hidden = true; if (recreate) { P.x = S.pos[0]; P.z = S.pos[2]; } startPlay(!recreate); });
 $('bNew').addEventListener('click', () => { sfx('ui'); if (hasSave && !newSure) { newSure = true; $('bNew').textContent = 'この旅を消して、はじめから？（もう一度押す）'; return; } if (hasSave) { const lk = S.look, q = S.quality; S = freshState(); S.look = lk; S.look.outfit = OUTFITS[lk.outfit].lv > 1 ? 0 : lk.outfit; S.quality = q; rebuildHero(); applyMap('uyuni'); syncPet(); } enterCreate(false); });
 $('bCont').addEventListener('click', () => { sfx('ui'); $('title').hidden = true; startPlay(false); });
@@ -1819,6 +1865,18 @@ function rgba(c) { const o = new T.Color(c); return 'rgba(' + Math.round(o.r * 2
 const tierScale = () => 1 + Math.min(tierLv(), 8) * 0.08;
 const pillars = []; { const g = new T.CylinderGeometry(0.28, 0.28, 16, 16, 1, true); g.translate(0, 8, 0); for (let i = 0; i < 6; i++) { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide })); m.visible = false; scene.add(m); pillars.push({ m, t: 9, w: 1 }); } }
 let pilI = 0; function lightPillar(x, z, c, w) { const q = pillars[pilI++ % pillars.length]; q.m.position.set(x, heightAt(x, z), z); q.m.material.color.copy(C(c)); q.t = 0; q.w = w || 1; q.m.visible = true; }
+/* 光の蓮（強化6段目〜）：花びらが外へ開いて、ゆっくり消える */
+const lotusPetal = (() => { const g = new T.SphereGeometry(1, 12, 8); g.scale(0.34, 0.07, 0.5); g.translate(0, 0, 0.5); const p = g.attributes.position, col = [];
+  for (let i = 0; i < p.count; i++) { const t = Math.min(1, Math.max(0, p.getZ(i))); const c = new T.Color(1, 0.86, 0.9).lerp(new T.Color(1, 0.36, 0.62), Math.pow(t, 1.4)); col.push(c.r, c.g, c.b); } g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); return g; })();
+const lotuses = []; for (let i = 0; i < 5; i++) { const g = new T.Group(), mat = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false, fog: false }), rows = [];
+  [[8, 1, 0], [8, 0.78, PI / 8], [6, 0.5, 0]].forEach((rw, j) => { const ps = []; for (let k = 0; k < rw[0]; k++) { const pv = new T.Group(); pv.rotation.y = k / rw[0] * PI * 2 + rw[2]; const m = new T.Mesh(lotusPetal, mat); m.scale.setScalar(rw[1]); pv.add(m); g.add(pv); ps.push(m); } rows.push(ps); });
+  const ctr = new T.Mesh(new T.SphereGeometry(0.16, 12, 8), new T.MeshBasicMaterial({ color: 0xffd880, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false })); ctr.scale.y = 0.45; g.add(ctr);
+  g.visible = false; scene.add(g); lotuses.push({ g, mat, rows, ctr, t: 9, dur: 2, R: 1 }); }
+let lotI = 0; function bloomLotus(x, y, z, R, dur) { const q = lotuses[lotI++ % lotuses.length]; q.g.position.set(x, y, z); q.g.rotation.y = rnd(0, PI); q.t = 0; q.R = R; q.dur = dur || 2; q.g.visible = true; }
+function updateLotus(dt) { lotuses.forEach(q => { if (!q.g.visible) return; q.t += dt; const k = q.t / q.dur; if (k >= 1) { q.g.visible = false; return; }
+  const o = smooth(0, 0.3, k), fade = 1 - smooth(0.6, 1, k); [[1.35, 0.28], [1.45, 0.7], [1.5, 1.1]].forEach((tl, j) => q.rows[j].forEach(m => { m.rotation.x = -lerp(tl[0], tl[1], o); }));
+  q.g.scale.setScalar(q.R * (0.45 + 0.55 * o)); q.g.rotation.y += dt * 0.35; q.mat.opacity = 0.78 * fade * smooth(0, 0.08, k); q.ctr.material.opacity = 0.9 * fade * smooth(0, 0.08, k); }); }
+let lotusCd = 0;
 /* 星のきらめき（四方に光の筋が伸びる小さな星） */
 const starTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), m = 64;
   let g = x.createRadialGradient(m, m, 0, m, m, 22); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
@@ -1840,7 +1898,7 @@ function tierExtras(x, y, z, r, c) { const t = tierLv(), L = lite(c, 0.55);
   if (t >= 3) { for (let i = 0; i < 4; i++) later(i * 0.06, () => { const a = i / 4 * PI * 2 + rnd(0, 0.5); lightPillar(x + Math.cos(a) * r * 0.55, z + Math.sin(a) * r * 0.55, c, 0.8); }); lightPillar(x, z, L, 1.8); }
   if (t >= 4) { starfall(x, y, z, r, L); later(0.18, () => spawnRing(x, y + 0.2, z, L, r * 2.6)); }
   if (t >= 5) { for (let i = 0; i < 4; i++) later(0.15 + i * 0.12, () => { spawnRing(x, y + 1 + i * 1.8, z, i % 2 ? L : c, r * (1.3 - i * 0.22)); twinkle(x + rnd(-1, 1), y + 2 + i * 1.8, z + rnd(-1, 1), L, 1.2, 0.9, 0, 2, 0); }); later(0.3, () => burst(x, y + 1, z, c, 20, 12)); }
-  if (t >= 6) { const pk = 0xffb0d0; [[8, 0.38, 0], [8, 0.62, PI / 8], [12, 0.85, 0]].forEach((rg, j) => later(0.1 + j * 0.12, () => { for (let i = 0; i < rg[0]; i++) { const a = i / rg[0] * PI * 2 + rg[2]; twinkle(x + Math.cos(a) * r * rg[1], y + 0.35 + j * 0.25, z + Math.sin(a) * r * rg[1], j === 1 ? 0xffffff : pk, 1.1 - j * 0.2, 0.9, 0, 2.2, 0); } }));
+  if (t >= 6) { const pk = 0xffb0d0; bloomLotus(x, y + 0.06, z, r * 0.5, 2.4); later(0.05, () => bloomLotus(P.x, P.y + 0.04, P.z, 1.5, 2.2)); [[8, 0.38, 0], [8, 0.62, PI / 8], [12, 0.85, 0]].forEach((rg, j) => later(0.1 + j * 0.12, () => { for (let i = 0; i < rg[0]; i++) { const a = i / rg[0] * PI * 2 + rg[2]; twinkle(x + Math.cos(a) * r * rg[1], y + 0.35 + j * 0.25, z + Math.sin(a) * r * rg[1], j === 1 ? 0xffffff : pk, 1.1 - j * 0.2, 0.9, 0, 2.2, 0); } }));
     later(0.45, () => { spawnRing(x, y + 0.15, z, pk, r * 1.8); burst(x, y + 0.8, z, pk, 24, 7); burst(x, y + 1.2, z, 0xfff0c0, 12, 5); }); } }
 function castSkill(j) { const tp = new T.Vector3(), c = tierCol(j), L = lite(c, 0.55), sc = tierScale();
   if (j === 0) { const x = P.x, z = P.z; magicCircle(x, z, 5.2 * sc, c, 0.8); flashAt(_pt.set(x, P.y + 1, z), L, 3.6 * sc, 0.3, 0.45); spawnRing(x, P.y + 0.12, z, L, 7 * sc); later(0.12, () => spawnRing(x, P.y + 0.3, z, tierLv() ? c : 0xffffff, 9 * sc));
@@ -1876,7 +1934,7 @@ function updateVfx(dt) {
   if (met) { met.t += dt; const k = Math.min(1, met.t / met.dur); meteor.position.set(lerp(met.sx, met.x, k), lerp(met.sy, met.y, k * k), lerp(met.sz, met.z, k)); meteor.rotation.y += dt * 5; burst(meteor.position.x, meteor.position.y, meteor.position.z, Math.random() < 0.5 ? tierCol(3) : lite(tierCol(3)), 2, 3); if (k >= 1) { const m = met; met = null; meteorImpact(m); } }
   fxLight.intensity *= Math.pow(0.02, dt);
   pillars.forEach(q => { if (!q.m.visible) return; q.t += dt; const k = q.t / 0.9; q.m.scale.set(q.w * (0.3 + 0.9 * Math.sqrt(Math.min(1, k * 3))), Math.min(1, k * 5), q.w * (0.3 + 0.9 * Math.sqrt(Math.min(1, k * 3)))); q.m.material.opacity = Math.max(0, 0.38 * (1 - k) * (1 - k)); if (k >= 1) q.m.visible = false; });
-  weaponFx(dt); updateTwinkles(dt);
+  weaponFx(dt); updateTwinkles(dt); updateLotus(dt); lotusCd -= dt; if (tierLv() >= 6 && P.atk && !P.fly && lotusCd <= 0 && (mode === 'play')) { lotusCd = 1.3; bloomLotus(P.x, P.y + 0.04, P.z, 0.9, 1.6); }
   if (P.atk && P.atk.skill && jobN() === 2 && P.atk.t < P.atk.hitAt) { const k = P.atk.t / P.atk.hitAt; handPos(_pt); charge.position.copy(_pt); charge.visible = true; charge.material.color.copy(C(tierCol())); charge.scale.setScalar(0.4 + k * 2.2 + Math.sin(time * 40) * 0.15); charge.material.opacity = 0.9; if (Math.random() < 0.6) burst(_pt.x + rnd(-1, 1), _pt.y + rnd(-1, 1), _pt.z + rnd(-1, 1), 0x9fdcff, 1, 1); } else if (charge.visible && !(P.atk && P.atk.skill)) charge.visible = false;
 }
 
@@ -2049,7 +2107,7 @@ function rideUpdate(dt) { const B = P.ride, v = inputVec(), fx = -Math.sin(camYa
 function applyMap(to) { curMap = S.map = to; uyuniG.visible = to === 'uyuni'; cappaG.visible = to === 'cappa'; ground.visible = to === 'uyuni'; colliders = colliderSets[to]; underG.visible = to === 'under'; angkorG.visible = to === 'angkor'; ZONES = { uyuni: ZONES_U, cappa: ZONES_C, under: ZONES_D, angkor: ZONES_A }[to]; PLACES = { uyuni: PLACES_U, cappa: PLACES_C, under: PLACES_D, angkor: PLACES_A }[to]; CHESTS = { uyuni: CHESTS_U, cappa: CHESTS_C, under: CHESTS_D, angkor: CHESTS_A }[to];
   enemies.slice().forEach(e => { scene.remove(e.root); disposeTree(e.inner); }); enemies.length = 0; ZONES.forEach(z => { z.alive = 0; z.timer = 0; }); boss = null; $('bossbar').hidden = true; P.ride = null; if (to === 'under') dismount();
   const M = MAPS[to]; if (npc) { npc.root.position.set(M.npc[0], heightAt(M.npc[0], M.npc[1]), M.npc[1]); } $('shopTitle').textContent = M.shop; $('chapT').textContent = M.chap; placeNow = null;
-  rebuildPickups(); rebuildChests(); }
+  rebuildPickups(); rebuildChests(); if (typeof syncTent === 'function' && LU) syncTent(); }
 function travel(to, at) { $('fade').classList.add('on'); setTimeout(() => { applyMap(to); const M = MAPS[to]; P.x = (at || M.spawn)[0]; P.z = (at || M.spawn)[1]; P.y = heightAt(P.x, P.z); P.fly = false; P.on = true; P.vy = 0; P.face = PI; camYaw = 0; lucaPlace();
   if (pet) { pet.x = P.x - 1.5; pet.z = P.z - 1.5; } syncButtons(); closeModals(); $('fade').classList.remove('on'); banner(M.name, M.sub); sfx('lv'); save(); if (to === 'under' && !S.underIntro) { S.underIntro = 1; setTimeout(() => toast('地下は灯りが頼り。坂を下るほど深い層になる', 6000), 1500); }
   if (to === 'cappa' && !S.cappaIntro) { S.cappaIntro = 1; setTimeout(() => toast('洞窟の宿に着いた。西の発着場には、誰でも乗れる気球がある', 6500), 1500); }
@@ -2645,6 +2703,9 @@ const LUCA_LINES = {
   hand: ['…はい。離さないでくださいね。', '手、冷たいですね。…しばらく貸してください。', '…ゆっくり歩きましょうか。'], handOff: ['…もういいんですか。', 'はい。…また、いつでも。'], handPout: ['…今の、わざとですか。', '急に離さないでください。…別に、いいですけど。', '…まだ、つないでたかったんですけど。'], handNarrow: '…狭いですね。少しだけ、離しますよ。',
   lean: ['…重くないですよ。もう少し、このままで。', '…眠いなら、寝てもいいですよ。起こしますから。'], leanNight: ['…流れ星、待ちましょうか。このままで。', '星、まりこの代わりに数えておきますよ。'], umb: ['…入ってください。ルカは、半分で足りますから。', 'もう少し寄ってください。…濡れますよ。'], umbWet: '肩ですか。…まりこが濡れてないなら、それでいいんですよ。',
   pat: ['…よく頑張りましたね。', 'えらいですよ、まりこ。…じっとしててください。'],
+  lieHome: ['…まりこの家のベッド、ふかふかですね。', '…ここが、まりこの帰る場所なんですね。ルカも覚えておきますよ。'], lieTent: ['…テントの中だと、外の音がよく聞こえますね。', '狭いですか？…ルカは、このくらいがいいですよ。'],
+  lie2: ['…眠くなったら、そのまま寝ていいですよ。', '…まりこ、まだ起きてますか？'], lieLean: ['…近いですね。嫌じゃないですよ。', '…あったかいですね、まりこ。'],
+  wake: ['おはようございます、まりこ。…よく眠れましたか？', '…寝顔は見てませんよ。たぶん。'], sleepNight: ['…よく寝てましたね。もう夜ですよ。', 'おはようございます。…と言っても、もう夜ですけどね。'],
   sit1: ['…隣、いいですよね。', '座ると、景色が違って見えますね。'], sit2: ['こういう時間、好きですよ。', '…もう少し、このままでいましょうか。'], pet: ['…ルカも撫でてほしいくらいですよ。', '懐かれてますね。…少し妬けます。'],
   place: { '塩のホテル': '塩でできた建物ですよ。…舐めないでくださいね。', 'フラミンゴの湖': '…ピンク色の鳥が、こんなに。', '列車の墓場': '錆びた鉄の色、嫌いじゃないです。', 'インカワシ島': 'サボテンの島ですよ。触ると痛いですからね。', '結晶の環': '…嫌な気配がします。ルカの後ろにいてください。',
     '洞窟の宿': '岩をくり抜いて泊まるなんて、悪くないですね。', 'ウチヒサル城': '岩の砦ですよ。…建てた人に会ってみたい。', 'パシャバー': 'きのこみたいな岩。…まりこ、笑いすぎですよ。', '気球の発着場': '朝に来ると、空が全部気球になるらしいですよ。', 'ギョレメの谷': '人が作ったものじゃない形って、敵わないんですよ。',
@@ -2656,6 +2717,8 @@ const LUCA_LINES = {
 /* 男の子の姿で旅をする時のルカは「頼れるお兄さん」。寄りかかる・重ねる手・ふたりの写真ポーズ（寄り添う〜）はなし */
 const broNow = () => !!S.look.male;
 const LUCA_BRO = {
+  lieHome: 'ふかふかのベッドですね、まりこ。', lieTent: 'テントの中って、ひみつきちみたいですね。', lie2: 'ねむくなったら、ねていいですよ。ルカが見はってますから。',
+  wake: 'おはようございます。よくねむれましたか？', sleepNight: 'もう夜ですよ。ほしが出てます。',
   join: '…ひとりで行くつもりでしたか、まりこ。ルカもいっしょに行きますよ。', rejoin: 'おまたせしました。…さあ、行きましょう。', wait: 'ここで待ってますよ。…まいごにならないでくださいね。',
   lv: ['強くなりましたね、まりこ。', 'また強くなった。…ルカも負けていられませんね。'], boss: ['…よくやりましたね、まりこ。かっこよかったですよ。', 'けが、ないですか。…なら、いいです。'],
   horse: ['にあってますよ。…馬に乗れるなんて、すごいですね。', '馬となかよくなれましたね。'], balloon: ['高いですね。…ちゃんとつかまっててくださいよ。', '下、見えますか。家がちいさく見えますよ。'],
@@ -2685,7 +2748,7 @@ function coupleLuca(q) { const c = LU.photo;
   else if (c === 6) { q.a0 = q.a1 = -0.5; q.z0 = 0.32; q.z1 = 0.28; q.e0 = q.e1 = -1.1; q.hx = 0.42; q.lean = -0.06; q.th0 = -0.08; q.th1 = 0.1; } }
 function handOK() { return lucaOn() && mode === 'play' && !P.dead && !P.mount && !P.fly && !P.ride && P.on && !P.atk && !(P.dodge > 0) && !eleNow() && !LU.fly && !LU.horse && !(LU.pat > 0); }
 function handOff(why) { if (!P.hand) return; P.hand = false; if (why) lucaLine(why); }
-function loveTap() { if (P.sit) { if (broNow() || !LU.sit && !P.lean) return; P.lean = !P.lean; P.leanSaid = 0; return; }
+function loveTap() { if (P.sit) { if (broNow() || !LU.sit && !LU.lie && !P.lean) return; P.lean = !P.lean; P.leanSaid = 0; return; }
   if (P.hand) { handOff('handOff'); return; } if (!handOK() || Math.hypot(LU.x - P.x, LU.z - P.z) > 3.2) return; P.hand = true; lucaLine('hand'); }
 $('bLove').addEventListener('click', loveTap);
 function lucaPat() { if (!lucaOn() || !LU.rig || P.mount || P.fly || P.ride || P.dead || LU.fly || LU.horse || eleNow()) return; P.hand = false; LU.pat = 2.8; LU.patW = 0; LU.patA = 0; LU.patOn = false; setTimeout(() => { if (LU.patOn) lucaLine('pat'); }, 1500); }
@@ -2707,11 +2770,11 @@ const umb = (() => { const g = new T.Group(), cm = new T.MeshStandardMaterial({ 
 const _uh = new T.Vector3(), _ud = new T.Vector3(), _uy = new T.Vector3(0, 1, 0);
 function updateLove(dt) {
   if (P.hand && P.sit) P.hand = false; if (P.hand && !handOK()) handOff(P.atk || P.dodge > 0 || P.fly || P.mount || !P.on ? 'handPout' : '');
-  if (!P.sit) P.lean = false; if (P.lean && mode === 'play') { P.leanT = (P.leanT || 0) + dt; if (P.leanT > 5 && !P.leanSaid) { P.leanSaid = 1; lucaLine(nightNow ? 'leanNight' : 'lean'); } } else P.leanT = 0;
+  if (!P.sit) P.lean = false; if (P.lean && mode === 'play') { P.leanT = (P.leanT || 0) + dt; if (P.leanT > 5 && !P.leanSaid) { P.leanSaid = 1; lucaLine(P.lie ? 'lieLean' : nightNow ? 'leanNight' : 'lean'); } } else P.leanT = 0;
   if (mode === 'play') { if (P.sit && LU.sit && lucaOn() && !broNow() && sceneSpot()) P.coverT = (P.coverT || 0) + dt; else if (!P.sit) P.coverT = 0; P.cover = P.coverT > 7; }
-  let lab = ''; if (lucaOn() && mode === 'play' && !P.dead && !paused) { if (P.sit) lab = broNow() ? '' : P.lean ? '離れる' : LU.sit ? '寄りかかる' : ''; else if (P.hand) lab = '手をはなす'; else if (handOK() && Math.hypot(LU.x - P.x, LU.z - P.z) < 3.2) lab = '手をつなぐ'; }
+  let lab = ''; if (lucaOn() && mode === 'play' && !P.dead && !paused) { if (P.sit) lab = broNow() ? '' : P.lean ? '離れる' : LU.lie ? '寄り添う' : LU.sit ? '寄りかかる' : ''; else if (P.hand) lab = '手をはなす'; else if (handOK() && Math.hypot(LU.x - P.x, LU.z - P.z) < 3.2) lab = '手をつなぐ'; }
   if (lab !== LOVE.lab) { LOVE.lab = lab; const b = $('bLove'); b.hidden = !lab; if (lab) b.textContent = lab; }
-  const r = LU.rig, on = !!r && r.root.visible && lucaOn() && (mode === 'play' || mode === 'photo') && WX.rain > 0.3 && curMap !== 'under' && !LU.fly && !LU.horse && !(LU.onEle && eleNow()) && !P.fly && !P.ride && !coupleNow() && Math.hypot(LU.x - P.x, LU.z - P.z) < 3;
+  const r = LU.rig, on = !!r && r.root.visible && lucaOn() && (mode === 'play' || mode === 'photo') && WX.rain > 0.3 && curMap !== 'under' && !P.lie && !LU.lie && !inHome() && !(tentG && Math.hypot(P.x - tentG.position.x, P.z - tentG.position.z) < 1.6) && !LU.fly && !LU.horse && !(LU.onEle && eleNow()) && !P.fly && !P.ride && !coupleNow() && Math.hypot(LU.x - P.x, LU.z - P.z) < 3;
   if (on && !LOVE.umb && mode === 'play' && time - LOVE.umbT > 150) { LOVE.umbT = time; setTimeout(() => lucaLine('umb'), 700); } LOVE.umb = on; umb.visible = on; if (!on) return;
   r.root.updateMatrixWorld(true); r.arms[1].el.localToWorld(_uh.set(0, -0.27, 0)); const mx = LU.x + (P.x - LU.x) * 0.55, mz = LU.z + (P.z - LU.z) * 0.55;
   umb.position.set(mx, Math.max(LU.y, P.y) + 2.32, mz); _ud.subVectors(umb.position, _uh); const L = _ud.length(); umb.quaternion.setFromUnitVectors(_uy, _ud.multiplyScalar(1 / L)); umb.pole.scale.y = L;
@@ -2728,6 +2791,11 @@ function lucaMove(dt) { const r = LU.rig; let tx, tz, ty = null, mv = false, wan
     const dx = tx - LU.x, dz = tz - LU.z, d = Math.hypot(dx, dz); if (d > 40) { LU.x = tx; LU.z = tz; LU.y = P.y; }
     const sp = Math.min(Math.max(P.spd * 1.15, 6), 3 + d * 4), st = Math.min(d, sp * dt); if (d > 0.05) { LU.x += dx / d * st; LU.z += dz / d * st; } LU.face = d > 0.4 ? Math.atan2(dx, dz) : P.face; LU.spd = d > 0.4 ? sp : 0;
     const gy = groundAt(LU.x, LU.z, LU.y + 0.6), wantY = Math.max(P.y + 0.25, gy + 0.3); LU.y += (wantY - LU.y) * Math.min(1, dt * 4); const o = { x: LU.x, z: LU.z, y: LU.y }; resolveCollide(o, 0.4); LU.x = o.x; LU.z = o.z; LU.sit = false; return; }
+  if (P.lie) { const sp = P.lie, tx2 = sp.x + Math.cos(sp.f) * sp.g, tz2 = sp.z - Math.sin(sp.f) * sp.g, dx = tx2 - LU.x, dz = tz2 - LU.z, d = Math.hypot(dx, dz);
+    if (d > 6) { LU.x = tx2; LU.z = tz2; LU.fly = false; } if (!LU.lie && d > 0.08) { const st = Math.min(d, 3.4 * dt); LU.x += dx / d * st; LU.z += dz / d * st; LU.face = Math.atan2(dx, dz); LU.spd = 3.4; } else { LU.x = tx2; LU.z = tz2; LU.face = sp.f; LU.spd = 0; LU.lie = true; }
+    LU.y = groundAt(LU.x, LU.z, sp.top + 0.3); LU.sit = false; LU.lieT = LU.lie ? (LU.lieT || 0) + dt : 0;
+    if (LU.lieT > 3 && !LU.lieL1) { LU.lieL1 = 1; lucaLine(sp.home ? 'lieHome' : 'lieTent'); } if (LU.lieT > 26 && !LU.lieL2) { LU.lieL2 = 1; lucaLine('lie2'); } return; }
+  LU.lie = false; LU.lieL1 = LU.lieL2 = 0;
   if (LU.pat > 0 && lucaPatMove(dt)) return; if (P.hand && lucaHandMove(dt)) return;
   const spot = lucaSpot(P.sit ? (P.lean ? 0.6 : 0.85) : (LOVE.umb ? 0.74 : 1.4), P.sit ? 0 : (LOVE.umb ? 0.12 : 0.6)); tx = spot[0]; tz = spot[1];
   if (LU.fly) { const dx = tx - LU.x, dz = tz - LU.z, d = Math.hypot(dx, dz), gy = spot[2] !== null ? spot[2] : groundAt(tx, tz, P.y + 0.6), st = Math.min(d, (5 + d * 3) * dt);
@@ -2754,6 +2822,8 @@ function lucaAnim(dt) { const h = LU.rig, k = 1 - Math.pow(0.0005, dt); if (!h) 
   if (LU.spd > 0.5 && !mounted) LU.walk += dt * LU.spd * 1.5;
   const q = { th0: 0, th1: 0, kn0: 0.04, kn1: 0.04, a0: 0.02, a1: 0.02, z0: 0.08, z1: 0.08, e0: -0.18, e1: -0.18, lean: 0, by: Math.sin(time * 1.6) * 0.006, hx: 0, lz: 0 };
   if (mounted) { const m = Math.min(1, LU.spd / 10); q.th0 = q.th1 = -0.5; q.kn0 = q.kn1 = 0.85; q.a0 = q.a1 = -0.6; q.e0 = q.e1 = -0.85; q.z0 = q.z1 = 0.1; q.lean = 0.06 + m * 0.18; q.by = (onE ? mountObj : LU.horse).body.position.y * 0.8; q.lz = onE ? 0.2 : 0.42; if (onE) { q.a0 = -0.35; q.z0 = 0.35; q.e0 = -1.2; q.th0 = q.th1 = -1.42; q.kn0 = q.kn1 = 0.32; q.lean = 0.02; } }
+  else if (LU.lie) { q.lean = -1.52; q.th0 = q.th1 = 0.02; q.kn0 = 0.08; q.kn1 = 0.2; q.a0 = q.a1 = 0.06; q.z0 = q.z1 = 0.14; q.e0 = q.e1 = -0.25; q.by = 0.12 + ((P.lie && P.lie.lift) || 0) - HIP; q.hry = -0.42;
+    if (P.lean && !broNow()) { q.roll = -0.42; q.hry = -0.3; q.hz = 0.12; } }
   else if (mode === 'photo' && LU.photo >= 3) coupleLuca(q);
   else if (mode === 'photo' && LU.photo) { const pp = LU.photo === 2 ? 0 : photoPose;
     if (pp === 1) { q.a1 = -2.75; q.z1 = 0.45; q.e1 = -0.5 + Math.sin(time * 7 + 1) * 0.35; } else if (pp === 2) { q.a0 = q.a1 = -2.9; q.z0 = q.z1 = 0.4; q.by = Math.abs(Math.sin(time * 4 + 0.6)) * 0.12; q.th0 = -0.2; q.kn0 = 0.5; }
@@ -2770,7 +2840,7 @@ function lucaAnim(dt) { const h = LU.rig, k = 1 - Math.pow(0.0005, dt); if (!h) 
   L0.th.rotation.z = lerp(L0.th.rotation.z, -q.lz, k); L1.th.rotation.z = lerp(L1.th.rotation.z, q.lz, k);
   L0.th.rotation.x = lerp(L0.th.rotation.x, q.th0, k); L1.th.rotation.x = lerp(L1.th.rotation.x, q.th1, k); L0.kn.rotation.x = lerp(L0.kn.rotation.x, q.kn0, k); L1.kn.rotation.x = lerp(L1.kn.rotation.x, q.kn1, k);
   A0.sh.rotation.x = lerp(A0.sh.rotation.x, q.a0, k); A1.sh.rotation.x = lerp(A1.sh.rotation.x, q.a1, k); A0.sh.rotation.z = lerp(A0.sh.rotation.z, A0.s * q.z0, k); A1.sh.rotation.z = lerp(A1.sh.rotation.z, A1.s * q.z1, k);
-  A0.el.rotation.x = lerp(A0.el.rotation.x, q.e0, k); A1.el.rotation.x = lerp(A1.el.rotation.x, q.e1, k); h.body.rotation.x = lerp(h.body.rotation.x, q.lean, k); h.body.position.y = HIP + q.by; h.head.rotation.x = lerp(h.head.rotation.x, q.hx, k); h.head.rotation.y = lerp(h.head.rotation.y, mode === 'photo' && LU.photo === 2 ? -0.5 : q.hry || 0, k); h.head.rotation.z = lerp(h.head.rotation.z, q.hz || 0, k); h.body.rotation.z = lerp(h.body.rotation.z, q.rz || 0, k);
+  A0.el.rotation.x = lerp(A0.el.rotation.x, q.e0, k); A1.el.rotation.x = lerp(A1.el.rotation.x, q.e1, k); h.body.rotation.x = lerp(h.body.rotation.x, q.lean, k); h.body.position.y = HIP + q.by; h.head.rotation.x = lerp(h.head.rotation.x, q.hx, k); h.head.rotation.y = lerp(h.head.rotation.y, mode === 'photo' && LU.photo === 2 ? -0.5 : q.hry || 0, k); h.head.rotation.z = lerp(h.head.rotation.z, q.hz || 0, k); h.body.rotation.z = lerp(h.body.rotation.z, q.rz || 0, k); h.body.rotation.y = lerp(h.body.rotation.y, q.roll || 0, k);
   const sp = Math.min(1, LU.spd / 9); h.tails.forEach((g, i) => { g.rotation.x = lerp(g.rotation.x, g.userData.rx + sp * 0.7 + Math.sin(time * 5 + i) * 0.05, k); });
   const W = h.lwings; if (W) { W.visible = !!LU.fly && !mounted; if (W.visible) { const ph = time * 5.1 + 1.3, dn = Math.sin(ph); W.rotation.x = PI / 2 - h.body.rotation.x - 0.08; W.L.rotation.y = W.R.rotation.y = 0.14 + dn * 0.6; W.LH.rotation.y = W.RH.rotation.y = 0.06 + Math.sin(ph - 1.35) * 0.85; W.L.rotation.z = W.R.rotation.z = 0.08 - Math.cos(ph) * 0.12; } }
   let dr = LU.face - h.root.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); h.root.rotation.y += dr * Math.min(1, dt * 10);
@@ -2779,7 +2849,7 @@ function lucaAnim(dt) { const h = LU.rig, k = 1 - Math.pow(0.0005, dt); if (!h) 
 function updateLuca(dt) { if (!LU.rig) return; const r = LU.rig; r.root.visible = mode !== 'create' && (S.luca ? true : true);
   if (LU.sayT > 0) { LU.sayT -= dt; const b = $('lucaSay'); if (LU.sayT <= 0) b.hidden = true; else { _v.set(LU.x, LU.y + (LU.horse ? 3.2 : LU.onEle ? 5.2 : 2.25), LU.z).project(camera); if (_v.z > 1) b.style.opacity = 0; else { b.style.opacity = 1; b.style.left = ((_v.x * 0.5 + 0.5) * W) + 'px'; b.style.top = ((-_v.y * 0.5 + 0.5) * H) + 'px'; } } }
   if (zapM.visible) { zapT += dt; zapM.material.opacity = Math.max(0, 0.9 - zapT * 5); if (zapT > 0.2) zapM.visible = false; }
-  if (mode === 'photo' && LU.rig && lucaOn() && !P.mount && !P.ride && !P.fly) { LU.photo = photoLu; r.root.visible = photoLu > 0;
+  if (mode === 'photo' && LU.rig && lucaOn() && !P.mount && !P.ride && !P.fly && !(P.lie && LU.lie)) { LU.photo = photoLu; r.root.visible = photoLu > 0;
     if (photoLu) { const ry = hero.root.rotation.y, lx = Math.cos(ry), lz = -Math.sin(ry), fx = Math.sin(ry), fz = Math.cos(ry); if (LU.horse) { scene.remove(LU.horse.g); disposeTree(LU.horse.g); LU.horse = null; }
       const CP = COUPLE[photoLu] || [0.68, -0.06, photoLu === 2 ? -0.55 : -0.08]; LU.x = P.x + lx * CP[0] + fx * CP[1]; LU.z = P.z + lz * CP[0] + fz * CP[1]; const g = groundAt(LU.x, LU.z, P.y + 0.6); LU.y = Math.abs(g - P.y) < 0.6 ? g : P.y; LU.face = ry + CP[2]; LU.spd = 0; LU.sit = false; LU.fly = false; } }
   if (mode !== 'play' || paused) { lucaAnim(dt); return; }
@@ -2789,6 +2859,83 @@ function updateLuca(dt) { if (!LU.rig) return; const r = LU.rig; r.root.visible 
   if (P.mount && !eN && !LU.horse) { LU.horse = buildHorse('black', true); scene.add(LU.horse.g); lucaLine('mount'); } else if ((!P.mount || eN) && LU.horse) { scene.remove(LU.horse.g); disposeTree(LU.horse.g); LU.horse = null; }
   lucaMove(dt); lucaFight(dt); lucaTriggers(dt); lucaAnim(dt); }
 
+/* ---------- 家とテント（2026-12-10）：ベッドやテントで、ルカと並んで横になる ---------- */
+const HOME = { x: -21, z: 31 }, HOMEBED = { x: HOME.x - 3 + 0.22 + 1.12, z: HOME.z - 2.5 + 0.22 + 1.0, f: PI / 2, g: 0.42, top: 0.72, lift: 0, r: 1.8, home: 1 };
+let homeRoof = null, homeQuilt = null, tentG = null, tentCanopy = null, tentGlow = null, tentQuilt = null;
+function inHome() { return curMap === 'uyuni' && Math.abs(P.x - HOME.x) < 3 && Math.abs(P.z - HOME.z) < 2.5; }
+function buildHome() { const X = HOME.x, Z = HOME.z, x0 = X - 3, x1 = X + 3, z0 = Z - 2.5, z1 = Z + 2.5, Hh = 2.7, t = 0.22, wc = 0xf4ece2, wood = 0x9a6a44, dz0 = Z - 0.65, dz1 = Z + 0.65, B = HOMEBED, ps = [];
+  ps.push(part(box(6.3, 0.14, 5.3), { p: [X, 0.07, Z], c: 0xb88a5e, j: 0.05 }));
+  for (let i = 0; i < 8; i++) ps.push(part(box(6.2, 0.01, 0.02), { p: [X, 0.145, z0 + 0.3 + i * 0.62], c: 0x8a6440 }));
+  ps.push(part(box(t, Hh, 5), { p: [x0 + t / 2, Hh / 2, Z], c: wc, j: 0.04 }), part(box(6, Hh, t), { p: [X, Hh / 2, z0 + t / 2], c: wc, j: 0.04 }), part(box(6, Hh, t), { p: [X, Hh / 2, z1 - t / 2], c: wc, j: 0.04 }));
+  ps.push(part(box(t, Hh, dz0 - z0), { p: [x1 - t / 2, Hh / 2, (z0 + dz0) / 2], c: wc, j: 0.04 }), part(box(t, Hh, z1 - dz1), { p: [x1 - t / 2, Hh / 2, (dz1 + z1) / 2], c: wc, j: 0.04 }), part(box(t, Hh - 2.15, 1.3), { p: [x1 - t / 2, 2.15 + (Hh - 2.15) / 2, Z], c: wc }));
+  ps.push(part(box(6.36, 0.2, 0.3), { p: [X, Hh, z0 + 0.12], c: wood }), part(box(6.36, 0.2, 0.3), { p: [X, Hh, z1 - 0.12], c: wood }), part(box(0.3, 0.2, 5.36), { p: [x0 + 0.12, Hh, Z], c: wood }), part(box(0.3, 0.2, 5.36), { p: [x1 - 0.12, Hh, Z], c: wood }));
+  ps.push(part(box(0.3, 2.25, 0.12), { p: [x1, 1.12, dz0 - 0.03], c: wood }), part(box(0.3, 2.25, 0.12), { p: [x1, 1.12, dz1 + 0.03], c: wood }), part(box(0.3, 0.14, 1.55), { p: [x1, 2.2, Z], c: wood }));
+  ps.push(part(box(1.2, 2.05, 0.07), { p: [x1 + 0.62, 1.1, dz1 + 0.12], c: 0x7a4a2c }), part(sph(0.04, 8, 6), { p: [x1 + 1.1, 1.05, dz1 + 0.18], c: 0xd8b060 }), part(box(0.9, 0.1, 1.7), { p: [x1 + 0.45, 0.05, Z], c: 0xd8d0c4 }));
+  /* ベッド（頭は西の壁、足は東） */
+  ps.push(part(box(2.2, 0.34, 1.9), { p: [B.x, 0.31, B.z], c: wood }), part(box(2.1, 0.2, 1.8), { p: [B.x, 0.58, B.z], c: 0xf6f2ec }), part(box(0.12, 1.1, 2.0), { p: [x0 + t + 0.06, 0.69, B.z], c: wood }), part(box(0.1, 0.55, 2.0), { p: [B.x + 1.1, 0.42, B.z], c: wood }));
+  [-1, 1].forEach(sd => ps.push(part(sph(1, 14, 8), { p: [x0 + t + 0.4, 0.74, B.z + sd * 0.45], s: [0.22, 0.08, 0.36], c: 0xfffaf4 })));
+  ps.push(part(box(1.45, 0.07, 1.86), { p: [B.x + 0.36, 0.715, B.z], c: 0xe8a2ac }), part(box(0.16, 0.08, 1.87), { p: [B.x - 0.36, 0.72, B.z], c: 0xfff4f0 }));
+  [-1, 1].forEach(sd => ps.push(part(box(1.45, 0.32, 0.04), { p: [B.x + 0.36, 0.57, B.z + sd * 0.94], c: 0xe8a2ac })));
+  /* 小さな机とランプ、敷物、棚、植木、絵 */
+  ps.push(part(box(0.5, 0.5, 0.45), { p: [x0 + t + 0.3, 0.39, B.z + 1.25], c: wood }), part(cyl(0.06, 0.08, 0.2, 10), { p: [x0 + t + 0.3, 0.74, B.z + 1.25], c: 0xd8b060 }));
+  ps.push(part(cyl(1.2, 1.2, 0.02, 28), { p: [X + 0.8, 0.155, Z + 0.5], s: [1, 1, 0.72], c: 0xc8706a }), part(cyl(0.95, 0.95, 0.022, 28), { p: [X + 0.8, 0.157, Z + 0.5], s: [1, 1, 0.72], c: 0xf0c8a8 }));
+  ps.push(part(cyl(0.45, 0.45, 0.05, 20), { p: [X + 1.6, 0.74, Z + 1.3], c: wood }), part(cyl(0.05, 0.08, 0.6, 8), { p: [X + 1.6, 0.44, Z + 1.3], c: wood }), part(cyl(0.06, 0.05, 0.1, 10), { p: [X + 1.5, 0.81, Z + 1.25], c: 0xf4f0e8 }), part(sph(0.07, 8, 6), { p: [X + 1.75, 0.82, Z + 1.4], c: 0xe85a5a }));
+  ps.push(part(box(1.5, 0.06, 0.3), { p: [X - 0.4, 1.55, z1 - t - 0.15], c: wood }));
+  ['#c84a5a', '#3a6a9a', '#e0b040', '#5a9a6a', '#8a5aa8'].forEach((c, i) => ps.push(part(box(0.09, 0.3 - (i % 2) * 0.05, 0.22), { p: [X - 1 + i * 0.12, 1.73 - (i % 2) * 0.025, z1 - t - 0.16], c })));
+  ps.push(part(cyl(0.2, 0.15, 0.36, 10), { p: [x1 - 0.55, 0.32, z1 - 0.6], c: 0xb86a44 }), part(sph(0.32, 10, 8), { p: [x1 - 0.55, 0.78, z1 - 0.6], s: [1, 1.3, 1], c: 0x4a8a4a, j: 0.15 }));
+  ps.push(part(box(0.9, 0.62, 0.04), { p: [B.x + 0.4, 1.75, z0 + t + 0.02], c: wood }), part(box(0.78, 0.5, 0.045), { p: [B.x + 0.4, 1.75, z0 + t + 0.025], c: 0xf0b0a0 }), part(sph(0.12, 10, 6), { p: [B.x + 0.4, 1.72, z0 + t + 0.05], s: [1, 1, 0.2], c: 0xffe0a0 }));
+  mesh(merge(ps), vmat());
+  /* 窓（夜は灯る） */
+  const wm = new T.MeshStandardMaterial({ color: C(0x3a4a5a), emissive: C(0xffc070), emissiveIntensity: 0, roughness: 0.3 }); nightMats.push([wm, 0.9]); const wp = [];
+  [[X - 1.1, z1 + 0.005], [X - 1.1, z1 - t - 0.005], [X + 1.3, z0 - 0.005], [X + 1.3, z0 + t + 0.005]].forEach(q => wp.push(part(box(0.95, 0.8, 0.02), { p: [q[0], 1.55, q[1]] })));
+  mesh(merge(wp), wm, buildRoot, false);
+  const fr = []; [[X - 1.1, z1 + 0.02], [X + 1.3, z0 - 0.02]].forEach(q => { fr.push(part(box(1.05, 0.08, 0.05), { p: [q[0], 1.98, q[1]], c: wood }), part(box(1.05, 0.08, 0.05), { p: [q[0], 1.12, q[1]], c: wood }), part(box(0.06, 0.8, 0.05), { p: [q[0], 1.55, q[1]], c: wood }), part(box(1.05, 0.06, 0.05), { p: [q[0], 1.55, q[1]], c: wood })); });
+  mesh(merge(fr), vmat());
+  const lg = glow(0xffc070, 1.6, buildRoot, 0); lg.position.set(x0 + t + 0.3, 0.92, B.z + 1.25); nightGlows.push([lg, 0.6]);
+  /* 横になった時だけ掛ける布団 */
+  homeQuilt = mesh(merge([part(box(1.2, 0.09, 1.86), { p: [B.x + 0.5, 0.95, B.z], c: 0xe8a2ac }), part(box(0.14, 0.1, 1.87), { p: [B.x - 0.08, 0.96, B.z], c: 0xfff4f0 }), part(box(1.2, 0.3, 0.04), { p: [B.x + 0.5, 0.82, B.z - 0.94], c: 0xe8a2ac }), part(box(1.2, 0.3, 0.04), { p: [B.x + 0.5, 0.82, B.z + 0.94], c: 0xe8a2ac })]), vmat()); homeQuilt.visible = false;
+  /* 屋根（中に入ると消える） */
+  const sh = new T.Shape(); sh.moveTo(-2.95, 0); sh.lineTo(2.95, 0); sh.lineTo(0, 1.55); sh.closePath(); const rg = new T.ExtrudeGeometry(sh, { depth: 6.8, bevelEnabled: false }); rg.translate(0, 0, -3.4); rg.rotateY(PI / 2);
+  homeRoof = mesh(merge([part(rg, { p: [X, Hh + 0.1, Z], c: 0xc0664a, j: 0.05 }), part(box(0.5, 1.3, 0.5), { p: [X + 1.6, Hh + 1.1, Z - 1.1], c: 0xd8c8b4 })]), vmat());
+  /* 当たり */
+  cBox(x0 - 0.03, x1 + 0.03, z0 - 0.03, z1 + 0.03, -1, 0.14); cBox(x0, x0 + t, z0, z1, -1, Hh + 1.6); cBox(x0, x1, z0, z0 + t, -1, Hh + 1.6); cBox(x0, x1, z1 - t, z1, -1, Hh + 1.6); cBox(x1 - t, x1, z0, dz0, -1, Hh + 1.6); cBox(x1 - t, x1, dz1, z1, -1, Hh + 1.6); cBox(x1 - t, x1, dz0, dz1, 2.15, Hh + 1.6);
+  cBox(x1, x1 + 1.24, dz1 + 0.06, dz1 + 0.2, -1, 2.2); cBox(B.x - 1.1, B.x + 1.1, B.z - 0.95, B.z + 0.95, -1, B.top); cBox(X + 1.15, X + 2.05, Z + 0.85, Z + 1.75, -1, 0.76); cBox(x1 - 0.85, x1 - 0.25, z1 - 0.9, z1 - 0.3, -1, 1.1); cBox(x0 + t, x0 + t + 0.55, B.z + 1.02, B.z + 1.48, -1, 0.64); }
+function tentSpot() { const T0 = S.tent, f = T0.f; return { x: T0.x - Math.sin(f) * 0.23, z: T0.z - Math.cos(f) * 0.23, f, g: 0.4, top: heightAt(T0.x, T0.z), lift: 0.1, r: 1.7, tent: 1 }; }
+function syncTent() { if (tentG) { scene.remove(tentG); disposeTree(tentG); const i = nightGlows.findIndex(g => g[0] === tentGlow); if (i >= 0) nightGlows.splice(i, 1); tentG = null; }
+  if (!S.tent || S.tent.m !== curMap) return; const g = new T.Group(), cv = new T.Group(); g.add(cv); const L = 1.3, Wd = 1.2, Ht = 1.45;
+  const v = [[-Wd, 0, L], [-Wd, 0, -L], [0, Ht, -L], [-Wd, 0, L], [0, Ht, -L], [0, Ht, L], [Wd, 0, L], [0, Ht, L], [0, Ht, -L], [Wd, 0, L], [0, Ht, -L], [Wd, 0, -L], [-Wd, 0, -L], [Wd, 0, -L], [0, Ht, -L],
+    [-Wd, 0, L], [-Wd * 0.45, Ht * 0.55, L], [-Wd * 1.05, 0.04, L + 0.32], [Wd, 0, L], [Wd * 1.05, 0.04, L + 0.32], [Wd * 0.45, Ht * 0.55, L]], cg = new T.BufferGeometry(); cg.setAttribute('position', new T.Float32BufferAttribute([].concat.apply([], v), 3)); cg.computeVertexNormals();
+  const cm = new T.Mesh(cg, std(0xf2dcb4, { side: T.DoubleSide, roughness: 0.9 })); cm.castShadow = true; cv.add(cm);
+  const ps = [part(cyl(0.025, 0.025, Ht + 0.12, 6), { p: [0, (Ht + 0.12) / 2, L + 0.02], c: 0x6a4a30 }), part(cyl(0.025, 0.025, Ht + 0.12, 6), { p: [0, (Ht + 0.12) / 2, -L - 0.02], c: 0x6a4a30 }), part(cyl(0.02, 0.02, 2 * L + 0.1, 6), { p: [0, Ht + 0.01, 0], r: [PI / 2, 0, 0], c: 0xd06a4a })];
+  cv.add(new T.Mesh(merge(ps), vmat()));
+  const fl = [part(box(2.5, 0.03, 2.7), { p: [0, 0.015, 0], c: 0x5d6b52 }), part(box(0.72, 0.12, 1.85), { p: [-0.42, 0.07, -0.12], c: 0xd98a96 }), part(box(0.72, 0.12, 1.85), { p: [0.42, 0.07, -0.12], c: 0x3e4a6a }), part(box(0.74, 0.04, 0.7), { p: [-0.42, 0.14, 0.45], c: 0xf0b8c0 }), part(box(0.74, 0.04, 0.7), { p: [0.42, 0.14, 0.45], c: 0x56658a })];
+  [-0.42, 0.42].forEach(x => fl.push(part(sph(1, 12, 8), { p: [x, 0.17, -0.92], s: [0.24, 0.07, 0.15], c: 0xfffaf4 })));
+  fl.push(part(sph(0.07, 10, 8), { p: [0, Ht - 0.32, L - 0.25], c: 0xffe0a0 }), part(cyl(0.004, 0.004, 0.25, 4), { p: [0, Ht - 0.15, L - 0.25], c: 0x333333 }));
+  const fm = new T.Mesh(merge(fl), vmat()); fm.receiveShadow = true; g.add(fm);
+  tentQuilt = new T.Mesh(merge([part(box(0.74, 0.08, 1.15), { p: [-0.42, 0.33, 0.25], c: 0xd98a96 }), part(box(0.74, 0.08, 1.15), { p: [0.42, 0.33, 0.25], c: 0x3e4a6a })]), vmat()); tentQuilt.visible = false; g.add(tentQuilt);
+  tentGlow = glow(0xffc070, 1.4, g, 0); tentGlow.position.set(0, Ht - 0.32, L - 0.25); nightGlows.push([tentGlow, 0.7]);
+  g.position.set(S.tent.x, heightAt(S.tent.x, S.tent.z), S.tent.z); g.rotation.y = S.tent.f; scene.add(g); tentG = g; tentCanopy = cv; }
+function placeTent() { if (P.fly || P.mount || P.ride || P.dead || !P.on || curMap === 'under') { toast('ここにはテントを張れない'); return false; }
+  const f = P.face, x = P.x + Math.sin(f) * 2.6, z = P.z + Math.cos(f) * 2.6, h0 = heightAt(x, z); let ok = true;
+  [[1.4, 1.5], [-1.4, 1.5], [1.4, -1.5], [-1.4, -1.5], [0, 0]].forEach(q => { const qx = x + q[0] * Math.cos(f) + q[1] * Math.sin(f), qz = z - q[0] * Math.sin(f) + q[1] * Math.cos(f); if (Math.abs(heightAt(qx, qz) - h0) > 0.35 || deepAt(qx, qz) > 0.15) ok = false; });
+  if (ok && camNear(x, z, 1.6).some(c => c.box ? c.t > h0 + 0.3 : true)) ok = false; if (curMap === 'uyuni' && Math.abs(x - HOME.x) < 5 && Math.abs(z - HOME.z) < 4.5) ok = false;
+  if (!ok) { toast('ここは狭いか、平らじゃない。広い所で張ろう'); return false; }
+  S.tent = { m: curMap, x, z, f: f + PI }; syncTent(); sfx('get'); save(); toast('テントを張った。中で「横になる」', 4500); return true; }
+function lieSpots() { const o = []; if (curMap === 'uyuni') o.push(HOMEBED); if (S.tent && S.tent.m === curMap && tentG) o.push(tentSpot()); return o; }
+function nearLie() { if (P.fly || P.mount || P.ride || P.dead || !P.on || P.atk) return null; const L = lieSpots(); for (let i = 0; i < L.length; i++) if (Math.hypot(P.x - L[i].x, P.z - L[i].z) < L[i].r) return L[i]; return null; }
+function lieDown(sp) { const lx = Math.cos(sp.f), lz = -Math.sin(sp.f); P.hand = false; P.lean = false; P.sit = true; P.sitT = 0; P.lie = sp; P.lieT = 0; P.x = sp.x - lx * sp.g; P.z = sp.z - lz * sp.g; P.y = groundAt(P.x, P.z, sp.top + 0.3); P.vy = 0; P.face = sp.f; hero.root.rotation.y = sp.f; }
+function getUp() { const sp = P.lie; if (!sp) return; const lx = Math.cos(sp.f), lz = -Math.sin(sp.f); P.lie = null; P.x = sp.x - lx * (sp.g + 0.95); P.z = sp.z - lz * (sp.g + 0.95); P.y = groundAt(P.x, P.z, sp.top + 0.3); }
+function sleepNow() { if (!P.lie) return; const night = S.time >= 17 || S.time < 5; $('fade').classList.add('on'); $('bSleep').hidden = true;
+  setTimeout(() => { S.time = night ? 6.3 : 21; S.hp = maxHP(); S.mp = maxMP(); LU.lastT = S.time; $('fade').classList.remove('on'); save(); setTimeout(() => lucaLine(night ? 'wake' : 'sleepNight'), 1000); }, 1100); }
+function goHome() { closeModals(); const put = () => { P.x = HOME.x + 4.6; P.z = HOME.z; P.y = 0; P.face = -PI / 2; camYaw = PI / 2; lucaPlace(); if (pet) { pet.x = P.x + 1; pet.z = P.z + 1; } };
+  if (curMap === 'uyuni') { $('fade').classList.add('on'); setTimeout(() => { put(); $('fade').classList.remove('on'); }, 650); } else { travel('uyuni'); setTimeout(put, 700); } }
+function updateHome(dt) {
+  if (homeRoof) { const inH = inHome(); homeRoof.visible = !inH; if (inH && !S.homeSeen && mode === 'play') { S.homeSeen = 1; toast(esc(S.name) + 'の家。ベッドのそばで「横になる」', 6000); } }
+  const cov = !!P.lie && P.sitT > 0.8 && (LU.lie || !lucaOn()); if (homeQuilt) homeQuilt.visible = cov && !!P.lie.home && curMap === 'uyuni';
+  if (tentG) { const d = Math.hypot(P.x - tentG.position.x, P.z - tentG.position.z); tentCanopy.visible = !(P.lie && P.lie.tent) && d > 1.35; tentQuilt.visible = cov && !!P.lie.tent; }
+  if (mode === 'play') { const b = $('bSit'), want = P.sit ? (P.lie ? '起きる' : '立つ') : (nearLie() ? '横になる' : '座る'); if (b.textContent !== want) b.textContent = want; }
+  const sl = !(P.lie && mode === 'play' && !paused && P.sitT > 1); if ($('bSleep').hidden !== sl) $('bSleep').hidden = sl; }
+function homeHTML() { return '<div class="item wide"><div>家とテント<small>' + esc(S.name) + 'の家はウユニの塩のホテルの西。テントは目の前の平らな所に一つ張れる。中で「横になる」とルカも隣に来る</small></div><div class="opts"><button class="chip" id="oHome" type="button">家に帰る</button><button class="chip" id="oTent" type="button">' + (S.tent ? 'ここに張り直す' : 'ここにテントを張る') + '</button>' + (S.tent ? '<button class="chip" id="oTentOff" type="button">テントをたたむ</button>' : '') + '</div></div>'; }
 function travelHTML() { return '<div class="item wide"><div>国を移る<small>いま：' + MAPS[curMap].name + (S.boss ? (S.boss2 ? '' : '。アンコール・ワットへは、岩塔の主を倒すと行ける') : '。次の国へは、結晶の環の巨人を倒すと行ける') + '</small></div><div class="opts">' + Object.keys(MAPS).filter(k => !MAPS[k].hidden).map(k => { const open = k === 'uyuni' || (k === 'angkor' ? S.boss2 : S.boss); return '<button class="chip ' + (curMap === k ? 'sel' : '') + '" data-go="' + k + '" type="button"' + (open && curMap !== k ? '' : ' disabled') + '>' + MAPS[k].name + '</button>'; }).join('') + '</div></div>'; }
 
 /* ---------- 起動 ---------- */
@@ -2813,14 +2960,14 @@ function frame(now) {
     if (S.autoPot && !P.dead && S.potions > 0 && S.hp > 0 && S.hp < maxHP() * 0.3) doPotion();
     hudT -= dt; if (hudT <= 0) { hudT = 0.2; updateHUD(); } saveT += dt; if (saveT > 12) { saveT = 0; save(); } }
   else if (mode === 'create' || mode === 'photo') { if (mode === 'create') { P.atk = null; P.fly = false; } animHero(dt); if (mode === 'photo') { weaponFx(dt); updateTwinkles(dt); } else orbitStars.forEach(o => o.visible = false); }
-  updateLuca(run ? g : dt); updateLove(run ? g : dt);
+  updateLuca(run ? g : dt); updateLove(run ? g : dt); updateHome(run ? g : dt);
   updateFx(dt);
   updateCamera(dt);
   shadowPlane.position.x = P.x; shadowPlane.position.z = P.z; shadowPlane.visible = (QUAL[S.quality] || QUAL.mid).sh > 0 && curMap === 'uyuni'; updateBalloons(dt); updateUnder(dt); updateAngkor(dt); if (mode === 'play' && !paused) updateHerd(dt);
   renderAll();
 }
 requestAnimationFrame(frame);
-window.__terra = { LU, loft, ANG, AW, MOAT, deepAt: (x, z) => deepAt(x, z), hAt: (x, z) => heightAt(x, z), lucaPat, loveTap, LOVE, setPhotoLu: v => { photoLu = v; }, setPhotoPose: v => { photoPose = v; }, get renderer() { return renderer; }, get scene() { return scene; }, get angChunks() { return angChunks; }, get angWater() { return angWater; }, tameOpen: h => tameOpen(h), get sunDir() { return sunDir; }, bowFoot, goldStar, get photoLu() { return photoLu; }, luCam: c => { dbgLu = c; }, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
+window.__terra = { LU, loft, ANG, AW, MOAT, deepAt: (x, z) => deepAt(x, z), hAt: (x, z) => heightAt(x, z), lucaPat, loveTap, LOVE, setPhotoLu: v => { photoLu = v; }, setPhotoPose: v => { photoPose = v; }, get renderer() { return renderer; }, get scene() { return scene; }, get angChunks() { return angChunks; }, get angWater() { return angWater; }, tameOpen: h => tameOpen(h), get sunDir() { return sunDir; }, bowFoot, goldStar, get photoLu() { return photoLu; }, luCam: c => { dbgLu = c; }, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, bloomLotus, castSkill: j => castSkill(j), get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, placeTent, get tentG() { return tentG; }, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
 })();
 </script>
 </body>
