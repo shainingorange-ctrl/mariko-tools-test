@@ -160,6 +160,8 @@
   .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-variant-numeric: tabular-nums; }
   .kv dt { color: var(--mute); } .kv dd { margin: 0; }
   .got { color: var(--gold); } .none { color: var(--mute); }
+  .item.ready { position: relative; box-shadow: inset 0 0 0 1px rgba(255, 205, 130, 0.6); } .item.ready::after, .chip.dot::after { content: ""; position: absolute; right: -3px; top: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--hp); border: 2px solid var(--ink); }
+  .chip.dot { position: relative; } .foldq { justify-self: center; margin: 4px 0; }
   @media (orientation: portrait) {
     #goal { left: calc(10px + env(safe-area-inset-left, 0px)); transform: none; text-align: left; top: calc(78px + env(safe-area-inset-top, 0px)); max-width: calc(100vw - 150px); }
     #toasts { top: calc(146px + env(safe-area-inset-top, 0px)); }
@@ -1293,7 +1295,7 @@ function updateCamera(dt) {
   if (mode === 'title') { const a = time * 0.05 + 0.6, tx = Math.sin(a) * 44, tz = 24 + Math.cos(a) * 44; camera.position.set(tx, heightAt(tx, tz) + 5.5, tz); camera.lookAt(0, heightAt(0, -4) + 4, -4); return; }
   if (mode === 'create' && dbgCam) { hero.root.rotation.y = PI + (dbgCam[6] || 0); hero.root.position.set(0, 0, 16); camera.position.set(dbgCam[0], dbgCam[1], dbgCam[2]); camera.lookAt(dbgCam[3], dbgCam[4], dbgCam[5]); return; }
   if (dbgLu && LU.rig) { const r = LU.rig.root, a = r.rotation.y + dbgLu[2]; camera.position.set(r.position.x + Math.sin(a) * dbgLu[0], r.position.y + dbgLu[1], r.position.z + Math.cos(a) * dbgLu[0]); camera.lookAt(r.position.x, r.position.y + dbgLu[3], r.position.z); return; }
-  if (mode === 'create') { hero.root.rotation.y = PI + heroSpin + 0.25; hero.root.position.set(0, 0, 16); hero.root.visible = true; const land = W > H && W >= 640; camera.position.set(land ? -0.9 : 0, 1.3, 16 - (land ? 2.9 : 5.2)); camera.lookAt(land ? -0.9 : 0, land ? 0.98 : -0.15, 16); return; }
+  if (mode === 'create') { const gy = heightAt(0, 16); hero.root.rotation.y = PI + heroSpin + 0.25; hero.root.position.set(0, gy, 16); hero.root.visible = true; const land = W > H && W >= 640; camera.position.set(land ? -0.9 : 0, gy + 1.3, 16 - (land ? 2.9 : 5.2)); camera.lookAt(land ? -0.9 : 0, gy + (land ? 0.98 : -0.15), 16); return; }
   const td = P.ride ? 14 : P.fly ? 10 : P.mount ? (eleNow() ? 10.5 : 8) : 6.5; camDist = lerp(camDist, td, 1 - Math.pow(0.05, dt));
   camT.set(P.x, P.y + (P.mount ? (eleNow() ? 4.1 : 2.3) : 1.55), P.z); const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
   let cx = camT.x + Math.sin(camYaw) * cp * camDist, cy = camT.y + sp * camDist, cz = camT.z + Math.cos(camYaw) * cp * camDist;
@@ -1339,25 +1341,29 @@ function closeModals() { $('menu').hidden = true; $('shop').hidden = true; $('ma
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
 document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { menuTab = b.dataset.tab; renderMenu(); }));
 $('bMenu').addEventListener('click', () => { renderMenu(); openModal('menu'); });
+let qFoldOpen = false;
 function renderMenu() {
-  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('sel', b.dataset.tab === menuTab)); const el = $('menuBody'); let h = '';
+  document.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('sel', b.dataset.tab === menuTab); if (b.dataset.tab === 'q') b.classList.toggle('dot', QUESTS.some(q => !S.qdone[q.id] && qProg(q) >= q.n)); }); const el = $('menuBody'); let h = '';
   if (menuTab === 'st') h = '<dl class="kv"><dt>名前</dt><dd>' + esc(S.name) + '</dd><dt>レベル</dt><dd>' + S.lv + '（つぎまで ' + (needXP() - S.exp) + '）</dd><dt>HP / MP</dt><dd>' + Math.ceil(S.hp) + ' / ' + maxHP() + '　' + Math.floor(S.mp) + ' / ' + maxMP() + '</dd><dt>攻撃 / 防御</dt><dd>' + ATK() + ' / ' + DEF() + '</dd><dt>職業</dt><dd>' + JOBS[jobN()].n + '</dd><dt>武器</dt><dd>' + wName(S.wpn) + '</dd><dt>服</dt><dd>' + OUTFITS[S.look.outfit].n + '（旅装 +' + S.arm + '）</dd><dt>所持金</dt><dd>' + S.gold + ' G</dd></dl>' +
     '<div class="list"><div class="item"><div>セーブ<small>' + (S.saved ? '最後のセーブ ' + new Date(S.saved).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '。12秒ごとに自動でも保存している' : 'まだセーブしていない') + '</small></div><button class="btn sm" id="oSave" type="button">セーブする</button></div>' +
-    travelHTML() + '<div class="item"><div>職業<small>いつでも変えられる。武器の強さはそのまま　スキル：' + JOBS[jobN()].sk + '</small></div><div class="opts">' + JOBS.map((jj, i) => '<button class="chip ' + (jobN() === i ? 'sel' : '') + '" data-job="' + i + '" type="button">' + jj.n + '</button>').join('') + '</div></div>' +
+    travelHTML() + '<div class="item wide"><div>職業<small>いつでも変えられる。武器の強さはそのまま　スキル：' + JOBS[jobN()].sk + '</small></div><div class="opts">' + JOBS.map((jj, i) => '<button class="chip ' + (jobN() === i ? 'sel' : '') + '" data-job="' + i + '" type="button">' + jj.n + '</button>').join('') + '</div></div>' +
     (S.luca ? '<div class="item"><div>ルカ<small>' + (S.lucaWait ? 'いまは待ってもらっている' : '一緒に旅をしている。右上の「ルカ」で話しかけられる') + '</small></div><button class="chip" id="oLuca" type="button">' + (S.lucaWait ? '呼ぶ' : '待ってもらう') + '</button></div>' : '<div class="item"><div>旅の連れ<small>塩のホテルの前（カッパドキアは洞窟の宿の前）に、誰か立っている</small></div><span></span></div>') +
     (S.pet ? '<div class="item"><div>' + esc(petName()) + '<small>得意なこと：' + PET_SKILL[S.petType || 'rabbit'][1] + '　なつき度 ' + '♥'.repeat(bondLv()) + '♡'.repeat(3 - bondLv()) + '（' + Math.floor(S.petBond || 0) + '）　なでる・一緒にいるとなつく</small></div><div class="opts"><input id="petNm" maxlength="8" placeholder="名前" value="' + esc(S.petName || '') + '" style="width:6.5em;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--paper);font:inherit;-webkit-user-select:text;user-select:text"><button class="chip" id="oPetNm" type="button">名付ける</button></div></div>' : '') +
     (S.pet ? '<div class="item"><div>相棒<small>いっしょに歩く小さな仲間をえらぶ</small></div><div class="opts">' + Object.keys(PETS).map(k => '<button class="chip ' + ((S.petType || 'rabbit') === k ? 'sel' : '') + '" data-pet="' + k + '" type="button">' + PETS[k].n + '</button>').join('') + '</div></div>' : '<div class="item"><div>相棒<small>依頼「ソルトゼリーを5体倒す」で仲間ができる</small></div><span></span></div>') +
     (hasHorse() ? '<div class="item"><div>乗り物<small>右上の「騎乗」で乗る。象は深い水も渡れるが、曲がるのはゆっくり</small></div><div class="opts">' + HORSE_ORDER.map(k => S.horses[k] ? '<button class="chip ' + (S.horse === k ? 'sel' : '') + '" data-horse="' + k + '" type="button">' + HORSES[k].n + ' ×' + HORSES[k].sp + '</button>' : '<button class="chip" disabled style="opacity:.45" type="button">？？？（Lv' + HORSES[k].lv + '〜）</button>').join('') + '</div></div>' : '<div class="item"><div>馬<small>カッパドキアの東、馬の放牧地で野生の馬を仲間にできる</small></div><span></span></div>') +
     '<div class="item"><div>着替え<small>服・色・髪型を変える。服はレベルで増える</small></div><button class="btn sm" id="oLook" type="button">ひらく</button></div>' +
     '<div class="item"><div>つぎの服<small>' + (OUTFITS.filter(o => o.lv > S.lv).map(o => 'Lv' + o.lv + ' ' + o.n).join('　') || 'ぜんぶ着られる') + '</small></div><span></span></div></div>';
-  else if (menuTab === 'q') h = '<div class="list">' + QUESTS.map(q => { const n = Math.min(q.n, qProg(q)), done = S.qdone[q.id]; return '<div class="item"><div class="' + (done ? 'none' : '') + '">' + q.t + '<small>' + n + ' / ' + q.n + '　ごほうび：' + questReward(q) + '</small></div>' + (done ? '<span class="got">済</span>' : '<button class="btn sm" data-claim="' + q.id + '" type="button"' + (n >= q.n ? '' : ' disabled') + '>受け取る</button>') + '</div>'; }).join('') + '</div>' +
-    '<p style="color:var(--mute);font-size:12px">倒した数　' + Object.keys(EDEF).map(k => EDEF[k].n.replace('塩晶の巨人 ', '') + ' ' + (S.kills[k] || 0)).join('　') + '</p>';
+  else if (menuTab === 'q') { const qs = QUESTS.map(q => ({ q, n: Math.min(q.n, qProg(q)), done: !!S.qdone[q.id] })), fin = qs.filter(o => o.done);
+    /* 受け取れる依頼を上に、印つきで。済んだ依頼はたたんでおく */
+    const row = o => '<div class="item' + (!o.done && o.n >= o.q.n ? ' ready' : '') + '"><div class="' + (o.done ? 'none' : '') + '">' + o.q.t + '<small>' + o.n + ' / ' + o.q.n + '　ごほうび：' + questReward(o.q) + '</small></div>' + (o.done ? '<span class="got">済</span>' : '<button class="btn sm" data-claim="' + o.q.id + '" type="button"' + (o.n >= o.q.n ? '' : ' disabled') + '>受け取る</button>') + '</div>';
+    h = '<div class="list">' + qs.filter(o => !o.done && o.n >= o.q.n).concat(qs.filter(o => !o.done && o.n < o.q.n)).map(row).join('') + (fin.length ? '<button class="chip foldq" id="qFold" type="button">' + (qFoldOpen ? '済んだ依頼をたたむ' : '済んだ依頼を見る（' + fin.length + '）') + '</button>' + (qFoldOpen ? fin.map(row).join('') : '') : '') + '</div>' +
+    '<p style="color:var(--mute);font-size:12px">倒した数　' + Object.keys(EDEF).map(k => EDEF[k].n.replace('塩晶の巨人 ', '') + ' ' + (S.kills[k] || 0)).join('　') + '</p>'; }
   else if (menuTab === 'bag') h = '<div class="list"><div class="item"><div>回復薬<small>HPを半分回復する</small></div><b>' + S.potions + '</b></div>' + Object.keys(ITEMN).map(k => '<div class="item"><div>' + ITEMN[k] + '<small>武器を鍛える素材</small></div><b>' + S.items[k] + '</b></div>').join('') + '</div>';
   else if (menuTab === 'alb') h = '<div class="list">' + SOUV.map(s => '<div class="item"><div class="' + (S.souv[s.id] ? 'got' : 'none') + '">' + (S.souv[s.id] ? s.n : '？？？') + '</div><span>' + (S.souv[s.id] ? '済' : '') + '</span></div>').join('') + '</div><p style="color:var(--mute);font-size:12px">地図の黄色い点が、まだ拾っていないおみやげ。宝箱 ' + Object.keys(S.chests).length + ' / ' + CHESTS.length + '</p>';
   else h = '<div class="list"><div class="item"><div>画質<small>重い時は「軽い」に。映り込み・影・光のにじみを止める</small></div><div class="opts">' + [['high', 'きれい'], ['mid', 'ふつう'], ['low', '軽い']].map(q => '<button class="chip ' + (S.quality === q[0] ? 'sel' : '') + '" data-q="' + q[0] + '" type="button">' + q[1] + '</button>').join('') + '</div></div>' +
     '<div class="item"><div>じどう回復<small>HPが3割を切ったら回復薬を自動で使う</small></div><button class="chip ' + (S.autoPot ? 'sel' : '') + '" id="oAuto" type="button">' + (S.autoPot ? 'オン' : 'オフ') + '</button></div>' +
     '<div class="item"><div>音<small>効果音</small></div><button class="chip" id="oMute" type="button">' + (S.mute ? 'オフ' : 'オン') + '</button></div>' +
-    '<div class="item"><div>天気<small>ふだんは時間で移り変わる。雨のあとは鏡と虹</small></div><div class="opts">' + Object.keys(WXN).map(k => '<button class="chip ' + (WX.st === k ? 'sel' : '') + '" data-wx="' + k + '" type="button">' + WXN[k] + '</button>').join('') + '</div></div>' +
+    '<div class="item wide"><div>天気<small>ふだんは時間で移り変わる。雨のあとは鏡と虹</small></div><div class="opts">' + Object.keys(WXN).map(k => '<button class="chip ' + (WX.st === k ? 'sel' : '') + '" data-wx="' + k + '" type="button">' + WXN[k] + '</button>').join('') + '</div></div>' +
     '<div class="item"><div>時間を進める<small>朝・昼・夕・夜を見比べる</small></div><div class="opts">' + [[6.3, '朝'], [12, '昼'], [17.7, '夕'], [22, '夜']].map(t => '<button class="chip" data-time="' + t[0] + '" type="button">' + t[1] + '</button>').join('') + '</div></div>' +
     '<div class="item"><div>写真モード<small>ボタンを消してポーズを取る。撮影はスマホのスクリーンショットで</small></div><button class="chip" id="oPhoto" type="button">ひらく</button></div>' +
     '<div class="item"><div>セーブコード<small>旅の控えを文字で取る。別の端末や開き方に持っていける</small></div><button class="chip" id="oCode" type="button">ひらく</button></div></div>';
@@ -1365,6 +1371,7 @@ function renderMenu() {
   el.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { S.quality = b.dataset.q; resize(); renderMenu(); }));
   el.querySelectorAll('[data-wx]').forEach(b => b.addEventListener('click', () => { setWeather(b.dataset.wx, true); const k = b.dataset.wx; WX.k = WXK[k]; WX.rain = WXR[k] || 0; WX.wet = k === 'rain' || k === 'after' || k === 'shower' ? 1 : 0; closeModals(); }));
   el.querySelectorAll('[data-time]').forEach(b => b.addEventListener('click', () => { S.time = +b.dataset.time; closeModals(); }));
+  if ($('qFold')) $('qFold').addEventListener('click', () => { qFoldOpen = !qFoldOpen; renderMenu(); });
   el.querySelectorAll('[data-claim]').forEach(b => b.addEventListener('click', () => { const q = QUESTS.find(x => x.id === b.dataset.claim); S.qdone[q.id] = 1; S.gold += q.g; if (q.pot) S.potions += q.pot; if (q.pet) { S.pet = true; syncPet(); } sfx('lv'); questCheck(); save(); renderMenu(); }));
   el.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => travel(b.dataset.go)));
   el.querySelectorAll('[data-horse]').forEach(b => b.addEventListener('click', () => { S.horse = b.dataset.horse; if (P.mount) { dismount(); mountUp(); } sfx('ui'); renderMenu(); }));
@@ -2139,7 +2146,7 @@ function hAngkor(x, z) { const d = Math.hypot(x, z);
   h += 20 * smooth(60, 13, Math.hypot(x - ANG.hill.x, z - ANG.hill.z));
   h = flat(h, x, z, 0, 0, 40, 0.7); h = flat(h, x, z, ANG.jungle.x, ANG.jungle.z, 40, 0.8);
   const m = awSq(x, z); h = lerp(h, 0.7, smooth(MOAT.o + 10, MOAT.o + 2, m));
-  if (m > MOAT.i - 1.5 && m < MOAT.o + 1.5) { const e = Math.min(m - (MOAT.i - 1.5), (MOAT.o + 1.5) - m); h = Math.min(h, lerp(0.7, MOAT.bed, smooth(0, 2.6, e))); }
+  if (m > MOAT.i - 5 && m < MOAT.o + 5) { /* 岸の線は少し揺らす（定規で引いたように見えないように） */ const wb = (noise2(x * 0.07 + 11, z * 0.07 - 4) - 0.5) * 3.4 + (noise2(x * 0.23 - 3, z * 0.23 + 8) - 0.5) * 1.2, e = Math.min(m - (MOAT.i - 1.5) + wb, (MOAT.o + 1.5) - m + wb); if (e > 0) h = Math.min(h, lerp(0.7, MOAT.bed, smooth(0, 1.7, e))); }
   for (let s = -1; s <= 1; s += 2) { const e = Math.min(12 - Math.abs(x - ANG.pond.x), 7 - Math.abs(z - s * ANG.pond.z)); if (e > -1.5) h = Math.min(h, lerp(0.7, -0.75, smooth(-1.2, 1.0, e))); }
   if (x < 112) { const dz = Math.abs(z - riverZ(x)); if (dz < 9.5) { let dep = Math.abs(x - 10) < 9 || Math.abs(x + 150) < 8 ? 0.55 : 1.35; dep = lerp(dep, 2.1, smooth(70, 100, x)); h = Math.min(h, lerp(0.7, -dep, smooth(9.5, 4, dz))); } }
   if (Math.abs(z - AW.z) < 4.4 && x > AW.x - MOAT.o - 7 && x < AW.x - AWT[0][0]) h = 1.05;
@@ -2340,22 +2347,30 @@ function buildWater(R) { const U = { tRefl: gU.tRefl, uTex: gU.uTex, uUse: gU.uU
   [-1, 1].forEach(s => { for (let i = 0; i < 46; i++) put(ANG.pond.x + rnd(-10.5, 10.5), s * ANG.pond.z + rnd(-5.6, 5.6)); });
   for (let i = 0; i < 200; i++) { const sd = i % 4, u = rnd(-(MOAT.o + MOAT.i) / 2 + 6, (MOAT.o + MOAT.i) / 2 - 6), v = (MOAT.o + MOAT.i) / 2 + rnd(-4.5, 4.5); const x = AW.x + (sd < 2 ? (sd ? v : -v) : u), z = AW.z + (sd < 2 ? u : (sd === 2 ? v : -v)); if (Math.abs(z) < 6 && x < AW.x) continue; put(x, z); }
   for (let i = 0; i < 30; i++) { const x = rnd(-320, 100); put(x, riverZ(x) + rnd(-3, 3)); }
+  /* 堀の岸の葦。水ぎわに散らして、岸の線をぼかす */
+  { const rg = merge([0, 1, 2, 3, 4, 5].map(k => part(cone(0.035, rnd(1.0, 1.7), 4), { p: [Math.cos(k * 1.9) * 0.22 * (k % 3), 0.55, Math.sin(k * 1.9) * 0.22 * (k % 3)], r: [rnd(-0.18, 0.18), 0, rnd(-0.18, 0.18)], c: k % 2 ? 0x7a9a48 : 0x9aa858, j: 0.1 }))), im = new T.InstancedMesh(rg, vmat({ roughness: 0.85, flatShading: true }), 420); let k = 0;
+    for (let t = 0; t < 4000 && k < 420; t++) { const sd = t % 4, u = rnd(-MOAT.o, MOAT.o), v = (t % 8 < 4 ? MOAT.i : MOAT.o) + rnd(-3, 3), x = AW.x + (sd < 2 ? (sd ? v : -v) : u), z = AW.z + (sd < 2 ? u : (sd === 2 ? v : -v)); if (Math.abs(z) < 7 && x < AW.x) continue;
+      const y = hAngkor(x, z); if (y < -0.3 || y > 0.35) continue; const sc = rnd(0.7, 1.3); _m4.compose(_v.set(x, y - 0.05, z), _q.setFromEuler(_e.set(0, rnd(0, 6), 0)), _s.set(sc, sc * rnd(0.8, 1.2), sc)); im.setMatrixAt(k++, _m4); }
+    im.count = k; R.add(im); }
   mesh(merge(pads), vmat({ roughness: 0.6, side: T.DoubleSide }), R, false); mesh(merge(fl), vmat({ roughness: 0.5, side: T.DoubleSide, emissive: C(0x301018) }), R, false);
   /* 夜のホタル */
   for (let i = 0; i < 70; i++) { let x, z; if (i < 40) { x = rnd(-300, 95); z = riverZ(x) + rnd(-10, 10); } else if (i < 56) { const s = i % 2 ? 1 : -1; x = ANG.pond.x + rnd(-14, 14); z = s * ANG.pond.z + rnd(-9, 9); } else { x = ANG.jungle.x + rnd(-30, 30); z = ANG.jungle.z + rnd(-30, 30); }
     const g = glow(0xd8ff7a, rnd(0.5, 0.9), R, 0); g.position.set(x, rnd(0.6, 3), z); fireflies.push({ g, x, z, y: g.position.y, ph: rnd(0, 9), sp: rnd(0.4, 1.1) }); } }
 function buildAngkor() { const R = buildRoot;
   /* 地面：草・赤土の道・田んぼ・砂岩 */
-  { const S0 = 1100, N = 170, g = new T.PlaneGeometry(S0, S0, N, N); g.rotateX(-PI / 2); const p = g.attributes.position, col = new Float32Array(p.count * 3), tc = new T.Color();
-    const grass = C(0x48702e), lush = C(0x3a6226), dry = C(0x7c7a40), red = C(0x8e5a3c), mud = C(0x4e4430), paddy = C(0x6a9a3a), dike = C(0x5a6a34), sand = C(0x9a9078), forest = C(0x2a4420);
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = hAngkor(x, z), d = Math.hypot(x, z); p.setY(i, d > 532 ? y - 30 : y);
-      tc.copy(grass).lerp(lush, smooth(0.4, 0.7, noise2(x * 0.03 + 4, z * 0.03))).lerp(dry, smooth(0.62, 0.8, noise2(x * 0.02 - 6, z * 0.02 + 2)) * 0.5);
-      tc.lerp(forest, smooth(250, 320, d) * 0.85);
-      if (x > 18 && x < 82 && z > 18 && z < 58) { const gx = Math.abs(((x - 18) % 12) - 6), gz = Math.abs(((z - 18) % 10) - 5), dk = Math.max(smooth(5.2, 5.8, gx), smooth(4.2, 4.8, gz)); tc.lerp(paddy, 0.85).lerp(dike, dk * 0.8); }
-      tc.lerp(red, smooth(3.6, 1.8, angPathD(x, z)) * 0.7); tc.lerp(red, smooth(26, 12, d) * 0.3);
-      tc.lerp(mud, smooth(0.5, -0.2, y) * 0.9); const m = awSq(x, z); if (m < MOAT.i - 2) tc.lerp(C(0x4e7a32), 0.35); if (Math.abs(z) < 4.8 && x > AW.x - MOAT.o - 8 && x < AW.x) tc.lerp(sand, 0.9);
-      const n = 0.92 + noise2(x * 0.4, z * 0.4) * 0.08; col[i * 3] = tc.r * n; col[i * 3 + 1] = tc.g * n; col[i * 3 + 2] = tc.b * n; }
-    g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = mesh(g, vmat({ roughness: 1 }), R); m.castShadow = false; m.frustumCulled = false; }
+  { const grass = C(0x48702e), lush = C(0x3a6226), dry = C(0x7c7a40), red = C(0x8e5a3c), mud = C(0x4e4430), paddy = C(0x6a9a3a), dike = C(0x5a6a34), sand = C(0x9a9078), forest = C(0x2a4420), tc = new T.Color();
+    /* 全体は6.5m目の粗い網。寺院と堀のまわり（PATCH）だけ1.25m目の細かい網を重ねて、岸の形を歩ける地面と合わせる */
+    const PATCH = 125, inP = (x, z) => awSq(x, z) < PATCH - 7;
+    const build = (S0, N, cx, cz, top) => { const g = new T.PlaneGeometry(S0, S0, N, N); g.rotateX(-PI / 2); g.translate(cx, 0, cz); const p = g.attributes.position, col = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = hAngkor(x, z), d = Math.hypot(x, z); p.setY(i, d > 532 ? y - 30 : (!top && inP(x, z) ? y - 3 : y));
+        tc.copy(grass).lerp(lush, smooth(0.4, 0.7, noise2(x * 0.03 + 4, z * 0.03))).lerp(dry, smooth(0.62, 0.8, noise2(x * 0.02 - 6, z * 0.02 + 2)) * 0.5);
+        tc.lerp(forest, smooth(250, 320, d) * 0.85);
+        if (x > 18 && x < 82 && z > 18 && z < 58) { const gx = Math.abs(((x - 18) % 12) - 6), gz = Math.abs(((z - 18) % 10) - 5), dk = Math.max(smooth(5.2, 5.8, gx), smooth(4.2, 4.8, gz)); tc.lerp(paddy, 0.85).lerp(dike, dk * 0.8); }
+        tc.lerp(red, smooth(3.6, 1.8, angPathD(x, z)) * 0.7); tc.lerp(red, smooth(26, 12, d) * 0.3);
+        tc.lerp(mud, smooth(0.5, -0.2, y) * 0.9); const m = awSq(x, z); if (m < MOAT.i - 2) tc.lerp(C(0x4e7a32), 0.35); if (Math.abs(z) < 4.8 && x > AW.x - MOAT.o - 8 && x < AW.x) tc.lerp(sand, 0.9);
+        const n = 0.92 + noise2(x * 0.4, z * 0.4) * 0.08; col[i * 3] = tc.r * n; col[i * 3 + 1] = tc.g * n; col[i * 3 + 2] = tc.b * n; }
+      g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); const mt = vmat({ roughness: 1 }); if (!top) { mt.polygonOffset = true; mt.polygonOffsetFactor = 2; mt.polygonOffsetUnits = 2; } const m = mesh(g, mt, R); m.castShadow = false; m.frustumCulled = false; return m; };
+    build(1100, 170, 0, 0, false); build(PATCH * 2, 200, AW.x, AW.z, true); }
   /* 地平線まで続く密林と、遠くのクーレン山 */
   { const NA = 240, NR = 40, R0 = 524, R1 = 3000, pos = [], idx = [];
     const far = (x, z) => { const d = Math.hypot(x, z); let h = 34 + 10 * noise2(x * 0.02, z * 0.02) + 5 * noise2(x * 0.07 + 3, z * 0.07) * smooth(1400, 600, d);
