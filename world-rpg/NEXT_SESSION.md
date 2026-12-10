@@ -8,7 +8,7 @@
 
 - GitHub Pages：https://shainingorange-ctrl.github.io/mariko-tools-test/world-rpg/
 - アーティファクト：https://claude.ai/artifact/2zTM1NthEHyz8K7G2xfrp2
-  - 更新するときは `url` にこのリンクを渡して、同じアーティファクトに上書きする（いま v23）
+  - 更新するときは `url` にこのリンクを渡して、同じアーティファクトに上書きする（いま v24）
 
 ## できたステージ
 
@@ -34,7 +34,8 @@
   - テラスの上の中央祠堂は四方に入口があり、中に仏さまがいる（`S.awIn`）
 - ほか：密林の寺院（`buildJungleTemple`、木の根が遺跡に絡む・ボスのいる所）、象使いの村（高床の家と売店）、夕日の丘（`buildHillTemple`）、象の水浴び場
 - 水 `buildWater`：映り込みつきの水面、睡蓮の葉と花、夜のホタル
-- 朝焼けイベント：5.2〜7.4時に聖池のそばにいると「逆さアンコール」（`updateAngkor`、`S.dawnAW`）
+- 朝焼けイベント：5〜7.6時に聖池のそば（池の中心から x ±22、|z| が 3〜41）にいると「逆さアンコール」（`updateAngkor`、`S.dawnAW`）
+  - 時間外に池へ来ると、一度だけ時間を教える。地図の「聖池」へのワープは池の西のほとりに出て、寺院の方を向く（`PLACES` の `fc`）
 - 魔物：いたずら猿 `monkey`、石の獅子 `lion`、夜のホタルの精 `firefly`。ボスは密林の寺院の「七つ頭の水神 ナーガ」（`naga`）
 - 乗り物：象（`HORSES.ele` 灰色の象 Lv20・2.0倍、`whiteEle` 白い象 Lv26・2.1倍）
   - 水浴び場 `ANG.herd`（-44, 40）にいる。手なずけは馬より難しい（外せるのは1回まで）

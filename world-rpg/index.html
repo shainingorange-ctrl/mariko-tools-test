@@ -1314,7 +1314,7 @@ function renderReflection() {
 
 /* ---------- 画面表示 ---------- */
 const mapC = $('map').getContext('2d'); let hudT = 0, saveT = 0;
-function goalText() { if (curMap === 'angkor') { if (!hasEle()) return '川辺の水浴び場で、象を仲間にする（めやす Lv20）'; if (!S.dawnAW) return '朝焼けの時間に、聖池で逆さアンコールを見る'; if (!S.boss4) return '北西の密林の寺院で、七つ頭のナーガを倒す（めやす Lv26）'; return '第三章 踏破。おみやげを集めて、次の国を待つ'; }
+function goalText() { if (curMap === 'angkor') { if (!hasEle()) return '川辺の水浴び場で、象を仲間にする（めやす Lv20）'; if (!S.dawnAW) return '朝5時〜7時半に、西参道の両わきの聖池へ（宿の「朝まで」が近道）'; if (!S.boss4) return '北西の密林の寺院で、七つ頭のナーガを倒す（めやす Lv26）'; return '第三章 踏破。おみやげを集めて、次の国を待つ'; }
   if (curMap === 'under') return S.boss3 ? '地下都市 踏破。入口の広間から地上へ戻れる' : '坂を下って最深部へ。石扉の番人が待っている（めやす Lv22）'; if (curMap === 'cappa') { if (!S.rides) return '西の発着場で気球に乗る'; if (!S.boss2) return '南のローズバレーで岩塔の主を倒す（めやす Lv20）'; return '第二章 踏破。地図の「国を移る」から、アンコール・ワットへ'; }
   if (!S.feather) return '西の湖でフラミンゴの羽を探す'; if (!S.boss) return '南の「結晶の環」で塩晶の巨人を倒す（めやす Lv6）'; return '第一章 踏破。手帳の「ステータス」からカッパドキアへ旅立てる'; }
 function syncButtons() { $('bFly').classList.toggle('dis', !S.feather); $('bFly').textContent = P.fly ? '降りる' : '飛ぶ'; $('bJump').textContent = P.fly ? '上昇' : 'ジャンプ'; $('bDodge').textContent = P.fly ? '下降' : '回避'; $('bAtk').classList.toggle('dis', P.fly); if (P.fly || P.mount) { const lb = P.fly ? '加速' : '疾走'; $('bSkill').innerHTML = P.boost > 0 ? lb + '<small>中</small>' : P.boostCd > 0 ? lb + '<small>' + Math.ceil(P.boostCd) + '</small>' : lb; $('bSkill').classList.toggle('dis', P.boostCd > 0 && P.boost <= 0); } else { $('bSkill').classList.remove('dis'); $('bSkill').innerHTML = JOBS[jobN()].skl; }
@@ -1693,7 +1693,7 @@ function drawMap(c, R, big) { const MM = MAPS[curMap], ox = MM.cx || 0, oz = MM.
 function openMap() { drawMap($('bigmap').getContext('2d'), 300, true); const fight = boss && !boss.dead && boss.state !== 'idle';
   $('warpList').innerHTML = PLACES.map((p, i) => '<div class="item"><div>' + (i === 0 || S.seen[seenKey(i)] ? p.n : '？？？') + '<small>' + (i === 0 || S.seen[seenKey(i)] ? p.s : 'まだ行っていない場所') + '</small></div><button class="btn sm" data-warp="' + i + '" type="button"' + ((i === 0 || S.seen[seenKey(i)]) && !fight ? '' : ' disabled') + '>ワープ</button></div>').join('');
   $('warpList').insertAdjacentHTML('afterbegin', travelHTML()); $('warpList').querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => travel(b.dataset.go)));
-  $('warpList').querySelectorAll('[data-warp]').forEach(b => b.addEventListener('click', () => { const p = PLACES[+b.dataset.warp]; $('fade').classList.add('on'); setTimeout(() => { P.x = p.w[0]; P.z = p.w[1]; P.y = heightAt(P.x, P.z); P.fly = false; P.on = true; P.vy = 0; if (pet) { pet.x = P.x - 2; pet.z = P.z - 2; } syncButtons(); closeModals(); $('fade').classList.remove('on'); sfx('fly'); }, 450); }));
+  $('warpList').querySelectorAll('[data-warp]').forEach(b => b.addEventListener('click', () => { const p = PLACES[+b.dataset.warp]; $('fade').classList.add('on'); setTimeout(() => { P.x = p.w[0]; P.z = p.w[1]; P.y = heightAt(P.x, P.z); P.fly = false; P.on = true; P.vy = 0; if (p.fc !== undefined) { P.face = p.fc; camYaw = -p.fc; } if (pet) { pet.x = P.x - 2; pet.z = P.z - 2; } syncButtons(); closeModals(); $('fade').classList.remove('on'); sfx('fly'); }, 450); }));
   openModal('mapm'); }
 $('map').addEventListener('click', openMap);
 
@@ -2144,7 +2144,7 @@ const ZONES_A = [{ type: 'monkey', x: -90, z: -90, r: 44, n: 6 }, { type: 'monke
   { type: 'lion', x: AW.x + 6, z: -40, r: 12, n: 3 }, { type: 'lion', x: AW.x + 6, z: 40, r: 12, n: 3 }, { type: 'lion', x: AW.x + 40, z: 0, r: 10, n: 2 }, { type: 'firefly', night: true, x: -40, z: 50, r: 150, n: 8 }];
 ZONES_A.forEach(z => { z.alive = 0; z.timer = 0; });
 const PLACES_A = [{ n: '象使いの村', s: 'Phum Damrei', x: 0, z: 0, r: 32, lb: 1, w: [0, 14] }, { n: '象の水浴び場', s: '川辺の象たち', x: ANG.bath.x, z: ANG.bath.z, r: 24, w: [ANG.bath.x + 14, ANG.bath.z - 22] },
-  { n: '西参道', s: 'ナーガの欄干', x: AW.x - MOAT.o - 2, z: 0, r: 14, w: [AW.x - MOAT.o - 12, 0] }, { n: '聖池', lb: 1, s: '逆さアンコールの池', x: ANG.pond.x, z: ANG.pond.z, r: 15, w: [ANG.pond.x - 6, 3] },
+  { n: '西参道', s: 'ナーガの欄干', x: AW.x - MOAT.o - 2, z: 0, r: 14, w: [AW.x - MOAT.o - 12, 0] }, { n: '聖池', lb: 1, s: '逆さアンコールの池', x: ANG.pond.x, z: ANG.pond.z, r: 15, w: [ANG.pond.x - 15, ANG.pond.z], fc: PI / 2 },
   { n: 'アンコール・ワット', s: 'Angkor Wat', x: AW.x, z: AW.z, r: 27, w: [AW.x - AWT[0][0] - 5, 0] }, { n: '密林の寺院', s: 'Ta Prohm', x: ANG.jungle.x, z: ANG.jungle.z, r: 28, w: [ANG.jungle.x + 34, ANG.jungle.z + 16] },
   { n: '夕日の丘', s: 'Phnom Bakheng', x: ANG.hill.x, z: ANG.hill.z, r: 20, w: [ANG.hill.x + 22, ANG.hill.z - 12] }];
 const CHESTS_A = [[-30, -30], [60, 30], [-90, 92], [AW.x - 36, -40], [AW.x + 38, 38], [-200, -60], [40, -150], [-162, 126], [262, 96], [-120, -170]];
@@ -2385,13 +2385,16 @@ function buildAngkor() { const R = buildRoot;
     const im = new T.InstancedMesh(cg, vmat({ roughness: 0.95, flatShading: true }), 420); for (let i = 0; i < 420; i++) { const a = rnd(0, PI * 2), r = rnd(318, 560), x = Math.cos(a) * r, z = Math.sin(a) * r, s = rnd(7, 15);
       _m4.compose(_v.set(x, lerp(hAngkor(x, z), 34, smooth(524, 700, r)) + s * 0.1, z), _q.setFromEuler(_e.set(0, rnd(0, 6), 0)), _s.set(s, s * rnd(0.8, 1.3), s)); im.setMatrixAt(i, _m4); } im.frustumCulled = false; R.add(im); }
   buildEleHerd(R); }
+let pondTip = false;
 function updateAngkor(dt) { if (curMap !== 'angkor') return; const night = skyU.uStar.value;
   angChunks.forEach(c => { if (c.sh) c.im.castShadow = Math.abs(c.x - P.x) < 72 && Math.abs(c.z - P.z) < 72; });
   fireflies.forEach(f => { f.g.visible = night > 0.05; if (!f.g.visible) return; const t = time * f.sp + f.ph; f.g.position.set(f.x + Math.sin(t * 0.7) * 1.5, f.y + Math.sin(t * 1.3) * 0.5, f.z + Math.cos(t * 0.6) * 1.5); const b = Math.max(0, Math.sin(t * 3.1)); f.g.material.opacity = night * (0.15 + 0.85 * b * b * b); });
   if (mode === 'play' && !P.fly) { const dx = P.x - AW.x, dz = P.z - AW.z, yb = AWT[2][2] + AWTOP;
     if (!S.awView && Math.abs(dx) < 4.6 && Math.abs(dz) < 4.6 && P.y > yb - 0.4) { S.awView = 1; banner('天上のテラス', '回廊の屋根の向こうに、密林が続く'); sfx('lv'); setTimeout(() => lucaLine('awView'), 1800); }
     if (!S.awIn && Math.abs(dx) < 2.5 && Math.abs(dz) < 2.5 && P.y > yb - 0.4) { S.awIn = 1; banner('中央祠堂', '塔の真下に、仏さまが座っている'); setTimeout(() => lucaLine('awIn'), 1600); } }
-  if (!S.dawnAW && mode === 'play' && S.time > 5.2 && S.time < 7.4 && Math.abs(P.x - ANG.pond.x) < 20 && Math.abs(Math.abs(P.z) - ANG.pond.z) < 16 && P.y < 4) {
+  const atPond = mode === 'play' && Math.abs(P.x - ANG.pond.x) < 22 && Math.abs(Math.abs(P.z) - ANG.pond.z) < 19 && P.y < 4;
+  if (!S.dawnAW && atPond && !(S.time > 5 && S.time < 7.6) && !pondTip) { pondTip = true; toast('ここが聖池。朝焼けの時間（5時〜7時半）に来ると、寺院が池に映る。宿の「朝まで」で休むと近い', 7000); }
+  if (!S.dawnAW && atPond && S.time > 5 && S.time < 7.6) {
     S.dawnAW = 1; S.souv.awdawn = 1; banner('逆さアンコール', '朝焼けの寺院が、聖池に映った'); sfx('lv'); spawnRing(P.x, P.y + 0.1, P.z, 0xffc890, 8); burst(P.x, P.y + 1.4, P.z, 0xffd8a0, 20, 5); setTimeout(() => lucaLine('dawnAW'), 2200); toast('おみやげ <b>朝焼けの逆さアンコール</b> を心に残した', 6000); questCheck(); save(); } }
 
 /* ---------- 馬（乗り物） ---------- */
