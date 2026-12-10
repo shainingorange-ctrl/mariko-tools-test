@@ -160,6 +160,7 @@
   .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-variant-numeric: tabular-nums; }
   .kv dt { color: var(--mute); } .kv dd { margin: 0; }
   .got { color: var(--gold); } .none { color: var(--mute); }
+  .slots { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 4px; } .slots .chip { letter-spacing: 0; font-size: 12px; }
   .item.ready { position: relative; box-shadow: inset 0 0 0 1px rgba(255, 205, 130, 0.6); } .item.ready::after, .chip.dot::after { content: ""; position: absolute; right: -3px; top: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--hp); border: 2px solid var(--ink); }
   .chip.dot { position: relative; } .foldq { justify-self: center; margin: 4px 0; }
   @media (orientation: portrait) {
@@ -219,6 +220,7 @@
       <p>世界をめぐる冒険</p>
       <p class="chap" id="chapT">第一章　ウユニ塩湖</p>
       <div class="cta">
+        <div class="slots" id="slots"></div>
         <button class="btn" id="bCont" type="button" hidden>つづきから</button>
         <button class="btn" id="bNew" type="button">あたらしく旅に出る</button>
         <button class="btn ghost sm" id="bCode" type="button">セーブコードで再開</button>
@@ -283,15 +285,19 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /* ---------- 保存 ---------- */
-const KEY = 'terra-route-v1';
+const KEY = 'terra-route-v1', SLOT_KEY = 'terra-route-slot', SLOTS = 3;
+/* セーブの枠。0 は前からのセーブ（キーはそのまま）。1・2 は家族の別の旅用 */
+let slot = 0; try { slot = Math.min(SLOTS - 1, Math.max(0, +(localStorage.getItem(SLOT_KEY) || 0) || 0)); } catch (e) {}
+const keyOf = i => i ? KEY + '-s' + i : KEY;
+function peekSlot(i) { try { const j = JSON.parse(localStorage.getItem(keyOf(i))); if (j && j.created) return j; } catch (e) {} return null; }
 const LOOK0 = { job: 0, skin: 1, hair: 2, bang: 0, hairC: 0, eye: 0, outfit: 0, outC: 0, accC: 0, sil: 0, build: 1, height: 1 };
 function freshState() { return { name: '旅人', look: Object.assign({}, LOOK0), lv: 1, exp: 0, hp: 102, mp: 32, gold: 0, potions: 3, items: { salt: 0, flower: 0, gear: 0, star: 0, tuff: 0, wing: 0, ember: 0, prism: 0, vine: 0, relief: 0, lotus: 0 },
   wpn: 0, arm: 0, souv: {}, feather: false, boss: false, time: 6.4, pos: [0, 0, 16], quality: 'mid', mute: false, created: false, kills: {}, qdone: {}, seen: {}, chests: {}, horses: {}, horse: '', petBond: 0, petName: '', luca: 0, lucaWait: 0, pet: false, petType: 'rabbit', autoPot: false, saved: 0 }; }
 let S = freshState();
 function applySave(j) { S = Object.assign(freshState(), j); S.look = Object.assign({}, LOOK0, j.look); S.items = Object.assign({ salt: 0, flower: 0, gear: 0, star: 0, tuff: 0, wing: 0, ember: 0, prism: 0, vine: 0, relief: 0, lotus: 0 }, j.items); ['souv', 'kills', 'qdone', 'seen', 'chests'].forEach(k => { S[k] = Object.assign({}, j[k]); }); }
 let storeOK = true; try { localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); } catch (e) { storeOK = false; }
-function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.created) { applySave(j); return true; } } catch (e) {} return false; }
-function save(manual) { if (!S.created) return false; try { S.pos = [P.x, 0, P.z]; S.saved = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); if (manual) toast('セーブした'); return true; }
+function load() { try { const j = JSON.parse(localStorage.getItem(keyOf(slot))); if (j && j.created) { applySave(j); return true; } } catch (e) {} return false; }
+function save(manual) { if (!S.created) return false; try { S.pos = [P.x, 0, P.z]; S.saved = Date.now(); localStorage.setItem(keyOf(slot), JSON.stringify(S)); if (manual) toast('セーブした'); return true; }
   catch (e) { if (manual) toast('この開き方では端末に保存できない。「セーブコード」で控えを取ってほしい', 6000); return false; } }
 function saveCode() { S.pos = [P.x, 0, P.z]; return btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
 function loadCode(c) { try { const j = JSON.parse(decodeURIComponent(escape(atob(String(c).replace(/\s+/g, ''))))); if (j && j.created && j.look) { applySave(j); return true; } } catch (e) {} return false; }
@@ -639,7 +645,15 @@ const OUTFITS = [
   { n: 'フリルのスカート', lv: 9, hem: 0.58, flare: 0.5, sleeve: 0, puff: 1, legs: 'bare', boots: 'shoes', belt: 1, frill: 2, bow: 'chest', socks: 'white', head: 'beret' },
   { n: 'ゆかた', lv: 11, hem: 0.12, flare: 0.04, sleeve: 2, legs: 'pants', boots: 'shoes', obi: 1, bow: 'back' },
   { n: 'ふんわりドレス', lv: 13, hem: 0.36, flare: 0.62, sleeve: 0, puff: 1, legs: 'bare', boots: 'shoes', frill: 2, bow: 'both', head: 'ribbon', belt: 1 },
-  { n: '魔法少女のワンピース', lv: 15, hem: 0.6, flare: 0.5, sleeve: 0, puff: 1, legs: 'bare', boots: 'short', trim: 1, frill: 1, bow: 'chest', gem: 1, socks: 'white', head: 'ribbon' }];
+  { n: '魔法少女のワンピース', lv: 15, hem: 0.6, flare: 0.5, sleeve: 0, puff: 1, legs: 'bare', boots: 'short', trim: 1, frill: 1, bow: 'chest', gem: 1, socks: 'white', head: 'ribbon' },
+  /* 男の子の服（2026-12-10、かえちゃん用に足した） */
+  { n: 'Tシャツと半ズボン', lv: 1, hem: 0.86, flare: 0.08, sleeve: 0, legs: 'shorts', boots: 'short', socks: 'white', crew: 1 },
+  { n: 'ロボットの鎧', lv: 1, hem: 0.74, flare: 0.16, sleeve: 1, legs: 'pants', boots: 'metal', plate: 1, pauldron: 2, bracer: 1, metal: 1, head: 'robo', core: 1 },
+  { n: '探検隊の服', lv: 4, hem: 0.8, flare: 0.14, sleeve: 1, legs: 'shorts', boots: 'tall', belt: 1, collar: 1, socks: 'dark' },
+  { n: '王子の服', lv: 10, hem: 0.62, flare: 0.22, sleeve: 1, legs: 'pants', boots: 'tall', belt: 1, collar: 1, trim: 1, gem: 1, pauldron: 1 }];
+/* 男の子を選んだ時に隠す服（スカート・ふくらんだ袖・リボンなど） */
+const femOut = o => o.legs === 'bare' || !!(o.frill || o.apron || o.puff || o.sailor) || o.head === 'ribbon' || o.head === 'band';
+function setMale(v) { S.look.male = v; if (v) { S.look.hair = 0; S.look.bang = 1; S.look.sil = 1; if (femOut(OUTFITS[S.look.outfit])) S.look.outfit = 16; } else { S.look.sil = 0; S.look.hair = 2; } }
 const hexs = n => '#' + n.toString(16).padStart(6, '0');
 const HIP = 0.9, HR = 0.115;
 function headGeo() { const g = new T.SphereGeometry(HR, 36, 26), p = g.attributes.position;
@@ -765,6 +779,7 @@ function buildHuman(L, opt) {
   if (O.trim) { const t = mk(new T.TorusGeometry(hemR, 0.012, 6, 28), trimM, [0, y(O.hem + 0.01), 0], upper); t.rotation.x = PI / 2; t.scale.set(bw, 0.68, 1); }
   if (O.collar) { const c2 = mk(new T.TorusGeometry(0.072, 0.026, 8, 18), O.plate ? acc : main, [0, y(1.447), -0.004], upper); c2.rotation.x = PI / 2 + 0.18; }
   if (O.crew) { const c2 = mk(new T.TorusGeometry(0.078, 0.012, 8, 22), main, [0, y(1.428), -0.004], upper); c2.rotation.x = PI / 2 + 0.12; }
+  if (O.core) { const cr = mk(cyl(0.034, 0.034, 0.012, 16), trimM, [0, y(1.29), chR * 0.72 + 0.014], upper); cr.rotation.x = PI / 2; }
   if (O.gem) { const gm = mk(oct(0.028), trimM, [0, y(1.3), chR * 0.68 + (O.bow === 'chest' || O.bow === 'both' ? 0.045 : 0.012)], upper); gm.scale.set(1, 1.4, 0.6); }
   /* かわいい飾り */
   const ribbon = (par, px, py, pz, sz, m, ry) => { const g = new T.Group(); g.position.set(px, py, pz); g.rotation.y = ry || 0; par.add(g);
@@ -808,6 +823,8 @@ function buildHuman(L, opt) {
   if (O.head === 'band') { const hb = mk(new T.TorusGeometry(HR * 1.17, 0.011, 6, 24, PI), bowM, [0, 0.02, 0.0], head); hb.rotation.set(-0.35, 0, 0); ribbon(head, HR * 0.72, 0.1, 0.02, 0.028, bowM, 0.6); }
   if (O.head === 'beret') { const be = mk(sph(0.13, 18, 10), main, [0.025, 0.112, -0.02], head); be.scale.set(1, 0.36, 1); be.rotation.z = -0.22; mk(sph(0.014, 6, 5), main, [0.01, 0.16, -0.02], head); }
   if (O.head === 'ribbon') ribbon(head, 0.0, 0.115, -0.085, 0.05, bowM, PI);
+  if (O.head === 'robo') { /* 耳あてとアンテナ */ [-1, 1].forEach(s => { const e = mk(cyl(0.042, 0.042, 0.03, 14), metal, [s * HR * 1.0, 0.005, -0.005], head); e.rotation.z = PI / 2; mk(cyl(0.022, 0.022, 0.034, 10), trimM, [s * HR * 1.03, 0.005, -0.005], head).rotation.z = PI / 2; });
+    mk(cyl(0.006, 0.006, 0.1, 6), metal, [HR * 0.55, 0.16, -0.02], head).rotation.z = -0.35; mk(sph(0.017, 8, 6), trimM, [HR * 0.55 + 0.017, 0.205, -0.02], head); }
   if (O.circlet) { const c3 = mk(new T.TorusGeometry(HR * 1.12, 0.007, 6, 28), trimM, [0, 0.082, -0.004], head); c3.rotation.x = PI / 2 - 0.22; c3.scale.set(1, 1.06, 1); }
   if (opt.hat) { mk(new T.SphereGeometry(0.12, 16, 8, 0, PI * 2, 0, PI / 2), dark, [0, 0.11, -0.01], head).scale.y = 0.85; mk(cyl(0.2, 0.2, 0.014, 20), dark, [0, 0.112, -0.01], head); }
   /* 腕 */
@@ -1378,16 +1395,16 @@ function renderMenu() {
   el.querySelectorAll('[data-job]').forEach(b => b.addEventListener('click', () => { S.look.job = +b.dataset.job; rebuildHero(); syncButtons(); sfx('ui'); renderMenu(); }));
   el.querySelectorAll('[data-pet]').forEach(b => b.addEventListener('click', () => { S.petType = b.dataset.pet; syncPet(true); sfx('ui'); renderMenu(); }));
   const on = (id, f) => { const b = $(id); if (b) b.addEventListener('click', f); };
-  on('oLuca', () => { if (S.lucaWait) { S.lucaWait = 0; lucaPlace(); lucaSay(LUCA_LINES.rejoin, 4600, true); } else { lucaSay(LUCA_LINES.wait, 4600, true); S.lucaWait = 1; } syncButtons(); renderMenu(); });
+  on('oLuca', () => { if (S.lucaWait) { S.lucaWait = 0; lucaPlace(); lucaSay((broNow() ? LUCA_BRO : LUCA_LINES).rejoin, 4600, true); } else { lucaSay((broNow() ? LUCA_BRO : LUCA_LINES).wait, 4600, true); S.lucaWait = 1; } syncButtons(); renderMenu(); });
   on('oPetNm', () => { S.petName = ($('petNm').value || '').trim().slice(0, 8); sfx('ui'); save(); renderMenu(); });
   on('oSave', () => { save(true); renderMenu(); }); on('oMute', () => { S.mute = !S.mute; renderMenu(); }); on('oAuto', () => { S.autoPot = !S.autoPot; renderMenu(); });
-  on('oPhoto', () => { closeModals(); mode = 'photo'; photoPose = 0; $('bPose').textContent = 'ポーズ：なし'; $('hud').hidden = true; $('photoBar').hidden = false; photoLu = lucaOn() ? 1 : 0; $('bLuPose').hidden = !lucaOn(); $('bLuPose').textContent = 'ルカ：' + LUPOSE[photoLu]; });
+  on('oPhoto', () => { closeModals(); mode = 'photo'; photoPose = 0; $('bPose').textContent = 'ポーズ：なし'; $('hud').hidden = true; $('photoBar').hidden = false; photoLu = lucaOn() ? 1 : 0; $('bLuPose').hidden = !lucaOn(); $('bLuPose').textContent = 'ルカ：' + LUPOSE[photoLu].replace('まりこ', S.name); });
   on('oLook', () => { closeModals(); enterCreate(true); }); on('oCode', () => { $('menu').hidden = true; openCode(false); });
 }
 $('bBack').addEventListener('click', () => { mode = 'play'; $('hud').hidden = false; $('photoBar').hidden = true; if (LU.photo) { LU.photo = 0; if (LU.rig) LU.rig.head.rotation.y = 0; lucaPlace(); } });
-$('bLuPose').addEventListener('click', () => { photoLu = (photoLu + 1) % LUPOSE.length; $('bLuPose').textContent = 'ルカ：' + LUPOSE[photoLu]; });
+$('bLuPose').addEventListener('click', () => { photoLu = (photoLu + 1) % (broNow() ? 4 : LUPOSE.length); $('bLuPose').textContent = 'ルカ：' + LUPOSE[photoLu].replace('まりこ', S.name); });
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-$('bTalk').addEventListener('click', () => { if (talkMode === 'luca') { if (!S.luca) lucaJoin(); else { S.lucaWait = 0; lucaSay(LUCA_LINES.rejoin, 4600, true); syncButtons(); } } else if (talkMode === 'tame') tameHorse(); else if (talkMode === 'pet') petPat(); else if (talkMode === 'ride') boardBalloon(); else if (talkMode === 'unride') leaveBalloon(); else if (talkMode === 'down') travel('under'); else if (talkMode === 'up') travel('cappa', [CAP.under.x + 8, CAP.under.z]); else openShop(); });
+$('bTalk').addEventListener('click', () => { if (talkMode === 'luca') { if (!S.luca) lucaJoin(); else { S.lucaWait = 0; lucaSay((broNow() ? LUCA_BRO : LUCA_LINES).rejoin, 4600, true); syncButtons(); } } else if (talkMode === 'tame') tameHorse(); else if (talkMode === 'pet') petPat(); else if (talkMode === 'ride') boardBalloon(); else if (talkMode === 'unride') leaveBalloon(); else if (talkMode === 'down') travel('under'); else if (talkMode === 'up') travel('cappa', [CAP.under.x + 8, CAP.under.z]); else openShop(); });
 function openShop() { if (curMap === 'angkor') { renderShop('ようこそ、象使いの村へ。' + (hasEle() ? '' : '川辺の水浴び場に象がいるよ。象は気位が高いから、馬よりずっと手ごわい。走らずに、そっと近づいてね。') + (S.boss4 ? 'ナーガを鎮めてくれたんだね。密林に風が通るようになったよ。' : S.dawnAW ? '北西の密林の寺院に、七つ頭の水神がいるんだって。' : '朝いちばんに聖池へ行くと、寺院が池に逆さに映るよ。')); openModal('shop'); return; }
   if (curMap === 'cappa') { renderShop('ようこそ、洞窟の宿へ。' + (hasHorse() ? '' : 'カッパドキアは「美しい馬の国」という意味なんだよ。東の放牧地に野生の馬がいる。走ると逃げるから、ゆっくり近づいてなでてごらん。') + (S.boss2 ? '岩塔の主を鎮めてくれたんだね。谷が静かになったよ。' : S.rides ? '南のローズバレーで、岩の塔が歩き回っているらしい。' : '西の発着場の赤い気球には、誰でも乗れるよ。')); openModal('shop'); return; } renderShop('いらっしゃい、' + esc(S.name) + '。' + (S.feather ? (S.boss ? '巨人を倒したんだってね。切符はなくさないで。' : '南の結晶の環には、塩の巨人が眠っているよ。') : '西の湖のフラミンゴが落とす羽を拾うと、空を飛べるんだよ。')); openModal('shop'); }
 function renderShop(say) { if (say) $('shopSay').innerHTML = say; const rows = [];
@@ -1402,16 +1419,19 @@ function renderShop(say) { if (say) $('shopSay').innerHTML = say; const rows = [
 }
 
 /* ---------- キャラメイク ---------- */
-const CROWS = [['職業', 'job', ['剣士', '弓使い', '銃士', '魔導士']], ['肌', 'skin', SKINS], ['髪型', 'hair', HAIRN], ['前髪', 'bang', BANGN], ['髪の色', 'hairC', HAIRC], ['目の色', 'eye', EYEC], ['服', 'outfit', OUTFITS.map(o => o.n)], ['服の色', 'outC', OUTC], ['飾りの色', 'accC', ACCC], ['体つき', 'sil', ['しなやか', 'がっしり']], ['体格', 'build', ['細め', 'ふつう', 'しっかり']], ['背丈', 'height', ['低め', 'ふつう', '高め']]];
-let recreate = false;
+const CROWS = [['性別', 'male', ['女の子', '男の子']], ['職業', 'job', ['剣士', '弓使い', '銃士', '魔導士']], ['肌', 'skin', SKINS], ['髪型', 'hair', HAIRN], ['前髪', 'bang', BANGN], ['髪の色', 'hairC', HAIRC], ['目の色', 'eye', EYEC], ['服', 'outfit', OUTFITS.map(o => o.n)], ['服の色', 'outC', OUTC], ['飾りの色', 'accC', ACCC], ['体つき', 'sil', ['しなやか', 'がっしり']], ['体格', 'build', ['細め', 'ふつう', 'しっかり']], ['背丈', 'height', ['低め', 'ふつう', '高め']]];
+let recreate = false, newSure = false;
+function renderSlots() { const el = $('slots'); if (!storeOK) { el.hidden = true; return; }
+  el.innerHTML = Array.from({ length: SLOTS }, (_, i) => { const j = i === slot ? (hasSave ? S : null) : peekSlot(i); return '<button class="chip ' + (i === slot ? 'sel' : '') + '" data-slot="' + i + '" type="button">旅' + (i + 1) + '　' + (j ? esc(j.name) + ' Lv' + j.lv : 'あき') + '</button>'; }).join('');
+  el.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.slot; if (i === slot) return; sfx('ui'); try { localStorage.setItem(SLOT_KEY, String(i)); sessionStorage.setItem('terra-go', peekSlot(i) ? 'cont' : 'new'); } catch (e) {} location.reload(); })); }
 function renderCreate() { $('crows').innerHTML = CROWS.map(r => '<div class="row" style="margin-bottom:8px"><span>' + r[0] + '</span><div class="opts">' + r[2].map((v, i) => typeof v === 'number'
   ? '<button type="button" class="sw ' + (S.look[r[1]] === i ? 'sel' : '') + '" style="background:#' + v.toString(16).padStart(6, '0') + '" data-k="' + r[1] + '" data-v="' + i + '" aria-label="' + r[0] + (i + 1) + '"></button>'
-  : (r[1] === 'outfit' && OUTFITS[i].lv > S.lv ? '<button type="button" class="chip" disabled style="opacity:.45">' + v + '（Lv' + OUTFITS[i].lv + '）</button>' : '<button type="button" class="chip ' + (S.look[r[1]] === i ? 'sel' : '') + '" data-k="' + r[1] + '" data-v="' + i + '">' + v + '</button>')).join('') + '</div></div>').join('');
-  $('crows').querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { S.look[b.dataset.k] = +b.dataset.v; rebuildHero(); renderCreate(); sfx('ui'); })); }
+  : (r[1] === 'outfit' && S.look.male && femOut(OUTFITS[i]) ? '' : r[1] === 'outfit' && OUTFITS[i].lv > S.lv ? '<button type="button" class="chip" disabled style="opacity:.45">' + v + '（Lv' + OUTFITS[i].lv + '）</button>' : '<button type="button" class="chip ' + (S.look[r[1]] === i ? 'sel' : '') + '" data-k="' + r[1] + '" data-v="' + i + '">' + v + '</button>')).join('') + '</div></div>').join('');
+  $('crows').querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { const k0 = b.dataset.k, v0 = +b.dataset.v; if (k0 === 'male' && v0 !== (S.look.male || 0)) setMale(v0); else S.look[k0] = v0; rebuildHero(); renderCreate(); sfx('ui'); })); }
 function enterCreate(again) { recreate = !!again; dismount(); if (OUTFITS[S.look.outfit].lv > S.lv) { S.look.outfit = 0; rebuildHero(); } mode = 'create'; $('title').hidden = true; $('hud').hidden = true; $('create').hidden = false; $('nm').value = S.created ? S.name : ''; heroSpin = 0; renderCreate(); if (!again) S.time = 6.6; }
-$('bRand').addEventListener('click', () => { CROWS.forEach(r => { S.look[r[1]] = Math.floor(Math.random() * r[2].length); }); if (OUTFITS[S.look.outfit].lv > S.lv) S.look.outfit = [0, 2][Math.floor(Math.random() * 2)]; rebuildHero(); renderCreate(); sfx('ui'); });
+$('bRand').addEventListener('click', () => { const mm = S.look.male || 0; CROWS.forEach(r => { if (r[1] !== 'male') S.look[r[1]] = Math.floor(Math.random() * r[2].length); }); if (OUTFITS[S.look.outfit].lv > S.lv || mm && femOut(OUTFITS[S.look.outfit])) S.look.outfit = mm ? [16, 17][Math.floor(Math.random() * 2)] : [0, 2][Math.floor(Math.random() * 2)]; rebuildHero(); renderCreate(); sfx('ui'); });
 $('bGo').addEventListener('click', () => { S.name = ($('nm').value || '').trim() || '旅人'; S.created = true; $('create').hidden = true; if (recreate) { P.x = S.pos[0]; P.z = S.pos[2]; } startPlay(!recreate); });
-$('bNew').addEventListener('click', () => { sfx('ui'); if (hasSave) { const lk = S.look, q = S.quality; S = freshState(); S.look = lk; S.look.outfit = OUTFITS[lk.outfit].lv > 1 ? 0 : lk.outfit; S.quality = q; rebuildHero(); applyMap('uyuni'); syncPet(); } enterCreate(false); });
+$('bNew').addEventListener('click', () => { sfx('ui'); if (hasSave && !newSure) { newSure = true; $('bNew').textContent = 'この旅を消して、はじめから？（もう一度押す）'; return; } if (hasSave) { const lk = S.look, q = S.quality; S = freshState(); S.look = lk; S.look.outfit = OUTFITS[lk.outfit].lv > 1 ? 0 : lk.outfit; S.quality = q; rebuildHero(); applyMap('uyuni'); syncPet(); } enterCreate(false); });
 $('bCont').addEventListener('click', () => { sfx('ui'); $('title').hidden = true; startPlay(false); });
 function rebuildPickups() { pickups.forEach(p => scene.remove(p.g)); pickups.length = 0; buildPickups(); }
 function startPlay(fresh) {
@@ -2606,8 +2626,8 @@ function buildLuca() { LU.rig = buildHuman(LUCA_LOOK, { npc: true, knit: true })
   scene.add(r.root); lucaPlace(true); }
 function lucaPlace(post) { LU.fly = false; if (!LU.rig) return; if (post || !lucaOn()) { const p = LUCA_POST[curMap] || [0, 0]; LU.x = p[0]; LU.z = p[1]; } else { LU.x = P.x + Math.cos(P.face) * 1.4; LU.z = P.z - Math.sin(P.face) * 1.4; }
   LU.y = groundAt(LU.x, LU.z, 50); LU.face = P.face; LU.left = false; LU.sit = false; if (LU.horse) { scene.remove(LU.horse.g); disposeTree(LU.horse.g); LU.horse = null; } }
-function lucaSay(t, ms, force) { if (!LU.rig || (!force && LU.sayT > 0)) return; const b = $('lucaSay'); b.textContent = t; b.hidden = false; LU.sayT = (ms || 4200) / 1000; }
-function lucaLine(k) { const L = LUCA_LINES[k]; if (!L || !lucaOn()) return; lucaSay(Array.isArray(L) ? L[Math.floor(Math.random() * L.length)] : L, 4600, true); }
+function lucaSay(t, ms, force) { if (!LU.rig || (!force && LU.sayT > 0)) return; const b = $('lucaSay'); b.textContent = String(t).replace(/まりこ/g, S.name || 'まりこ'); b.hidden = false; LU.sayT = (ms || 4200) / 1000; }
+function lucaLine(k) { const L = broNow() && LUCA_BRO[k] || LUCA_LINES[k]; if (!L || !lucaOn()) return; lucaSay(Array.isArray(L) ? L[Math.floor(Math.random() * L.length)] : L, 4600, true); }
 const LUCA_LINES = {
   join: '…一人で行くつもりでしたか、まりこ。ルカも行きますよ。', rejoin: 'お待たせしました。…待ってたのは、ルカの方ですけど。', wait: 'ここで待ってますよ。…早く戻ってきてくださいね。',
   sunset: ['…夕焼けですね、まりこ。', '空の色が変わる時間、好きなんですよ。'], night: ['星がよく見えますよ。', '…夜になりましたね。足元、気をつけて。'], dawn: ['…おはようございます、まりこ。', '朝の光は、建物が一番きれいに見えるんです。'],
@@ -2633,9 +2653,21 @@ const LUCA_LINES = {
     'アンコール・ワット': '…やっと来られましたね、まりこ。', '密林の寺院': '木が建物を抱えてるんです。…何百年もかけて。', '夕日の丘': '夕日、ここで見ましょうか。…隣、空けておきますよ。' },
   talk: { all: ['…呼びました？', '前、見て歩いてくださいね。', '…なんですか、その顔。', '置いていきませんよ。', '疲れたら言ってください。おぶりますから。', '…この旅、悪くないですね。', '次はどこに行きますか。まりこの行きたい所でいいですよ。', 'ルカの分のおみやげも、拾っておいてくださいね。', 'その服、似合ってますよ。', '呼んだだけ、ですか。…別にいいですけど。'],
     uyuni: ['髪に塩がついてますよ。…取りますね。', '空と地面の境目、分からなくなりますね。'], cappa: ['建物を見ると、つい止まってしまうんです。…待っててください。', '気球、また乗りましょう。今度は朝に。'], under: ['暗いところは平気ですか。…平気そうですね。', '昔の人は、ここで何年も暮らしていたんですよ。'], angkor: ['回廊の壁、全部が物語なんですよ。…一個ずつ見ていきますか。', '暑いですね。…ほら、こっちは日陰ですよ。', '階段、急でしょう。わざとなんですよ。…神様の所へは、這って登るように。'], night: ['…星、数えますか。', '夜の散歩も、悪くないですね。'] } };
-function lucaTalk() { if (!S.luca) return; const T0 = LUCA_LINES.talk; let pool = T0.all.concat(T0[curMap] || []); if (nightNow) pool = pool.concat(T0.night); let i; do { i = Math.floor(Math.random() * pool.length); } while (pool.length > 1 && i === LU.lastPool); LU.lastPool = i; lucaSay(pool[i], 4600, true); }
+/* 男の子の姿で旅をする時のルカは「頼れるお兄さん」。寄りかかる・重ねる手・ふたりの写真ポーズ（寄り添う〜）はなし */
+const broNow = () => !!S.look.male;
+const LUCA_BRO = {
+  join: '…ひとりで行くつもりでしたか、まりこ。ルカもいっしょに行きますよ。', rejoin: 'おまたせしました。…さあ、行きましょう。', wait: 'ここで待ってますよ。…まいごにならないでくださいね。',
+  lv: ['強くなりましたね、まりこ。', 'また強くなった。…ルカも負けていられませんね。'], boss: ['…よくやりましたね、まりこ。かっこよかったですよ。', 'けが、ないですか。…なら、いいです。'],
+  horse: ['にあってますよ。…馬に乗れるなんて、すごいですね。', '馬となかよくなれましたね。'], balloon: ['高いですね。…ちゃんとつかまっててくださいよ。', '下、見えますか。家がちいさく見えますよ。'],
+  fly: ['…ルカも行きますよ。', 'おいていかないでくださいね。', '空の上は、気持ちいいですね。'], land: ['いい場所を見つけましたね。', '…ここ、ひみつの場所にしましょうか。'],
+  wish: ['何をねがったんですか。…あとで教えてくださいね。', '…ルカも、ひとつねがっておきました。'], pet: ['なついてますね。…いい子だ。', 'ちゃんと、なでてあげてくださいね。'],
+  hand: ['…はい。はなれないでくださいね。', 'ゆっくり歩きましょうか。'], handOff: ['…もういいんですか。', 'はい。…また、いつでも。'], handPout: ['…急に走ると、ころびますよ。', 'あぶないですよ。…気をつけて。'],
+  umb: ['…入ってください。ぬれますよ。', 'かさ、もうすこしこっちに寄って。'], umbWet: 'ルカの肩ですか。…これくらい、平気ですよ。',
+  pat: ['…よくがんばりましたね。', 'えらいですよ、まりこ。'], sit2: ['こういう時間、好きですよ。', '…すこし休んだら、また行きましょう。'],
+  talk: ['…呼びました？', '前を見て歩いてくださいね。', 'おなか、すいてないですか。', 'つかれたら言ってください。おんぶしますから。', '次はどこに行きますか。まりこの行きたい所でいいですよ。', 'その服、かっこいいですよ。', '…まりこは、ロボットと恐竜、どっちが好きですか。', '魔物が出たら、ルカのうしろに。…いや、まりこの方が強いですね。'] };
+function lucaTalk() { if (!S.luca) return; const T0 = LUCA_LINES.talk; let pool = (broNow() ? LUCA_BRO.talk : T0.all).concat(T0[curMap] || []); if (nightNow) pool = pool.concat(T0.night); let i; do { i = Math.floor(Math.random() * pool.length); } while (pool.length > 1 && i === LU.lastPool); LU.lastPool = i; lucaSay(pool[i], 4600, true); }
 $('bLuca').addEventListener('click', () => { if (S.lucaWait) { toast('ルカは待ってもらっている。手帳から呼べる'); return; } lucaTalk(); });
-function lucaJoin() { S.luca = 1; S.lucaWait = 0; lucaSay(LUCA_LINES.join, 5200, true); sfx('lv'); syncButtons(); save(); if (!S.lucaTip) { S.lucaTip = 1; setTimeout(() => toast('右上の「ルカ」で話しかけられる。手帳で、待っていてもらうこともできる', 6500), 2600); } }
+function lucaJoin() { S.luca = 1; S.lucaWait = 0; lucaSay((broNow() ? LUCA_BRO : LUCA_LINES).join, 5200, true); sfx('lv'); syncButtons(); save(); if (!S.lucaTip) { S.lucaTip = 1; setTimeout(() => toast('右上の「ルカ」で話しかけられる。手帳で、待っていてもらうこともできる', 6500), 2600); } }
 const zapM = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 1, 6, 1, true), new T.MeshBasicMaterial({ color: C(0xffc070), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false })); zapM.geometry.rotateX(PI / 2); zapM.geometry.translate(0, 0, 0.5); zapM.visible = false; scene.add(zapM); let zapT = 9;
 /* ---------- ふたりで（手をつなぐ・寄りかかる・相合傘・なでる・重ねる手） ---------- */
 const LOVE = { lab: null, umb: false, umbT: -999, wetT: 0 };
@@ -2653,7 +2685,7 @@ function coupleLuca(q) { const c = LU.photo;
   else if (c === 6) { q.a0 = q.a1 = -0.5; q.z0 = 0.32; q.z1 = 0.28; q.e0 = q.e1 = -1.1; q.hx = 0.42; q.lean = -0.06; q.th0 = -0.08; q.th1 = 0.1; } }
 function handOK() { return lucaOn() && mode === 'play' && !P.dead && !P.mount && !P.fly && !P.ride && P.on && !P.atk && !(P.dodge > 0) && !eleNow() && !LU.fly && !LU.horse && !(LU.pat > 0); }
 function handOff(why) { if (!P.hand) return; P.hand = false; if (why) lucaLine(why); }
-function loveTap() { if (P.sit) { if (!LU.sit && !P.lean) return; P.lean = !P.lean; P.leanSaid = 0; return; }
+function loveTap() { if (P.sit) { if (broNow() || !LU.sit && !P.lean) return; P.lean = !P.lean; P.leanSaid = 0; return; }
   if (P.hand) { handOff('handOff'); return; } if (!handOK() || Math.hypot(LU.x - P.x, LU.z - P.z) > 3.2) return; P.hand = true; lucaLine('hand'); }
 $('bLove').addEventListener('click', loveTap);
 function lucaPat() { if (!lucaOn() || !LU.rig || P.mount || P.fly || P.ride || P.dead || LU.fly || LU.horse || eleNow()) return; P.hand = false; LU.pat = 2.8; LU.patW = 0; LU.patA = 0; LU.patOn = false; setTimeout(() => { if (LU.patOn) lucaLine('pat'); }, 1500); }
@@ -2676,8 +2708,8 @@ const _uh = new T.Vector3(), _ud = new T.Vector3(), _uy = new T.Vector3(0, 1, 0)
 function updateLove(dt) {
   if (P.hand && P.sit) P.hand = false; if (P.hand && !handOK()) handOff(P.atk || P.dodge > 0 || P.fly || P.mount || !P.on ? 'handPout' : '');
   if (!P.sit) P.lean = false; if (P.lean && mode === 'play') { P.leanT = (P.leanT || 0) + dt; if (P.leanT > 5 && !P.leanSaid) { P.leanSaid = 1; lucaLine(nightNow ? 'leanNight' : 'lean'); } } else P.leanT = 0;
-  if (mode === 'play') { if (P.sit && LU.sit && lucaOn() && sceneSpot()) P.coverT = (P.coverT || 0) + dt; else if (!P.sit) P.coverT = 0; P.cover = P.coverT > 7; }
-  let lab = ''; if (lucaOn() && mode === 'play' && !P.dead && !paused) { if (P.sit) lab = P.lean ? '離れる' : LU.sit ? '寄りかかる' : ''; else if (P.hand) lab = '手をはなす'; else if (handOK() && Math.hypot(LU.x - P.x, LU.z - P.z) < 3.2) lab = '手をつなぐ'; }
+  if (mode === 'play') { if (P.sit && LU.sit && lucaOn() && !broNow() && sceneSpot()) P.coverT = (P.coverT || 0) + dt; else if (!P.sit) P.coverT = 0; P.cover = P.coverT > 7; }
+  let lab = ''; if (lucaOn() && mode === 'play' && !P.dead && !paused) { if (P.sit) lab = broNow() ? '' : P.lean ? '離れる' : LU.sit ? '寄りかかる' : ''; else if (P.hand) lab = '手をはなす'; else if (handOK() && Math.hypot(LU.x - P.x, LU.z - P.z) < 3.2) lab = '手をつなぐ'; }
   if (lab !== LOVE.lab) { LOVE.lab = lab; const b = $('bLove'); b.hidden = !lab; if (lab) b.textContent = lab; }
   const r = LU.rig, on = !!r && r.root.visible && lucaOn() && (mode === 'play' || mode === 'photo') && WX.rain > 0.3 && curMap !== 'under' && !LU.fly && !LU.horse && !(LU.onEle && eleNow()) && !P.fly && !P.ride && !coupleNow() && Math.hypot(LU.x - P.x, LU.z - P.z) < 3;
   if (on && !LOVE.umb && mode === 'play' && time - LOVE.umbT > 150) { LOVE.umbT = time; setTimeout(() => lucaLine('umb'), 700); } LOVE.umb = on; umb.visible = on; if (!on) return;
@@ -2765,7 +2797,8 @@ buildRoot = uyuniG; buildWorld(); buildRoot = cappaG; curMap = 'cappa'; collider
 npc = buildHuman({ skin: 3, hair: 5, bang: 2, hairC: 0, eye: 0, outfit: 2, outC: 1, accC: 0, sil: 0, build: 2, height: 0 }, { npc: true, hat: true }); npc.root.position.set(9, 0, 8.6); scene.add(npc.root); colliderSets.uyuni.push({ x: 9, z: 8.6, p: [[-1, 0.5], [1.9, 0.5]], R: 0.5 }); colliderSets.cappa.push({ x: 7, z: -13, p: [[-1, 0.5], [1.9, 0.5]], R: 0.5 });
 rebuildHero(); applyMap(MAPS[S.map] ? S.map : 'uyuni'); syncPet(); buildLuca(); hero.root.position.set(0, 0, 16); hero.root.rotation.y = PI;
 if (window.matchMedia && matchMedia('(pointer: coarse)').matches === false) $('joyhint').textContent = 'WASD';
-$('bCont').hidden = !hasSave; if (hasSave) $('bCont').textContent = 'つづきから（' + S.name + '　Lv' + S.lv + '）'; if (!storeOK) $('tnote').textContent = 'この開き方では端末に自動保存できません。手帳の「セーブコード」で控えを取れます。'; resize(); updateSky(0);
+$('bCont').hidden = !hasSave; if (hasSave) $('bCont').textContent = 'つづきから（' + S.name + '　Lv' + S.lv + '）'; renderSlots();
+(() => { let go = null; try { go = sessionStorage.getItem('terra-go'); sessionStorage.removeItem('terra-go'); } catch (e) {} if (go === 'cont' && hasSave) $('bCont').click(); else if (go === 'new' && !hasSave) $('bNew').click(); })(); if (!storeOK) $('tnote').textContent = 'この開き方では端末に自動保存できません。手帳の「セーブコード」で控えを取れます。'; resize(); updateSky(0);
 addEventListener('pagehide', () => save());
 let last = performance.now();
 function frame(now) {
