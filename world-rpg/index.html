@@ -1262,7 +1262,7 @@ function updatePlayer(dt) {
 }
 let photoPose = 0, photoLu = 0; const LUPOSE = ['いない', 'となり', 'まりこを見る', '手つなぎ', '寄り添う', '後ろから', 'お姫様抱っこ'];
 function animHero(dt) {
-  const h = hero; h.root.position.set(P.x, P.y, P.z);
+  const h = hero; h.root.position.set(P.x, P.y, P.z); if (P.lie && P.leanK) { h.root.position.x += Math.cos(P.lie.f) * 0.13 * P.leanK; h.root.position.z -= Math.sin(P.lie.f) * 0.13 * P.leanK; }
   let dr = P.face - h.root.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); h.root.rotation.y += dr * Math.min(1, dt * 16);
   const play = mode === 'play', moving = play && P.spd > 0.5 && P.on && !P.atk; if (moving) P.walk += dt * P.spd * 1.5;
   const w = P.walk, s = Math.sin(w), cs = Math.cos(w), k = 1 - Math.pow(0.0005, dt);
@@ -1270,7 +1270,7 @@ function animHero(dt) {
   const q = { th0: 0, th1: 0, kn0: 0.04, kn1: 0.04, a0: -0.08, a1: 0, z0: 0.09, z1: 0.09, e0: -0.22, e1: -0.15, tw: 0, lean: 0, by: Math.sin(time * 1.8) * 0.006, hx: 0, hy: 0 };
   if (P.mount && mode !== 'create') { const m = Math.min(1, P.spd / 10); q.th0 = q.th1 = -0.5; q.kn0 = q.kn1 = 0.85; q.a0 = q.a1 = -0.6; q.e0 = q.e1 = -0.85; q.z0 = q.z1 = 0.1; q.lean = 0.06 + m * 0.18; q.by = mountObj ? mountObj.body.position.y * 0.8 : 0; q.hx = m * -0.12; if (eleNow()) { q.th0 = q.th1 = -1.42; q.kn0 = q.kn1 = 0.32; q.lean = 0.02 + m * 0.06; } }
   else if (P.lie && (play || mode === 'photo')) { q.lean = -1.52; q.th0 = q.th1 = 0.02; q.kn0 = 0.05; q.kn1 = 0.12; q.a0 = q.a1 = 0.06; q.z0 = q.z1 = 0.14; q.e0 = q.e1 = -0.25; q.by = 0.12 + (P.lie.lift || 0) - HIP; q.hry = 0.42; q.tw = 0;
-    if (P.lean) { q.roll = 0.5; q.hry = 0.3; q.hy = -0.1; } }
+    if (P.lean) { q.roll = 0.95; q.hry = 0.15; q.hy = -0.22; q.a0 = -0.75; q.z0 = 0.1; q.e0 = -0.6; } }
   else if (!play) { if (coupleNow()) coupleHero(q); else if (mode === 'photo') { if (photoPose === 1) { q.a1 = -2.75; q.z1 = 0.45; q.e1 = -0.5 + Math.sin(time * 7) * 0.35; q.hy = 0.12; } else if (photoPose === 2) { q.a0 = q.a1 = -2.9; q.z0 = q.z1 = 0.4; q.by = Math.abs(Math.sin(time * 4)) * 0.12; q.th0 = -0.2; q.kn0 = 0.5; } else if (photoPose === 3) { q.z1 = 0.55; q.e1 = -1.9; q.a1 = 0.25; q.tw = 0.25; q.hy = -0.2; q.th0 = -0.12; } } }
   else if (P.dead) { q.lean = Math.min(1.5, P.deadT * 3); q.by = -Math.min(0.62, P.deadT * 1.2); q.kn0 = q.kn1 = 0.6; }
   else if (P.sit) { q.th0 = q.th1 = -1.45; q.kn0 = 0.38; q.kn1 = 0.18; q.by = -0.74; q.lean = -0.24; q.a0 = q.a1 = 0.6; q.z0 = q.z1 = 0.3; q.e0 = q.e1 = -0.12; q.hx = -0.24 + Math.sin(time * 0.4) * 0.05; q.hy = Math.sin(time * 0.27) * 0.08; q.tw = 0;
@@ -2791,7 +2791,7 @@ function lucaMove(dt) { const r = LU.rig; let tx, tz, ty = null, mv = false, wan
     const dx = tx - LU.x, dz = tz - LU.z, d = Math.hypot(dx, dz); if (d > 40) { LU.x = tx; LU.z = tz; LU.y = P.y; }
     const sp = Math.min(Math.max(P.spd * 1.15, 6), 3 + d * 4), st = Math.min(d, sp * dt); if (d > 0.05) { LU.x += dx / d * st; LU.z += dz / d * st; } LU.face = d > 0.4 ? Math.atan2(dx, dz) : P.face; LU.spd = d > 0.4 ? sp : 0;
     const gy = groundAt(LU.x, LU.z, LU.y + 0.6), wantY = Math.max(P.y + 0.25, gy + 0.3); LU.y += (wantY - LU.y) * Math.min(1, dt * 4); const o = { x: LU.x, z: LU.z, y: LU.y }; resolveCollide(o, 0.4); LU.x = o.x; LU.z = o.z; LU.sit = false; return; }
-  if (P.lie) { const sp = P.lie, tx2 = sp.x + Math.cos(sp.f) * sp.g, tz2 = sp.z - Math.sin(sp.f) * sp.g, dx = tx2 - LU.x, dz = tz2 - LU.z, d = Math.hypot(dx, dz);
+  if (P.lie) { const sp = P.lie, gg = sp.g - 0.2 * (P.leanK || 0), tx2 = sp.x + Math.cos(sp.f) * gg, tz2 = sp.z - Math.sin(sp.f) * gg, dx = tx2 - LU.x, dz = tz2 - LU.z, d = Math.hypot(dx, dz);
     if (d > 6) { LU.x = tx2; LU.z = tz2; LU.fly = false; } if (!LU.lie && d > 0.08) { const st = Math.min(d, 3.4 * dt); LU.x += dx / d * st; LU.z += dz / d * st; LU.face = Math.atan2(dx, dz); LU.spd = 3.4; } else { LU.x = tx2; LU.z = tz2; LU.face = sp.f; LU.spd = 0; LU.lie = true; }
     LU.y = groundAt(LU.x, LU.z, sp.top + 0.3); LU.sit = false; LU.lieT = LU.lie ? (LU.lieT || 0) + dt : 0;
     if (LU.lieT > 3 && !LU.lieL1) { LU.lieL1 = 1; lucaLine(sp.home ? 'lieHome' : 'lieTent'); } if (LU.lieT > 26 && !LU.lieL2) { LU.lieL2 = 1; lucaLine('lie2'); } return; }
@@ -2823,7 +2823,7 @@ function lucaAnim(dt) { const h = LU.rig, k = 1 - Math.pow(0.0005, dt); if (!h) 
   const q = { th0: 0, th1: 0, kn0: 0.04, kn1: 0.04, a0: 0.02, a1: 0.02, z0: 0.08, z1: 0.08, e0: -0.18, e1: -0.18, lean: 0, by: Math.sin(time * 1.6) * 0.006, hx: 0, lz: 0 };
   if (mounted) { const m = Math.min(1, LU.spd / 10); q.th0 = q.th1 = -0.5; q.kn0 = q.kn1 = 0.85; q.a0 = q.a1 = -0.6; q.e0 = q.e1 = -0.85; q.z0 = q.z1 = 0.1; q.lean = 0.06 + m * 0.18; q.by = (onE ? mountObj : LU.horse).body.position.y * 0.8; q.lz = onE ? 0.2 : 0.42; if (onE) { q.a0 = -0.35; q.z0 = 0.35; q.e0 = -1.2; q.th0 = q.th1 = -1.42; q.kn0 = q.kn1 = 0.32; q.lean = 0.02; } }
   else if (LU.lie) { q.lean = -1.52; q.th0 = q.th1 = 0.02; q.kn0 = 0.08; q.kn1 = 0.2; q.a0 = q.a1 = 0.06; q.z0 = q.z1 = 0.14; q.e0 = q.e1 = -0.25; q.by = 0.12 + ((P.lie && P.lie.lift) || 0) - HIP; q.hry = -0.42;
-    if (P.lean && !broNow()) { q.roll = -0.42; q.hry = -0.3; q.hz = 0.12; } }
+    if (P.lean && !broNow()) { q.roll = -0.9; q.hry = -0.2; q.hz = 0.15; q.a1 = -0.95; q.z1 = 0.12; q.e1 = -0.3; q.a0 = -0.35; q.z0 = -0.2; q.e0 = -1.2; } }
   else if (mode === 'photo' && LU.photo >= 3) coupleLuca(q);
   else if (mode === 'photo' && LU.photo) { const pp = LU.photo === 2 ? 0 : photoPose;
     if (pp === 1) { q.a1 = -2.75; q.z1 = 0.45; q.e1 = -0.5 + Math.sin(time * 7 + 1) * 0.35; } else if (pp === 2) { q.a0 = q.a1 = -2.9; q.z0 = q.z1 = 0.4; q.by = Math.abs(Math.sin(time * 4 + 0.6)) * 0.12; q.th0 = -0.2; q.kn0 = 0.5; }
@@ -2847,7 +2847,7 @@ function lucaAnim(dt) { const h = LU.rig, k = 1 - Math.pow(0.0005, dt); if (!h) 
   h.root.position.set(LU.x, LU.y + (mounted ? (onE ? mountObj.seat - 0.02 : 1.66) - HIP * h.root.scale.y : 0), LU.z);
   if (mounted && !onE) { LU.horse.g.position.set(LU.x, LU.y, LU.z); LU.horse.g.rotation.y = h.root.rotation.y; animHorse(LU.horse, dt, LU.spd); } }
 function updateLuca(dt) { if (!LU.rig) return; const r = LU.rig; r.root.visible = mode !== 'create' && (S.luca ? true : true);
-  if (LU.sayT > 0) { LU.sayT -= dt; const b = $('lucaSay'); if (LU.sayT <= 0) b.hidden = true; else { _v.set(LU.x, LU.y + (LU.horse ? 3.2 : LU.onEle ? 5.2 : 2.25), LU.z).project(camera); if (_v.z > 1) b.style.opacity = 0; else { b.style.opacity = 1; b.style.left = ((_v.x * 0.5 + 0.5) * W) + 'px'; b.style.top = ((-_v.y * 0.5 + 0.5) * H) + 'px'; } } }
+  if (LU.sayT > 0) { LU.sayT -= dt; const b = $('lucaSay'); if (LU.sayT <= 0) b.hidden = true; else { (LU.lie && P.lie ? _v.set(LU.x + Math.sin(P.lie.f) * 1.25, LU.y + 0.3, LU.z + Math.cos(P.lie.f) * 1.25) : _v.set(LU.x, LU.y + (LU.horse ? 3.2 : LU.onEle ? 5.2 : 2.25), LU.z)).project(camera); if (_v.z > 1) b.style.opacity = 0; else { b.style.opacity = 1; b.style.left = ((_v.x * 0.5 + 0.5) * W) + 'px'; b.style.top = ((-_v.y * 0.5 + 0.5) * H) + 'px'; } } }
   if (zapM.visible) { zapT += dt; zapM.material.opacity = Math.max(0, 0.9 - zapT * 5); if (zapT > 0.2) zapM.visible = false; }
   if (mode === 'photo' && LU.rig && lucaOn() && !P.mount && !P.ride && !P.fly && !(P.lie && LU.lie)) { LU.photo = photoLu; r.root.visible = photoLu > 0;
     if (photoLu) { const ry = hero.root.rotation.y, lx = Math.cos(ry), lz = -Math.sin(ry), fx = Math.sin(ry), fz = Math.cos(ry); if (LU.horse) { scene.remove(LU.horse.g); disposeTree(LU.horse.g); LU.horse = null; }
@@ -2893,7 +2893,7 @@ function buildHome() { const X = HOME.x, Z = HOME.z, x0 = X - 3, x1 = X + 3, z0 
   mesh(merge(fr), vmat());
   const lg = glow(0xffc070, 1.6, buildRoot, 0); lg.position.set(x0 + t + 0.3, 0.92, B.z + 1.25); nightGlows.push([lg, 0.6]);
   /* 横になった時だけ掛ける布団 */
-  homeQuilt = mesh(merge([part(box(1.2, 0.09, 1.86), { p: [B.x + 0.5, 0.95, B.z], c: 0xe8a2ac }), part(box(0.14, 0.1, 1.87), { p: [B.x - 0.08, 0.96, B.z], c: 0xfff4f0 }), part(box(1.2, 0.3, 0.04), { p: [B.x + 0.5, 0.82, B.z - 0.94], c: 0xe8a2ac }), part(box(1.2, 0.3, 0.04), { p: [B.x + 0.5, 0.82, B.z + 0.94], c: 0xe8a2ac })]), vmat()); homeQuilt.visible = false;
+  homeQuilt = mesh(merge([part(box(1.2, 0.2, 1.86), { p: [B.x + 0.5, 0.94, B.z], c: 0xe8a2ac }), part(box(0.14, 0.1, 1.87), { p: [B.x - 0.08, 0.96, B.z], c: 0xfff4f0 }), part(box(1.2, 0.3, 0.04), { p: [B.x + 0.5, 0.82, B.z - 0.94], c: 0xe8a2ac }), part(box(1.2, 0.3, 0.04), { p: [B.x + 0.5, 0.82, B.z + 0.94], c: 0xe8a2ac })]), vmat()); homeQuilt.visible = false;
   /* 屋根（中に入ると消える） */
   const sh = new T.Shape(); sh.moveTo(-2.95, 0); sh.lineTo(2.95, 0); sh.lineTo(0, 1.55); sh.closePath(); const rg = new T.ExtrudeGeometry(sh, { depth: 6.8, bevelEnabled: false }); rg.translate(0, 0, -3.4); rg.rotateY(PI / 2);
   homeRoof = mesh(merge([part(rg, { p: [X, Hh + 0.1, Z], c: 0xc0664a, j: 0.05 }), part(box(0.5, 1.3, 0.5), { p: [X + 1.6, Hh + 1.1, Z - 1.1], c: 0xd8c8b4 })]), vmat());
@@ -2912,7 +2912,7 @@ function syncTent() { if (tentG) { scene.remove(tentG); disposeTree(tentG); cons
   [-0.42, 0.42].forEach(x => fl.push(part(sph(1, 12, 8), { p: [x, 0.17, -0.92], s: [0.24, 0.07, 0.15], c: 0xfffaf4 })));
   fl.push(part(sph(0.07, 10, 8), { p: [0, Ht - 0.32, L - 0.25], c: 0xffe0a0 }), part(cyl(0.004, 0.004, 0.25, 4), { p: [0, Ht - 0.15, L - 0.25], c: 0x333333 }));
   const fm = new T.Mesh(merge(fl), vmat()); fm.receiveShadow = true; g.add(fm);
-  tentQuilt = new T.Mesh(merge([part(box(0.74, 0.08, 1.15), { p: [-0.42, 0.33, 0.25], c: 0xd98a96 }), part(box(0.74, 0.08, 1.15), { p: [0.42, 0.33, 0.25], c: 0x3e4a6a })]), vmat()); tentQuilt.visible = false; g.add(tentQuilt);
+  tentQuilt = new T.Mesh(merge([part(box(0.8, 0.2, 1.15), { p: [-0.4, 0.33, 0.25], c: 0xd98a96 }), part(box(0.8, 0.2, 1.15), { p: [0.4, 0.33, 0.25], c: 0x3e4a6a })]), vmat()); tentQuilt.visible = false; g.add(tentQuilt);
   tentGlow = glow(0xffc070, 1.4, g, 0); tentGlow.position.set(0, Ht - 0.32, L - 0.25); nightGlows.push([tentGlow, 0.7]);
   g.position.set(S.tent.x, heightAt(S.tent.x, S.tent.z), S.tent.z); g.rotation.y = S.tent.f; scene.add(g); tentG = g; tentCanopy = cv; }
 function placeTent() { if (P.fly || P.mount || P.ride || P.dead || !P.on || curMap === 'under') { toast('ここにはテントを張れない'); return false; }
@@ -2934,7 +2934,7 @@ function updateHome(dt) {
   const cov = !!P.lie && P.sitT > 0.8 && (LU.lie || !lucaOn()); if (homeQuilt) homeQuilt.visible = cov && !!P.lie.home && curMap === 'uyuni';
   if (tentG) { const d = Math.hypot(P.x - tentG.position.x, P.z - tentG.position.z); tentCanopy.visible = !(P.lie && P.lie.tent) && d > 1.35; tentQuilt.visible = cov && !!P.lie.tent; }
   if (mode === 'play') { const b = $('bSit'), want = P.sit ? (P.lie ? '起きる' : '立つ') : (nearLie() ? '横になる' : '座る'); if (b.textContent !== want) b.textContent = want; }
-  $('hud').classList.toggle('lying', !!P.lie && mode === 'play');
+  $('hud').classList.toggle('lying', !!P.lie && mode === 'play'); P.leanK = lerp(P.leanK || 0, P.lie && P.lean && LU.lie ? 1 : 0, 1 - Math.pow(0.05, dt));
   const sl = !(P.lie && mode === 'play' && !paused && P.sitT > 1); if ($('bSleep').hidden !== sl) $('bSleep').hidden = sl; }
 function homeHTML() { return '<div class="item wide"><div>家とテント<small>' + esc(S.name) + 'の家はウユニの塩のホテルの西。テントは目の前の平らな所に一つ張れる。中で「横になる」とルカも隣に来る</small></div><div class="opts"><button class="chip" id="oHome" type="button">家に帰る</button><button class="chip" id="oTent" type="button">' + (S.tent ? 'ここに張り直す' : 'ここにテントを張る') + '</button>' + (S.tent ? '<button class="chip" id="oTentOff" type="button">テントをたたむ</button>' : '') + '</div></div>'; }
 function travelHTML() { return '<div class="item wide"><div>国を移る<small>いま：' + MAPS[curMap].name + (S.boss ? (S.boss2 ? '' : '。アンコール・ワットへは、岩塔の主を倒すと行ける') : '。次の国へは、結晶の環の巨人を倒すと行ける') + '</small></div><div class="opts">' + Object.keys(MAPS).filter(k => !MAPS[k].hidden).map(k => { const open = k === 'uyuni' || (k === 'angkor' ? S.boss2 : S.boss); return '<button class="chip ' + (curMap === k ? 'sel' : '') + '" data-go="' + k + '" type="button"' + (open && curMap !== k ? '' : ' disabled') + '>' + MAPS[k].name + '</button>'; }).join('') + '</div></div>'; }
