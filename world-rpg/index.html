@@ -2126,7 +2126,7 @@ function buildUnderGate(R) { const c = CAP.under, y = hCappa(c.x, c.z), ps = [];
   [-1.9, 1.9].forEach(dz => { const g = glow(0xffa050, 3, R, 0); g.position.set(c.x + 3.3, y + 2.6, c.z + dz); nightGlows.push([g, 0.8]); const g2 = glow(0xffa050, 1.4, R, 0.5); g2.position.copy(g.position); }); }
 
 /* ---------- アンコール・ワット ---------- */
-const AW = { x: 170, z: 0 }, MOAT = { o: 75, i: 61, bed: -2.1 }, AWT = [[24, 21, 3.2], [16, 14, 7.2], [9.5, 9.5, 12.5]], AWTOP = 4.4;
+const AW = { x: 170, z: 0 }, MOAT = { o: 105, i: 61, bed: -2.1 }, AWT = [[24, 21, 3.2], [16, 14, 7.2], [9.5, 9.5, 12.5]], AWTOP = 4.4;
 const ANG = { bath: { x: -46, z: 50 }, herd: { x: -44, z: 40 }, jungle: { x: -130, z: -150 }, hill: { x: -150, z: 140 }, pond: { x: 132, z: 22 } };
 const ANG_PATHS = [[[6, 2], [AW.x - MOAT.o - 7, 0]], [[0, 0], [-44, 38]], [[-6, -6], [-60, -70], [-108, -128]], [[-44, 38], [-108, 98], [-138, 128]], [[4, -6], [34, -62], [82, -112]]];
 function riverZ(x) { return 66 + 22 * Math.sin(x * 0.014 + 0.6) + 8 * Math.sin(x * 0.041); }
@@ -2136,7 +2136,7 @@ const awSq = (x, z) => Math.max(Math.abs(x - AW.x), Math.abs(z - AW.z));
 function hAngkor(x, z) { const d = Math.hypot(x, z);
   let h = 0.55 + 0.7 * noise2(x * 0.02 + 3, z * 0.02) + 0.5 * noise2(x * 0.006, z * 0.006 + 5) - 0.45;
   h += 32 * smooth(285, 430, d) * (0.6 + 0.4 * noise2(x * 0.01, z * 0.01));
-  h += 15.5 * smooth(48, 7, Math.hypot(x - ANG.hill.x, z - ANG.hill.z));
+  h += 20 * smooth(60, 13, Math.hypot(x - ANG.hill.x, z - ANG.hill.z));
   h = flat(h, x, z, 0, 0, 40, 0.7); h = flat(h, x, z, ANG.jungle.x, ANG.jungle.z, 40, 0.8);
   const m = awSq(x, z); h = lerp(h, 0.7, smooth(MOAT.o + 10, MOAT.o + 2, m));
   if (m > MOAT.i - 1.5 && m < MOAT.o + 1.5) { const e = Math.min(m - (MOAT.i - 1.5), (MOAT.o + 1.5) - m); h = Math.min(h, lerp(0.7, MOAT.bed, smooth(0, 2.6, e))); }
@@ -2305,12 +2305,17 @@ function buildVillage(R) { const ps = [], wood = 0x7a5638, wv = 0xb8986a, th = 0
     for (let k = 0; k < 7; k++) { const x0 = px + 1.3 + (6 - k) * 0.45 + 0.2; cBox(x0, x0 + 0.5, pz - 0.5, pz + 0.5, -1, 0.7 + k * 0.38 + 0.09); } }
   mesh(merge(ps), vmat({ roughness: 0.9, flatShading: true }), R); }
 /* 夕日の丘の寺院 */
-function buildHillTemple(R) { const c = ANG.hill, y = hAngkor(c.x, c.z) - 0.3, ps = [], st = 0x8e8676;
-  [[8, 1.2], [6, 1.15], [4.2, 1.1]].reduce((y0, t) => { ps.push(part(box(t[0] * 2, t[1] + 0.4, t[0] * 2), { p: [c.x, y0 + t[1] / 2 - 0.2, c.z], c: st, j: 0.08 })); cBox(c.x - t[0], c.x + t[0], c.z - t[0], c.z + t[0], -3, y0 + t[1]); return y0 + t[1]; }, y);
-  const top = y + 3.45; ps.push(part(prasatGeo(1.5, 5.2), { p: [c.x, top, c.z], c: st, j: 0.08 })); cProf(c.x, c.z, [[top, 1.6], [top + 4.6, 0.3]]);
-  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { ps.push(part(prasatGeo(0.9, 3.2), { p: [c.x + q[0] * 3, top, c.z + q[1] * 3], c: st, j: 0.08 })); cProf(c.x + q[0] * 3, c.z + q[1] * 3, [[top, 1.0], [top + 2.8, 0.2]]); });
-  for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; ps.push(part(prasatGeo(0.6, 2.2), { p: [c.x + Math.cos(a) * 7, y + 1.2, c.z + Math.sin(a) * 7], c: st, j: 0.1 })); }
-  mesh(weather(merge(ps), 0.82, 0x5e6a44), vmat({ roughness: 0.95, flatShading: true }), R); }
+function buildHillTemple(R) { const c = ANG.hill, y = hAngkor(c.x, c.z) - 0.3, ps = [], st = 0x8e8676, st2 = 0x9c937f;
+  /* プノン・バケン：丘の上の五段のピラミッド。東と西にまっすぐな階段、頂上の台に五つの塔。座って遠くのアンコール・ワットを眺められる */
+  const TW = [10, 8.4, 6.9, 5.5, 4.2], TH = 1.5; let y0 = y;
+  TW.forEach((hw, i) => { const y1 = y0 + TH; ps.push(part(box(hw * 2, TH + 0.4, hw * 2), { p: [c.x, y1 - (TH + 0.4) / 2, c.z], c: i % 2 ? st2 : st, j: 0.08 }), part(box(hw * 2 + 0.24, 0.16, hw * 2 + 0.24), { p: [c.x, y1 - 0.08, c.z], c: 0xa89e88, j: 0.06 })); cBox(c.x - hw, c.x + hw, c.z - hw, c.z + hw, -3, y1);
+    if (i < 4) { const nx = TW[i + 1], m = (hw + nx) / 2; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => ps.push(part(prasatGeo(0.42, 1.7), { p: [c.x + q[0] * m, y1, c.z + q[1] * m], c: st, j: 0.1 }))); [-1, 1].forEach(q => ps.push(part(prasatGeo(0.42, 1.7), { p: [c.x, y1, c.z + q * m], c: st, j: 0.1 }))); }
+    y0 = y1; });
+  angStairs(ps, c.x + TW[4], c.z, 1.3, y, y0, 0.56, st2, 1); angStairs(ps, c.x - TW[4], c.z, 1.3, y, y0, 0.56, st2);
+  const top = y0; ps.push(part(prasatGeo(1.5, 5.2), { p: [c.x, top, c.z], c: st, j: 0.08 })); cProf(c.x, c.z, [[top, 1.6], [top + 4.6, 0.3]]);
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { ps.push(part(prasatGeo(0.9, 3.2), { p: [c.x + q[0] * 2.9, top, c.z + q[1] * 2.9], c: st, j: 0.08 })); cProf(c.x + q[0] * 2.9, c.z + q[1] * 2.9, [[top, 1.0], [top + 2.8, 0.2]]); });
+  for (let i = 0; i < 16; i++) { const a = (i + 0.5) / 16 * PI * 2, x = c.x + Math.cos(a) * 13.5, z = c.z + Math.sin(a) * 13.5; ps.push(part(prasatGeo(0.6, 2.2), { p: [x, hAngkor(x, z) - 0.2, z], c: st, j: 0.1 })); cProf(x, z, [[0, 0.7], [hAngkor(x, z) + 1.8, 0.3]]); }
+  ANG.hillTop = top; mesh(weather(merge(ps), 0.82, 0x5e6a44), vmat({ roughness: 0.95, flatShading: true }), R); }
 /* 水面：堀・聖池・川（空と寺院が映る） */
 function buildWater(R) { const U = { tRefl: gU.tRefl, uTex: gU.uTex, uUse: gU.uUse, uTime: skyU.uTime, uZen: skyU.uZen, uHor: skyU.uHor, uLight: gU.uLight, uAmb: gU.uAmb, uLD: gU.uLD, uLY: gU.uLY, uExp: gU.uExp, uRain: gU.uRain, tNoise: gU.tNoise };
   const m = new T.ShaderMaterial({ uniforms: U, fog: false,
@@ -2333,7 +2338,7 @@ function buildWater(R) { const U = { tRefl: gU.tRefl, uTex: gU.uTex, uUse: gU.uU
   const pads = [], fl = []; const put = (x, z) => { const s = rnd(0.6, 1.1), pg = new T.CircleGeometry(0.62 * s, 10, 0.3, PI * 2 - 0.5); pg.rotateX(-PI / 2); pg.rotateY(rnd(0, 6)); pads.push(part(pg, { p: [x, 0.03, z], c: [0x3e7a3a, 0x4a8a40, 0x5a8a3a][pads.length % 3], j: 0.15 }));
     if (Math.random() < 0.45) { const fc = Math.random() < 0.6 ? 0xf2a0c0 : 0xfaf0f4; fl.push(part(new T.LatheGeometry([[0, 0], [0.12, 0.04], [0.2, 0.14], [0.24, 0.28], [0.2, 0.36]].map(q => new T.Vector2(q[0] * s, q[1] * s)), 6), { p: [x + 0.1, 0.06, z], c: fc }), part(sph(0.08 * s, 6, 5), { p: [x + 0.1, 0.16 * s + 0.06, z], c: 0xf8e070 })); } };
   [-1, 1].forEach(s => { for (let i = 0; i < 46; i++) put(ANG.pond.x + rnd(-10.5, 10.5), s * ANG.pond.z + rnd(-5.6, 5.6)); });
-  for (let i = 0; i < 120; i++) { const sd = i % 4, u = rnd(-68, 68), v = (MOAT.o + MOAT.i) / 2 + rnd(-4.5, 4.5); const x = AW.x + (sd < 2 ? (sd ? v : -v) : u), z = AW.z + (sd < 2 ? u : (sd === 2 ? v : -v)); if (Math.abs(z) < 6 && x < AW.x) continue; put(x, z); }
+  for (let i = 0; i < 200; i++) { const sd = i % 4, u = rnd(-(MOAT.o + MOAT.i) / 2 + 6, (MOAT.o + MOAT.i) / 2 - 6), v = (MOAT.o + MOAT.i) / 2 + rnd(-4.5, 4.5); const x = AW.x + (sd < 2 ? (sd ? v : -v) : u), z = AW.z + (sd < 2 ? u : (sd === 2 ? v : -v)); if (Math.abs(z) < 6 && x < AW.x) continue; put(x, z); }
   for (let i = 0; i < 30; i++) { const x = rnd(-320, 100); put(x, riverZ(x) + rnd(-3, 3)); }
   mesh(merge(pads), vmat({ roughness: 0.6, side: T.DoubleSide }), R, false); mesh(merge(fl), vmat({ roughness: 0.5, side: T.DoubleSide, emissive: C(0x301018) }), R, false);
   /* 夜のホタル */
@@ -2366,7 +2371,7 @@ function buildAngkor() { const R = buildRoot;
   buildWater(R); buildAW(R); buildJungleTemple(R); buildVillage(R); buildHillTemple(R);
   /* 木々：置かない所を避けて、密林ほど濃く */
   const keep = (x, z) => { const m = awSq(x, z); if (m < 30 || m > 53 && m < MOAT.o + 5) return false; if (m < 53 && (x < AW.x && Math.abs(z) < 9 || Math.abs(x - ANG.pond.x) < 16 && Math.abs(Math.abs(z) - ANG.pond.z) < 11 || Math.abs(x - (AW.x - 40)) < 6 && Math.abs(Math.abs(z) - 40) < 5)) return false;
-    if (Math.hypot(x, z) < 38 || Math.hypot(x - ANG.jungle.x, z - ANG.jungle.z) < 31 || Math.hypot(x - ANG.hill.x, z - ANG.hill.z) < 13 || Math.hypot(x - ANG.herd.x, z - ANG.herd.z) < 22) return false;
+    if (Math.hypot(x, z) < 38 || Math.hypot(x - ANG.jungle.x, z - ANG.jungle.z) < 31 || Math.hypot(x - ANG.hill.x, z - ANG.hill.z) < (x > ANG.hill.x - 4 && z < ANG.hill.z + 10 ? 34 : 17) || Math.hypot(x - ANG.herd.x, z - ANG.herd.z) < 22) return false;
     if (x > 16 && x < 84 && z > 16 && z < 60) return false; return hAngkor(x, z) > 0.45 && angPathD(x, z) > 3.6 && Math.hypot(x, z) < 312; };
   const jm = (x, z) => smooth(0.3, 0.62, noise2(x * 0.011 + 1, z * 0.011 - 4)) * 0.6 + smooth(140, 40, Math.hypot(x - ANG.jungle.x, z - ANG.jungle.z)) * 0.6 + smooth(200, 300, Math.hypot(x, z)) * 0.5;
   /* 64m四方の区画ごとに分けて、見えない区画と遠い影は描かない */
@@ -2395,6 +2400,7 @@ function updateAngkor(dt) { if (curMap !== 'angkor') return; const night = skyU.
   fireflies.forEach(f => { f.g.visible = night > 0.05; if (!f.g.visible) return; const t = time * f.sp + f.ph; f.g.position.set(f.x + Math.sin(t * 0.7) * 1.5, f.y + Math.sin(t * 1.3) * 0.5, f.z + Math.cos(t * 0.6) * 1.5); const b = Math.max(0, Math.sin(t * 3.1)); f.g.material.opacity = night * (0.15 + 0.85 * b * b * b); });
   if (mode === 'play' && !P.fly) { const dx = P.x - AW.x, dz = P.z - AW.z, yb = AWT[2][2] + AWTOP;
     if (!S.awView && Math.abs(dx) < 4.6 && Math.abs(dz) < 4.6 && P.y > yb - 0.4) { S.awView = 1; banner('天上のテラス', '回廊の屋根の向こうに、密林が続く'); sfx('lv'); setTimeout(() => lucaLine('awView'), 1800); }
+    if (!S.hillTop && ANG.hillTop && Math.abs(P.x - ANG.hill.x) < 4.4 && Math.abs(P.z - ANG.hill.z) < 4.4 && P.y > ANG.hillTop - 0.4) { S.hillTop = 1; banner('バケンの頂上', '密林の向こうに、五つの塔が見える'); sfx('lv'); setTimeout(() => lucaLine('hillTop'), 1800); }
     if (!S.awIn && Math.abs(dx) < 2.5 && Math.abs(dz) < 2.5 && P.y > yb - 0.4) { S.awIn = 1; banner('中央祠堂', '塔の真下に、仏さまが座っている'); setTimeout(() => lucaLine('awIn'), 1600); } }
   const atPond = mode === 'play' && Math.abs(P.x - ANG.pond.x) < 22 && Math.abs(Math.abs(P.z) - ANG.pond.z) < 19 && P.y < 4;
   if (!S.dawnAW && atPond && !(S.time > 5 && S.time < 7.6) && !pondTip) { pondTip = true; toast('ここが聖池。朝焼けの時間（5時〜7時半）に来ると、寺院が池に映る。宿の「朝まで」で休むと近い', 7000); }
@@ -2595,7 +2601,7 @@ const LUCA_LINES = {
   horse: ['似合ってますよ。…ルカの分の馬は、ありますか。', '馬と話してる顔、いい顔でしたよ。'],
   eleTame: ['…大きいですね。まりこの方が、すっかり懐かれてますよ。', '象に選ばれる人って、いるんですね。…知ってましたけど。'], ele: ['後ろ、ルカの席ですよね。…落ちないでくださいよ、まりこ。', '高いですね。…前、よく見えますか。', 'ゆっくりでいいですよ。急ぐ旅じゃないですから。'],
   eleWater: ['…象の足、どこまで沈むんでしょうね。', '堀を渡るなんて、昔の王様みたいですね。'],
-  awView: ['…ここまで来ると、密林の果てまで見えますね。少し、座っていきませんか。', '風が通りますね。…下で見上げていた塔が、すぐそこです。'], awIn: ['…静かですね。外の音が、全部遠くなる。', '塔の真下です。…まりこ、声、ちょっと響きますよ。'],
+  awView: ['…ここまで来ると、密林の果てまで見えますね。少し、座っていきませんか。', '風が通りますね。…下で見上げていた塔が、すぐそこです。'], hillTop: ['…ここ、昔から夕日を見に来る場所なんですよ。座りましょうか、まりこ。', '遠くに五つの塔、見えますか。…さっきまで、あの中にいたんですよ。'], awIn: ['…静かですね。外の音が、全部遠くなる。', '塔の真下です。…まりこ、声、ちょっと響きますよ。'],
   dawnAW: ['…まりこ、池を見てください。寺院が逆さに映ってますよ。', '五つの塔、蓮のつぼみの形なんです。…朝が一番きれいですね。'], mount: ['並んで走りましょう。', '…置いていかれないようにしますよ。'],
   balloon: ['狭いですね。…別に、困りませんけど。', '下、見ても平気ですか。ルカは平気ですよ。…たぶん。'], fly: ['…ルカも行きますよ。', '置いていかれるのは、嫌ですから。', '空の上だと、まりこの顔がよく見えますね。'], land: ['いい場所を見つけましたね。', '…ここ、二人だけの特等席ですね。'],
   bow: ['…まりこ、後ろ。虹ですよ。', '虹ですね。…ふもとが光ってますよ。行ってみますか。'], bow2: '…二重の虹。まりこといると、珍しいものばかり見ますね。',
@@ -2645,7 +2651,7 @@ function lucaHandMove(dt) { const lx = Math.cos(P.face), lz = -Math.sin(P.face),
   if (Math.hypot(o.x - tx, o.z - tz) > 0.3 || Math.abs(g - P.y) > 0.6 || deepAt(o.x, o.z) > 0.95 || curMap === 'under' && blockedU(o.x, o.z, 0.3)) { handOff('handNarrow'); return false; }
   const kk = Math.min(1, dt * 10); LU.x += (o.x - LU.x) * kk; LU.z += (o.z - LU.z) * kk; LU.y += (g - LU.y) * Math.min(1, dt * 12); LU.face = P.face; LU.spd = P.spd; LU.walk = P.walk; LU.sit = false; LU.sitT = 0; return true; }
 function sceneSpot() { if (curMap !== 'angkor') return false; if (Math.abs(P.x - ANG.pond.x) < 22 && Math.abs(Math.abs(P.z) - ANG.pond.z) < 19 && P.y < 4) return true;
-  if (Math.abs(P.x - AW.x) < 14 && Math.abs(P.z - AW.z) < 14 && P.y > AWT[2][2] + AWTOP - 0.5) return true; return Math.hypot(P.x - ANG.hill.x, P.z - ANG.hill.z) < 14; }
+  if (Math.abs(P.x - AW.x) < 14 && Math.abs(P.z - AW.z) < 14 && P.y > AWT[2][2] + AWTOP - 0.5) return true; return !!ANG.hillTop && Math.hypot(P.x - ANG.hill.x, P.z - ANG.hill.z) < 7 && P.y > ANG.hillTop - 0.5; }
 const umb = (() => { const g = new T.Group(), cm = new T.MeshStandardMaterial({ color: C(0x2b3150), roughness: 0.55, side: T.DoubleSide, flatShading: true }), rm = std(0xd8d0c2, { roughness: 0.35, metalness: 0.5 });
   const can = new T.Mesh(new T.ConeGeometry(1.02, 0.36, 8, 1, true), cm); can.position.y = -0.18; can.castShadow = true; g.add(can);
   const rim = new T.Mesh(new T.TorusGeometry(1.0, 0.012, 4, 8), rm); rim.rotation.x = PI / 2; rim.rotation.z = PI / 8; rim.position.y = -0.36; g.add(rim);
@@ -2766,7 +2772,7 @@ function frame(now) {
   renderAll();
 }
 requestAnimationFrame(frame);
-window.__terra = { LU, loft, lucaPat, loveTap, LOVE, setPhotoLu: v => { photoLu = v; }, setPhotoPose: v => { photoPose = v; }, get renderer() { return renderer; }, get scene() { return scene; }, get angChunks() { return angChunks; }, get angWater() { return angWater; }, tameOpen: h => tameOpen(h), get sunDir() { return sunDir; }, bowFoot, goldStar, get photoLu() { return photoLu; }, luCam: c => { dbgLu = c; }, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
+window.__terra = { LU, loft, ANG, AW, MOAT, deepAt: (x, z) => deepAt(x, z), hAt: (x, z) => heightAt(x, z), lucaPat, loveTap, LOVE, setPhotoLu: v => { photoLu = v; }, setPhotoPose: v => { photoPose = v; }, get renderer() { return renderer; }, get scene() { return scene; }, get angChunks() { return angChunks; }, get angWater() { return angWater; }, tameOpen: h => tameOpen(h), get sunDir() { return sunDir; }, bowFoot, goldStar, get photoLu() { return photoLu; }, luCam: c => { dbgLu = c; }, lucaJoin, lucaTalk, get pet() { return pet; }, tame, tamePress, tamePos, get herd() { return herd; }, toggleMount, get mountObj() { return mountObj; }, get balloons() { return balloons; }, get heroVisible() { return hero.root.visible; }, gAt: (x, z, y) => groundAt(x, z, y), travel, get rideB() { return rideB; }, get map() { return curMap; }, WX, setWeather, rebuild: () => { rebuildHero(); syncButtons(); }, petSet: k => { S.pet = true; S.petType = k; syncPet(true); return pet; }, get pet() { return pet; }, cam: c => { dbgCam = c; }, get projs() { return projs.length; }, yaw: (y, pt) => { camYaw = y; if (pt !== undefined) camPitch = pt; }, get S() { return S; }, P, enemies, get mode() { return mode; }, setTime: t => { S.time = t; }, dbg: c => { rebuildHero(); dbgCam = c || null; } };
 })();
 </script>
 </body>
