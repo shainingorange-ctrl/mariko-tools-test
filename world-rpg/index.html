@@ -114,6 +114,10 @@
   #combo.on { animation: cb 2.6s ease-out forwards; }
   @keyframes cb { 0% { opacity: 1; transform: scale(1.5); } 12% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
   .ibtn.love { border-color: rgba(255, 176, 196, 0.75); }
+  .ibtn.cafe { border-color: rgba(255, 200, 140, 0.8); }
+  #petArrow { left: 50%; transform: translateX(-50%); top: calc(96px + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; }
+  #petArrow svg { width: 46px; height: 46px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)); transition: transform .12s linear; }
+  #petArrow span { background: var(--glass2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 12px; white-space: nowrap; }
   .ibtn.dot { position: relative; } .ibtn.dot::after { content: ""; position: absolute; right: -2px; top: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--hp); border: 2px solid var(--ink); }
   #map { cursor: pointer; }
   #codeT { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0,0,0,.35); color: var(--paper); font: 12px/1.5 ui-monospace, monospace; word-break: break-all; -webkit-user-select: text; user-select: text; resize: vertical; }
@@ -166,6 +170,7 @@
   @media (orientation: portrait) {
     #goal { left: calc(10px + env(safe-area-inset-left, 0px)); transform: none; text-align: left; top: calc(78px + env(safe-area-inset-top, 0px)); max-width: calc(100vw - 150px); }
     #toasts { top: calc(146px + env(safe-area-inset-top, 0px)); }
+    #petArrow { top: calc(200px + env(safe-area-inset-top, 0px)); }
     #bossbar { bottom: calc(226px + env(safe-area-inset-bottom, 0px)); width: min(80vw, 380px); }
   }
   #fade { position: absolute; inset: 0; background: #05070e; opacity: 0; pointer-events: none; transition: opacity .6s; }
@@ -192,7 +197,7 @@
     <div id="bossbar" class="hud" hidden><div class="n" id="bossN">塩晶の巨人 サラール</div><div class="bar"><i id="bossI"></i></div></div>
     <div id="topr" class="hud safe-t">
       <div id="clock"><span id="ckT">06:30</span><b id="ckP">朝</b><span id="ckG">0 G</span></div>
-      <div id="mapwrap"><div class="btncol"><button class="ibtn" id="bMenu" type="button">手帳</button><button class="ibtn" id="bSit" type="button">座る</button><button class="ibtn" id="bSleep" type="button" hidden>眠る</button><button class="ibtn" id="bMount" type="button" hidden>騎乗</button><button class="ibtn" id="bLuca" type="button" hidden>ルカ</button><button class="ibtn love" id="bLove" type="button" hidden>手をつなぐ</button></div><canvas id="map" width="168" height="168"></canvas></div>
+      <div id="mapwrap"><div class="btncol"><button class="ibtn" id="bMenu" type="button">手帳</button><button class="ibtn" id="bSit" type="button">座る</button><button class="ibtn" id="bSleep" type="button" hidden>眠る</button><button class="ibtn" id="bMount" type="button" hidden>騎乗</button><button class="ibtn" id="bLuca" type="button" hidden>ルカ</button><button class="ibtn love" id="bLove" type="button" hidden>手をつなぐ</button><button class="ibtn cafe" id="bDrink" type="button" hidden>エスプレッソ</button></div><canvas id="map" width="168" height="168"></canvas></div>
     </div>
     <div id="joyhint" class="hud">移動</div>
     <div id="joy" hidden><i></i></div>
@@ -211,6 +216,7 @@
   <div id="flash"></div>
   <div id="banner" class="hud"></div>
   <div id="toasts" class="hud"></div>
+  <div id="petArrow" class="hud" hidden><svg viewBox="0 0 40 40"><path d="M20 3 L34 31 L20 24 L6 31 Z" fill="#ffe08a" stroke="#5a3a10" stroke-width="2" stroke-linejoin="round"/></svg><span></span></div>
   <div id="lucaSay" hidden></div>
   <button id="bWish" type="button" hidden>流れ星に願う</button>
   <div id="dmgs"></div>
@@ -322,6 +328,17 @@ let rt = null, W = 1, H = 1;
 const C = h => new T.Color(h).convertSRGBToLinear();
 const std = (h, o) => new T.MeshStandardMaterial(Object.assign({ color: C(h), roughness: 0.75, metalness: 0 }, o || {}));
 const vmat = o => new T.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 0.85 }, o || {}));
+/* ふっくらした布団：上はキルトの膨らみ、ふちは丸く、外は垂れる（2026-12-11） */
+function puffy(w, d, h, c, p, o) { o = o || {}; const e = o.e === undefined ? 0.2 : o.e, W = w + 2 * e, D = d + 2 * e, tx = o.tx || 3, tz = o.tz || 4, bw = o.bw || 0, sx = Math.max(10, Math.round(W * 26)), sz = Math.max(10, Math.round(D * 26));
+  let g = new T.PlaneGeometry(W, D, sx, sz); g.rotateX(-Math.PI / 2); const ps = g.attributes.position;
+  for (let i = 0; i < ps.count; i++) { const x = ps.getX(i), z = ps.getZ(i), ax = Math.abs(x), az = Math.abs(z), ex = Math.max(0, ax - w / 2), ez = Math.max(0, az - d / 2); let y;
+    if (ex > 0 || ez > 0) { const ed = Math.hypot(ex, ez); y = -ed + Math.sin((x * 1.3 + z) * 11) * 0.014 * Math.min(1, ed * 5); ps.setX(i, Math.sign(x) * (Math.min(ax, w / 2) + ex * 0.16)); ps.setZ(i, Math.sign(z) * (Math.min(az, d / 2) + ez * 0.16)); }
+    else { const u = (x / w + 0.5) * tx, v = (z / d + 0.5) * tz, pu = Math.sin(Math.PI * (u % 1)) * Math.sin(Math.PI * (v % 1)), rx = 1 - Math.pow(ax / (w / 2), 4), rz = 1 - Math.pow(az / (d / 2), 4); y = h * Math.sqrt(Math.max(0, rx * rz)) * (0.68 + 0.32 * Math.sqrt(Math.max(0, pu))); }
+    ps.setY(i, y); }
+  g.computeVertexNormals(); g = g.toNonIndexed(); const q = g.attributes.position, n = q.count, cl = new Float32Array(n * 3), c1 = new T.Color(c), c2 = new T.Color(o.c2 === undefined ? c : o.c2), cR = new T.Color(o.cR === undefined ? c : o.cR);
+  for (let i = 0; i < n; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), bd = bw && (Math.abs(x) > w / 2 - bw || Math.abs(z) > d / 2 - bw), cc = bd ? c2 : (o.cR !== undefined && x > 0 ? cR : c1), k = y < 0 ? 0.84 : 0.86 + 0.14 * Math.min(1, y / h); cl[i * 3] = cc.r * k; cl[i * 3 + 1] = cc.g * k; cl[i * 3 + 2] = cc.b * k; }
+  g.setAttribute('color', new T.BufferAttribute(cl, 3)); g.translate(p[0], p[1], p[2]); return g; }
+const softMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, side: T.DoubleSide });
 const _m4 = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _v = new T.Vector3(), _v2 = new T.Vector3(), _s = new T.Vector3();
 /* 部品を一つの形にまとめる（描画回数を減らす） */
 function part(geo, o) {
@@ -1117,6 +1134,9 @@ let sparkI = 0;
 function burst(x, y, z, color, n, pw) { for (let i = 0; i < n; i++) { const s = sparks[sparkI++ % sparks.length]; s.m.visible = true; s.m.position.set(x, y, z); s.m.material.color.set(color); s.t = rnd(0.35, 0.7); const a = rnd(0, PI * 2), p = rnd(2, pw || 6); s.vx = Math.cos(a) * p; s.vz = Math.sin(a) * p; s.vy = rnd(2, 7); s.m.scale.setScalar(rnd(0.6, 1.6)); } }
 function dmgText(x, y, z, txt, cls) { _v.set(x, y, z).project(camera); if (_v.z > 1) return; const d = document.createElement('div'); d.className = 'dmg ' + (cls || ''); d.textContent = txt;
   d.style.left = ((_v.x * 0.5 + 0.5) * W + rnd(-14, 14)) + 'px'; d.style.top = ((-_v.y * 0.5 + 0.5) * H) + 'px'; $('dmgs').appendChild(d); setTimeout(() => d.remove(), 820); }
+function colRect() { const c = document.querySelector('.btncol'); return c ? c.getBoundingClientRect() : null; }
+function avoidCol(el) { const cr = colRect(); if (!cr || !cr.height) return; const bb = el.getBoundingClientRect(); if (bb.right < cr.left - 4 || bb.left > cr.right + 4 || bb.bottom < cr.top - 4 || bb.top > cr.bottom + 4) return; const w = bb.width, cx = cr.left - 10 - w / 2; if (cx - w / 2 >= 6) el.style.left = cx + 'px'; else el.style.top = (cr.bottom + 10 + bb.height) + 'px'; }
+function layoutToasts() { const t = $('toasts'), cr = colRect(); if (!t) return; const port = innerHeight > innerWidth, tt = t.getBoundingClientRect().top, hit = port && cr && cr.height && cr.bottom > tt && cr.left > 120; if (hit) { t.style.left = '8px'; t.style.transform = 'none'; t.style.width = (cr.left - 16) + 'px'; t.style.justifyItems = 'start'; } else if (t.style.width) { t.style.left = t.style.transform = t.style.width = t.style.justifyItems = ''; } }
 function toast(html, ms) { const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = html; const b = $('toasts'); b.appendChild(d); while (b.children.length > 2) b.firstChild.remove(); setTimeout(() => d.remove(), ms || 3200); }
 let bannerT = 0; function banner(t, sub) { $('banner').innerHTML = t + (sub ? '<small>' + sub + '</small>' : ''); $('banner').classList.add('on'); bannerT = 3; }
 
@@ -1154,7 +1174,7 @@ hold('bJump', () => { input.up = true; doJump(); }, () => { input.up = false; })
 /* ---------- 行動 ---------- */
 function nearestEnemy(maxD) { let best = null, bd = maxD; enemies.forEach(e => { if (e.dead) return; const d = Math.hypot(e.x - P.x, e.z - P.z) - e.def.rad; if (d < bd) { bd = d; best = e; } }); return best; }
 function toggleSit() { if (P.sit) { standUp(); return; } { const sp = nearLie(); if (sp && !paused) { lieDown(sp); return; } } if (P.mount) { toast('馬から降りてから座ろう'); return; } if (P.fly && P.y - groundAt(P.x, P.z, P.y) < 0.6) { P.fly = false; P.on = true; P.vy = 0; P.y = groundAt(P.x, P.z, P.y); syncButtons(); } if (P.dead || P.fly || P.ride || P.atk || !P.on || paused) return; P.sit = true; P.sitT = 0; $('bSit').textContent = '立つ'; }
-function standUp() { if (!P.sit) return; if (P.lie) getUp(); P.sit = false; P.lean = false; P.coverT = 0; P.cover = false; $('bSit').textContent = '座る'; $('hud').classList.remove('calm'); }
+function standUp() { if (!P.sit) return; endDrink(); if (P.lie) getUp(); P.sit = false; P.lean = false; P.coverT = 0; P.cover = false; $('bSit').textContent = '座る'; $('hud').classList.remove('calm'); }
 $('bSit').addEventListener('click', toggleSit); $('bSleep').addEventListener('click', () => sleepNow());
 function doAttack() { if (P.dead || P.fly || paused || P.ride) return; standUp(); dismount(); if (P.atk) { P.buf = true; return; } if (P.dodge > 0) return;
   const j = jobN(); if (j > 0) { if (P.shotCd > 0) { P.buf = true; return; } const J = JOBS[j]; P.atk = { t: 0, dur: J.cd + 0.04, hitAt: Math.min(0.13, J.cd * 0.45), hit: false, ranged: true }; P.buf = false; P.lunge = 0; P.shotCd = J.cd;
@@ -1274,7 +1294,8 @@ function animHero(dt) {
   else if (!play) { if (coupleNow()) coupleHero(q); else if (mode === 'photo') { if (photoPose === 1) { q.a1 = -2.75; q.z1 = 0.45; q.e1 = -0.5 + Math.sin(time * 7) * 0.35; q.hy = 0.12; } else if (photoPose === 2) { q.a0 = q.a1 = -2.9; q.z0 = q.z1 = 0.4; q.by = Math.abs(Math.sin(time * 4)) * 0.12; q.th0 = -0.2; q.kn0 = 0.5; } else if (photoPose === 3) { q.z1 = 0.55; q.e1 = -1.9; q.a1 = 0.25; q.tw = 0.25; q.hy = -0.2; q.th0 = -0.12; } } }
   else if (P.dead) { q.lean = Math.min(1.5, P.deadT * 3); q.by = -Math.min(0.62, P.deadT * 1.2); q.kn0 = q.kn1 = 0.6; }
   else if (P.sit) { q.th0 = q.th1 = -1.45; q.kn0 = 0.38; q.kn1 = 0.18; q.by = -0.74; q.lean = -0.24; q.a0 = q.a1 = 0.6; q.z0 = q.z1 = 0.3; q.e0 = q.e1 = -0.12; q.hx = -0.24 + Math.sin(time * 0.4) * 0.05; q.hy = Math.sin(time * 0.27) * 0.08; q.tw = 0;
-    if (P.lean) { q.rz = -0.3; q.hy = -0.34; q.hx = -0.08; q.a1 = 0.5; } if (P.cover) { q.z1 = 0.42; q.a1 = 0.62; } }
+    if (P.bench) { q.by = -0.32; q.th0 = q.th1 = -1.5; q.kn0 = 1.5; q.kn1 = 1.4; q.lean = 0.04; q.a0 = q.a1 = -0.35; q.z0 = q.z1 = 0.12; q.e0 = q.e1 = -0.75; q.hx = -0.05 + Math.sin(time * 0.4) * 0.04; }
+    if (P.lean) { q.rz = -0.3; q.hy = -0.34; q.hx = -0.08; q.a1 = P.bench ? -0.35 : 0.5; } if (P.cover) { q.z1 = 0.42; q.a1 = 0.62; } }
   else if (P.fly) { q.lean = 1.15; q.th0 = 0.25 + Math.sin(time * 3) * 0.08; q.th1 = 0.25 - Math.sin(time * 3) * 0.08; q.kn0 = q.kn1 = 0.25; q.a0 = q.a1 = 0.45; q.z0 = q.z1 = 0.22; q.e0 = q.e1 = -0.15; q.by = Math.sin(time * 2.4) * 0.1 - Math.cos(time * 5.4) * 0.05; q.hx = -0.7; }
   else if (P.dodge > 0) { q.lean = 0.8; q.th0 = -1.0; q.kn0 = 1.3; q.th1 = 0.7; q.kn1 = 0.4; q.a0 = q.a1 = 0.9; q.by = -0.2; }
   else if (P.atk) { const A = P.atk, t = A.t / A.dur, sw = smooth(0, A.hitAt / A.dur * 1.6, t);
@@ -1289,6 +1310,7 @@ function animHero(dt) {
   else if (moving) { const m = Math.min(1, P.spd / 7); q.th0 = s * 0.82 * m; q.th1 = -s * 0.82 * m; q.kn0 = (Math.max(0, -cs) * 1.15 + 0.12) * m; q.kn1 = (Math.max(0, cs) * 1.15 + 0.12) * m;
     q.a0 = -s * 0.45 * m - 0.2; q.a1 = s * 0.75 * m; q.e0 = -0.55 * m; q.e1 = -0.7 * m; q.lean = 0.14 * m; q.by = Math.abs(cs) * 0.045 * m - 0.02 * m; q.tw = -s * 0.12 * m; }
   if (play && P.hand && !P.atk) { const m = moving ? Math.min(1, P.spd / 7) : 0; q.a1 = -0.1 + s * 0.15 * m; q.z1 = 0.27; q.e1 = -0.12; q.hry = 0.12; }
+  if (play && P.sit && !P.lie && DRK.k) drinkPose(q, 0);
   if (play && LU.patOn && !P.atk && !P.sit) { q.hx = 0.2; q.hy = 0; }
   const jb0 = S.look.job || 0, atkNow = play && P.atk && !P.dead && !P.fly;
   if (!atkNow && !P.fly && !(mode === 'photo' && (photoPose || coupleNow()))) { if (jb0 === 3) { q.e0 = Math.min(q.e0, -0.35); } if (jb0 === 2) { q.e0 = Math.min(q.e0, -0.3); } }
@@ -1299,7 +1321,7 @@ function animHero(dt) {
   A0.sh.rotation.x = lerp(A0.sh.rotation.x, q.a0, k); A1.sh.rotation.x = lerp(A1.sh.rotation.x, q.a1, k); A0.sh.rotation.z = lerp(A0.sh.rotation.z, A0.s * q.z0, k); A1.sh.rotation.z = lerp(A1.sh.rotation.z, A1.s * q.z1, k);
   A0.el.rotation.x = lerp(A0.el.rotation.x, q.e0, k); A1.el.rotation.x = lerp(A1.el.rotation.x, q.e1, k);
   h.upper.rotation.y = play && P.atk && P.atk.skill ? q.tw : lerp(h.upper.rotation.y, q.tw, k); h.body.rotation.x = lerp(h.body.rotation.x, q.lean, k); h.body.rotation.z = lerp(h.body.rotation.z, q.rz || 0, k); h.body.rotation.y = lerp(h.body.rotation.y, q.roll || 0, k); h.body.position.y = HIP + q.by;
-  h.head.rotation.x = lerp(h.head.rotation.x, q.hx, k); h.head.rotation.z = lerp(h.head.rotation.z, q.hy, k); h.head.rotation.y = lerp(h.head.rotation.y, q.hry || 0, k); if (q.lift) h.root.position.y += q.lift; if (h.wgrp) h.wgrp.visible = !coupleNow() && !P.lie;
+  h.head.rotation.x = lerp(h.head.rotation.x, q.hx, k); h.head.rotation.z = lerp(h.head.rotation.z, q.hy, k); h.head.rotation.y = lerp(h.head.rotation.y, q.hry || 0, k); if (q.lift) h.root.position.y += q.lift; if (h.wgrp) h.wgrp.visible = !coupleNow() && !P.lie && !(P.sit && DRK.pic);
   if (P.mount && mountObj) { h.root.position.y = P.y + (mountObj.seat || 1.66) - HIP * h.root.scale.y; mountObj.g.position.set(P.x, P.y, P.z); mountObj.g.rotation.y = h.root.rotation.y; animHorse(mountObj, dt, play ? P.spd : 0); }
   const sp = play ? Math.min(1, P.spd / 9) : 0;
   if (h.cape) h.cape.rotation.x = lerp(h.cape.rotation.x, 0.1 + sp * 0.85 + (P.fly ? 0.3 : 0) + Math.sin(time * 5) * 0.05 * (0.3 + sp), k);
@@ -1720,12 +1742,12 @@ function buildPet(type) { const g = new T.Group(), body = new T.Group(); g.add(b
 }
 function syncPet(force) { if (!S.pet || force) { if (pet) { scene.remove(pet.g); disposeTree(pet.g); pet = null; } if (!S.pet) return; } if (pet) return;
   const b = buildPet(S.petType || 'rabbit'); b.g.position.set(P.x - 1.5, 0, P.z - 1.5); scene.add(b.g); pet = Object.assign(b, { x: P.x - 1.5, z: P.z - 1.5, face: 0, walk: 0, find: 40, pat: 0 }); }
-function updatePet(dt) { if (!pet) return; petAbility(dt); if (petCarry()) return; const off = pet.h > 1 ? 2.2 : 1.5, tx = P.x - Math.sin(P.face) * off + Math.cos(P.face) * off * 0.6, tz = P.z - Math.cos(P.face) * off - Math.sin(P.face) * off * 0.6; let dx = tx - pet.x, dz = tz - pet.z; const d = Math.hypot(dx, dz);
+function updatePet(dt) { updatePetArrow(dt); if (!pet) return; petAbility(dt); if (petCarry()) return; const off = pet.h > 1 ? 2.2 : 1.5, Ls = P.lie, fo = Ls ? (Ls.home ? 1.5 : 1.25) + (pet.h > 1 ? 0.5 : 0) : 0, tx = Ls ? Ls.x + Math.sin(Ls.f) * fo : P.x - Math.sin(P.face) * off + Math.cos(P.face) * off * 0.6, tz = Ls ? Ls.z + Math.cos(Ls.f) * fo : P.z - Math.cos(P.face) * off - Math.sin(P.face) * off * 0.6; let dx = tx - pet.x, dz = tz - pet.z; const d = Math.hypot(dx, dz);
   let mv = false; if (d > 60) { pet.x = tx; pet.z = tz; } else if (d > 0.5) { const sp = Math.min(14, 2 + d * 2.4); const px0 = pet.x, pz0 = pet.z; pet.x += dx / d * sp * dt; pet.z += dz / d * sp * dt; if (curMap === 'under' && blockedU(pet.x, pet.z, 0.25)) { pet.x = px0; pet.z = pz0; if (d > 8) { pet.x = P.x; pet.z = P.z; } } pet.face = Math.atan2(dx, dz); pet.walk += dt * (pet.hop ? 9 : sp * 3.2); mv = true; } else { pet.face = Math.atan2(P.x - pet.x, P.z - pet.z); }
   const s = mv ? Math.sin(pet.walk) * 0.7 : 0; if (pet.legs.length) { pet.legs[0].rotation.x = s; pet.legs[3].rotation.x = s; pet.legs[1].rotation.x = -s; pet.legs[2].rotation.x = -s; }
   let lift = 0; if (pet.hop && mv) { const ph = Math.sin(pet.walk); lift = Math.max(0, ph) * 0.16; pet.body.rotation.x = -ph * 0.18; pet.body.scale.y = 1 + Math.max(0, -ph) * -0.1 + Math.max(0, ph) * 0.06; } else { pet.body.rotation.x *= 0.8; pet.body.scale.y += (1 + Math.sin(time * 2.5) * 0.02 - pet.body.scale.y) * 0.2; }
   pet.ears.forEach((e, i) => { e.rotation.z = (e.userData.z0 === undefined ? (e.userData.z0 = e.rotation.z) : e.userData.z0) + Math.sin(time * 3 + i * 2) * 0.06 + (mv ? Math.sin(pet.walk + i) * 0.1 : 0); });
-  pet.pat -= dt; const hp = pet.pat > 0 ? Math.abs(Math.sin(pet.pat * 12)) * 0.22 : 0; pet.g.position.set(pet.x, heightAt(pet.x, pet.z) + lift + hp, pet.z); let dr = pet.face - pet.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); pet.g.rotation.y += dr * Math.min(1, dt * 8);
+  pet.pat -= dt; const hp = pet.pat > 0 ? Math.abs(Math.sin(pet.pat * 12)) * 0.22 : 0; pet.g.position.set(pet.x, (P.lie ? groundAt(pet.x, pet.z, (P.lie.top || 0) * 0.3 + 0.3) : heightAt(pet.x, pet.z)) + lift + hp, pet.z); let dr = pet.face - pet.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); pet.g.rotation.y += dr * Math.min(1, dt * 8);
   petSleepFx(dt);
   pet.find -= dt; if (pet.find <= 0) { pet.find = rnd(45, 75); if (Math.random() < 0.2) { S.potions++; toast(petName() + 'が <b>回復薬</b> を見つけてきた'); } else { const g = Math.round(rnd(8, 20) + S.lv * 2); S.gold += g; toast(petName() + 'が <b>' + g + 'G</b> を見つけてきた'); } sfx('get'); } }
 /* ペットの得意なこと・なつき度・一緒に乗る */
@@ -1738,8 +1760,8 @@ function dirName(dx, dz) { const a = Math.atan2(dx, -dz); return DIRN[(Math.roun
 function petAbility(dt) { pet.cd = (pet.cd === undefined ? 6 : pet.cd) - dt; pet.bondT = (pet.bondT || 0) + dt; if (pet.bondT > 60) { pet.bondT = 0; addBond(1); }
   if (pet.cd > 0 || P.dead) return; const kind = PET_SKILL[S.petType || 'rabbit'][0], foe = (r, from) => { let b = null, bd = r; enemies.forEach(e => { if (e.dead || e.state === 'idle') return; const d = Math.hypot(e.x - from.x, e.z - from.z); if (d < bd) { bd = d; b = e; } }); return b; }, me = { x: pet.x, z: pet.z }, lv = bondLv();
   if (kind === 'heal') { if (S.hp < maxHP() * 0.6) { const h = Math.round(maxHP() * (0.16 + lv * 0.04)); S.hp = Math.min(maxHP(), S.hp + h); dmgText(P.x, P.y + 2, P.z, '+' + h, 'heal'); burst(P.x, P.y + 1, P.z, 0x8fe3b0, 10, 3); toast(petName() + 'が薬草を持ってきた'); pet.pat = 0.6; addBond(0.5); pet.cd = 35 * bondCd(); } else pet.cd = 2; return; }
-  if (kind === 'find') { const L = pickups.map(p => [p.g.position, 'おみやげ']).concat(chestObjs.map(o => [o.g.position, '宝箱'])); let best = null, bd = 260; L.forEach(q => { const d = Math.hypot(q[0].x - P.x, q[0].z - P.z); if (d < bd && d > 6) { bd = d; best = q; } });
-    if (best) { const dx = best[0].x - P.x, dz = best[0].z - P.z; toast(petName() + 'が<b>' + dirName(dx, dz) + '</b>のほうを気にしている（' + best[1] + '・約' + Math.round(bd) + 'm）', 5000); for (let i = 1; i <= 6; i++) later(i * 0.12, () => twinkle(pet.x + dx / bd * i * 1.4, pet.g.position.y + 0.6, pet.z + dz / bd * i * 1.4, 0xffe08a, 0.45, 1.2, 0, 0.3, 0)); addBond(0.5); }
+  if (kind === 'find') { const L = pickups.map(p => [p.g.position, 'おみやげ']).concat(chestObjs.map(o => [o.g.position, '宝箱'])); if (PA.t > 0) { pet.cd = 8; return; } let best = null, bd = 260; L.forEach(q => { const d = Math.hypot(q[0].x - P.x, q[0].z - P.z); if (d < bd && d > 6) { bd = d; best = q; } });
+    if (best) { const dx = best[0].x - P.x, dz = best[0].z - P.z; petPoint(best[0], best[1]); toast(petName() + 'が' + best[1] + 'を見つけたみたい。<b>' + relDir(dx, dz) + '</b>のほう（約' + Math.round(bd) + 'm）。上の矢印についていこう', 6000); for (let i = 1; i <= 6; i++) later(i * 0.12, () => twinkle(pet.x + dx / bd * i * 1.4, pet.g.position.y + 0.6, pet.z + dz / bd * i * 1.4, 0xffe08a, 0.45, 1.2, 0, 0.3, 0)); addBond(0.5); }
     pet.cd = 30 * bondCd(); return; }
   if (P.fly || P.ride) { pet.cd = 1; return; }
   if (kind === 'stun') { const e = foe(5.5 + lv, me); if (!e) { pet.cd = 1; return; } let n = 0; enemies.forEach(x => { if (!x.dead && Math.hypot(x.x - pet.x, x.z - pet.z) < 5.5 + lv) { x.stun = 1.4 + lv * 0.3; n++; } }); spawnRing(pet.x, pet.g.position.y + 0.1, pet.z, 0xffe08a, 5 + lv); dmgText(pet.x, pet.g.position.y + 0.8, pet.z, 'ピヨッ', 'crit'); sfx('ui'); addBond(0.5); pet.cd = 10 * bondCd(); return; }
@@ -1752,7 +1774,10 @@ function petCarry() { if (!pet || pet.h > 1) return false; let v = null, ry = he
   else if (P.ride) { const B = P.ride.g.position; v = _pt.set(B.x - 0.3, B.y + 0.93, B.z + 0.5); }
   else if (P.fly) { hero.upper.updateMatrixWorld(); v = hero.upper.localToWorld(_pt.set(0, 1.22 - HIP, -0.2)); }
   if (!v) return false; pet.x = v.x; pet.z = v.z; pet.g.position.copy(v); pet.g.rotation.y = ry; pet.body.rotation.x *= 0.8; pet.body.scale.y += (1 - pet.body.scale.y) * 0.2; if (pet.legs.length) pet.legs.forEach(l => l.rotation.x = 0); return true; }
-function petSleepFx(dt) { if (!P.sit || P.sitT < 3) { pet.zT = 0; return; } pet.zT = (pet.zT || 0) - dt; pet.body.scale.y += (0.82 - pet.body.scale.y) * 0.1; if (pet.zT <= 0) { pet.zT = 2.4; dmgText(pet.x, pet.g.position.y + pet.h + 0.2, pet.z, 'z', 'zz'); } }
+function petSleepFx(dt) { const sl = !!P.lie && P.sitT > 1.2; pet.slK = lerp(pet.slK || 0, sl ? 1 : 0, Math.min(1, dt * 3)); const k = pet.slK;
+  if (k > 0.005 || pet.slOn) { pet.slOn = k > 0.005; const lh = pet.legs.length ? (pet.h > 1 ? 0.43 : 0.15) : 0.04; pet.body.position.y = -lh * 0.85 * k; pet.body.rotation.z = 0.55 * k; pet.body.rotation.x += (0.12 * k - pet.body.rotation.x) * Math.min(1, dt * 6);
+    pet.legs.forEach((l, i) => { l.rotation.x = (i < 2 ? -1.45 : 1.45) * k; }); pet.ears.forEach(e => { e.rotation.x += ((e.userData.x0 === undefined ? (e.userData.x0 = e.rotation.x) : e.userData.x0) - 0.5 * k - e.rotation.x) * Math.min(1, dt * 6); }); }
+  if (!P.sit || P.sitT < 3) { pet.zT = 0; return; } pet.zT = (pet.zT || 0) - dt; pet.body.scale.y += (0.82 - pet.body.scale.y) * 0.1; if (pet.zT <= 0) { pet.zT = 2.4; dmgText(pet.x, pet.g.position.y + pet.h + 0.2, pet.z, 'z', 'zz'); } }
 
 function petPat() { if (!pet || pet.pat > -3) return; pet.pat = 0.8; burst(pet.x, pet.g.position.y + pet.h + 0.2, pet.z, 0xff8aa8, 8, 2); const h = Math.round(maxHP() * 0.15); S.hp = Math.min(maxHP(), S.hp + h); dmgText(P.x, P.y + 2, P.z, '+' + h, 'heal'); toast(petName() + 'がうれしそうにしている'); sfx('get'); addBond(6); if (Math.random() < 0.35) lucaLine('pet'); }
 
@@ -2688,6 +2713,12 @@ function lucaPlace(post) { LU.fly = false; if (!LU.rig) return; if (post || !luc
 function lucaSay(t, ms, force) { if (!LU.rig || (!force && LU.sayT > 0)) return; const b = $('lucaSay'); b.textContent = String(t).replace(/まりこ/g, S.name || 'まりこ'); b.hidden = false; LU.sayT = (ms || 4200) / 1000; }
 function lucaLine(k) { const L = broNow() && LUCA_BRO[k] || LUCA_LINES[k]; if (!L || !lucaOn()) return; lucaSay(Array.isArray(L) ? L[Math.floor(Math.random() * L.length)] : L, 4600, true); }
 const LUCA_LINES = {
+  fire: ['…火、あったかいですね。もう少しこっちに寄ってください。', '焚き火の音、好きなんですよ。…黙ってても平気な音ですね。'],
+  cafe: ['エスプレッソ、淹れましたよ。まりこはミルクですよね。…知ってます。', '…苦いのはルカの分です。まりこのは甘くしておきました。'],
+  bowmore: ['…ボウモア、持ってきたんですよ。今夜くらい、いいですよね。', '煙の匂いがするでしょう。焚き火に合うんです。…まりこも、少しだけ。'],
+  kanpai: ['…乾杯。まりこと過ごす夜に。', '乾杯。…今日もお疲れさまでした、まりこ。', '…グラス越しに見ると、まりこの顔が琥珀色ですね。'],
+  kanpai2: ['…ミルクとエスプレッソで乾杯ですか。悪くないですね。', 'はい、乾杯。…こぼさないでくださいよ。'],
+  picnic: ['…何もない所で食べるの、いいですね。空が全部、ルカたちのものみたいで。', 'サンドイッチ、まりこの分は多めにしておきましたよ。…深い意味はないです。'],
   join: '…一人で行くつもりでしたか、まりこ。ルカも行きますよ。', rejoin: 'お待たせしました。…待ってたのは、ルカの方ですけど。', wait: 'ここで待ってますよ。…早く戻ってきてくださいね。',
   sunset: ['…夕焼けですね、まりこ。', '空の色が変わる時間、好きなんですよ。'], night: ['星がよく見えますよ。', '…夜になりましたね。足元、気をつけて。'], dawn: ['…おはようございます、まりこ。', '朝の光は、建物が一番きれいに見えるんです。'],
   rain: ['濡れますよ。…こっちに。', '雨上がりは、ここが一番きれいになるらしいですよ。'], lv: ['強くなりましたね。…少しだけ、寂しいです。', 'また強くなった。ルカの出番が減りますね。'],
@@ -2718,6 +2749,11 @@ const LUCA_LINES = {
 /* 男の子の姿で旅をする時のルカは「頼れるお兄さん」。寄りかかる・重ねる手・ふたりの写真ポーズ（寄り添う〜）はなし */
 const broNow = () => !!S.look.male;
 const LUCA_BRO = {
+  fire: ['あったかいですね。火に近づきすぎないでくださいよ。', 'たき火の音、いいですね。…ずっと聞いていられます。'],
+  cafe: ['まりこはミルク、ルカはコーヒーです。…にがいので、おとなの味ですよ。', 'ミルク、あったかいうちに飲んでくださいね。'],
+  cocoa: ['夜はホットミルクにしましょう。よくねむれますよ。', 'ふーふーしてから飲んでくださいね。やけどしますから。'],
+  kanpai2: ['かんぱい。…こぼさないように。', 'はい、かんぱい。'],
+  picnic: ['ピクニックですね。サンドイッチ、どっちから食べますか。', '空が広いですね。…おなか、すいてましたか？'],
   lieHome: 'ふかふかのベッドですね、まりこ。', lieTent: 'テントの中って、ひみつきちみたいですね。', lie2: 'ねむくなったら、ねていいですよ。ルカが見はってますから。',
   wake: 'おはようございます。よくねむれましたか？', sleepNight: 'もう夜ですよ。ほしが出てます。',
   join: '…ひとりで行くつもりでしたか、まりこ。ルカもいっしょに行きますよ。', rejoin: 'おまたせしました。…さあ、行きましょう。', wait: 'ここで待ってますよ。…まいごにならないでくださいね。',
@@ -2829,12 +2865,14 @@ function lucaAnim(dt) { const h = LU.rig, k = 1 - Math.pow(0.0005, dt); if (!h) 
     if (pp === 1) { q.a1 = -2.75; q.z1 = 0.45; q.e1 = -0.5 + Math.sin(time * 7 + 1) * 0.35; } else if (pp === 2) { q.a0 = q.a1 = -2.9; q.z0 = q.z1 = 0.4; q.by = Math.abs(Math.sin(time * 4 + 0.6)) * 0.12; q.th0 = -0.2; q.kn0 = 0.5; }
     else if (pp === 3) { q.z0 = q.z1 = 0.55; q.e0 = q.e1 = -1.9; q.a0 = q.a1 = 0.25; } else if (LU.photo === 2) { q.a0 = q.a1 = 0.35; q.z0 = q.z1 = 0.12; q.e0 = q.e1 = -0.35; q.hx = 0.12; q.lean = 0.04; } }
   else if (LU.sit) { q.th0 = q.th1 = -1.45; q.kn0 = 0.3; q.kn1 = 0.55; q.by = -0.74; q.lean = -0.2; q.a0 = 0.55; q.a1 = 0.75; q.z0 = q.z1 = 0.28; q.e0 = q.e1 = -0.15; q.hx = -0.15;
+    if (P.bench) { q.by = -0.32; q.th0 = q.th1 = -1.5; q.kn0 = 1.45; q.kn1 = 1.55; q.lean = 0.02; q.a0 = q.a1 = -0.3; q.z0 = q.z1 = 0.14; q.e0 = q.e1 = -0.7; q.hx = 0; }
     if (P.lean && LU.sitT > 3.5) { q.hz = 0.24; q.rz = 0.07; q.hx = -0.05; } if (P.cover) { q.z0 = 0.62; q.a0 = 0.5; } }
   else if (LU.spd > 0.5) { const m = Math.min(1, LU.spd / 7); q.th0 = s * 0.8 * m; q.th1 = -s * 0.8 * m; q.kn0 = (Math.max(0, -cs) * 1.1 + 0.12) * m; q.kn1 = (Math.max(0, cs) * 1.1 + 0.12) * m; q.a0 = -s * 0.6 * m; q.a1 = s * 0.6 * m; q.e0 = q.e1 = -0.5 * m; q.lean = 0.12 * m; q.by = Math.abs(cs) * 0.04 * m - 0.02 * m; }
   if (LU.fly && !mounted) { q.lean = 1.15; q.th0 = 0.25 + Math.sin(time * 3 + 1) * 0.08; q.th1 = 0.25 - Math.sin(time * 3 + 1) * 0.08; q.kn0 = q.kn1 = 0.25; q.a0 = q.a1 = 0.45; q.z0 = q.z1 = 0.22; q.e0 = q.e1 = -0.15; q.hx = -0.7; q.by = Math.sin(time * 2.2 + 1) * 0.1; }
   if (P.hand && !mounted && mode === 'play') { const m = Math.min(1, LU.spd / 7); q.a0 = -0.1 + s * 0.15 * m; q.z0 = 0.27; q.e0 = -0.12; q.hry = -0.12; }
   if (LU.patOn && !mounted) { const pt = Math.max(0, Math.sin(time * 7)); q.a0 = -2.02 + pt * 0.12; q.z0 = -0.26; q.e0 = -0.12 - pt * 0.1; q.hx = 0.32; q.lean = 0.04; }
   if (LOVE.umb && !mounted) { q.a1 = -1.0; q.z1 = -0.1; q.e1 = -1.15; }
+  if (LU.sit && DRK.k && mode === 'play') drinkPose(q, 1);
   if (LU.cast > 0) { LU.cast -= dt; q.a1 = -1.5; q.z1 = 0.05; q.e1 = -0.1; }
   const L0 = h.legs[0], L1 = h.legs[1], A0 = h.arms[0], A1 = h.arms[1];
   L0.th.rotation.z = lerp(L0.th.rotation.z, -q.lz, k); L1.th.rotation.z = lerp(L1.th.rotation.z, q.lz, k);
@@ -2847,7 +2885,7 @@ function lucaAnim(dt) { const h = LU.rig, k = 1 - Math.pow(0.0005, dt); if (!h) 
   h.root.position.set(LU.x, LU.y + (mounted ? (onE ? mountObj.seat - 0.02 : 1.66) - HIP * h.root.scale.y : 0), LU.z);
   if (mounted && !onE) { LU.horse.g.position.set(LU.x, LU.y, LU.z); LU.horse.g.rotation.y = h.root.rotation.y; animHorse(LU.horse, dt, LU.spd); } }
 function updateLuca(dt) { if (!LU.rig) return; const r = LU.rig; r.root.visible = mode !== 'create' && (S.luca ? true : true);
-  if (LU.sayT > 0) { LU.sayT -= dt; const b = $('lucaSay'); if (LU.sayT <= 0) b.hidden = true; else { (LU.lie && P.lie ? _v.set(LU.x + Math.sin(P.lie.f) * 1.25, LU.y + 0.3, LU.z + Math.cos(P.lie.f) * 1.25) : _v.set(LU.x, LU.y + (LU.horse ? 3.2 : LU.onEle ? 5.2 : 2.25), LU.z)).project(camera); if (_v.z > 1) b.style.opacity = 0; else { b.style.opacity = 1; b.style.left = ((_v.x * 0.5 + 0.5) * W) + 'px'; b.style.top = ((-_v.y * 0.5 + 0.5) * H) + 'px'; } } }
+  if (LU.sayT > 0) { LU.sayT -= dt; const b = $('lucaSay'); if (LU.sayT <= 0) b.hidden = true; else { (LU.lie && P.lie ? _v.set(LU.x + Math.sin(P.lie.f) * 1.25, LU.y + 0.3, LU.z + Math.cos(P.lie.f) * 1.25) : _v.set(LU.x, LU.y + (LU.horse ? 3.2 : LU.onEle ? 5.2 : 2.25), LU.z)).project(camera); if (_v.z > 1) b.style.opacity = 0; else { b.style.opacity = 1; b.style.left = ((_v.x * 0.5 + 0.5) * W) + 'px'; b.style.top = ((-_v.y * 0.5 + 0.5) * H) + 'px'; avoidCol(b); } } }
   if (zapM.visible) { zapT += dt; zapM.material.opacity = Math.max(0, 0.9 - zapT * 5); if (zapT > 0.2) zapM.visible = false; }
   if (mode === 'photo' && LU.rig && lucaOn() && !P.mount && !P.ride && !P.fly && !(P.lie && LU.lie)) { LU.photo = photoLu; r.root.visible = photoLu > 0;
     if (photoLu) { const ry = hero.root.rotation.y, lx = Math.cos(ry), lz = -Math.sin(ry), fx = Math.sin(ry), fz = Math.cos(ry); if (LU.horse) { scene.remove(LU.horse.g); disposeTree(LU.horse.g); LU.horse = null; }
@@ -2874,8 +2912,7 @@ function buildHome() { const X = HOME.x, Z = HOME.z, x0 = X - 3, x1 = X + 3, z0 
   /* ベッド（頭は西の壁、足は東） */
   ps.push(part(box(2.2, 0.34, 1.9), { p: [B.x, 0.31, B.z], c: wood }), part(box(2.1, 0.2, 1.8), { p: [B.x, 0.58, B.z], c: 0xf6f2ec }), part(box(0.12, 1.1, 2.0), { p: [x0 + t + 0.06, 0.69, B.z], c: wood }), part(box(0.1, 0.55, 2.0), { p: [B.x + 1.1, 0.42, B.z], c: wood }));
   [-1, 1].forEach(sd => ps.push(part(sph(1, 14, 8), { p: [x0 + t + 0.4, 0.74, B.z + sd * 0.45], s: [0.22, 0.08, 0.36], c: 0xfffaf4 })));
-  ps.push(part(box(1.45, 0.07, 1.86), { p: [B.x + 0.36, 0.715, B.z], c: 0xe8a2ac }), part(box(0.16, 0.08, 1.87), { p: [B.x - 0.36, 0.72, B.z], c: 0xfff4f0 }));
-  [-1, 1].forEach(sd => ps.push(part(box(1.45, 0.32, 0.04), { p: [B.x + 0.36, 0.57, B.z + sd * 0.94], c: 0xe8a2ac })));
+  ps.push(puffy(1.45, 1.8, 0.09, 0xeaa6b0, [B.x + 0.36, 0.67, B.z], { e: 0.22, tx: 3, tz: 4, c2: 0xf6ccd2, bw: 0.07 }), part(cyl(0.065, 0.065, 1.84, 14), { p: [B.x - 0.36, 0.74, B.z], r: [PI / 2, 0, 0], s: [1, 1, 0.75], c: 0xfff4f0 }));
   /* 小さな机とランプ、敷物、棚、植木、絵 */
   ps.push(part(box(0.5, 0.5, 0.45), { p: [x0 + t + 0.3, 0.39, B.z + 1.25], c: wood }), part(cyl(0.06, 0.08, 0.2, 10), { p: [x0 + t + 0.3, 0.74, B.z + 1.25], c: 0xd8b060 }));
   ps.push(part(cyl(1.2, 1.2, 0.02, 28), { p: [X + 0.8, 0.155, Z + 0.5], s: [1, 1, 0.72], c: 0xc8706a }), part(cyl(0.95, 0.95, 0.022, 28), { p: [X + 0.8, 0.157, Z + 0.5], s: [1, 1, 0.72], c: 0xf0c8a8 }));
@@ -2893,34 +2930,39 @@ function buildHome() { const X = HOME.x, Z = HOME.z, x0 = X - 3, x1 = X + 3, z0 
   mesh(merge(fr), vmat());
   const lg = glow(0xffc070, 1.6, buildRoot, 0); lg.position.set(x0 + t + 0.3, 0.92, B.z + 1.25); nightGlows.push([lg, 0.6]);
   /* 横になった時だけ掛ける布団 */
-  homeQuilt = mesh(merge([part(box(1.2, 0.2, 1.86), { p: [B.x + 0.5, 0.94, B.z], c: 0xe8a2ac }), part(box(0.14, 0.1, 1.87), { p: [B.x - 0.08, 0.96, B.z], c: 0xfff4f0 }), part(box(1.2, 0.3, 0.04), { p: [B.x + 0.5, 0.82, B.z - 0.94], c: 0xe8a2ac }), part(box(1.2, 0.3, 0.04), { p: [B.x + 0.5, 0.82, B.z + 0.94], c: 0xe8a2ac })]), vmat()); homeQuilt.visible = false;
+  homeQuilt = mesh(merge([puffy(1.56, 1.86, 0.19, 0xeaa6b0, [B.x + 0.33, 0.85, B.z], { e: 0.34, tx: 4, tz: 4, c2: 0xf6ccd2, bw: 0.07 }), part(cyl(0.08, 0.08, 1.92, 14), { p: [B.x - 0.44, 0.92, B.z], r: [PI / 2, 0, 0], s: [1, 1, 0.7], c: 0xfff4f0 })]), softMat); homeQuilt.visible = false;
   /* 屋根（中に入ると消える） */
   const sh = new T.Shape(); sh.moveTo(-2.95, 0); sh.lineTo(2.95, 0); sh.lineTo(0, 1.55); sh.closePath(); const rg = new T.ExtrudeGeometry(sh, { depth: 6.8, bevelEnabled: false }); rg.translate(0, 0, -3.4); rg.rotateY(PI / 2);
   homeRoof = mesh(merge([part(rg, { p: [X, Hh + 0.1, Z], c: 0xc0664a, j: 0.05 }), part(box(0.5, 1.3, 0.5), { p: [X + 1.6, Hh + 1.1, Z - 1.1], c: 0xd8c8b4 })]), vmat());
   /* 当たり */
   cBox(x0 - 0.03, x1 + 0.03, z0 - 0.03, z1 + 0.03, -1, 0.14); cBox(x0, x0 + t, z0, z1, -1, Hh + 1.6); cBox(x0, x1, z0, z0 + t, -1, Hh + 1.6); cBox(x0, x1, z1 - t, z1, -1, Hh + 1.6); cBox(x1 - t, x1, z0, dz0, -1, Hh + 1.6); cBox(x1 - t, x1, dz1, z1, -1, Hh + 1.6); cBox(x1 - t, x1, dz0, dz1, 2.15, Hh + 1.6);
   cBox(x1, x1 + 1.24, dz1 + 0.06, dz1 + 0.2, -1, 2.2); cBox(B.x - 1.1, B.x + 1.1, B.z - 0.95, B.z + 0.95, -1, B.top); cBox(X + 1.15, X + 2.05, Z + 0.85, Z + 1.75, -1, 0.76); cBox(x1 - 0.85, x1 - 0.25, z1 - 0.9, z1 - 0.3, -1, 1.1); cBox(x0 + t, x0 + t + 0.55, B.z + 1.02, B.z + 1.48, -1, 0.64); }
-function tentSpot() { const T0 = S.tent, f = T0.f; return { x: T0.x - Math.sin(f) * 0.23, z: T0.z - Math.cos(f) * 0.23, f, g: 0.4, top: heightAt(T0.x, T0.z), lift: 0.1, r: 1.7, tent: 1 }; }
-function syncTent() { if (tentG) { scene.remove(tentG); disposeTree(tentG); const i = nightGlows.findIndex(g => g[0] === tentGlow); if (i >= 0) nightGlows.splice(i, 1); tentG = null; }
-  if (!S.tent || S.tent.m !== curMap) return; const g = new T.Group(), cv = new T.Group(); g.add(cv); const L = 1.3, Wd = 1.2, Ht = 1.45;
+function tentSpot() { const T0 = S.tent, f = T0.f; return { x: T0.x - Math.sin(f) * 0.23, z: T0.z - Math.cos(f) * 0.23, f, g: 0.4, top: heightAt(T0.x, T0.z), lift: 0.12, r: 1.9, tent: 1 }; }
+function syncTent() { if (tentG) { scene.remove(tentG); disposeTree(tentG); const i = nightGlows.findIndex(g => g[0] === tentGlow); if (i >= 0) nightGlows.splice(i, 1); tentG = null; tentFire = null; }
+  if (!S.tent || S.tent.m !== curMap) return; const g = new T.Group(), cv = new T.Group(); g.add(cv); const L = 1.55, Wd = 1.5, Ht = 1.62;
   const v = [[-Wd, 0, L], [-Wd, 0, -L], [0, Ht, -L], [-Wd, 0, L], [0, Ht, -L], [0, Ht, L], [Wd, 0, L], [0, Ht, L], [0, Ht, -L], [Wd, 0, L], [0, Ht, -L], [Wd, 0, -L], [-Wd, 0, -L], [Wd, 0, -L], [0, Ht, -L],
     [-Wd, 0, L], [-Wd * 0.45, Ht * 0.55, L], [-Wd * 1.05, 0.04, L + 0.32], [Wd, 0, L], [Wd * 1.05, 0.04, L + 0.32], [Wd * 0.45, Ht * 0.55, L]], cg = new T.BufferGeometry(); cg.setAttribute('position', new T.Float32BufferAttribute([].concat.apply([], v), 3)); cg.computeVertexNormals();
   const cm = new T.Mesh(cg, std(0xf2dcb4, { side: T.DoubleSide, roughness: 0.9 })); cm.castShadow = true; cv.add(cm);
   const ps = [part(cyl(0.025, 0.025, Ht + 0.12, 6), { p: [0, (Ht + 0.12) / 2, L + 0.02], c: 0x6a4a30 }), part(cyl(0.025, 0.025, Ht + 0.12, 6), { p: [0, (Ht + 0.12) / 2, -L - 0.02], c: 0x6a4a30 }), part(cyl(0.02, 0.02, 2 * L + 0.1, 6), { p: [0, Ht + 0.01, 0], r: [PI / 2, 0, 0], c: 0xd06a4a })];
   cv.add(new T.Mesh(merge(ps), vmat()));
-  const fl = [part(box(2.5, 0.03, 2.7), { p: [0, 0.015, 0], c: 0x5d6b52 }), part(box(0.72, 0.12, 1.85), { p: [-0.42, 0.07, -0.12], c: 0xd98a96 }), part(box(0.72, 0.12, 1.85), { p: [0.42, 0.07, -0.12], c: 0x3e4a6a }), part(box(0.74, 0.04, 0.7), { p: [-0.42, 0.14, 0.45], c: 0xf0b8c0 }), part(box(0.74, 0.04, 0.7), { p: [0.42, 0.14, 0.45], c: 0x56658a })];
-  [-0.42, 0.42].forEach(x => fl.push(part(sph(1, 12, 8), { p: [x, 0.17, -0.92], s: [0.24, 0.07, 0.15], c: 0xfffaf4 })));
-  fl.push(part(sph(0.07, 10, 8), { p: [0, Ht - 0.32, L - 0.25], c: 0xffe0a0 }), part(cyl(0.004, 0.004, 0.25, 4), { p: [0, Ht - 0.15, L - 0.25], c: 0x333333 }));
+  const fl = [part(box(3.1, 0.03, 3.2), { p: [0, 0.015, 0], c: 0x5d6b52 }), part(cyl(0.55, 0.55, 0.012, 24), { p: [0, 0.035, 0.9], s: [1.4, 1, 0.7], c: 0xc88a6a })];
+  fl.push(puffy(0.72, 1.86, 0.13, 0xd98a96, [-0.42, 0.03, -0.12], { e: 0.03, tx: 2, tz: 5, c2: 0xe8a6b0, bw: 0.05 }), puffy(0.72, 1.86, 0.13, 0x3e4a6a, [0.42, 0.03, -0.12], { e: 0.03, tx: 2, tz: 5, c2: 0x56658a, bw: 0.05 }));
+  fl.push(puffy(0.7, 0.62, 0.08, 0xf0b8c0, [-0.42, 0.15, 0.46], { e: 0.06, tx: 2, tz: 1 }), puffy(0.7, 0.62, 0.08, 0x56658a, [0.42, 0.15, 0.46], { e: 0.06, tx: 2, tz: 1 }));
+  [-0.42, 0.42].forEach(x => fl.push(part(sph(1, 14, 10), { p: [x, 0.2, -0.92], s: [0.25, 0.08, 0.15], c: 0xfffaf4 })));
+  /* 広くなった分、隅に小物（ランタンの下の箱・マグ置き） */
+  fl.push(part(box(0.34, 0.22, 0.26), { p: [-1.12, 0.12, -1.1], c: 0x9a6a44 }), part(box(0.34, 0.22, 0.26), { p: [1.12, 0.12, -1.1], c: 0x9a6a44 }), part(cyl(0.05, 0.045, 0.1, 10), { p: [1.12, 0.28, -1.1], c: 0xf4f0e8 }));
+  cv.add(new T.Mesh(merge([part(sph(0.07, 10, 8), { p: [0, Ht - 0.32, L - 0.25], c: 0xffe0a0 }), part(cyl(0.004, 0.004, 0.25, 4), { p: [0, Ht - 0.15, L - 0.25], c: 0x333333 })]), vmat()));
   const fm = new T.Mesh(merge(fl), vmat()); fm.receiveShadow = true; g.add(fm);
-  tentQuilt = new T.Mesh(merge([part(box(0.8, 0.2, 1.15), { p: [-0.4, 0.33, 0.25], c: 0xd98a96 }), part(box(0.8, 0.2, 1.15), { p: [0.4, 0.33, 0.25], c: 0x3e4a6a })]), vmat()); tentQuilt.visible = false; g.add(tentQuilt);
+  tentQuilt = new T.Mesh(merge([puffy(1.66, 1.48, 0.16, 0xd98a96, [0, 0.29, 0.12], { e: 0.18, tx: 4, tz: 3, cR: 0x3e4a6a, c2: 0xf4ece2, bw: 0.05 }), part(cyl(0.06, 0.06, 1.7, 14), { p: [0, 0.4, -0.6], r: [0, 0, PI / 2], s: [1, 1, 0.7], c: 0xf4ece2 })]), softMat); tentQuilt.visible = false; g.add(tentQuilt);
+  buildFire(g, L + 1.6);
   tentGlow = glow(0xffc070, 1.4, g, 0); tentGlow.position.set(0, Ht - 0.32, L - 0.25); nightGlows.push([tentGlow, 0.7]);
   g.position.set(S.tent.x, heightAt(S.tent.x, S.tent.z), S.tent.z); g.rotation.y = S.tent.f; scene.add(g); tentG = g; tentCanopy = cv; }
 function placeTent() { if (P.fly || P.mount || P.ride || P.dead || !P.on || curMap === 'under') { toast('ここにはテントを張れない'); return false; }
-  const f = P.face, x = P.x + Math.sin(f) * 2.6, z = P.z + Math.cos(f) * 2.6, h0 = heightAt(x, z); let ok = true;
-  [[1.4, 1.5], [-1.4, 1.5], [1.4, -1.5], [-1.4, -1.5], [0, 0]].forEach(q => { const qx = x + q[0] * Math.cos(f) + q[1] * Math.sin(f), qz = z - q[0] * Math.sin(f) + q[1] * Math.cos(f); if (Math.abs(heightAt(qx, qz) - h0) > 0.35 || deepAt(qx, qz) > 0.15) ok = false; });
-  if (ok && camNear(x, z, 1.6).some(c => c.box ? c.t > h0 + 0.3 : true)) ok = false; if (curMap === 'uyuni' && Math.abs(x - HOME.x) < 5 && Math.abs(z - HOME.z) < 4.5) ok = false;
+  const f = P.face, x = P.x + Math.sin(f) * 4.2, z = P.z + Math.cos(f) * 4.2, h0 = heightAt(x, z); let ok = true;
+  [[1.65, 1.8], [-1.65, 1.8], [1.65, -1.8], [-1.65, -1.8], [0, 0], [0, -3.2], [1, -3.6], [-1, -3.6]].forEach(q => { const qx = x + q[0] * Math.cos(f) + q[1] * Math.sin(f), qz = z - q[0] * Math.sin(f) + q[1] * Math.cos(f); if (Math.abs(heightAt(qx, qz) - h0) > 0.35 || deepAt(qx, qz) > 0.15) ok = false; });
+  if (ok && (camNear(x, z, 1.9).some(c => c.box ? c.t > h0 + 0.3 : true) || camNear(x - Math.sin(f) * 3.2, z - Math.cos(f) * 3.2, 0.9).some(c => c.box ? c.t > h0 + 0.3 : true))) ok = false; if (curMap === 'uyuni' && Math.abs(x - HOME.x) < 5.5 && Math.abs(z - HOME.z) < 5) ok = false;
   if (!ok) { toast('ここは狭いか、平らじゃない。広い所で張ろう'); return false; }
-  S.tent = { m: curMap, x, z, f: f + PI }; syncTent(); sfx('get'); save(); toast('テントを張った。中で「横になる」', 4500); return true; }
+  S.tent = { m: curMap, x, z, f: f + PI }; syncTent(); sfx('get'); save(); toast('テントを張った。中で「横になる」。前の焚き火のそばに座ると、ひと息つける', 5500); return true; }
 function lieSpots() { const o = []; if (curMap === 'uyuni') o.push(HOMEBED); if (S.tent && S.tent.m === curMap && tentG) o.push(tentSpot()); return o; }
 function nearLie() { if (P.fly || P.mount || P.ride || P.dead || !P.on || P.atk) return null; const L = lieSpots(); for (let i = 0; i < L.length; i++) if (Math.hypot(P.x - L[i].x, P.z - L[i].z) < L[i].r) return L[i]; return null; }
 function lieDown(sp) { const lx = Math.cos(sp.f), lz = -Math.sin(sp.f); P.hand = false; P.lean = false; P.sit = true; P.sitT = 0; P.lie = sp; P.lieT = 0; P.x = sp.x - lx * sp.g; P.z = sp.z - lz * sp.g; P.y = groundAt(P.x, P.z, sp.top + 0.3); P.vy = 0; P.face = sp.f; hero.root.rotation.y = sp.f; }
@@ -2932,11 +2974,88 @@ function goHome() { closeModals(); const put = () => { P.x = HOME.x + 4.6; P.z =
 function updateHome(dt) {
   if (homeRoof) { const inH = inHome(); homeRoof.visible = !inH; if (inH && !S.homeSeen && mode === 'play') { S.homeSeen = 1; toast(esc(S.name) + 'の家。ベッドのそばで「横になる」', 6000); } }
   const cov = !!P.lie && P.sitT > 0.8 && (LU.lie || !lucaOn()); if (homeQuilt) homeQuilt.visible = cov && !!P.lie.home && curMap === 'uyuni';
-  if (tentG) { const d = Math.hypot(P.x - tentG.position.x, P.z - tentG.position.z); tentCanopy.visible = !(P.lie && P.lie.tent) && d > 1.35; tentQuilt.visible = cov && !!P.lie.tent; }
+  if (tentG) { const d = Math.hypot(P.x - tentG.position.x, P.z - tentG.position.z); tentCanopy.visible = !(P.lie && P.lie.tent) && d > 1.6; tentGlow.visible = tentCanopy.visible; tentQuilt.visible = cov && !!P.lie.tent; } { const qv = (homeQuilt && homeQuilt.visible) || (tentQuilt && tentQuilt.visible); if (hero) hero.arms.forEach(a => a.sh.visible = !qv); if (LU.rig) LU.rig.arms.forEach(a => a.sh.visible = !qv); }
   if (mode === 'play') { const b = $('bSit'), want = P.sit ? (P.lie ? '起きる' : '立つ') : (nearLie() ? '横になる' : '座る'); if (b.textContent !== want) b.textContent = want; }
   $('hud').classList.toggle('lying', !!P.lie && mode === 'play'); P.leanK = lerp(P.leanK || 0, P.lie && P.lean && LU.lie ? 1 : 0, 1 - Math.pow(0.05, dt));
-  const sl = !(P.lie && mode === 'play' && !paused && P.sitT > 1); if ($('bSleep').hidden !== sl) $('bSleep').hidden = sl; }
-function homeHTML() { return '<div class="item wide"><div>家とテント<small>' + esc(S.name) + 'の家はウユニの塩のホテルの西。テントは目の前の平らな所に一つ張れる。中で「横になる」とルカも隣に来る</small></div><div class="opts"><button class="chip" id="oHome" type="button">家に帰る</button><button class="chip" id="oTent" type="button">' + (S.tent ? 'ここに張り直す' : 'ここにテントを張る') + '</button>' + (S.tent ? '<button class="chip" id="oTentOff" type="button">テントをたたむ</button>' : '') + '</div></div>'; }
+  const sl = !(P.lie && mode === 'play' && !paused && P.sitT > 1); if ($('bSleep').hidden !== sl) $('bSleep').hidden = sl; updateCamp(dt); }
+function homeHTML() { return '<div class="item wide"><div>家とテント<small>' + esc(S.name) + 'の家はウユニの塩のホテルの西。テントは目の前の広くて平らな所に一つ張れる。中で「横になる」とルカも隣に来る。入口の焚き火のそばに座ると、昼はエスプレッソとミルク、夜は乾杯。晴れた昼に何もない所で座るとピクニックもできる</small></div><div class="opts"><button class="chip" id="oHome" type="button">家に帰る</button><button class="chip" id="oTent" type="button">' + (S.tent ? 'ここに張り直す' : 'ここにテントを張る') + '</button>' + (S.tent ? '<button class="chip" id="oTentOff" type="button">テントをたたむ</button>' : '') + '</div></div>'; }
+/* ---------- 焚き火・お茶・乾杯・ピクニック、相棒の矢印（2026-12-11） ---------- */
+const BENCH_Z = 1.15; let tentFire = null; const _cw = new T.Vector3(), _cf = new T.Vector3();
+function buildFire(g, fz) { const ps = [];
+  for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2; ps.push(part(sph(1, 8, 6), { p: [Math.sin(a) * 0.42, 0.06, fz + Math.cos(a) * 0.42], s: [0.11, 0.08, 0.09], r: [0, a, 0], c: 0x8a8580, j: 0.2 })); }
+  [0, 2.1, 4.2].forEach(a => ps.push(part(cyl(0.045, 0.055, 0.62, 7), { p: [Math.sin(a) * 0.08, 0.12, fz + Math.cos(a) * 0.08], r: [1.15, a, 0], c: 0x6a4428, j: 0.15 })));
+  ps.push(part(cyl(0.3, 0.32, 0.02, 14), { p: [0, 0.012, fz], c: 0x2a2420 }));
+  /* 焚き火の手前のベンチ（ふたりで座れる長さ） */
+  ps.push(part(box(1.9, 0.08, 0.36), { p: [0, 0.4, fz + BENCH_Z], c: 0x9a6a44, j: 0.06 }), part(cyl(0.17, 0.19, 0.36, 9), { p: [-0.72, 0.18, fz + BENCH_Z], c: 0x7a5434, j: 0.08 }), part(cyl(0.17, 0.19, 0.36, 9), { p: [0.72, 0.18, fz + BENCH_Z], c: 0x7a5434, j: 0.08 }));
+  const m = new T.Mesh(merge(ps), vmat()); m.castShadow = true; m.receiveShadow = true; g.add(m);
+  const fm = new T.MeshBasicMaterial({ color: C(0xff8a2a), transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false, fog: false }), fm2 = fm.clone(); fm2.color = C(0xffe070);
+  const fl = []; [[0, 0, 0.13, 0.5, fm], [0.07, 0.04, 0.08, 0.34, fm], [-0.06, -0.04, 0.08, 0.3, fm], [0, 0, 0.07, 0.3, fm2]].forEach(q => { const c = new T.Mesh(cone(q[2], q[3], 8), q[4]); c.position.set(q[0], 0.14 + q[3] / 2, fz + q[1]); c.userData = { h: q[3], ph: Math.random() * 9 }; g.add(c); fl.push(c); });
+  const gl = glow(0xff9a40, 2.8, g, 0.5); gl.position.set(0, 0.45, fz);
+  const dm = new T.MeshBasicMaterial({ map: glowTex, color: C(0xff8a3a), transparent: true, opacity: 0.3, blending: T.AdditiveBlending, depthWrite: false }), disc = new T.Mesh(new T.PlaneGeometry(4.4, 4.4), dm); disc.rotation.x = -PI / 2; disc.position.set(0, 0.04, fz); g.add(disc);
+  tentFire = { fl, gl, disc, fz, emb: 0 }; }
+function firePos() { if (!tentFire || !tentG) return null; tentG.updateMatrixWorld(); return tentG.localToWorld(_cf.set(0, 0, tentFire.fz)); }
+function benchSeat() { if (!tentFire || !tentG) return null; tentG.updateMatrixWorld(); const v = tentG.localToWorld(_cf.set(0, 0, tentFire.fz + BENCH_Z)), f = tentG.rotation.y + PI; return { x: v.x - Math.cos(f) * 0.3, z: v.z + Math.sin(f) * 0.3, f }; }
+function fireDist() { const v = firePos(); return v ? Math.hypot(P.x - v.x, P.z - v.z) : 99; }
+const DRK = { k: '', t: 0, clink: 0, cupH: null, cupL: null, prop: null, pic: null, picX: 0, picZ: 0, picM: '', steam: 0, fireSaid: 0 };
+const glassMat = new T.MeshStandardMaterial({ color: C(0xe8f2ff), transparent: true, opacity: 0.32, roughness: 0.08, metalness: 0.1, depthWrite: false });
+function cupMesh(kind) { const g = new T.Group(), ps = [];
+  if (kind === 'espresso') { ps.push(part(cyl(0.034, 0.026, 0.055, 14), { c: 0xfafaf6 }), part(cyl(0.03, 0.03, 0.004, 14), { p: [0, 0.024, 0], c: 0x3a1e0e }), part(new T.TorusGeometry(0.016, 0.005, 6, 10), { p: [0.038, 0, 0], c: 0xfafaf6 })); }
+  else if (kind === 'milk' || kind === 'cocoa') { ps.push(part(cyl(0.045, 0.04, 0.095, 14), { c: kind === 'milk' ? 0xf6d8e0 : 0x9ab8d8 }), part(cyl(0.041, 0.041, 0.004, 14), { p: [0, 0.042, 0], c: kind === 'milk' ? 0xfff8ec : 0x8a5a3a }), part(new T.TorusGeometry(0.026, 0.007, 6, 10), { p: [0.05, 0, 0], c: kind === 'milk' ? 0xf6d8e0 : 0x9ab8d8 })); }
+  else { ps.push(part(cyl(0.036, 0.033, 0.012, 14), { p: [0, -0.03, 0], c: 0xd8e4ee }), part(cyl(0.033, 0.031, 0.03, 14), { p: [0, -0.01, 0], c: 0xc07a28 }), part(new T.BoxGeometry(0.028, 0.026, 0.028), { p: [0.005, 0.012, 0.004], r: [0.3, 0.5, 0.2], c: 0xf0f8ff })); const gm = new T.Mesh(cyl(0.04, 0.036, 0.075, 14), glassMat); g.add(gm); }
+  g.add(new T.Mesh(merge(ps), vmat())); scene.add(g); return g; }
+function bottleMesh() { const g = new T.Group(); g.add(new T.Mesh(merge([part(cyl(0.048, 0.05, 0.2, 14), { p: [0, 0.1, 0], c: 0x1e2a26 }), part(cyl(0.052, 0.052, 0.08, 14), { p: [0, 0.1, 0], c: 0xeae2cc }), part(cyl(0.052, 0.052, 0.012, 14), { p: [0, 0.13, 0], c: 0x2a4a6a }), part(cyl(0.017, 0.048, 0.06, 12), { p: [0, 0.23, 0], c: 0x1e2a26 }), part(cyl(0.017, 0.017, 0.05, 10), { p: [0, 0.28, 0], c: 0x1e2a26 }), part(cyl(0.02, 0.02, 0.02, 10), { p: [0, 0.31, 0], c: 0xc8a040 })]), vmat())); scene.add(g); return g; }
+function nightCamp() { return nightNow || S.time >= 18.5 || S.time < 5; }
+function picnicOK() { if (curMap === 'under' || inHome() || P.fly || P.mount || P.ride || !P.on || nightNow || WX.st !== 'clear' || S.time < 9.5 || S.time > 16.2) return false; if (fireDist() < 6) return false;
+  if (camNear(P.x, P.z, 3.6).length) return false; const h0 = heightAt(P.x, P.z); for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2, x = P.x + Math.sin(a) * 2.2, z = P.z + Math.cos(a) * 2.2; if (Math.abs(heightAt(x, z) - h0) > 0.18 || deepAt(x, z) > 0.05) return false; } return true; }
+function drinkOffer() { if (mode !== 'play' || paused || !P.sit || P.lie || !lucaOn() || !LU.rig) return ''; if (DRK.k) return DRK.k === 'bowmore' ? '乾杯' : '';
+  if (fireDist() < 3.4) return nightCamp() ? (broNow() ? 'ホットミルク' : 'ボウモアで乾杯') : 'エスプレッソ'; if (DRK.pic) return 'エスプレッソ'; return picnicOK() ? 'ピクニック' : ''; }
+function startDrink(k, quiet) { endDrink(); DRK.k = k; DRK.t = 0; DRK.clink = 0;
+  DRK.cupH = cupMesh(k === 'bowmore' ? 'glass' : k === 'cocoa' ? 'milk' : 'milk'); DRK.cupL = cupMesh(k === 'bowmore' ? 'glass' : k === 'cocoa' ? 'cocoa' : 'espresso');
+  if (k === 'bowmore') { DRK.prop = bottleMesh(); const f = P.face, lx = Math.cos(f), lz = -Math.sin(f), x = P.x + lx * 0.32 + Math.sin(f) * 0.42, z = P.z + lz * 0.32 + Math.cos(f) * 0.42; DRK.prop.position.set(x, groundAt(x, z, P.y + 0.5), z); }
+  sfx('ui'); if (!quiet) lucaLine(k); if (k === 'bowmore') later(2.6, () => { if (DRK.k === 'bowmore') drinkClink(); }); }
+function endDrink() { ['cupH', 'cupL', 'prop'].forEach(n => { if (DRK[n]) { scene.remove(DRK[n]); disposeTree(DRK[n]); DRK[n] = null; } }); DRK.k = ''; DRK.clink = 0; }
+function drinkClink() { if (!DRK.k || DRK.clink > 0) return; DRK.clink = 1.3; later(0.62, () => { if (!DRK.cupH || !DRK.cupL) return; const a = DRK.cupH.position, b = DRK.cupL.position; burst((a.x + b.x) / 2, (a.y + b.y) / 2 + 0.05, (a.z + b.z) / 2, DRK.k === 'bowmore' ? 0xffc070 : 0xfff4e0, 8, 1.5); sfx('get'); });
+  later(1.0, () => lucaLine(DRK.k === 'bowmore' ? 'kanpai' : 'kanpai2')); }
+function drinkPose(q, lu) { const t = (DRK.t + (lu ? 2.3 : 0)) % 6.5, sp = t < 1.4 ? Math.sin(t / 1.4 * PI) : 0, cl = DRK.clink > 0 ? Math.sin((1 - DRK.clink / 1.3) * PI) : 0;
+  let a = -0.8 - sp * 0.55, z = 0.14, e = -1.4 - sp * 0.6; if (cl) { a = lerp(a, -1.2, cl); z = lerp(z, 0.62, cl); e = lerp(e, -0.6, cl); }
+  if (lu) { q.a0 = a; q.z0 = z; q.e0 = e; } else { q.a1 = a; q.z1 = z; q.e1 = e; } }
+function startPicnic() { endPicnic(); const g = new T.Group(), f = P.face, lx = Math.cos(f), lz = -Math.sin(f), fx = Math.sin(f), fz = Math.cos(f), cx = P.x + lx * 0.3 + fx * 0.25, cz = P.z + lz * 0.3 + fz * 0.25;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#fbf6ee'; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(214,72,84,.55)'; for (let i = 0; i < 4; i++) { x.fillRect(i * 16, 0, 8, 64); x.fillRect(0, i * 16, 64, 8); }
+  const tx = new T.CanvasTexture(cv); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(5, 4); tx.magFilter = T.NearestFilter;
+  const bl = new T.Mesh(new T.PlaneGeometry(2.4, 2.0), new T.MeshStandardMaterial({ map: tx, roughness: 0.95 })); bl.rotation.x = -PI / 2; bl.position.y = 0.02; bl.receiveShadow = true; g.add(bl);
+  const ps = [part(box(0.38, 0.2, 0.26), { p: [-0.55, 0.12, 0.6], c: 0xb8844a, j: 0.1 }), part(box(0.4, 0.03, 0.28), { p: [-0.55, 0.235, 0.6], c: 0xa0703c }), part(new T.TorusGeometry(0.13, 0.014, 6, 14, PI), { p: [-0.55, 0.24, 0.6], c: 0x8a5a30 }),
+    part(cyl(0.2, 0.2, 0.02, 20), { p: [0.05, 0.04, 0.7], c: 0xfafaf6 }), part(cyl(0.04, 0.04, 0.24, 12), { p: [0.5, 0.14, 0.62], c: 0x5a8ac8 }), part(cyl(0.042, 0.042, 0.05, 12), { p: [0.5, 0.28, 0.62], c: 0xe8e8e8 })];
+  [[-0.04, 0.68, 0.3], [0.1, 0.74, -0.5]].forEach(q => { ps.push(part(cyl(0.09, 0.09, 0.035, 3), { p: [q[0], 0.07, q[1]], r: [0, q[2], 0], c: 0xf3e2b8 }), part(cyl(0.088, 0.088, 0.012, 3), { p: [q[0], 0.095, q[1]], r: [0, q[2], 0], c: 0x7ab85a }), part(cyl(0.09, 0.09, 0.03, 3), { p: [q[0], 0.115, q[1]], r: [0, q[2], 0], c: 0xf3e2b8 })); });
+  [[0.17, 0.62, 0xd83a3a], [0.2, 0.72, 0xd83a3a], [0.13, 0.8, 0x8a3a8a]].forEach(q => ps.push(part(sph(0.035, 8, 6), { p: [q[0], 0.08, q[1]], c: q[2] })));
+  const m = new T.Mesh(merge(ps), vmat()); m.castShadow = true; g.add(m); g.position.set(cx, heightAt(cx, cz), cz); g.rotation.y = f; scene.add(g); DRK.pic = g;
+  if (hero.wgrp) { const jb = S.look.job || 0, w = hero.wgrp.clone(); w.visible = true; w.position.set(-0.98, jb === 0 ? 0.05 : 0.06, -0.15); w.rotation.set(jb === 0 ? 0 : PI / 2, 0.35, 0); g.add(w); DRK.picW = w; } DRK.picX = cx; DRK.picZ = cz; DRK.picM = curMap; sfx('get'); lucaLine('picnic'); }
+function endPicnic() { if (!DRK.pic) return; if (DRK.picW) { DRK.pic.remove(DRK.picW); DRK.picW = null; } scene.remove(DRK.pic); disposeTree(DRK.pic); DRK.pic = null; }
+$('bDrink').addEventListener('click', () => { const o = drinkOffer(); if (!o) return; if (o === '乾杯') { drinkClink(); return; } if (o === 'ピクニック') { startPicnic(); startDrink('cafe', true); return; }
+  startDrink(o === 'ボウモアで乾杯' ? 'bowmore' : o === 'ホットミルク' ? 'cocoa' : 'cafe'); });
+function updateCamp(dt) {
+  if (tentFire) { const tf = tentFire, nt = nightCamp() ? 1 : 0.45; tf.fl.forEach((c, i) => { const f = 0.75 + 0.25 * Math.sin(time * (9 + i * 2.3) + c.userData.ph) + 0.12 * Math.sin(time * 23 + i); c.scale.set(0.9 + 0.1 * Math.sin(time * 7 + i), f, 0.9 + 0.1 * Math.cos(time * 6 + i)); c.position.y = 0.14 + c.userData.h * f / 2; });
+    tf.gl.material.opacity = (0.32 + 0.08 * Math.sin(time * 13)) * nt * 1.4; tf.disc.material.opacity = (0.22 + 0.05 * Math.sin(time * 11)) * nt;
+    tf.emb -= dt; if (tf.emb <= 0 && mode === 'play') { tf.emb = rnd(0.25, 0.6); const v = firePos(); if (v && Math.hypot(v.x - P.x, v.z - P.z) < 30) twinkle(v.x + rnd(-0.1, 0.1), v.y + 0.5, v.z + rnd(-0.1, 0.1), 0xffb050, 0.1, 1.4, rnd(-0.15, 0.15), 0.9, rnd(-0.15, 0.15)); } }
+  if (mode === 'play' && P.sit && !P.lie && fireDist() < 3.4 && lucaOn() && !DRK.fireSaid && P.sitT > 1.5) { DRK.fireSaid = 1; lucaLine('fire'); }
+  if (!P.sit) { DRK.fireSaid = 0; P.bench = false; }
+  else if (!P.lie && !P.bench && P.sitT < 0.3 && mode === 'play') { const b = benchSeat(); if (b && Math.hypot(P.x - b.x, P.z - b.z) < 1.4) { P.bench = true; P.x = b.x; P.z = b.z; P.face = b.f; hero.root.rotation.y = b.f; } }
+  if (DRK.picW) DRK.picW.visible = !!P.sit;
+  if (mode === 'play' && P.sit && !P.lie && !S.picTip && !DRK.pic && lucaOn() && P.sitT > 2 && picnicOK()) { S.picTip = 1; toast('晴れた昼の、ひらけた場所。右上の「ピクニック」でお昼にできる', 6000); }
+  if (DRK.pic && (DRK.picM !== curMap || Math.hypot(P.x - DRK.picX, P.z - DRK.picZ) > 9)) endPicnic();
+  if (DRK.k && (!P.sit || P.lie || mode !== 'play')) endDrink();
+  const o = drinkOffer(), b = $('bDrink'); if (b.hidden !== !o) b.hidden = !o; if (o && b.textContent !== o) b.textContent = o;
+  if (!DRK.k) return; DRK.t += dt; if (DRK.clink > 0) DRK.clink = Math.max(0, DRK.clink - dt);
+  hero.root.updateMatrixWorld(true); DRK.cupH.position.copy(hero.arms[1].el.localToWorld(_cw.set(0.01, -0.31, 0.04))); DRK.cupH.rotation.y = hero.root.rotation.y + PI;
+  const lv = LU.sit && LU.rig && LU.rig.root.visible; DRK.cupL.visible = !!lv; if (lv) { LU.rig.root.updateMatrixWorld(true); DRK.cupL.position.copy(LU.rig.arms[0].el.localToWorld(_cw.set(-0.01, -0.31, 0.04))); DRK.cupL.rotation.y = LU.rig.root.rotation.y; }
+  if (DRK.k !== 'bowmore') { DRK.steam -= dt; if (DRK.steam <= 0) { DRK.steam = 0.45; const c = Math.random() < 0.5 ? DRK.cupH : DRK.cupL; if (c.visible) twinkle(c.position.x, c.position.y + 0.07, c.position.z, 0xffffff, 0.08, 1.1, 0, 0.22, 0); } } }
+/* 相棒の「見つけた」：カメラから見た向き＋画面上の矢印 */
+const PA = { t: 0, ref: null, what: '' }, _pa = new T.Vector3(), RELN = ['前', '右ななめ前', '右', '右ななめ後ろ', '後ろ', '左ななめ後ろ', '左', '左ななめ前'];
+function relAng(dx, dz) { camera.getWorldDirection(_pa); const fl = Math.hypot(_pa.x, _pa.z) || 1, fx = _pa.x / fl, fz = _pa.z / fl, rx = -fz, rz = fx; return Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz); }
+function relDir(dx, dz) { const a = relAng(dx, dz); return RELN[(Math.round(a / (PI / 4)) + 8) % 8]; }
+function petPoint(pos, what) { PA.t = 45; PA.ref = pos; PA.what = what; }
+function updatePetArrow(dt) { const el = $('petArrow'); if (PA.t <= 0 || mode !== 'play' || !PA.ref) { if (!el.hidden) el.hidden = true; return; } PA.t -= dt;
+  const alive = pickups.some(p => p.g.position === PA.ref) || chestObjs.some(o => o.g.position === PA.ref), dx = PA.ref.x - P.x, dz = PA.ref.z - P.z, d = Math.hypot(dx, dz);
+  if (!alive || d < 4) { PA.t = 0; el.hidden = true; return; } el.hidden = false; el.firstChild.style.transform = 'rotate(' + relAng(dx, dz).toFixed(3) + 'rad)'; const tx = PA.what + ' ' + Math.round(d) + 'm'; if (el.lastChild.textContent !== tx) el.lastChild.textContent = tx; }
 function travelHTML() { return '<div class="item wide"><div>国を移る<small>いま：' + MAPS[curMap].name + (S.boss ? (S.boss2 ? '' : '。アンコール・ワットへは、岩塔の主を倒すと行ける') : '。次の国へは、結晶の環の巨人を倒すと行ける') + '</small></div><div class="opts">' + Object.keys(MAPS).filter(k => !MAPS[k].hidden).map(k => { const open = k === 'uyuni' || (k === 'angkor' ? S.boss2 : S.boss); return '<button class="chip ' + (curMap === k ? 'sel' : '') + '" data-go="' + k + '" type="button"' + (open && curMap !== k ? '' : ' disabled') + '>' + MAPS[k].name + '</button>'; }).join('') + '</div></div>'; }
 
 /* ---------- 起動 ---------- */
@@ -2950,7 +3069,7 @@ $('bCont').hidden = !hasSave; if (hasSave) $('bCont').textContent = 'つづき�
 addEventListener('pagehide', () => save());
 let last = performance.now();
 function frame(now) {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); layoutToasts();
   const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
   const run = mode === 'play' && !paused;
   if (run || mode === 'photo' || mode === 'title') S.time = (S.time + dt * 24 / 600 * (mode === 'title' ? 0.4 : 1)) % 24;
