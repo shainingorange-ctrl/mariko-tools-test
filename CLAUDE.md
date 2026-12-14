@@ -25,6 +25,7 @@
 | `flying-game/` | 夕焼けフライト | https://claude.ai/artifact/CEwJsZArNo2aTEBw3oxxit |
 | `kaede-game/` | かえちゃんごう（かえちゃん専用） | https://claude.ai/artifact/C1PjAB57LtF76HNjGM1f5T |
 | `world-rpg/` | テラルート（世界を旅する3D RPG、第一章ウユニ塩湖・第二章カッパドキア・第三章アンコール・ワット） | https://claude.ai/artifact/2zTM1NthEHyz8K7G2xfrp2 |
+| `uchuu-tabi/` | 宇宙の旅（太陽系から銀河まで、ずんだもんの声つきかえちゃんモードあり） | https://claude.ai/artifact/Cca6rpsR5uJxVWX8j17ywN |
 
 ## 続きから作業する時
 
