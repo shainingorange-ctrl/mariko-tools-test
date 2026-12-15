@@ -37,7 +37,7 @@ html,body{position:fixed;inset:0;width:100%;max-width:100vw;overflow:hidden;touc
 #fold{display:block;flex-shrink:0;margin:-4px auto 0;min-height:34px;padding:0 26px;border:0;background:transparent;color:#c9d2f2;font-size:14px;letter-spacing:.05em}
 #sheet{overflow-y:auto;overscroll-behavior:contain}#sheet>*{flex-shrink:0}#sheet>#body{flex-shrink:1;min-height:0}
 #sheet.mini #hxPick{margin-bottom:2px}
-#sheet.mini #dests,#sheet.mini #tag,#sheet.mini #voice,#sheet.mini #ringBtn,#sheet.mini #hxBtn,#sheet.mini #hxSpd,#sheet.mini #hxInfo,#sheet.mini #hxNote,#sheet.mini #coreBtn,#sheet.mini #cutNote,#sheet.mini #more,#sheet.mini #body{display:none!important}
+#sheet.mini #dests,#sheet.mini #tag,#sheet.mini #voice,#sheet.mini #ringBtn,#sheet.mini #rocketBtn,#sheet.mini #jumpBtn,#sheet.mini #jumpBox,#sheet.mini #hxBtn,#sheet.mini #hxSpd,#sheet.mini #hxInfo,#sheet.mini #hxNote,#sheet.mini #coreBtn,#sheet.mini #cutNote,#sheet.mini #more,#sheet.mini #body{display:none!important}
 #sheet.mini .ttl h1{font-size:20px}#sheet.mini .head{padding-bottom:2px}
 #dests button{flex:none;scroll-snap-align:center;min-height:38px;padding:0 13px;border-radius:19px;border:1px solid var(--line);background:transparent;font-size:14px;color:#cfd6ee;white-space:nowrap}
 #dests button.on{background:#fff;color:#0a0d1c;border-color:#fff;font-weight:700}
@@ -50,6 +50,29 @@ html,body{position:fixed;inset:0;width:100%;max-width:100vw;overflow:hidden;touc
 .ttl h1 span{font-size:12px;font-weight:400;color:var(--mute);margin-left:8px;letter-spacing:.02em}
 .ttl p{margin:4px 0 0;font-size:14px;color:var(--gold)}
 #ringBtn{align-self:center;margin:8px 0 0;border-color:var(--gold);color:var(--gold)}
+#rocketBtn{align-self:center;margin:8px 0 0;border-color:#ff9d6b;color:#ffb48a}
+#jumpBtn{align-self:center;margin:8px 0 0;border-color:#9fe0b0;color:#b8f0c6}
+#jumpBox{margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+#jc{display:block;width:100%;height:170px}
+#jumpTxt{font-size:14px;line-height:1.7;margin:6px 0 4px}
+#jumpTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#jumpTxt a,#lend a,#orb a{color:inherit}
+#jumpAgain{display:block;margin:2px auto 0;background:none;border:0;color:var(--gold);font-size:14px;min-height:36px;text-decoration:underline}
+#launch{position:fixed;inset:0;z-index:8;background:#000;opacity:1;transition:opacity .8s;color:#fff}
+#launch.fade{opacity:0;pointer-events:none}
+#lc{position:absolute;inset:0;width:100%;height:100%}
+#lhud{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 14px);font-size:14px;line-height:1.6;text-shadow:0 1px 3px #000;pointer-events:none}
+#lhud b{font-size:18px}#lhud small{font-size:12px;color:#ffd9a0;margin-left:4px}
+#lcd{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:84px;font-weight:700;text-shadow:0 2px 14px rgba(0,0,0,.7);pointer-events:none}
+#lcap{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 78px);text-align:center;transition:opacity .5s;opacity:0;pointer-events:none;text-shadow:0 1px 4px #000,0 0 12px rgba(0,0,0,.6)}
+#lcap b{display:block;font-size:20px}#lcap span{display:block;font-size:14px;margin-top:4px;color:#e6ebff}
+#lend{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 70px);background:rgba(12,16,34,.9);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.7}
+#lend .lsrc{font-size:12px;color:var(--mute);margin-top:6px}
+#lgo{display:block;margin:10px auto 0;border-color:var(--gold);color:var(--gold)}
+#lskip{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 16px)}
+#orb{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:3;background:rgba(12,16,34,.78);border:1px solid var(--line);border-radius:16px;padding:10px 14px;font-size:13px;line-height:1.65;backdrop-filter:blur(6px)}
+#orbInfo b{color:var(--gold)}#orb .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}#orb .osrc{font-size:11px;color:var(--mute);margin-top:6px}
+body.kid #orb .osrc{display:none}
+@media(min-width:900px){#orb{left:auto;width:420px;right:16px}}
 #ringBtn[hidden]{display:none}
 #hxBtn,#hxSpd{align-self:center;margin:8px 0 0;border-color:var(--gold);color:var(--gold)}
 #hxInfo{align-self:center;margin:4px 0 0;min-height:36px;padding:0 18px;border-radius:18px;border:0;background:transparent;color:var(--cyan);font-size:14px}
@@ -150,6 +173,9 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   </div>
   <button id="voice" class="pill kidonly" hidden>▶ よんでもらう</button>
   <button id="ringBtn" class="pill" hidden>輪の中に入る</button>
+  <button id="rocketBtn" class="pill" hidden>ロケットで宇宙へ</button>
+  <button id="jumpBtn" class="pill" hidden>ここでジャンプしたら</button>
+  <div id="jumpBox" hidden><canvas id="jc"></canvas><p id="jumpTxt"></p><button id="jumpAgain">もう一回</button></div>
   <button id="hxBtn" class="pill" hidden>太陽系の進み方を見る</button>
   <button id="hxSpd" class="pill" hidden>本当の速さの比で見る</button>
   <div id="hxPick" hidden></div>
@@ -173,6 +199,11 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   </div>
 </section>
 <div id="toast"></div>
+<div id="launch" hidden><canvas id="lc"></canvas><div id="lhud"></div><div id="lcd"></div><div id="lcap"><b></b><span></span></div>
+  <div id="lend" hidden><p></p><p class="lsrc">出典：JAXA <a id="lsrc1" target="_blank" rel="noopener">打ち上げの結果</a>・<a id="lsrc2" target="_blank" rel="noopener">飛行の計画</a>・<a id="lsrc3" target="_blank" rel="noopener">宇宙ステーションへの到着</a></p><button id="lgo" class="pill">宇宙ステーションの高さへ</button></div>
+  <button id="lskip" class="pill">とばす</button></div>
+<div id="orb" hidden><div id="orbInfo"></div><div class="row"><button id="orbFast" class="pill">早送り ×60</button><button id="orbBack" class="pill">地球にもどる</button></div>
+  <p class="osrc">高さと速さの出典：<a id="osrc1" target="_blank" rel="noopener">NASA</a>・<a id="osrc2" target="_blank" rel="noopener">ケネディ宇宙センター</a>。1周の時間は高さ420kmとして計算した約93分です。</p></div>
 <div id="start">
   <div class="in">
     <h1>宇宙の旅</h1>
@@ -197,6 +228,13 @@ const $=s=>document.querySelector(s);
 const failMsg=()=>{const b=$('#go');if(b&&b.disabled)b.textContent='うまく準備できませんでした。ページを開き直してください'};
 addEventListener('error',failMsg);setTimeout(failMsg,25000);
 const SRC={
+  iss:'https://www.nasa.gov/international-space-station/space-station-facts-and-figures/',
+  kscf:'https://www.kennedyspacecenter.com/the-20-most-frequently-asked-questions-about-the-international-space-station/',
+  jaxaL:'https://global.jaxa.jp/press/2025/10/20251026-1_e.html',
+  jaxaS:'https://www.jaxa.jp/press/2025/08/files/20250822-1_01.pdf',
+  jaxaC:'https://global.jaxa.jp/press/2025/10/20251030-1_e.html',
+  ratio:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/planet_table_ratio.html',
+  astf:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/asteroidfact.html',
   fact:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html',
   sun:'https://science.nasa.gov/sun/facts',
   mercury:'https://science.nasa.gov/mercury/facts',
@@ -1221,7 +1259,7 @@ function hxSet(){const b=$('#hxBtn');if(!b)return;const g=D[cur].id==='galaxy',o
   nt.hidden=!on||!HX.info;nt.textContent=KIDM?HXT.k:HXT.r;
   const pk=$('#hxPick');pk.hidden=!on;if(on){const nm=KIDM?['ぜんぶ','すい','きん','ち','か','もく','ど','てん','かい']:['全部','水','金','地','火','木','土','天','海'];
     pk.innerHTML=nm.map((t,k)=>{const c=k?'#'+new THREE.Color(hxP[k-1].cc).getHexString():'';return `<button data-k="${k-1}" class="${HX.sel===k-1?'on':''}"${c?` style="border-color:${c};color:${HX.sel===k-1?'#0a0d1c':c}${HX.sel===k-1?';background:'+c:''}"`:''}>${t}</button>`}).join('')}}
-function ringBtnSet(){hxSet();const b=$('#ringBtn');b.hidden=D[cur].id!=='saturn';b.textContent=focus==='ringin'?(KIDM?'どせいに もどる':'土星にもどる'):(KIDM?'わの なかに はいる':'輪の中に入る')}
+function ringBtnSet(){hxSet();try{const rb=$('#rocketBtn');rb.hidden=D[cur].id!=='earth';rb.textContent=KIDM?'ロケットで うちゅうへ':'ロケットで宇宙へ';jumpSet();if(ORB.on){orbBtns();ORB.hud=0;ORB.hudS=''}}catch(e){}const b=$('#ringBtn');b.hidden=D[cur].id!=='saturn';b.textContent=focus==='ringin'?(KIDM?'どせいに もどる':'土星にもどる'):(KIDM?'わの なかに はいる':'輪の中に入る')}
 const ease=t=>t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function applyFlight(k){
   const f=flight;const e=ease(k);posOf(f.id,tmpV);
@@ -1236,7 +1274,7 @@ canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);
   if(ptrs.size===1)down={x:e.clientX,y:e.clientY,t:performance.now(),moved:0};
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);dist0=ctl.dist;if(down)down.moved=99}});
 canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;lastTouch=performance.now();
-  if(ptrs.size===1){if(down)down.moved+=Math.abs(dx)+Math.abs(dy);if(flight)return;ctl.az+=dx*0.0055;ctl.el=Math.max(-1.35,Math.min(1.45,ctl.el+dy*0.0045))}
+  if(ptrs.size===1){if(down)down.moved+=Math.abs(dx)+Math.abs(dy);if(ORB.on){ORB.yaw-=dx*0.004;ORB.pitch=Math.max(-1.5,Math.min(1.3,ORB.pitch+dy*0.004));return}if(flight)return;ctl.az+=dx*0.0055;ctl.el=Math.max(-1.35,Math.min(1.45,ctl.el+dy*0.0045))}
   else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0&&!flight)ctl.dist=Math.max(ctl.minD,Math.min(ctl.maxD,dist0*pinch0/d))}});
 const endPtr=e=>{const was=ptrs.size;ptrs.delete(e.pointerId);
   if(was===1&&down&&down.moved<10&&performance.now()-down.t<400)pick(e.clientX,e.clientY);
@@ -1244,7 +1282,7 @@ const endPtr=e=>{const was=ptrs.size;ptrs.delete(e.pointerId);
 canvas.addEventListener('pointerup',endPtr);canvas.addEventListener('pointercancel',endPtr);
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(flight)return;ctl.dist=Math.max(ctl.minD,Math.min(ctl.maxD,ctl.dist*Math.exp(e.deltaY*0.0012)));lastTouch=performance.now()},{passive:false});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
-function pick(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);
+function pick(x,y){if(ORB.on||LCH.on)return;ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);
   const hits=ray.intersectObjects(pickables[curWorld],false);if(!hits.length)return;const id=hits[0].object.userData.dest;const i=D.findIndex(d=>d.id===id);
   if(i>=0&&i!==cur)go(i)}
 
@@ -1325,7 +1363,7 @@ $('#next').addEventListener('click',()=>go((cur+1)%D.length));
 $('#auto').addEventListener('click',()=>{autoTour=!autoTour;$('#auto').setAttribute('aria-pressed',autoTour);autoTimer=performance.now();if(autoTour){toast('ゆっくり順番にめぐります');$('#sheet').classList.remove('open');moreSet()}});
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go((cur+1)%D.length);if(e.key==='ArrowLeft')go((cur-1+D.length)%D.length)});
 function go(i){
-  if(warping)return;autoTimer=performance.now();
+  if(warping)return;try{if(LCH.on||ORB.on)return;jumpClose()}catch(e){}autoTimer=performance.now();
   const nw=D[i].world;cur=i;showInfo(i);
   if(nw!==curWorld)warpTo(i);else flyTo(i);
   if(D[i].id==='sun')flareNext=Math.min(flareNext,simT+4);
@@ -1381,6 +1419,268 @@ const Snd={ctx:null,on:true,master:null,wet:null,timer:0,cut:null,
 $('#snd').addEventListener('click',()=>{if(!Snd.ctx)Snd.init();else Snd.toggle()});
 document.addEventListener('visibilitychange',()=>{if(!Snd.ctx)return;if(document.hidden)Snd.ctx.suspend();else Snd.ctx.resume()});
 
+/* ---------- ロケットで宇宙へ（種子島からの打ち上げ） ---------- */
+// 時刻と高さはJAXAの公表値（H3ロケット7号機／HTV-X1、2025年10月26日）
+const LSEQ=[[116,65],[118,67],[175,127],[292,216],[299,220],[312,228],[825,289],[843,288]];
+function lAlt(t){if(t<=0)return 0;if(t<116)return 65*(t/116)*(t/116);for(let k=1;k<LSEQ.length;k++){const a=LSEQ[k-1],b=LSEQ[k];if(t<=b[0])return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0])}return 288}
+const LMAP=[[0,0],[20,120],[24,170],[30,300],[33,315],[40,825],[45,843]],LCD=6;
+function lReal(a){if(a<=0)return a;for(let k=1;k<LMAP.length;k++){const p=LMAP[k-1],q=LMAP[k];if(a<=q[0])return p[1]+(q[1]-p[1])*(a-p[0])/(q[0]-p[0])}return 843}
+function lRate(a){for(let k=1;k<LMAP.length;k++){const p=LMAP[k-1],q=LMAP[k];if(a<=q[0])return Math.round((q[1]-p[1])/(q[0]-p[0]))}return 1}
+const LEV=[
+ {t:0,a:'発射',s:'H3ロケット7号機・2025年10月26日・種子島宇宙センター',k:'はっしゃ！'},
+ {h:10,a:'高さ10km',s:'旅客機が飛ぶくらいの高さです',k:'ひこうきが とぶ たかさ'},
+ {t:116,a:'補助ロケットを切り離し',s:'4本の固体ロケットブースターを、2本ずつ外します',k:'よこの ロケットを 4ほん はずすよ'},
+ {h:100,a:'高さ100km',s:'ここから先を、宇宙と呼ぶことが多いです',k:'たかさ 100キロ。ここから うちゅう！',v:'launch-space'},
+ {t:175,a:'フェアリングを切り離し',s:'空気がほとんどなくなったので、荷物を守っていた先のカバーを外します',k:'さきっぽの カバーを はずすよ'},
+ {t:299,a:'1段目を切り離し',s:'1段目のエンジンを止めて、外します',k:'したの おおきな ロケットを はずすよ'},
+ {t:312,a:'2段目のエンジンに点火',s:'ここからは2段目だけで進みます',k:'2だんめの エンジン スタート'},
+ {t:825,a:'2段目のエンジンを止めます',s:'',k:'エンジン ストップ'},
+ {t:843,a:'補給船HTV-X1を切り離し',s:'打ち上げから約14分、高さ約288km',k:'にもつを はこぶ ふねを はなすよ',v:'launch-sep'}
+];
+const LEND={a:'ロケットが運ぶのはここまでです。HTV-X1はこのあと自分で高さを上げ、約4日後の10月30日、油井亀美也宇宙飛行士が、宇宙ステーションのロボットアームでつかまえました。',
+ k:'ロケットの しごとは ここまで。ここから ふねは 4にち くらい かけて、うちゅうステーションまで のぼって いきました。'};
+const LCH={on:false,A:0,ev:0,parts:[],trail:[],st:{},cap:-9,end:0,cdLast:9,rb:null,rbT:0,stars:[],clouds:[],lcl:[],shake:0,lastH:0,hud:''};
+const lcv=$('#lc'),lg=lcv.getContext('2d');
+const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+const mixc=(c1,c2,k)=>`rgb(${c1.map((v,i)=>Math.round(v+(c2[i]-v)*k)).join(',')})`;
+function lSize(){const k=Math.min(window.devicePixelRatio||1,2);const w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);if(lcv.width!==w||lcv.height!==h){lcv.width=w;lcv.height=h}return k}
+function lRumble(on){const S=Snd;if(!S.ctx)return;
+  if(on){if(LCH.rb)return;try{const c=S.ctx,len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+0.04*(Math.random()*2-1))/1.04;d[i]=l*3.5}
+    const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=240;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(S.dry);s.start();LCH.rb={s,g}}catch(e){}}
+  else if(LCH.rb){const r=LCH.rb;LCH.rb=null;try{r.g.gain.setTargetAtTime(0,S.ctx.currentTime,0.3);setTimeout(()=>{try{r.s.stop()}catch(e){}},1500)}catch(e){}}}
+function lchStart(){if(warping||LCH.on||ORB.on)return;if(cutId)closeCut();cutPending=null;noteOpen=false;jumpClose();
+  autoTour=false;$('#auto').setAttribute('aria-pressed',false);
+  Object.assign(LCH,{on:true,A:0,ev:0,capQ:null,parts:[],trail:[],st:{srb1:1,srb2:1,fair:1,s1:1,s2:1,pay:1},cap:-9,end:0,cdLast:9,shake:0,lastH:0,hud:''});
+  LCH.stars=Array.from({length:170},()=>({x:Math.random(),y:Math.random(),r:Math.random()}));
+  LCH.clouds=Array.from({length:9},()=>({x:Math.random(),a:1300+Math.random()*2200,s:0.6+Math.random()*0.8}));
+  LCH.lcl=Array.from({length:16},()=>({p:(Math.random()-0.5)*1.6,d:Math.random(),s:0.5+Math.random()}));
+  lSize();const L=$('#launch');L.hidden=false;L.classList.remove('fade');$('#lend').hidden=true;$('#lcap').style.opacity=0;$('#lcd').textContent='';
+  try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}}
+function lchFinish(){if(!LCH.on)return;LCH.on=false;lRumble(false);try{if(vA){vA.pause()}}catch(e){}Snd.duck(false);
+  orbEnter();const L=$('#launch');L.classList.add('fade');setTimeout(()=>{if(!LCH.on)L.hidden=true},900)}
+function lCap(e){if(LCH.cap>-9&&LCH.A-LCH.cap<2.2&&!e.now){LCH.capQ=Object.assign({now:1},e);return}const c=$('#lcap');if(KIDM){c.querySelector('b').textContent=e.k;c.querySelector('span').textContent=''}else{c.querySelector('b').textContent=e.a;c.querySelector('span').textContent=e.s}c.style.opacity=1;LCH.cap=LCH.A;
+  if(e.v&&KIDM&&Snd.on)playVoice(e.v)}
+// ロケットの絵（L=全長、原点は重心あたり、下が+）
+function lSRB(g,L,x,dark){const w=0.042*L,y0=0.47*L,y1=0.17*L;g.fillStyle=dark?'#b9bec8':'#eef0f4';g.beginPath();g.moveTo(x-w/2,y0);g.lineTo(x-w/2,y1);g.quadraticCurveTo(x-w/2,y1-0.06*L,x,y1-0.075*L);g.quadraticCurveTo(x+w/2,y1-0.06*L,x+w/2,y1);g.lineTo(x+w/2,y0);g.closePath();g.fill();
+  g.fillStyle='#4a4f5a';g.fillRect(x-w*0.45,y0,w*0.9,0.025*L)}
+function lCore(g,L,part){const w=0.075*L;
+  if(part==='s1'){const gr=g.createLinearGradient(-w/2,0,w/2,0);gr.addColorStop(0,'#c8ccd4');gr.addColorStop(0.45,'#ffffff');gr.addColorStop(1,'#b3b8c2');g.fillStyle=gr;g.fillRect(-w/2,-0.1*L,w,0.6*L);
+    g.fillStyle='#3d424c';g.beginPath();g.moveTo(-w*0.32,0.5*L);g.lineTo(w*0.32,0.5*L);g.lineTo(w*0.42,0.545*L);g.lineTo(-w*0.42,0.545*L);g.closePath();g.fill();
+    g.fillStyle='rgba(60,70,90,.35)';g.fillRect(-w/2,0.05*L,w,0.006*L);g.fillRect(-w/2,0.3*L,w,0.006*L)}
+  if(part==='s2'){const gr=g.createLinearGradient(-w/2,0,w/2,0);gr.addColorStop(0,'#c2c6ce');gr.addColorStop(0.45,'#f6f7f9');gr.addColorStop(1,'#aeb3bd');g.fillStyle=gr;g.fillRect(-w/2,-0.27*L,w,0.17*L);
+    g.fillStyle='#2f333b';g.fillRect(-w/2,-0.105*L,w,0.012*L);g.fillStyle='#4a4f5a';g.beginPath();g.moveTo(-w*0.18,-0.1*L);g.lineTo(w*0.18,-0.1*L);g.lineTo(w*0.3,-0.06*L);g.lineTo(-w*0.3,-0.06*L);g.closePath();g.fill()}
+  if(part==='pay'){g.fillStyle='#d9c27a';g.fillRect(-w*0.42,-0.44*L,w*0.84,0.15*L);g.fillStyle='#8f97a6';g.fillRect(-w*0.42,-0.31*L,w*0.84,0.02*L);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(-w*0.42,-0.44*L,w*0.2,0.15*L)}}
+function lFair(g,L,side){const w=0.084*L,s=side;g.fillStyle=s<0?'#e9ecf1':'#fbfcfd';g.beginPath();g.moveTo(0,-0.5*L);g.quadraticCurveTo(s*w*0.5,-0.47*L,s*w/2,-0.39*L);g.lineTo(s*w/2,-0.27*L);g.lineTo(0,-0.27*L);g.closePath();g.fill();
+  g.strokeStyle='rgba(80,90,110,.4)';g.lineWidth=Math.max(1,L*0.003);g.beginPath();g.moveTo(0,-0.5*L);g.lineTo(0,-0.27*L);g.stroke()}
+function lFlame(g,L,x,y,len,wid,kind){const f=0.85+0.3*Math.random();const ln=len*f;const gr=g.createLinearGradient(0,y,0,y+ln);
+  if(kind===2){gr.addColorStop(0,'rgba(220,235,255,.9)');gr.addColorStop(0.3,'rgba(150,190,255,.45)');gr.addColorStop(1,'rgba(120,160,255,0)')}
+  else{gr.addColorStop(0,'rgba(255,255,240,1)');gr.addColorStop(0.18,'rgba(255,220,120,.95)');gr.addColorStop(0.55,'rgba(255,140,40,.6)');gr.addColorStop(1,'rgba(255,90,20,0)')}
+  g.fillStyle=gr;g.beginPath();g.moveTo(x-wid/2,y);g.quadraticCurveTo(x-wid*(kind===2?1.4:0.7),y+ln*0.45,x,y+ln);g.quadraticCurveTo(x+wid*(kind===2?1.4:0.7),y+ln*0.45,x+wid/2,y);g.closePath();g.fill()}
+function lDrawRocket(g,L,st,t){const w=0.075*L,eng1=st.s1&&t>=0&&t<292,srbOn=t>=0&&t<116,eng2=!st.s1&&st.pay&&t>=312&&t<825;
+  if(st.srb2){lSRB(g,L,-(w/2+0.006*L),true);lSRB(g,L,(w/2+0.006*L),true)}
+  if(eng1)lFlame(g,L,0,0.545*L,0.42*L,w*0.8,1);
+  if(srbOn){[-1,1].forEach(s=>{if(st.srb1)lFlame(g,L,s*(w/2+0.021*L),0.495*L,0.36*L,0.04*L,1)})}
+  if(st.s1)lCore(g,L,'s1');
+  if(st.pay){if(eng2)lFlame(g,L,0,-0.06*L,0.3*L,w*0.6,2);lCore(g,L,'s2')}
+  lCore(g,L,'pay');
+  if(st.fair){lFair(g,L,-1);lFair(g,L,1)}
+  if(st.srb1){lSRB(g,L,-(w/2+0.021*L),false);lSRB(g,L,(w/2+0.021*L),false)}}
+function lPart(type,ox,oy,vx,vang){LCH.parts.push({type,x:ox,y:oy,vx,vy:0,ang:0,vang,life:0})}
+const Lg=x=>Math.log10(1+Math.max(0,x)/30);
+function lchFrame(dt){const k=lSize(),W=lcv.width,H=lcv.height,g=lg;
+  LCH.A+=dt;const A=LCH.A,a=A-LCD,t=lReal(a),h=lAlt(t),m=h*1000,st=LCH.st;
+  // 秒読み
+  if(a<0){const n=Math.max(1,Math.min(5,Math.ceil(-a)));if(A>=1&&n!==LCH.cdLast){LCH.cdLast=n;$('#lcd').textContent=n;
+     if(KIDM){if(Snd.on)playVoice('cd'+n)}else if(Snd.ctx&&Snd.on)Snd.bell(81,0.06)}}
+  else if(LCH.cdLast!==0){LCH.cdLast=0;$('#lcd').textContent=KIDM?'はっしゃ':'発射';if(KIDM){if(Snd.on)playVoice('cd0')}else if(Snd.ctx&&Snd.on)Snd.bell(88,0.08);lRumble(true)}
+  if(a>1.4&&$('#lcd').textContent)$('#lcd').textContent='';
+  // 出来事
+  while(LCH.ev<LEV.length){const e=LEV[LCH.ev];if(a<0)break;if(e.t!=null?t>=e.t:h>=e.h){LCH.ev++;if(LCH.ev===1&&KIDM)continue;lCap(e)}else break}
+  if(LCH.cap>-9&&LCH.capQ&&A-LCH.cap>2.2){const e=LCH.capQ;LCH.capQ=null;lCap(e)}
+  if(LCH.cap>-9&&!LCH.capQ&&A-LCH.cap>4.6){$('#lcap').style.opacity=0;LCH.cap=-9}
+  const L=H*0.2,w=0.075*L;
+  if(t>=116&&st.srb1){st.srb1=0;lPart('srb',-(w/2+0.021*L),0,-0.05*L,-0.5);lPart('srb',(w/2+0.021*L),0,0.05*L,0.5)}
+  if(t>=118&&st.srb2){st.srb2=0;lPart('srbd',-(w/2+0.006*L),0,-0.03*L,-0.3);lPart('srbd',(w/2+0.006*L),0,0.03*L,0.3)}
+  if(t>=175&&st.fair){st.fair=0;lPart('fairL',0,0,-0.12*L,-0.9);lPart('fairR',0,0,0.12*L,0.9)}
+  if(t>=299&&st.s1){st.s1=0;lPart('s1',0,0,0,0.05)}
+  if(t>=843&&st.pay){st.pay=0;lPart('s2',0,0,0,-0.04)}
+  // 音
+  if(LCH.rb&&Snd.ctx&&A-LCH.rbT>0.2){LCH.rbT=A;const lv=!Snd.on?0:(t>=0&&t<292)?0.55*(1-0.75*sstep(10,120,h)):(t>=312&&t<825)?0.1:0;try{LCH.rb.g.gain.setTargetAtTime(lv,Snd.ctx.currentTime,0.25)}catch(e){}}
+  // 背景
+  const th=a<0?0:1.45*sstep(8,330,t);
+  const kSp=sstep(3,70,h),kLimb=sstep(14,55,h);
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,mixc([47,120,216],[0,0,4],kSp));sky.addColorStop(1,mixc([176,216,255],[6,12,32],sstep(8,90,h)));g.fillStyle=sky;g.fillRect(0,0,W,H);
+  const hv=W*0.22*Math.sin(th);
+  const sa=sstep(30,90,h);if(sa>0.01){g.fillStyle='#fff';for(const s of LCH.stars){s.x-=hv*dt*0.02/W;if(s.x<0)s.x+=1;g.globalAlpha=sa*(0.35+0.65*s.r);const r=(0.6+s.r*1.3)*k;g.fillRect(s.x*W,s.y*H,r,r)}g.globalAlpha=1}
+  const cx=W/2,cy=H*0.5;let sx=0,sy=0;if(a>=0&&a<3.5){const q=(1-a/3.5)*3*k;sx=(Math.random()-0.5)*q;sy=(Math.random()-0.5)*q}
+  const baseY=cy+0.5*L,S=H*0.9;const yAt=al=>baseY+S*(Lg(m)-Lg(al))+sy;
+  // 丸い地球（高いところ）
+  if(kLimb>0.01){const Rp=W*(7-5.6*sstep(55,290,h)),yl=H*(0.99-0.15*sstep(30,290,h)),ex=cx,ey=yl+Rp;g.save();g.globalAlpha=kLimb;
+    const eg=g.createLinearGradient(0,yl,0,H);eg.addColorStop(0,'#3f86d4');eg.addColorStop(0.25,'#1f5aa6');eg.addColorStop(1,'#0c2f66');g.fillStyle=eg;g.beginPath();g.arc(ex,ey,Rp,0,Math.PI*2);g.fill();
+    g.save();g.beginPath();g.arc(ex,ey,Rp,0,Math.PI*2);g.clip();g.fillStyle='rgba(255,255,255,.75)';
+    for(const c of LCH.lcl){c.p-=dt*hv/W*0.03;if(c.p<-0.9)c.p+=1.8;const an=c.p*Math.min(1,W*0.9/Rp);const px=ex+Rp*Math.sin(an),py=ey-Rp*Math.cos(an)+(0.02+c.d*0.2)*H;g.beginPath();g.ellipse(px,py,W*0.07*c.s,H*0.008*c.s*(1+c.d*2),0,0,Math.PI*2);g.fill()}
+    g.restore();
+    for(let i=0;i<4;i++){g.strokeStyle=`rgba(120,190,255,${0.5-i*0.11})`;g.lineWidth=H*(0.004+i*0.006);g.beginPath();g.arc(ex,ey,Rp+H*(0.002+i*0.004),Math.PI*1.05,Math.PI*1.95);g.stroke()}
+    g.restore()}
+  // 海と島（低いところ）
+  if(kLimb<0.99){g.save();g.globalAlpha=1-kLimb;const hy=Math.min(H*1.05,baseY-H*0.09+H*0.45*sstep(0,8,h)+sy);const sea=g.createLinearGradient(0,hy,0,H);sea.addColorStop(0,'#6f9fcf');sea.addColorStop(1,'#1f4f86');g.fillStyle=sea;g.fillRect(0,hy,W,H-hy);
+    const gy=yAt(0);if(gy<H){g.fillStyle='#3d5f34';g.fillRect(0,gy,W,H-gy);g.fillStyle='#8c8f86';g.fillRect(cx-0.14*L+sx,gy-0.02*L,0.28*L,0.02*L);g.fillStyle='#9a2f22';g.fillRect(cx-0.2*L+sx,gy-0.95*L,0.035*L,0.95*L);g.fillRect(cx-0.2*L+sx,gy-0.95*L,0.1*L,0.02*L)}
+    g.restore()}
+  // 雲
+  for(const c of LCH.clouds){const y=yAt(c.a);if(y<-H*0.1||y>H*1.1)continue;c.x-=hv*dt*0.15/W;if(c.x<-0.2)c.x+=1.4;g.fillStyle='rgba(255,255,255,.88)';const X=c.x*W,r=W*0.06*c.s;
+    for(let i=0;i<5;i++){g.beginPath();g.arc(X+(i-2)*r*0.8,y+Math.sin(i*1.7)*r*0.25,r*(0.7+0.3*Math.sin(i*2.3+1)),0,Math.PI*2);g.fill()}}
+  // けむり
+  const smokeK=1-sstep(15,45,h),engOn=t>=0&&t<292;
+  if(engOn&&smokeK>0.01){for(let i=0;i<3;i++){const ly=0.56*L;LCH.trail.push({x:cx+sx-ly*Math.sin(th)+(Math.random()-0.5)*w,al:m-Math.random()*20,oy:ly*Math.cos(th)-0.5*L,r:w*(0.6+Math.random()*0.5),a:0.55*smokeK,dx:0})}}
+  for(let i=LCH.trail.length-1;i>=0;i--){const p=LCH.trail[i];p.dx-=hv*dt*0.35;p.r+=dt*w*0.9;p.a-=dt*0.18;const y=yAt(p.al)+p.oy;
+    if(p.a<=0||y>H*1.3){LCH.trail.splice(i,1);continue}g.fillStyle=`rgba(236,236,236,${p.a})`;g.beginPath();g.arc(p.x+p.dx,y,p.r,0,Math.PI*2);g.fill()}
+  if(LCH.trail.length>500)LCH.trail.splice(0,LCH.trail.length-500);
+  // ロケット
+  g.save();g.translate(cx+sx,cy+sy);g.rotate(th);
+  for(let i=LCH.parts.length-1;i>=0;i--){const p=LCH.parts[i];p.life+=dt;p.vy+=0.22*L*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.ang+=p.vang*dt;
+    if(p.life>5){LCH.parts.splice(i,1);continue}g.save();g.globalAlpha=Math.max(0,1-Math.max(0,p.life-2.5)/2.5);g.translate(p.x,p.y);g.rotate(p.ang);
+    if(p.type==='srb')lSRB(g,L,p.x<0?-(w/2+0.021*L):(w/2+0.021*L),false);else if(p.type==='srbd')lSRB(g,L,0,true);
+    else if(p.type==='fairL')lFair(g,L,-1);else if(p.type==='fairR')lFair(g,L,1);else if(p.type==='s1')lCore(g,L,'s1');else if(p.type==='s2'){lCore(g,L,'s2')}g.restore()}
+  lDrawRocket(g,L,st,a<0?-1:t);g.restore();
+  // 高さのものさし
+  const mx=W-16*k,y0=H*0.15,y1=H*0.72,f=x=>y1-(y1-y0)*Math.log10(1+x)/Math.log10(501);
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2*k;g.beginPath();g.moveTo(mx,y0);g.lineTo(mx,y1);g.stroke();
+  g.font=`${11*k}px "Zen Kaku Gothic New",sans-serif`;g.textAlign='right';g.textBaseline='middle';
+  [[10,KIDM?'ひこうき 10キロ':'旅客機 約10km'],[100,KIDM?'うちゅう 100キロ':'宇宙 100km'],[420,KIDM?'ステーション 420キロ':'宇宙ステーション 約420km']].forEach(([v,s])=>{const y=f(v);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(mx-8*k,y-1*k,8*k,2*k);g.fillStyle='rgba(0,0,0,.45)';g.fillText(s,mx-11*k+1*k,y+1*k);g.fillStyle='#fff';g.fillText(s,mx-11*k,y)});
+  {const y=f(h);g.fillStyle='#ffc46b';g.beginPath();g.moveTo(mx-3*k,y);g.lineTo(mx+7*k,y-6*k);g.lineTo(mx+7*k,y+6*k);g.closePath();g.fill()}
+  // 文字
+  let hud='';if(a<0)hud=KIDM?`はっしゃまで ${Math.ceil(-a)}びょう`:`発射まで ${Math.ceil(-a)}秒`;
+  else{const mm=Math.floor(t/60),ss=Math.floor(t%60),r=lRate(a);
+    hud=KIDM?`はっしゃから <b>${mm}ふん ${ss}びょう</b>`:`打ち上げから <b>${mm}分${String(ss).padStart(2,'0')}秒</b>`;if(r>1&&!LCH.end)hud+=KIDM?` <small>はやおくり</small>`:` <small>早送り ×${r}</small>`}
+  const hs=h<1?`${Math.round(m/10)*10}${KIDM?'メートル':'m'}`:`${Math.round(h)}${KIDM?'キロ':'km'}`;hud+=`<br>${KIDM?'たかさ':'高さ 約'} <b>${hs}</b>`;
+  if(hud!==LCH.hud){LCH.hud=hud;$('#lhud').innerHTML=hud}
+  // おわり
+  if(a>=46.5&&!LCH.end){LCH.end=A;$('#lend').querySelector('p').textContent=KIDM?LEND.k:LEND.a;$('#lgo').textContent=KIDM?'うちゅうステーションの たかさへ':'宇宙ステーションの高さへ';$('#lend').hidden=false;$('#lcap').style.opacity=0;LCH.cap=-9}
+  if(LCH.end&&A-LCH.end>(KIDM?9:12))lchFinish();
+}
+
+/* ---------- 宇宙ステーションの高さで地球を回る ---------- */
+const OR_R=1.3*(1+420/6371),OR_T=5569,OR_I=51.6*Math.PI/180,DAY=86164,OR_C=-Math.sqrt(1-Math.pow(6371/6791,2));
+const TANE=[30.4,131.0];
+const ORB={on:false,t:0,fast:false,yaw:0,pitch:-0.48,u0:0,Om:0,E0:0,cOff:0,sv:null,hud:0,mask:null,sT:new THREE.Vector3(),hudS:''};
+const orbHi={earth:null,cloud:null,lo:null,clo:null};
+const OAV=`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const OAF=`uniform vec3 center;uniform vec3 sunPos;uniform float R;uniform float Ra;varying vec3 vW;
+void main(){vec3 d=normalize(vW-cameraPosition);vec3 oc=cameraPosition-center;float tca=-dot(oc,d);float b2=max(dot(oc,oc)-tca*tca,0.0);
+ float la=sqrt(max(Ra*Ra-b2,0.0));bool hit=b2<R*R;float len=hit?la-sqrt(max(R*R-b2,0.0)):2.0*la;float mx=2.0*sqrt(Ra*Ra-R*R);float k=clamp(len/mx,0.0,1.0);
+ vec3 pp=hit?cameraPosition+d*(tca-la):cameraPosition+d*tca;float sl=dot(normalize(pp-center),normalize(sunPos-center));
+ float lit=smoothstep(-0.3,0.1,sl);vec3 c=mix(vec3(1.0,0.42,0.12),vec3(0.3,0.6,1.0),smoothstep(-0.08,0.28,sl));
+ gl_FragColor=vec4(c*pow(k,1.3)*1.6*lit,1.0);}`;
+const orbAtmoU={center:{value:new THREE.Vector3()},sunPos:{value:new THREE.Vector3()},R:{value:1.3},Ra:{value:1.3*(1+100/6371)}};
+const orbAtmo=new THREE.Mesh(new THREE.SphereGeometry(1.3*(1+100/6371),8,4),new THREE.ShaderMaterial({uniforms:orbAtmoU,vertexShader:OAV,fragmentShader:OAF,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+orbAtmo.visible=false;P.earth.holder.add(orbAtmo);
+const orbSun=glow(starGlowTex,2.2,0xfff6e6,1),orbSun2=glow(softTex,9,0xffd9a0,0.45);orbSun.visible=orbSun2.visible=false;scene.add(orbSun,orbSun2);
+const oV=new THREE.Vector3(),oV2=new THREE.Vector3(),oUp=new THREE.Vector3(),oF=new THREE.Vector3(),oRt=new THREE.Vector3(),oDir=new THREE.Vector3();
+function orbPos(t,out){const u=ORB.u0+2*Math.PI*t/OR_T,si=Math.sin(OR_I),ci=Math.cos(OR_I);const lat=Math.asin(si*Math.sin(u)),lam=ORB.Om+Math.atan2(ci*Math.sin(u),Math.cos(u));
+  return out.set(Math.cos(lat)*Math.cos(lam),Math.sin(lat),-Math.cos(lat)*Math.sin(lam))}
+function orbLoadMask(){if(ORB.mask||ORB.maskLoading)return;ORB.maskLoading=true;try{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.drawImage(im,0,0,512,256);ORB.mask=g.getImageData(0,0,512,256).data}catch(e){}};im.src=EARTH_MASK}catch(e){}}
+function orbLand(lat,lon){const d=ORB.mask;if(!d)return null;const x=Math.min(511,Math.max(0,Math.floor((lon+180)/360*512))),y=Math.min(255,Math.max(0,Math.floor((90-lat)/180*256)));return d[(y*512+x)*4]>127}
+const ORG_L=[['日本','にほん',24,46,123,146],['朝鮮半島','ちょうせんはんとう',33,43,124,131],['東南アジア','とうなんアジア',-11,24,92,141],['中国','ちゅうごく',18,54,73,135],['インド','インド',6,36,68,92],['中東','ちゅうとう',12,42,34,63],['ロシア','ロシア',50,78,27,180],['中央アジア','ちゅうおうアジア',35,55,46,87],['ヨーロッパ','ヨーロッパ',35,72,-25,45],['アフリカ','アフリカ',-35,37,-18,52],['オーストラリア','オーストラリア',-44,-10,112,154],['ニュージーランド','ニュージーランド',-48,-34,165,179],['グリーンランド','グリーンランド',59,84,-73,-11],['北アメリカ','きたアメリカ',7,84,-170,-52],['南アメリカ','みなみアメリカ',-56,13,-82,-34]];
+const ORG_S=[['日本海','にほんかい',34,52,127,142],['東シナ海','ひがしシナかい',24,34,117,131],['地中海','ちちゅうかい',30,46,-6,36],['インド洋','インドよう',-60,25,20,120],['大西洋','たいせいよう',-60,70,-80,20]];
+function orbRegion(lat,lon,land){const f=r=>lat>=r[2]&&lat<=r[3]&&lon>=r[4]&&lon<=r[5];
+  if(lat<-60)return land?['南極','なんきょく']:['南極海','なんきょくかい'];
+  if(land===null)return null;
+  if(land){for(const r of ORG_L)if(f(r))return[r[0],r[1]];return['陸','りく']}
+  if(lat>66)return['北極海','ほっきょくかい'];for(const r of ORG_S)if(f(r))return[r[0],r[1]];return['太平洋','たいへいよう']}
+function orbEnter(){if(ORB.on)return;
+  if(cutId)closeCut();cutPending=null;flight=null;focus=null;jumpClose();autoTour=false;$('#auto').setAttribute('aria-pressed',false);
+  if(warping){warping=null;warpC.style.opacity=0;flash.style.opacity=0}
+  if(curWorld!=='solar')setWorld('solar');
+  const ei=D.findIndex(d=>d.id==='earth');if(cur!==ei){cur=ei;showInfo(ei)}
+  ORB.on=true;ORB.t=0;ORB.fast=false;ORB.yaw=0;ORB.pitch=-0.48;ORB.hud=0;ORB.hudS='';
+  ORB.sv=solar.children.map(c=>c.visible);solar.children.forEach(c=>{if(c!==P.earth.orbit&&!c.isLight)c.visible=false});
+  P.earth.orbit.children.forEach(c=>{if(c!==P.earth.holder)c.visible=false});moonPivot.visible=false;if(P.earth.shell)P.earth.shell.visible=false;
+  // 10月の終わりの太陽の向き（赤緯およそ-12度）
+  P.earth.ang=2.119;P.earth.holder.position.set(Math.cos(2.119)*33,0,Math.sin(2.119)*33);
+  const tg=P.earth.mesh.parent;P.earth.holder.updateWorldMatrix(true,true);ORB.sT.set(0,0,0);tg.worldToLocal(ORB.sT);ORB.sT.normalize();
+  const ls=Math.atan2(-ORB.sT.z,ORB.sT.x);
+  // 種子島が朝9時ごろ（太陽の真下が東経180度あたり）
+  ORB.cOff=P.earth.mesh.rotation.y-cloud.rotation.y;ORB.E0=ls-Math.PI;
+  const lat0=TANE[0]*Math.PI/180;ORB.u0=Math.asin(Math.sin(lat0)/Math.sin(OR_I));
+  ORB.Om=TANE[1]*Math.PI/180+ORB.E0-Math.atan2(Math.cos(OR_I)*Math.sin(ORB.u0),Math.cos(ORB.u0));
+  if(!orbHi.earth){orbHi.earth=new THREE.SphereGeometry(1.3,384,192);orbHi.cloud=new THREE.SphereGeometry(1.3*1.012,288,144);orbAtmo.geometry.dispose();orbAtmo.geometry=new THREE.SphereGeometry(1.3*(1+100/6371),256,128)}
+  orbHi.lo=P.earth.mesh.geometry;orbHi.clo=cloud.geometry;P.earth.mesh.geometry=orbHi.earth;cloud.geometry=orbHi.cloud;
+  orbAtmo.visible=true;orbSun.visible=orbSun2.visible=true;
+  labelsEl.style.display='none';$('#sheet').hidden=true;$('#orb').hidden=false;orbBtns();
+  camera.fov=60;camera.updateProjectionMatrix();orbLoadMask();
+  if(KIDM){if(Snd.on)playVoice('orbit-k',600)}else toast('本当の速さです。指でなぞると見まわせます');
+}
+function orbExit(){if(!ORB.on)return;ORB.on=false;
+  solar.children.forEach((c,k)=>{c.visible=ORB.sv[k]});P.earth.orbit.children.forEach(c=>c.visible=true);moonPivot.visible=true;if(P.earth.shell)P.earth.shell.visible=true;
+  P.earth.mesh.geometry=orbHi.lo;cloud.geometry=orbHi.clo;orbAtmo.visible=false;orbSun.visible=orbSun2.visible=false;
+  labelsEl.style.display='';$('#sheet').hidden=false;$('#orb').hidden=true;camera.up.set(0,1,0);camera.fov=55;camera.clearViewOffset();camera.updateProjectionMatrix();
+  const ei=D.findIndex(d=>d.id==='earth');cur=ei;showInfo(ei);ctl.dist=Math.max(ctl.dist,6);flyTo(ei);ringBtnSet();cutUI()}
+function orbBtns(){$('#orbFast').textContent=ORB.fast?(KIDM?'ふつうの はやさ':'本当の速さにもどす'):(KIDM?'はやおくり':'早送り ×60');$('#orbBack').textContent=KIDM?'ちきゅうに もどる':'地球にもどる'}
+function orbCam(dt){ORB.t+=dt*(ORB.fast?60:1);const t=ORB.t;
+  const E=ORB.E0+2*Math.PI*t/DAY;P.earth.mesh.rotation.y=E;cloud.rotation.y=E-ORB.cOff;
+  const tg=P.earth.mesh.parent;tg.updateWorldMatrix(true,false);const mw=tg.matrixWorld;
+  orbPos(t,oV);orbPos(t+2,oV2);oF.copy(oV2).sub(oV);oUp.copy(oV);oUp.transformDirection(mw);oF.transformDirection(mw);
+  oF.addScaledVector(oUp,-oF.dot(oUp)).normalize();oRt.crossVectors(oF,oUp);
+  camera.position.copy(oV).multiplyScalar(OR_R).applyMatrix4(mw);
+  const cp=Math.cos(ORB.pitch);oDir.copy(oF).multiplyScalar(cp*Math.cos(ORB.yaw)).addScaledVector(oRt,cp*Math.sin(ORB.yaw)).addScaledVector(oUp,Math.sin(ORB.pitch));
+  camera.up.copy(oUp);oV2.copy(camera.position).add(oDir);camera.lookAt(oV2);
+  oDir.copy(camera.position).negate().normalize();orbSun.position.copy(camera.position).addScaledVector(oDir,20);orbSun2.position.copy(orbSun.position);
+  P.earth.holder.getWorldPosition(orbAtmoU.center.value);
+  ORB.hud-=dt;if(ORB.hud<=0){ORB.hud=0.5;orbHud()}}
+function orbHud(){const t=ORB.t;orbPos(t,oV);const s=ORB.sT,lit=oV.dot(s)>OR_C;
+  let mn=0;for(let k=15;k<=OR_T;k+=15){orbPos(t+k,oV2);if((oV2.dot(s)>OR_C)!==lit){mn=Math.max(1,Math.round(k/60));break}}
+  const E=ORB.E0+2*Math.PI*t/DAY;const lat=Math.asin(Math.max(-1,Math.min(1,oV.y)))*180/Math.PI;let lon=(Math.atan2(-oV.z,oV.x)-E)*180/Math.PI;lon=((lon+180)%360+360)%360-180;
+  const rg=orbRegion(lat,lon,orbLand(lat,lon));const lap=Math.floor(t/OR_T)+1,hh=Math.floor(t/3600),mm=Math.floor(t%3600/60);
+  const el=hh?(KIDM?`${hh}じかん${mm}ぷん`:`${hh}時間${mm}分`):(KIDM?`${mm}ぷん`:`${mm}分`);
+  const html=KIDM?`<b>うちゅうステーションの たかさ</b> 420キロ<br>ちきゅう ${lap}しゅうめ・${el}<br>いまは ${lit?'ひる':'よる'}。${lit?'よる':'あさ'}まで あと ${mn}ぷん${rg?`<br>したは ${rg[1]}の あたり`:''}`
+   :`<b>宇宙ステーションの高さ</b>（約420km）を、時速約2万8千kmで飛んでいます<br>地球 ${lap}周目・ここまで${el}<br>${lit?`太陽の光が当たっています。日の入りまで約${mn}分`:`地球の影の中です。日の出まで約${mn}分`}${rg?`<br>真下：${rg[0]}のあたり`:''}`;
+  if(html!==ORB.hudS){ORB.hudS=html;$('#orbInfo').innerHTML=html}}
+$('#orbFast').addEventListener('click',()=>{ORB.fast=!ORB.fast;orbBtns();ORB.hud=0});
+$('#orbBack').addEventListener('click',orbExit);
+$('#rocketBtn').addEventListener('click',lchStart);
+$('#lskip').addEventListener('click',lchFinish);
+$('#lgo').addEventListener('click',lchFinish);
+
+/* ---------- ここでジャンプしたら ---------- */
+// 重力の比はNASA惑星データ表（地球=1）。ケレスはNASAの質量と大きさから計算
+const JG={mercury:0.378,venus:0.907,moon:0.166,mars:0.377,ceres:0.029,jupiter:2.36,saturn:0.916,uranus:0.889,neptune:1.12,pluto:0.071};
+const JGAS={jupiter:1,saturn:1,uranus:1,neptune:1};
+const J={on:false,t0:0,id:null,raf:0};const jc=$('#jc'),jg=jc.getContext('2d');
+function jFmt(h,kid){if(kid){if(h<1)return `${Math.round(h*100)}センチ`;if(h<10){const cm=Math.round(h*10)*10,mm=Math.floor(cm/100),r=cm%100;return `${mm}メートル${r?r+'センチ':''}`}return `${Math.round(h)}メートル`}
+  if(h<1)return `${Math.round(h*100)}cm`;if(h<10)return `${(Math.round(h*10)/10).toFixed(1)}m`;return `${Math.round(h)}m`}
+const JNAME={ceres:['ケレス（小惑星帯でいちばん大きな星）','しょうわくせいたいで いちばん おおきい ケレス','ケレス','ケレス']};
+const jName=(id,kid,short)=>JNAME[id]?JNAME[id][(kid?1:0)+(short?2:0)]:(kid?KID[id].n:D.find(x=>x.id===id).name);
+function jText(id){const g=JG[id],h=0.3/g,tt=0.4946/g,ts=tt<1?tt.toFixed(2):String(Math.round(tt*10)/10);
+  if(KIDM)return `${JGAS[id]?'じめんは ないけど、くもの うえに たてたら。':''}ちきゅうで 30センチ とべる 子は、${jName(id,1)}では ${jFmt(h,1)} とべます。`;
+  return `${JGAS[id]?'地面はないので、雲の上に立てたとしたら。':''}地球でその場で30cm跳べる人は、${jName(id)}では約${jFmt(h)}跳べて、約${ts}秒浮いています。重力が地球の${g}倍だからです。${id==='ceres'?'（ケレスの重力は、NASAの質量と大きさから計算した値です）':''}<span class="jsrc">出典：<a href="${SRC.ratio}" target="_blank" rel="noopener">NASA 惑星データ表（地球との比）</a>${id==='ceres'?'・<a href="'+SRC.astf+'" target="_blank" rel="noopener">NASA 小惑星データ表</a>':''}</span>`}
+function jumpSet(){const b=$('#jumpBtn'),id=D[cur].id,ok=!!JG[id]&&!ORB.on;b.hidden=!ok;if(J.on&&(!ok||J.id!==id))jumpClose();
+  b.textContent=J.on?(KIDM?'とじる':'ジャンプをとじる'):(KIDM?'ここで ジャンプ！':'ここでジャンプしたら');$('#jumpBox').hidden=!J.on;$('#jumpAgain').textContent=KIDM?'もういっかい':'もう一回';
+  if(J.on)$('#jumpTxt').innerHTML=jText(J.id)}
+function jumpOpen(){J.on=true;J.id=D[cur].id;J.t0=performance.now();jumpSet();if(KIDM&&Snd.on)playVoice('jump-'+J.id,300);if(!J.raf)J.raf=requestAnimationFrame(jumpDraw)}
+function jumpClose(){J.on=false;if(J.raf){cancelAnimationFrame(J.raf);J.raf=0}const b=$('#jumpBox');if(b)b.hidden=true;const jb=$('#jumpBtn');if(jb)jb.textContent=KIDM?'ここで ジャンプ！':'ここでジャンプしたら'}
+function jFig(g,x,yg,s,y,air,col){const hd=0.11*s;const top=yg-y-s;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=Math.max(2,s*0.05);g.lineCap='round';
+  g.beginPath();g.arc(x,top+hd,hd,0,Math.PI*2);g.fill();const neck=top+hd*2,hip=yg-y-s*0.45;
+  g.beginPath();g.moveTo(x,neck);g.lineTo(x,hip);
+  const ay=air?neck-s*0.12:neck+s*0.18;g.moveTo(x,neck+s*0.05);g.lineTo(x-s*0.2,ay);g.moveTo(x,neck+s*0.05);g.lineTo(x+s*0.2,ay);
+  const ly=yg-y,kx=air?s*0.05:s*0.1;g.moveTo(x,hip);g.lineTo(x-kx,ly-s*0.2);g.lineTo(x-s*0.08,ly);g.moveTo(x,hip);g.lineTo(x+kx,ly-s*0.2);g.lineTo(x+s*0.08,ly);g.stroke()}
+function jumpDraw(){J.raf=0;if(!J.on)return;J.raf=requestAnimationFrame(jumpDraw);
+  const k=Math.min(window.devicePixelRatio||1,2),W=Math.round((jc.clientWidth||320)*k),H=Math.round((jc.clientHeight||170)*k);if(jc.width!==W||jc.height!==H){jc.width=W;jc.height=H}
+  const g=jg,id=J.id,gb=JG[id],v0=Math.sqrt(2*9.81*0.3),hb=0.3/gb,ta=2*v0/9.81,tb=2*v0/(9.81*gb);
+  const yg=H-24*k,top=20*k,fig=1.15,need=Math.max(0.3,hb)+fig,ppm=Math.min((yg-top)/need,H*0.5);
+  g.clearRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,yg,W,2*k);
+  const T=(performance.now()-J.t0)/1000,pz=0.45;
+  const pos=(tt,gg,tair)=>{const c=tt%(tair+pz);if(c<pz)return[0,false];const u=c-pz;return[Math.max(0,v0*u-0.5*9.81*gg*u*u),true]};
+  const [ya,aa]=pos(T,1,ta),[yb,ab]=pos(T,gb,tb);
+  const xa=W*0.28,xb=W*0.72;
+  g.setLineDash([4*k,4*k]);g.strokeStyle='rgba(255,196,107,.6)';g.lineWidth=1*k;[[xa,0.3],[xb,hb]].forEach(([x,hh])=>{const y=yg-hh*ppm-fig*ppm;g.beginPath();g.moveTo(x-W*0.14,y);g.lineTo(x+W*0.14,y);g.stroke()});g.setLineDash([]);
+  jFig(g,xa,yg,fig*ppm,ya*ppm,aa,'#86dcff');jFig(g,xb,yg,fig*ppm,yb*ppm,ab,'#ffc46b');
+  g.font=`${12*k}px "Zen Kaku Gothic New",sans-serif`;g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#cfd6ee';
+  g.fillText(KIDM?'ちきゅう':'地球',xa,H-6*k);g.fillText(jName(id,KIDM,1),xb,H-6*k);
+  g.fillStyle='#ffd9a0';const lb=(x,hh)=>g.fillText(`${KIDM?'':'約'}${jFmt(hh,KIDM)}`,x,Math.max(14*k,yg-hh*ppm-fig*ppm-6*k));lb(xa,0.3);lb(xb,hb)}
+$('#jumpBtn').addEventListener('click',()=>{if(J.on)jumpClose();else jumpOpen();jumpSet()});
+$('#jumpAgain').addEventListener('click',()=>{J.t0=performance.now();if(KIDM&&Snd.on)playVoice('jump-'+J.id)});
+$('#lsrc1').href=SRC.jaxaL;$('#lsrc2').href=SRC.jaxaS;$('#lsrc3').href=SRC.jaxaC;$('#osrc1').href=SRC.iss;$('#osrc2').href=SRC.kscf;
+
 /* ---------- 準備 ---------- */
 const goBtn=$('#go');let ready=false;
 function runJobs(k){
@@ -1407,6 +1707,7 @@ function frame(now){
   {const de=document.documentElement,bd=document.body;if(window.scrollX||window.scrollY||(de&&de.scrollLeft)||(bd&&bd.scrollLeft)){if(window.scrollTo)window.scrollTo(0,0);if(de)de.scrollLeft=0;if(bd)bd.scrollLeft=0}}
   if(document.hidden)return;
   const dt=Math.min(0.05,(now-last)/1000);last=now;simT+=dt;
+  if(LCH.on){lchFrame(dt);return}
   // 品質の自動調整
   // 品質の自動調整（準備中・ワープ中・一瞬の引っかかりは数えない。重かった細かさには戻さない）
   if(!ready||warping||dt>=0.05||now-qHold<1500){qT=now;qN=0;qS=0}else{qN++;qS+=dt;
@@ -1416,10 +1717,10 @@ function frame(now){
     qT=now;qN=0;qS=0}}
   ptUni.time.value=simT;if(cutId){cutU.time.value=simT;cutAim()}if(cutPending&&!flight&&!warping){const cp=cutPending;cutPending=null;openCut(cp)}if(cutZoom){if(now-lastTouch<400)cutZoom=0;else{ctl.dist+=(cutZoom-ctl.dist)*Math.min(1,dt*2.2);if(Math.abs(ctl.dist-cutZoom)<0.01*cutZoom)cutZoom=0}}sunMats.forEach(m=>m.uniforms.time.value=simT);diskU.time.value=simT;haloU.time.value=simT;
   // 惑星の動き
-  PL.forEach(p=>{p.ang+=dt*0.018/Math.sqrt(p.per);p.holder.position.set(Math.cos(p.ang)*p.a,0,Math.sin(p.ang)*p.a);p.mesh.rotation.y+=dt*p.spin});
-  cloud.rotation.y+=dt*0.015;
+  if(!ORB.on)PL.forEach(p=>{p.ang+=dt*0.018/Math.sqrt(p.per);p.holder.position.set(Math.cos(p.ang)*p.a,0,Math.sin(p.ang)*p.a);p.mesh.rotation.y+=dt*p.spin});
+  if(!ORB.on)cloud.rotation.y+=dt*0.015;
   if(earthMat&&curWorld==='solar'){const eu=earthMat.uniforms;P.earth.holder.getWorldPosition(labelV);const kk=labelV.distanceTo(camera.position)/1.3;
-   const fd=0.42+0.58*THREE.MathUtils.smoothstep(kk,1.7,4.2);cloudU.fade.value=fd;eu.cFade.value=fd;cloudU.detail.value=eu.detail.value;
+   const fd=ORB.on?0.75:0.42+0.58*THREE.MathUtils.smoothstep(kk,1.7,4.2);cloudU.fade.value=fd;eu.cFade.value=fd;cloudU.detail.value=eu.detail.value;
    eu.cOff.value=(((P.earth.mesh.rotation.y-cloud.rotation.y)/(Math.PI*2))%1+1)%1}moonPivot.rotation.y+=dt*0.06;belt.rotation.y+=dt*0.004;ceres.rotation.y+=dt*0.1;
   voy.rotation.z=Math.sin(simT*0.2)*0.04;
   // 輪と大気
@@ -1467,7 +1768,7 @@ function frame(now){
   if(autoTour&&!flight&&!warping&&now-autoTimer>20000){go((cur+1)%D.length)}
   // カメラ
   const ce=Math.cos(ctl.el);camera.position.set(ctl.target.x+ctl.dist*ce*Math.cos(ctl.az),ctl.target.y+ctl.dist*Math.sin(ctl.el),ctl.target.z+ctl.dist*ce*Math.sin(ctl.az));
-  camera.lookAt(ctl.target);
+  camera.lookAt(ctl.target);if(ORB.on)orbCam(dt);
   {const sr=$('#sheet').getBoundingClientRect();const want=(focus==='helix'&&!warping&&sr.width>innerWidth*0.8)?Math.max(0,(innerHeight-sr.top)/2):0;
    HX.off+=(want-HX.off)*Math.min(1,dt*4);if(Math.abs(HX.off-want)<0.5)HX.off=want;
    if(HX.off>0.5)camera.setViewOffset(innerWidth,innerHeight,0,HX.off,innerWidth,innerHeight);else if(camera.view&&camera.view.enabled)camera.clearViewOffset()}
@@ -1476,12 +1777,12 @@ function frame(now){
   if(curWorld==='solar'){camera.updateMatrixWorld();corona.material.uniforms.flareV.value.copy(flareDir).transformDirection(camera.matrixWorldInverse)}
   for(const it of detailList){it.obj.getWorldPosition(labelV);const k=labelV.distanceTo(camera.position)/it.r;it.u.value=Math.max(0,Math.min(1,(6.5-k)/4))}
   {const k=camera.position.length();sunMats[0].uniforms.detail.value=curWorld==='solar'?Math.max(0,Math.min(1,(40-k)/22)):0;sunMats[1].uniforms.detail.value=curWorld==='proxima'?Math.max(0,Math.min(1,(16-k)/10)):0}
-  const nn=Math.max(0.02,ctl.dist*0.004);if(Math.abs(nn-camera.near)/camera.near>0.25){camera.near=nn;camera.updateProjectionMatrix()}
+  const nn=ORB.on?0.002:Math.max(0.02,ctl.dist*0.004);if(Math.abs(nn-camera.near)/camera.near>0.25){camera.near=nn;camera.updateProjectionMatrix()}
   if(curWorld==='bh'){camera.updateMatrixWorld();bhR.setFromMatrixColumn(camera.matrixWorld,0);bhR.y=0;bhR.normalize().multiplyScalar(-6);
     bhT.set(bhR.z,0,-bhR.x);haloU.side.value=bhT.dot(bhC.copy(camera.position).sub(bhR))>0?1:-1}
   // ラベル
   const H2=innerHeight/2,W2=innerWidth/2,tf=Math.tan(camera.fov*Math.PI/360);
-  for(const l of LABELS){if(l.world!==curWorld)continue;
+  if(!ORB.on)for(const l of LABELS){if(l.world!==curWorld)continue;
     if(l.world==='galaxy'&&!!l.hx!==(focus==='helix')){l.el.style.opacity=0;l.el.style.pointerEvents='none';continue}
     l.obj.getWorldPosition(labelV);const dd=labelV.distanceTo(camera.position);labelV.project(camera);
     if(labelV.z>1||labelV.z<-1||warping||cutId){l.el.style.opacity=0;l.el.style.pointerEvents='none';continue}
