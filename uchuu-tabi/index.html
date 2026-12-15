@@ -1423,12 +1423,19 @@ document.addEventListener('visibilitychange',()=>{if(!Snd.ctx)return;if(document
 // 時刻と高さはJAXAの公表値（H3ロケット7号機／HTV-X1、2025年10月26日）
 const LSEQ=[[116,65],[118,67],[175,127],[292,216],[299,220],[312,228],[825,289],[843,288]];
 function lAlt(t){if(t<=0)return 0;if(t<116)return 65*(t/116)*(t/116);for(let k=1;k<LSEQ.length;k++){const a=LSEQ[k-1],b=LSEQ[k];if(t<=b[0])return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0])}return 288}
-const LMAP=[[0,0],[20,120],[24,170],[30,300],[33,315],[40,825],[45,843]],LCD=6;
+const LMAP=[[0,0],[6,10],[12,30],[17,40],[25,50],[30,80],[37,120],[41,170],[47,300],[50,315],[57,825],[62,843]],LCD=6,LEND_A=63.5;
+function lAInv(t){for(let k=1;k<LMAP.length;k++){const p=LMAP[k-1],q=LMAP[k];if(t<=q[1])return p[0]+(q[0]-p[0])*(t-p[1])/(q[1]-p[1])}return 62}
+const lTOf=hk=>116*Math.sqrt(hk/65),LA_JET=lAInv(lTOf(6)),LA_PLANE=lAInv(lTOf(10.6));
 function lReal(a){if(a<=0)return a;for(let k=1;k<LMAP.length;k++){const p=LMAP[k-1],q=LMAP[k];if(a<=q[0])return p[1]+(q[1]-p[1])*(a-p[0])/(q[0]-p[0])}return 843}
 function lRate(a){for(let k=1;k<LMAP.length;k++){const p=LMAP[k-1],q=LMAP[k];if(a<=q[0])return Math.round((q[1]-p[1])/(q[0]-p[0]))}return 1}
 const LEV=[
  {t:0,a:'発射',s:'H3ロケット7号機・2025年10月26日・種子島宇宙センター',k:'はっしゃ！'},
- {h:10,a:'高さ10km',s:'旅客機が飛ぶくらいの高さです',k:'ひこうきが とぶ たかさ'},
+ {h:0.3,a:'鳥の群れ',s:'お楽しみの絵です',k:'とりさんを おいこしたよ',v:'l-bird'},
+ {h:3.776,a:'富士山の高さ 3776m',s:'日本でいちばん高い山です（高さをくらべるための絵です）',k:'ふじさんと おなじ たかさ',v:'l-fuji'},
+ {h:6,a:'戦闘機',s:'お楽しみの絵です。本当の打ち上げで、ロケットのそばを飛ぶわけではありません',k:'せんとうき びゅーん',v:'l-jet'},
+ {h:8.849,a:'エベレストの高さ 8849m',s:'世界でいちばん高い山です（8848.86m、2020年に中国とネパールが発表）',k:'エベレストより たかく なったよ',v:'l-everest'},
+ {h:11,a:'高さ約11km',s:'旅客機が飛ぶくらいの高さです',k:'ひこうきが とぶ たかさ',v:'l-plane'},
+ {h:30,a:'気象観測の気球',s:'気象庁は毎日9時と21時に、気球で高さ約30kmまでの気温・湿度・風を測っています',k:'てんきを しらべる ふうせん',v:'l-balloon'},
  {t:116,a:'補助ロケットを切り離し',s:'4本の固体ロケットブースターを、2本ずつ外します',k:'よこの ロケットを 4ほん はずすよ'},
  {h:100,a:'高さ100km',s:'ここから先を、宇宙と呼ぶことが多いです',k:'たかさ 100キロ。ここから うちゅう！',v:'launch-space'},
  {t:175,a:'フェアリングを切り離し',s:'空気がほとんどなくなったので、荷物を守っていた先のカバーを外します',k:'さきっぽの カバーを はずすよ'},
@@ -1439,7 +1446,7 @@ const LEV=[
 ];
 const LEND={a:'ロケットが運ぶのはここまでです。HTV-X1はこのあと自分で高さを上げ、約4日後の10月30日、油井亀美也宇宙飛行士が、宇宙ステーションのロボットアームでつかまえました。',
  k:'ロケットの しごとは ここまで。ここから ふねは 4にち くらい かけて、うちゅうステーションまで のぼって いきました。'};
-const LCH={on:false,A:0,ev:0,parts:[],trail:[],st:{},cap:-9,end:0,cdLast:9,rb:null,rbT:0,stars:[],clouds:[],lcl:[],shake:0,lastH:0,hud:''};
+const LCH={on:false,A:0,ev:0,parts:[],trail:[],st:{},cap:-9,end:0,cdLast:9,rb:null,rbT:0,stars:[],clouds:[],lcl:[],birds:[],shake:0,lastH:0,hud:''};
 const lcv=$('#lc'),lg=lcv.getContext('2d');
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const mixc=(c1,c2,k)=>`rgb(${c1.map((v,i)=>Math.round(v+(c2[i]-v)*k)).join(',')})`;
@@ -1453,6 +1460,7 @@ function lchStart(){if(warping||LCH.on||ORB.on)return;if(cutId)closeCut();cutPen
   Object.assign(LCH,{on:true,A:0,ev:0,capQ:null,parts:[],trail:[],st:{srb1:1,srb2:1,fair:1,s1:1,s2:1,pay:1},cap:-9,end:0,cdLast:9,shake:0,lastH:0,hud:''});
   LCH.stars=Array.from({length:170},()=>({x:Math.random(),y:Math.random(),r:Math.random()}));
   LCH.clouds=Array.from({length:9},()=>({x:Math.random(),a:1300+Math.random()*2200,s:0.6+Math.random()*0.8}));
+  LCH.birds=Array.from({length:11},(_,i)=>{const j=Math.ceil(i/2),sd=i%2?1:-1;return{x:0.3-j*0.035,al:320+sd*j*16,s:0.85+Math.random()*0.3,ph:Math.random()*6}});
   LCH.lcl=Array.from({length:16},()=>({p:(Math.random()-0.5)*1.6,d:Math.random(),s:0.5+Math.random()}));
   lSize();const L=$('#launch');L.hidden=false;L.classList.remove('fade');$('#lend').hidden=true;$('#lcap').style.opacity=0;$('#lcd').textContent='';
   try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}}
@@ -1487,6 +1495,29 @@ function lDrawRocket(g,L,st,t){const w=0.075*L,eng1=st.s1&&t>=0&&t<292,srbOn=t>=
   if(st.srb1){lSRB(g,L,-(w/2+0.021*L),false);lSRB(g,L,(w/2+0.021*L),false)}}
 function lPart(type,ox,oy,vx,vang){LCH.parts.push({type,x:ox,y:oy,vx,vy:0,ang:0,vang,life:0})}
 const Lg=x=>Math.log10(1+Math.max(0,x)/30);
+// 空の途中のもの（鳥・山・飛行機・気球）
+function lMount(g,W,H,k,px,py,kind,lab,al){if(py>H||py<-H*0.4)return;const fa=sstep(-0.4,0,py/H);g.save();g.globalAlpha=al*fa;const U=H*0.4,um=Math.min(8,(H-py)/U+0.05);const fx=kind?(u=>[W*(0.03+0.1*u+0.03*u*u)+Math.sin(u*23)*W*0.006*u,W*(0.02+0.08*u+0.04*u*u)+Math.sin(u*17+1)*W*0.007*u]):(u=>{const v=W*(0.02+0.09*u+0.05*u*u);return[v,v]});
+  const L=[],R=[];for(let i=0;i<=40;i++){const u=um*i/40,[a,b]=fx(u);L.push([px-a,py+u*U]);R.push([px+b,py+u*U])}
+  const gr=g.createLinearGradient(0,py,0,py+U*2);gr.addColorStop(0,kind?'#828da6':'#6f84ab');gr.addColorStop(1,kind?'#4d566e':'#45588a');g.fillStyle=gr;g.beginPath();g.moveTo(px-W*(kind?0.012:0.018),py);if(kind)g.lineTo(px+W*0.008,py-H*0.012);else g.lineTo(px+W*0.018,py);for(const q of R)g.lineTo(q[0],q[1]);for(let i=L.length-1;i>=0;i--)g.lineTo(L[i][0],L[i][1]);g.closePath();g.fill();
+  const us=kind?0.55:0.33,n=12;g.fillStyle='rgba(250,252,255,.95)';g.beginPath();g.moveTo(px-W*(kind?0.012:0.018),py);if(kind)g.lineTo(px+W*0.008,py-H*0.012);else g.lineTo(px+W*0.018,py);
+  for(let i=1;i<=n;i++){const u=us*i/n,[,b]=fx(u);g.lineTo(px+b*0.97,py+u*U)}{const [a0,b0]=fx(us);for(let j=1;j<=8;j++){const f=j/8;g.lineTo(px+b0*0.97-(a0+b0)*0.97*f,py+us*U*(j%2?0.74+0.08*Math.sin(j*3.1+(kind?2:0)):1))}}for(let i=n;i>=1;i--){const u=us*i/n,[a]=fx(u);g.lineTo(px-a*0.97,py+u*U)}g.closePath();g.fill();
+  g.font=`bold ${12*k}px "Zen Kaku Gothic New",sans-serif`;const ty=kind?py+U*0.8:py-H*0.03,tw=lab.length*12*k*(KIDM?1:0.78)+14*k,th2=20*k;g.fillStyle='rgba(10,20,40,.55)';g.beginPath();g.ellipse(px,ty,tw/2,th2/2,0,0,Math.PI*2);g.fill();g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(lab,px,ty+1*k);g.restore()}
+function lBird(g,x,y,s,ph){const f=Math.sin(ph);g.beginPath();g.moveTo(x-s,y-s*0.5*f);g.quadraticCurveTo(x-s*0.45,y-s*(0.3+0.35*f),x,y);g.quadraticCurveTo(x+s*0.45,y-s*(0.3+0.35*f),x+s,y-s*0.5*f);g.stroke()}
+function lTrailLine(g,x0,x1,y,wid,al){const gr=g.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,`rgba(255,255,255,${al})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.strokeStyle=gr;g.lineWidth=wid;g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke()}
+function lJet(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#5d6672';g.beginPath();g.moveTo(0.5,0);g.lineTo(0.3,-0.05);g.lineTo(-0.45,-0.05);g.lineTo(-0.5,-0.02);g.lineTo(-0.5,0.04);g.lineTo(0.3,0.045);g.closePath();g.fill();
+  g.beginPath();g.moveTo(-0.28,-0.05);g.lineTo(-0.44,-0.21);g.lineTo(-0.5,-0.21);g.lineTo(-0.46,-0.05);g.closePath();g.fill();
+  g.fillStyle='#454d58';g.beginPath();g.moveTo(0.08,0.02);g.lineTo(-0.28,0.11);g.lineTo(-0.34,0.11);g.lineTo(-0.2,0.02);g.closePath();g.fill();
+  g.fillStyle='#2a3a52';g.beginPath();g.ellipse(0.2,-0.055,0.09,0.035,0,0,Math.PI*2);g.fill();
+  g.fillStyle='rgba(255,170,80,.9)';g.beginPath();g.ellipse(-0.53,0.01,0.04,0.02,0,0,Math.PI*2);g.fill();g.restore()}
+function lPlane(g,x,y,s){g.save();g.translate(x,y);g.scale(-s,s);
+  g.fillStyle='#c9ced6';g.beginPath();g.moveTo(-0.34,-0.03);g.lineTo(-0.47,-0.2);g.lineTo(-0.42,-0.2);g.lineTo(-0.24,-0.03);g.closePath();g.fill();
+  g.fillStyle='#f4f6f9';g.beginPath();g.moveTo(0.42,-0.035);g.quadraticCurveTo(0.52,-0.03,0.53,0.01);g.quadraticCurveTo(0.52,0.04,0.42,0.04);g.lineTo(-0.38,0.04);g.lineTo(-0.5,-0.005);g.lineTo(-0.5,-0.035);g.closePath();g.fill();
+  g.fillStyle='#2f6fd0';g.fillRect(-0.46,0.012,0.95,0.012);g.fillStyle='#46546b';for(let i=0;i<14;i++)g.fillRect(0.36-i*0.055,-0.016,0.018,0.012);
+  g.fillStyle='#b8bec8';g.beginPath();g.moveTo(0.08,0.03);g.lineTo(-0.14,0.14);g.lineTo(-0.2,0.14);g.lineTo(-0.06,0.03);g.closePath();g.fill();
+  g.fillStyle='#9aa1ad';g.beginPath();g.ellipse(-0.02,0.065,0.06,0.022,0,0,Math.PI*2);g.fill();g.restore()}
+function lBalloon(g,x,y,W,H,k){const r=W*0.045;g.strokeStyle='rgba(230,230,230,.8)';g.lineWidth=1.2*k;g.beginPath();g.moveTo(x,y+r*1.1);g.lineTo(x,y+r*1.1+H*0.07);g.stroke();
+  const gr=g.createRadialGradient(x-r*0.35,y-r*0.4,r*0.1,x,y,r*1.15);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#cfd6e2');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r,r*1.12,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#ff9b3d';g.fillRect(x-W*0.008,y+r*1.1+H*0.07,W*0.016,W*0.012)}
 function lchFrame(dt){const k=lSize(),W=lcv.width,H=lcv.height,g=lg;
   LCH.A+=dt;const A=LCH.A,a=A-LCD,t=lReal(a),h=lAlt(t),m=h*1000,st=LCH.st;
   // 秒読み
@@ -1526,9 +1557,19 @@ function lchFrame(dt){const k=lSize(),W=lcv.width,H=lcv.height,g=lg;
   if(kLimb<0.99){g.save();g.globalAlpha=1-kLimb;const hy=Math.min(H*1.05,baseY-H*0.09+H*0.45*sstep(0,8,h)+sy);const sea=g.createLinearGradient(0,hy,0,H);sea.addColorStop(0,'#6f9fcf');sea.addColorStop(1,'#1f4f86');g.fillStyle=sea;g.fillRect(0,hy,W,H-hy);
     const gy=yAt(0);if(gy<H){g.fillStyle='#3d5f34';g.fillRect(0,gy,W,H-gy);g.fillStyle='#8c8f86';g.fillRect(cx-0.14*L+sx,gy-0.02*L,0.28*L,0.02*L);g.fillStyle='#9a2f22';g.fillRect(cx-0.2*L+sx,gy-0.95*L,0.035*L,0.95*L);g.fillRect(cx-0.2*L+sx,gy-0.95*L,0.1*L,0.02*L)}
     g.restore()}
+  // 山（高さくらべ）
+  if(kLimb<0.99&&a>0){lMount(g,W,H,k,W*0.2,yAt(3776),0,KIDM?'ふじさん':'富士山 3776m',1-kLimb);lMount(g,W,H,k,W*0.7,yAt(8849),1,KIDM?'エベレスト':'エベレスト 8849m',1-kLimb)}
   // 雲
   for(const c of LCH.clouds){const y=yAt(c.a);if(y<-H*0.1||y>H*1.1)continue;c.x-=hv*dt*0.15/W;if(c.x<-0.2)c.x+=1.4;g.fillStyle='rgba(255,255,255,.88)';const X=c.x*W,r=W*0.06*c.s;
     for(let i=0;i<5;i++){g.beginPath();g.arc(X+(i-2)*r*0.8,y+Math.sin(i*1.7)*r*0.25,r*(0.7+0.3*Math.sin(i*2.3+1)),0,Math.PI*2);g.fill()}}
+  // 鳥
+  if(m<3000){g.strokeStyle='#283040';g.lineCap='round';for(const b of LCH.birds){b.x+=dt*0.035-hv*dt*0.15/W;b.ph+=dt*9;const y=yAt(b.al)+Math.sin(A*2+b.ph*0.1)*H*0.004;if(y<-H*0.05||y>H*1.05)continue;const s=W*0.018*b.s;g.lineWidth=Math.max(1.5*k,s*0.2);lBird(g,b.x*W,y,s,b.ph)}g.lineCap='butt'}
+  // 戦闘機
+  if(Math.abs(a-LA_JET)<3.2){const x=cx+(a-LA_JET)*W*0.42,y=yAt(6000)-H*0.1,s=W*0.13;lTrailLine(g,x-s*0.55,x-s*0.55-W*0.9,y,Math.max(2*k,H*0.004),0.85);lJet(g,x,y,s)}
+  // 旅客機
+  if(Math.abs(a-LA_PLANE)<4.5){const x=cx-(a-LA_PLANE)*W*0.27,y=yAt(10600)-H*0.1,s=W*0.24;for(const d of [0.035,0.07])lTrailLine(g,x+s*0.55,x+s*0.55+W*0.8,y+s*d,Math.max(2*k,H*0.0035),0.75);lPlane(g,x,y,s)}
+  // 気象観測の気球
+  {const y=yAt(30000)-H*0.14,ba=1-sstep(50,100,h);if(y>-H*0.2&&y<H*1.1&&ba>0.01){g.save();g.globalAlpha=ba;lBalloon(g,W*0.24+Math.sin(A*0.8)*W*0.006,y,W,H,k);g.restore()}}
   // けむり
   const smokeK=1-sstep(15,45,h),engOn=t>=0&&t<292;
   if(engOn&&smokeK>0.01){for(let i=0;i<3;i++){const ly=0.56*L;LCH.trail.push({x:cx+sx-ly*Math.sin(th)+(Math.random()-0.5)*w,al:m-Math.random()*20,oy:ly*Math.cos(th)-0.5*L,r:w*(0.6+Math.random()*0.5),a:0.55*smokeK,dx:0})}}
@@ -1546,7 +1587,7 @@ function lchFrame(dt){const k=lSize(),W=lcv.width,H=lcv.height,g=lg;
   const mx=W-16*k,y0=H*0.15,y1=H*0.72,f=x=>y1-(y1-y0)*Math.log10(1+x)/Math.log10(501);
   g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2*k;g.beginPath();g.moveTo(mx,y0);g.lineTo(mx,y1);g.stroke();
   g.font=`${11*k}px "Zen Kaku Gothic New",sans-serif`;g.textAlign='right';g.textBaseline='middle';
-  [[10,KIDM?'ひこうき 10キロ':'旅客機 約10km'],[100,KIDM?'うちゅう 100キロ':'宇宙 100km'],[420,KIDM?'ステーション 420キロ':'宇宙ステーション 約420km']].forEach(([v,s])=>{const y=f(v);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(mx-8*k,y-1*k,8*k,2*k);g.fillStyle='rgba(0,0,0,.45)';g.fillText(s,mx-11*k+1*k,y+1*k);g.fillStyle='#fff';g.fillText(s,mx-11*k,y)});
+  [[3.776,KIDM?'ふじさん':'富士山 3776m'],[10,KIDM?'ひこうき 10キロ':'旅客機 約10km'],[100,KIDM?'うちゅう 100キロ':'宇宙 100km'],[420,KIDM?'ステーション 420キロ':'宇宙ステーション 約420km']].forEach(([v,s])=>{const y=f(v);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(mx-8*k,y-1*k,8*k,2*k);g.fillStyle='rgba(0,0,0,.45)';g.fillText(s,mx-11*k+1*k,y+1*k);g.fillStyle='#fff';g.fillText(s,mx-11*k,y)});
   {const y=f(h);g.fillStyle='#ffc46b';g.beginPath();g.moveTo(mx-3*k,y);g.lineTo(mx+7*k,y-6*k);g.lineTo(mx+7*k,y+6*k);g.closePath();g.fill()}
   // 文字
   let hud='';if(a<0)hud=KIDM?`はっしゃまで ${Math.ceil(-a)}びょう`:`発射まで ${Math.ceil(-a)}秒`;
@@ -1555,7 +1596,7 @@ function lchFrame(dt){const k=lSize(),W=lcv.width,H=lcv.height,g=lg;
   const hs=h<1?`${Math.round(m/10)*10}${KIDM?'メートル':'m'}`:`${Math.round(h)}${KIDM?'キロ':'km'}`;hud+=`<br>${KIDM?'たかさ':'高さ 約'} <b>${hs}</b>`;
   if(hud!==LCH.hud){LCH.hud=hud;$('#lhud').innerHTML=hud}
   // おわり
-  if(a>=46.5&&!LCH.end){LCH.end=A;$('#lend').querySelector('p').textContent=KIDM?LEND.k:LEND.a;$('#lgo').textContent=KIDM?'うちゅうステーションの たかさへ':'宇宙ステーションの高さへ';$('#lend').hidden=false;$('#lcap').style.opacity=0;LCH.cap=-9}
+  if(a>=LEND_A&&!LCH.end){LCH.end=A;$('#lend').querySelector('p').textContent=KIDM?LEND.k:LEND.a;$('#lgo').textContent=KIDM?'うちゅうステーションの たかさへ':'宇宙ステーションの高さへ';$('#lend').hidden=false;$('#lcap').style.opacity=0;LCH.cap=-9}
   if(LCH.end&&A-LCH.end>(KIDM?9:12))lchFinish();
 }
 
