@@ -53,7 +53,7 @@ html,body{position:fixed;inset:0;width:100%;max-width:100vw;overflow:hidden;touc
 #rocketBtn{align-self:center;margin:8px 0 0;border-color:#ff9d6b;color:#ffb48a}
 #rocketPick{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 0}#rocketPick[hidden]{display:none}
 #rocketPick .pill{border-color:#ff9d6b;color:#ffd2b8;white-space:normal;text-align:center;line-height:1.45;max-width:100%}
-#lcab{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 76px);width:156px;height:84px;display:none;pointer-events:none}
+#lcab{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 76px);width:180px;height:96px;display:none;pointer-events:none}
 #jumpBtn{align-self:center;margin:8px 0 0;border-color:#9fe0b0;color:#b8f0c6}
 #jumpBox{margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
 #jc{display:block;width:100%;height:170px}
@@ -1436,7 +1436,7 @@ const LVS={
   map:[[0,0],[6,10],[12,30],[17,40],[25,50],[30,80],[37,120],[41,170],[47,300],[50,315],[57,825],[62,843]],endA:63.5,D:2.0e6,pad:[30.401,130.975],gAz:40,ang:2.119,ssLon:180,rough:0.22,
   st0:{srb1:1,srb2:1,fair:1,s1:1,s2:1,pay:1},srbOff:116,s1Off:292,s2On:312,s2Off:825,bump:[116,175,299,843],yC:[30,45,51],dC:[125,72,32],
   coast:[[30.84,131.05],[30.80,131.08],[30.70,131.08],[30.60,131.06],[30.50,131.04],[30.43,131.00],[30.405,130.985],[30.39,130.97],[30.37,130.92],[30.36,130.87],[30.42,130.86],[30.50,130.88],[30.60,130.92],[30.70,130.96],[30.78,131.00]]},
- f9:{id:'f9',t0:144,h0:65,pw:2.3,seq:[[144,65],[155,72],[300,150],[526,200],[577,205],[625,208]],tEnd:625,hEst:1,
+ f9:{id:'f9',t0:144,h0:65,pw:2.3,seq:[[144,65],[155,72],[300,150],[526,200],[577,205],[625,208]],tEnd:625,hEst:1,dp:2.5,
   map:[[0,0],[6,12],[12,40],[17,52],[22,62],[26,72],[31,103],[36,144],[39,158],[43,210],[47,300],[52,470],[55,530],[59,580],[63,628]],endA:64.5,D:1.6e6,pad:[28.6084,-80.6043],gAz:150,ang:0.6396,ssLon:-54.2,rough:0.06,
   st0:{s1:1,s2:1,pay:1,nose:1},srbOff:0,s1Off:147,s2On:155,s2Off:526,bump:[147,577],yC:[30,52,58],dC:[125,64,30],
   coast:[[29.7,-81.25],[29.48,-81.12],[29.30,-81.04],[29.22,-81.00],[29.08,-80.92],[29.00,-80.87],[28.90,-80.80],[28.80,-80.73],[28.70,-80.66],[28.65,-80.625],[28.608,-80.597],[28.56,-80.574],[28.50,-80.545],[28.47,-80.530],[28.445,-80.527],[28.43,-80.555],[28.415,-80.585],[28.408,-80.595],[28.38,-80.603],[28.32,-80.606],[28.25,-80.600],[28.15,-80.585],[28.05,-80.555],[27.95,-80.50],[27.86,-80.445],[27.6,-80.35],[27.4,-80.29],[27.4,-83,0],[29.7,-83,0]],
@@ -1513,7 +1513,10 @@ function lCap(e){if(LCH.cap>-9&&LCH.A-LCH.cap<2.2&&!e.now){LCH.capQ=Object.assig
   if(e.v&&KIDM&&Snd.on)playVoice(e.v)}
 
 // ---------- 3Dの打ち上げ（長さはメートル。発射台が原点、Xが飛んでいく向き、Yが上） ----------
-const lD=t=>{const e=LV.tEnd;return t<=0?0:t<=e?D_END*Math.pow(t/e,2.2):D_END+(t-e)*2.2*D_END/e};
+// 最初の約10秒はまっすぐ上へ。そのあと進む向きに機体を傾けていく（機体の向き＝進む向き）
+const LTV=10;
+const lD=t=>{const e=LV.tEnd;return t<=LTV?0:t<=e?D_END*Math.pow((t-LTV)/(e-LTV),LV.dp||2.2):D_END+(t-e)*(LV.dp||2.2)*D_END/(e-LTV)};
+function lPitch(t){if(t<=LTV)return 0;const t1=Math.max(LTV,t-12),t2=t+12,dd=lD(t2)-lD(t1),dh=(lAlt(t2)-lAlt(t1))*1000;return Math.max(0,Math.min(1.55,Math.atan2(dd,dh)))*sstep(LTV,LTV+10,t)}
 const L3={built:false,uy:0,up:0,ay:0,ayInit:false,drag:null,cvP:null,cvN:null,yC:30,dC:125,gYaw:0,psiD:0,psiF:0,psiE:0,
   F0:new THREE.Vector3(),U0:new THREE.Vector3(),Z0:new THREE.Vector3(),sun:new THREE.Vector3(0.5,0.6,0.3),alpha:0,parts:[],smk:[],gsm:[],lastN:null,
   qs:0,qn:0,qt:0,jet:null,pln:null,bal:null};
@@ -1701,16 +1704,33 @@ function l9Tags(g,k,W,H,a,r3){const st=LCH.st;
   if(al>0.02){l3v.set(0,58.6,0).applyQuaternion(L3.R.quaternion);l3Tag(g,k,W,H,KIDM?'ここに 4にん のってるよ':'ここに4人が乗っています',al)}}
 // 機内のようす（絵）
 function l9Cabin(a,t,A){const c=$('#lcab');if(!c||!c.getContext)return;const on=LV.id==='f9'&&!LCH.end&&a>-5.5;c.style.display=on?'block':'none';if(!on)return;
-  const k=Math.min(window.devicePixelRatio||1,2),w=Math.round(156*k),h=Math.round(84*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,156,84);
-  g.fillStyle='rgba(8,12,26,.74)';g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.beginPath();if(g.roundRect)g.roundRect(0.5,0.5,155,83,10);else g.rect(0.5,0.5,155,83);g.fill();g.stroke();
-  g.font='10.5px "Zen Kaku Gothic New",sans-serif';g.fillStyle='rgba(255,255,255,.8)';g.textAlign='left';g.textBaseline='top';g.fillText(KIDM?'なかの ようす（え）':'機内のようす（絵）',8,5);
-  const burn=a>=0&&((t<147)||(t>=155&&t<526)),fl=t>=526,sh=burn?(t<147?1.4:0.6):0;
-  for(let i=0;i<4;i++){const fb=fl?-2.5*sstep(526,534,t)+Math.sin(A*1.4+i*1.7)*1.3:0,cx=22+i*37+(Math.random()-0.5)*sh,cy=43+(Math.random()-0.5)*sh;
+  // エンジンが止まると小窓を大きくして、浮くところを見せる（ベルトをしているので体は少しだけ。腕と小物が浮く）
+  const fs=t>=526?sstep(526,530,t):0,S=1,k=Math.min(window.devicePixelRatio||1,2),w=Math.round(180*k),h=Math.round(96*k);
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h;c.style.width='180px';c.style.height='96px'}
+  const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,180,96);
+  g.fillStyle='rgba(8,12,26,.78)';g.strokeStyle=fs>0?'rgba(150,220,255,.75)':'rgba(255,255,255,.35)';g.lineWidth=1;g.beginPath();if(g.roundRect)g.roundRect(0.5,0.5,179,95,10);else g.rect(0.5,0.5,179,95);g.fill();g.stroke();
+  g.font='10.5px "Zen Kaku Gothic New",sans-serif';g.fillStyle=fs>0?'rgba(170,230,255,.95)':'rgba(255,255,255,.8)';g.textAlign='left';g.textBaseline='top';
+  g.fillText(fs>0?(KIDM?'ふわっと ういたよ（え）':'体がふわっと浮いた（絵）'):(KIDM?'なかの ようす（え）':'機内のようす（絵）'),8,5);
+  const burn=a>=0&&((t<147)||(t>=155&&t<526)),sh=burn?(t<147?1.4:0.6):0;
+  // 浮かんでいる小物（水の玉・ペン・ノート）
+  if(fs>0){const it=[[46,34,0],[90,30,1],[134,34,2],[68,44,0],[112,46,0]];
+    it.forEach((p,j)=>{const x=p[0]+Math.sin(A*0.7+j*2.1)*6*fs,y=p[1]+Math.cos(A*0.9+j*1.3)*3*fs,r=A*(0.6+0.2*j);g.save();g.translate(x,y);g.rotate(r);g.globalAlpha=fs;
+      if(p[2]===0){g.fillStyle='rgba(140,210,255,.9)';g.beginPath();g.arc(0,0,2.2,0,7);g.fill();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(-0.7,-0.7,0.7,0,7);g.fill()}
+      else if(p[2]===1){g.fillStyle='#f2c14e';g.fillRect(-6,-1,12,2);g.fillStyle='#333';g.fillRect(5,-1,1.6,2)}
+      else{g.fillStyle='#e8eef5';g.fillRect(-5,-4,10,8);g.strokeStyle='#7a8aa0';g.lineWidth=0.6;g.beginPath();g.moveTo(-3,-1.5);g.lineTo(3,-1.5);g.moveTo(-3,1);g.lineTo(3,1);g.stroke()}
+      g.restore()});g.globalAlpha=1}
+  for(let i=0;i<4;i++){const ph=A*1.3+i*1.7,fb=fs*(-9+Math.sin(ph)*2.5),tl=fs*Math.sin(ph*0.8+i)*0.16,cx=24+i*44+(Math.random()-0.5)*sh,cy=54+(Math.random()-0.5)*sh;
     g.fillStyle='#2a2f3c';g.fillRect(cx-13,cy-3,26,22);
-    g.fillStyle='#f1f1ee';g.beginPath();g.ellipse(cx,cy+9+fb,9.5,10.5,0,0,7);g.fill();g.fillStyle='#202329';g.fillRect(cx-1.4,cy+2+fb,2.8,15);
-    g.fillStyle='#f6f6f3';g.beginPath();g.arc(cx,cy-6+fb,7.5,0,7);g.fill();g.fillStyle='#1b2233';g.beginPath();g.ellipse(cx,cy-5+fb,5.2,3.8,0,0,7);g.fill()}
-  g.font='9.5px "Zen Kaku Gothic New",sans-serif';g.fillStyle='rgba(255,255,255,.88)';g.textAlign='center';g.textBaseline='alphabetic';
-  (KIDM?['カードマン','フィンク','ゆい','プラトノフ']:['カードマン','フィンク','油井','プラトノフ']).forEach((s,i)=>g.fillText(s,22+i*37,79))}
+    g.save();g.translate(cx,cy+fb);g.rotate(tl);
+    // 腕：ふだんは下、浮くと上へ
+    const up=fs*(0.9+0.35*Math.sin(ph*1.2));g.strokeStyle='#f1f1ee';g.lineWidth=3.2;g.lineCap='round';
+    for(const sd of [-1,1]){const an=Math.PI/2-sd*(0.35+up*1.9);g.beginPath();g.moveTo(sd*7,4);g.lineTo(sd*7+Math.cos(an)*9*sd*sd,4+Math.sin(an)*9);g.stroke()}
+    g.fillStyle='#f1f1ee';g.beginPath();g.ellipse(0,9,9.5,10.5,0,0,7);g.fill();g.fillStyle='#202329';g.fillRect(-1.4,2,2.8,15);
+    g.fillStyle='#f6f6f3';g.beginPath();g.arc(0,-6,7.5,0,7);g.fill();g.fillStyle='#1b2233';g.beginPath();g.ellipse(0,-5,5.2,3.8,0,0,7);g.fill();g.restore();
+    // ベルト（座席とつながっている）
+    if(fs>0){g.strokeStyle='rgba(90,100,120,.9)';g.lineWidth=1.4;g.beginPath();g.moveTo(cx-6,cy+4);g.lineTo(cx-5,cy+4+fb+6);g.moveTo(cx+6,cy+4);g.lineTo(cx+5,cy+4+fb+6);g.stroke()}}
+  g.font='8px "Zen Kaku Gothic New",sans-serif';g.fillStyle='rgba(255,255,255,.88)';g.textAlign='center';g.textBaseline='alphabetic';
+  (KIDM?['カードマン','フィンク','ゆい','プラトノフ']:['カードマン','フィンク','油井','プラトノフ']).forEach((s,i)=>g.fillText(s,24+i*44,91))}
 
 // ---------- 富士山とエベレスト（本当の高さ） ----------
 function l3Mount(H,Rb,rug,seed,snow){const rnd=l3Rand(seed),NR=56,NA=112,pos=[],col=[],idx=[];const ph=[rnd()*6,rnd()*6,rnd()*6];
@@ -1838,7 +1858,7 @@ function l3Prop(o,on,f){if(!on){o.visible=false;o.userData.set=null;return}
   if(!o.userData.set){l3B.copy(l3C).sub(L3.cam.position);l3B.addScaledVector(l3U,-l3B.dot(l3U)).normalize();l3H.crossVectors(l3B,l3U).normalize();o.userData.set={B:l3B.clone(),H:l3H.clone()}}
   const s=o.userData.set;o.visible=true;f(s.B,s.H)}
 function l3Frame(dt,a,t,h,m){const st=LCH.st,A=LCH.A,cam=L3.cam;
-  const th=a<0?0:1.45*sstep(8,330,t),d=lD(t),alt=m+6.6,phi=d/RE,cp=Math.cos(phi),sp=Math.sin(phi);
+  const th=a<0?0:lPitch(t),d=lD(t),alt=m+6.6,phi=d/RE,cp=Math.cos(phi),sp=Math.sin(phi);
   const Rx=(RE+alt)*sp,Ry=(RE+alt)*cp-RE;
   l3U.set(sp,cp,0);l3F.set(cp,-sp,0);
   l3A.copy(l3U).multiplyScalar(Math.cos(th)).addScaledVector(l3F,Math.sin(th));l3X.copy(l3F).multiplyScalar(Math.cos(th)).addScaledVector(l3U,-Math.sin(th));
