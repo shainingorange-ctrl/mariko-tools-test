@@ -1361,8 +1361,13 @@ $('#kquiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(k===kd.c){b.classList.add('ok');if(!kstamps.includes(d.id)){kstamps.push(d.id);try{localStorage.setItem(KSTKEY,JSON.stringify(kstamps))}catch(e){}refreshStamps();toast(`スタンプ ${kstamps.length}/${D.length}`)}
     $('#kquiz .res').textContent='せいかい！';Snd.chime(true);if(Snd.on)playVoice('ok',500)}
   else{b.classList.add('ng');all[kd.c].classList.add('ok');$('#kquiz .res').textContent=`こたえは「${kd.a[kd.c][1]}」です。`;Snd.chime(false);if(Snd.on)playVoice('ng',400)}});
-const VOICE=true;let vA=null;
-function playVoice(n,delay){if(!VOICE)return;const f=()=>{try{if(vA){vA.pause();vA.onended=null}const a=new Audio('audio/'+n+'.mp3');vA=a;Snd.duck(true);a.onended=a.onerror=()=>{if(vA===a)Snd.duck(false)};const p=a.play();if(p&&p.catch)p.catch(()=>Snd.duck(false))}catch(e){}};if(delay)setTimeout(f,delay);else f()}
+const VOICE=true;let vA=null,vQ=[];const vC={};
+function vGet(n){let a=vC[n];if(!a){a=new Audio('audio/'+n+'.mp3');try{a.preload='auto'}catch(e){}vC[n]=a}return a}
+function vPre(l){if(!VOICE)return;l.forEach(n=>{try{vGet(n)}catch(e){}})}
+function vStop(){vQ=[];try{if(vA){vA.onended=vA.onerror=null;vA.pause()}}catch(e){}vA=null}
+function vNext(a){if(vA!==a)return;vA=null;const nx=vQ.shift();if(nx)vStart(nx);else Snd.duck(false)}
+function vStart(n){try{const a=vGet(n);vA=a;Snd.duck(true);a.onended=a.onerror=()=>vNext(a);try{a.currentTime=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>vNext(a))}catch(e){vA=null;Snd.duck(false)}}
+function playVoice(n,delay,q){if(!VOICE)return;const f=()=>{if(q&&vA&&!vA.ended){vQ.push(n);if(vQ.length>2)vQ.shift();return}vStop();vStart(n)};if(delay)setTimeout(f,delay);else f()}
 function setKid(on){KIDM=on;try{localStorage.setItem('uchuu-tabi-kid',on?'1':'0')}catch(e){}document.body.classList.toggle('kid',on);$('#kid').setAttribute('aria-pressed',on);
   destsEl.querySelectorAll('button').forEach(b=>{const d=D[+b.dataset.i];b.textContent=on?KID[d.id].n:d.name});
   LABELS.forEach(l=>{l.el.textContent=on&&KLAB[l.t0]?KLAB[l.t0]:l.t0});$('#where').textContent=(on?KWORLDS:WORLDS)[curWorld];
@@ -1496,7 +1501,7 @@ function lRumble(on){const S=Snd;if(!S.ctx)return;
   if(on){if(LCH.rb)return;try{const c=S.ctx,len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+0.04*(Math.random()*2-1))/1.04;d[i]=l*3.5}
     const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=240;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(S.dry);s.start();LCH.rb={s,g}}catch(e){}}
   else if(LCH.rb){const r=LCH.rb;LCH.rb=null;try{r.g.gain.setTargetAtTime(0,S.ctx.currentTime,0.3);setTimeout(()=>{try{r.s.stop()}catch(e){}},1500)}catch(e){}}}
-function lchStart(id){if(warping||LCH.on||ORB.on)return;lvSet(typeof id==='string'?id:'h3');try{$('#rocketPick').hidden=true;$('#lsrc').innerHTML=LV.src()}catch(e){}if(cutId)closeCut();cutPending=null;noteOpen=false;jumpClose();
+function lchStart(id){if(warping||LCH.on||ORB.on)return;lvSet(typeof id==='string'?id:'h3');{const c=['cd5','cd4','cd3','cd2','cd1','cd0','l-bird','l-fuji','l-jet','l-everest','l-plane','l-balloon','launch-space','rdv-0','rdv-1','rdv-2','rdv-3','rdv-4'],f=['l9-crew','l9-land','l9-float','l9-sep','rdv-pass','rdv-up','rdv-down','rdv-win','rdv-dock','rdv-hatch','rdv-welcome','in-1','in-2','in-3','in-4','ret-1','ret-2','ret-3','ret-4','ret-5','ret-6','ret-7','ret-8'],h=['launch-sep','rdv-wait','rdv-arm','rdv-catch','rdv-berth'];if(KIDM)vPre(c.concat(id==='f9'?f:h))}try{$('#rocketPick').hidden=true;$('#lsrc').innerHTML=LV.src()}catch(e){}if(cutId)closeCut();cutPending=null;noteOpen=false;jumpClose();
   autoTour=false;$('#auto').setAttribute('aria-pressed',false);
   RDV.on=false;RDV.done=0;Object.assign(LCH,{on:true,A:0,ev:0,capQ:null,parts:[],trail:[],gsm:[],st:Object.assign({},LV.st0),cap:-9,end:0,cdLast:9,shake:0,lastH:0,hud:''});
   LCH.stars=Array.from({length:170},()=>({x:Math.random(),y:Math.random(),r:Math.random()}));
@@ -1506,11 +1511,11 @@ function lchStart(id){if(warping||LCH.on||ORB.on)return;lvSet(typeof id==='strin
   orbSetup();l3Basis();l3Build();l3Veh();l3Reset();L3.ay=L3.psiD;cloud.scale.setScalar((1+12/6371)/1.012);
   lSize();const L=$('#launch');try{if(canvas.parentNode!==L){L3.cvP=canvas.parentNode;L3.cvN=canvas.nextSibling;L.insertBefore(canvas,lcv)}}catch(e){}L.style.background='transparent';L.hidden=false;L.classList.remove('fade');$('#lend').hidden=true;$('#lcap').style.opacity=0;$('#lcd').textContent='';
   try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}}
-function lchFinish(){if(!LCH.on)return;RDV.on=false;camera.near=0.05;camera.updateProjectionMatrix();try{$('#lcab').style.display='none'}catch(e){}LCH.on=false;lRumble(false);try{if(vA){vA.pause()}}catch(e){}Snd.duck(false);
+function lchFinish(){if(!LCH.on)return;RDV.on=false;camera.near=0.05;camera.updateProjectionMatrix();try{$('#lcab').style.display='none'}catch(e){}LCH.on=false;lRumble(false);vStop();Snd.duck(false);
   cloud.scale.setScalar(1);try{if(L3.cvP){L3.cvP.insertBefore(canvas,L3.cvN);L3.cvP=null}}catch(e){}renderer.autoClear=true;
   orbEnter();const L=$('#launch');L.classList.add('fade');setTimeout(()=>{if(!LCH.on)L.hidden=true},900)}
 function lCap(e){if(LCH.cap>-9&&LCH.A-LCH.cap<2.2&&!e.now){LCH.capQ=Object.assign({now:1},e);return}const c=$('#lcap');if(KIDM){c.querySelector('b').textContent=e.k;c.querySelector('span').textContent=''}else{c.querySelector('b').textContent=e.a;c.querySelector('span').textContent=e.s}c.style.opacity=1;LCH.cap=LCH.A;
-  if(e.v&&KIDM&&Snd.on)playVoice(e.v)}
+  if(e.v&&KIDM&&Snd.on)playVoice(e.v,0,1)}
 
 // ---------- 3Dの打ち上げ（長さはメートル。発射台が原点、Xが飛んでいく向き、Yが上） ----------
 // 最初の約10秒はまっすぐ上へ。そのあと進む向きに機体を傾けていく（機体の向き＝進む向き）
