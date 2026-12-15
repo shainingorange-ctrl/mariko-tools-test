@@ -1563,7 +1563,7 @@ function lchFrame(dt){const k=lSize(),W=lcv.width,H=lcv.height,g=lg;
   while(LCH.ev<LEV.length){const e=LEV[LCH.ev];if(a<0)break;if(e.t!=null?t>=e.t:h>=e.h){LCH.ev++;if(LCH.ev===1&&KIDM)continue;lCap(e)}else break}
   if(LCH.cap>-9&&LCH.capQ&&A-LCH.cap>2.2){const e=LCH.capQ;LCH.capQ=null;lCap(e)}
   if(LCH.cap>-9&&!LCH.capQ&&A-LCH.cap>4.6){$('#lcap').style.opacity=0;LCH.cap=-9}
-  const L=H*0.27,w=LW*L;
+  const fol=a<0?0:sstep(4.6,7.2,a),L=H*0.27*(1+0.6*(1-fol)),w=LW*L;
   if(t>=116&&st.srb1){st.srb1=0;lPart('srb',-(w/2+0.021*L),0,-0.05*L,-0.5);lPart('srb',(w/2+0.021*L),0,0.05*L,0.5)}
   if(t>=118&&st.srb2){st.srb2=0;lPart('srbd',-(w/2+0.006*L),0,-0.03*L,-0.3);lPart('srbd',(w/2+0.006*L),0,0.03*L,0.3)}
   if(t>=175&&st.fair){st.fair=0;lPart('fairL',0,0,-0.12*L,-0.9);lPart('fairR',0,0,0.12*L,0.9)}
@@ -1578,7 +1578,7 @@ function lchFrame(dt){const k=lSize(),W=lcv.width,H=lcv.height,g=lg;
   const hv=W*0.22*Math.sin(th);
   const sa=sstep(30,90,h);if(sa>0.01){g.fillStyle='#fff';for(const s of LCH.stars){s.x-=hv*dt*0.02/W;if(s.x<0)s.x+=1;g.globalAlpha=sa*(0.35+0.65*s.r);const r=(0.6+s.r*1.3)*k;g.fillRect(s.x*W,s.y*H,r,r)}g.globalAlpha=1}
   const cx=W/2,cy=H*0.5;let sx=0,sy=0;if(a>=0&&a<3.5){const q=(1-a/3.5)*3*k;sx=(Math.random()-0.5)*q;sy=(Math.random()-0.5)*q}
-  const baseY=cy+0.5*L,S=H*0.9;const yAt=al=>baseY+S*(Lg(m)-Lg(al))+sy;
+  const S=H*0.9,B=H*0.9+(cy+0.5*L-H*0.9)*fol,cL=fol*Lg(m),camH=30*(Math.pow(10,cL)-1)/1000;const yAt=al=>B+S*(cL-Lg(al))+sy;
   // 丸い地球（高いところ）
   if(kLimb>0.01){const Rp=W*(7-5.6*sstep(55,290,h)),yl=H*(0.99-0.15*sstep(30,290,h)),ex=cx,ey=yl+Rp;g.save();g.globalAlpha=kLimb;
     const eg=g.createLinearGradient(0,yl,0,H);eg.addColorStop(0,'#3f86d4');eg.addColorStop(0.25,'#1f5aa6');eg.addColorStop(1,'#0c2f66');g.fillStyle=eg;g.beginPath();g.arc(ex,ey,Rp,0,Math.PI*2);g.fill();
@@ -1588,7 +1588,7 @@ function lchFrame(dt){const k=lSize(),W=lcv.width,H=lcv.height,g=lg;
     for(let i=0;i<4;i++){g.strokeStyle=`rgba(120,190,255,${0.5-i*0.11})`;g.lineWidth=H*(0.004+i*0.006);g.beginPath();g.arc(ex,ey,Rp+H*(0.002+i*0.004),Math.PI*1.05,Math.PI*1.95);g.stroke()}
     g.restore()}
   // 海と島（低いところ）
-  if(kLimb<0.99){g.save();g.globalAlpha=1-kLimb;const hy=Math.min(H*1.05,baseY-H*0.09+H*0.45*sstep(0,8,h)+sy);const sea=g.createLinearGradient(0,hy,0,H);sea.addColorStop(0,'#6f9fcf');sea.addColorStop(1,'#1f4f86');g.fillStyle=sea;g.fillRect(0,hy,W,H-hy);
+  if(kLimb<0.99){g.save();g.globalAlpha=1-kLimb;const hy=Math.min(H*1.05,B-H*0.09+H*0.45*sstep(0,8,camH)+sy);const sea=g.createLinearGradient(0,hy,0,H);sea.addColorStop(0,'#6f9fcf');sea.addColorStop(1,'#1f4f86');g.fillStyle=sea;g.fillRect(0,hy,W,H-hy);
     const gy=yAt(0);if(gy<H){{const gg=g.createLinearGradient(0,gy,0,H);gg.addColorStop(0,'#5b7f45');gg.addColorStop(0.15,'#3f6234');gg.addColorStop(1,'#2a4524');g.fillStyle=gg;g.fillRect(0,gy,W,H-gy)}g.fillStyle='#a3a69e';g.beginPath();g.moveTo(cx-0.3*L+sx,gy+0.03*L);g.lineTo(cx+0.3*L+sx,gy+0.03*L);g.lineTo(cx+0.2*L+sx,gy-0.005*L);g.lineTo(cx-0.2*L+sx,gy-0.005*L);g.closePath();g.fill();g.fillStyle='#7d8079';g.fillRect(cx-0.14*L+sx,gy-0.022*L,0.28*L,0.022*L);g.fillStyle='#3a3c40';g.fillRect(cx-0.07*L+sx,gy-0.004*L,0.14*L,0.01*L);lTower(g,cx-0.21*L+sx,gy,L,k)}
     g.restore()}
   // 山（高さくらべ）
@@ -1615,7 +1615,7 @@ function lchFrame(dt){const k=lSize(),W=lcv.width,H=lcv.height,g=lg;
     if(p.a<=0||y-p.r>H*1.3){LCH.trail.splice(i,1);continue}lPuff(g,p.x+p.dx,y,p.r,p.a,p.age,k)}
   if(LCH.trail.length>420)LCH.trail.splice(0,LCH.trail.length-420);
   // ロケット
-  g.save();g.translate(cx+sx,cy+sy);g.rotate(th);
+  g.save();g.translate(cx+sx,yAt(m)-0.5*L);g.rotate(th);
   for(let i=LCH.parts.length-1;i>=0;i--){const p=LCH.parts[i];p.life+=dt;p.vy+=0.22*L*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.ang+=p.vang*dt;
     if(p.life>5){LCH.parts.splice(i,1);continue}g.save();g.globalAlpha=Math.max(0,1-Math.max(0,p.life-2.5)/2.5);g.translate(p.x,p.y);g.rotate(p.ang);
     if(p.type==='srb')lSRB(g,L,p.x<0?-(w/2+0.021*L):(w/2+0.021*L),false);else if(p.type==='srbd')lSRB(g,L,0,true);
