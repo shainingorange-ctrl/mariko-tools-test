@@ -37,7 +37,7 @@ html,body{position:fixed;inset:0;width:100%;max-width:100vw;overflow:hidden;touc
 #fold{display:block;flex-shrink:0;margin:-4px auto 0;min-height:34px;padding:0 26px;border:0;background:transparent;color:#c9d2f2;font-size:14px;letter-spacing:.05em}
 #sheet{overflow-y:auto;overscroll-behavior:contain}#sheet>*{flex-shrink:0}#sheet>#body{flex-shrink:1;min-height:0}
 #sheet.mini #hxPick{margin-bottom:2px}
-#sheet.mini #dests,#sheet.mini #tag,#sheet.mini #voice,#sheet.mini #ringBtn,#sheet.mini #rocketBtn,#sheet.mini #jumpBtn,#sheet.mini #jumpBox,#sheet.mini #hxBtn,#sheet.mini #hxSpd,#sheet.mini #hxInfo,#sheet.mini #hxNote,#sheet.mini #coreBtn,#sheet.mini #cutNote,#sheet.mini #more,#sheet.mini #body{display:none!important}
+#sheet.mini #dests,#sheet.mini #tag,#sheet.mini #voice,#sheet.mini #ringBtn,#sheet.mini #rocketBtn,#sheet.mini #rocketPick,#sheet.mini #jumpBtn,#sheet.mini #jumpBox,#sheet.mini #hxBtn,#sheet.mini #hxSpd,#sheet.mini #hxInfo,#sheet.mini #hxNote,#sheet.mini #coreBtn,#sheet.mini #cutNote,#sheet.mini #more,#sheet.mini #body{display:none!important}
 #sheet.mini .ttl h1{font-size:20px}#sheet.mini .head{padding-bottom:2px}
 #dests button{flex:none;scroll-snap-align:center;min-height:38px;padding:0 13px;border-radius:19px;border:1px solid var(--line);background:transparent;font-size:14px;color:#cfd6ee;white-space:nowrap}
 #dests button.on{background:#fff;color:#0a0d1c;border-color:#fff;font-weight:700}
@@ -51,6 +51,9 @@ html,body{position:fixed;inset:0;width:100%;max-width:100vw;overflow:hidden;touc
 .ttl p{margin:4px 0 0;font-size:14px;color:var(--gold)}
 #ringBtn{align-self:center;margin:8px 0 0;border-color:var(--gold);color:var(--gold)}
 #rocketBtn{align-self:center;margin:8px 0 0;border-color:#ff9d6b;color:#ffb48a}
+#rocketPick{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 0}#rocketPick[hidden]{display:none}
+#rocketPick .pill{border-color:#ff9d6b;color:#ffd2b8;white-space:normal;text-align:center;line-height:1.45;max-width:100%}
+#lcab{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 76px);width:156px;height:84px;display:none;pointer-events:none}
 #jumpBtn{align-self:center;margin:8px 0 0;border-color:#9fe0b0;color:#b8f0c6}
 #jumpBox{margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
 #jc{display:block;width:100%;height:170px}
@@ -174,6 +177,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   <button id="voice" class="pill kidonly" hidden>▶ よんでもらう</button>
   <button id="ringBtn" class="pill" hidden>輪の中に入る</button>
   <button id="rocketBtn" class="pill" hidden>ロケットで宇宙へ</button>
+  <div id="rocketPick" hidden><button id="lpH3" class="pill">種子島から：H3ロケット（補給船・人は乗っていません）</button><button id="lpF9" class="pill">アメリカから：ファルコン9（4人が乗っています）</button></div>
   <button id="jumpBtn" class="pill" hidden>ここでジャンプしたら</button>
   <div id="jumpBox" hidden><canvas id="jc"></canvas><p id="jumpTxt"></p><button id="jumpAgain">もう一回</button></div>
   <button id="hxBtn" class="pill" hidden>太陽系の進み方を見る</button>
@@ -199,8 +203,8 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   </div>
 </section>
 <div id="toast"></div>
-<div id="launch" hidden><canvas id="lc"></canvas><div id="lhud"></div><div id="lcd"></div><div id="lcap"><b></b><span></span></div>
-  <div id="lend" hidden><p></p><p class="lsrc">出典：JAXA <a id="lsrc1" target="_blank" rel="noopener">打ち上げの結果</a>・<a id="lsrc2" target="_blank" rel="noopener">飛行の計画</a>・<a id="lsrc3" target="_blank" rel="noopener">宇宙ステーションへの到着</a></p><button id="lgo" class="pill">宇宙ステーションの高さへ</button></div>
+<div id="launch" hidden><canvas id="lc"></canvas><div id="lhud"></div><canvas id="lcab"></canvas><div id="lcd"></div><div id="lcap"><b></b><span></span></div>
+  <div id="lend" hidden><p></p><p class="lsrc" id="lsrc"></p><button id="lgo" class="pill">宇宙ステーションの高さへ</button></div>
   <button id="lskip" class="pill">とばす</button></div>
 <div id="orb" hidden><div id="orbInfo"></div><div class="row"><button id="orbFast" class="pill">早送り ×60</button><button id="orbBack" class="pill">地球にもどる</button></div>
   <p class="osrc">高さと速さの出典：<a id="osrc1" target="_blank" rel="noopener">NASA</a>・<a id="osrc2" target="_blank" rel="noopener">ケネディ宇宙センター</a>。1周の時間は高さ420kmとして計算した約93分です。</p></div>
@@ -235,6 +239,11 @@ const SRC={
   jaxaC:'https://global.jaxa.jp/press/2025/10/20251030-1_e.html',
   ratio:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/planet_table_ratio.html',
   astf:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/asteroidfact.html',
+  n11m:'https://www.nasa.gov/blogs/spacestation/2025/08/01/a-look-at-todays-launch-milestones-2/',
+  n11l:'https://www.nasa.gov/blogs/spacestation/2025/08/01/falcon-9-first-stage-lands-successfully-3/',
+  n11d:'https://www.nasa.gov/blogs/spacestation/2025/08/02/crew-11-docks-to-station-aboard-spacex-dragon/',
+  sls11:'https://www.spacelaunchschedule.com/launch/falcon-9-block-5-crew-11/',
+  spc11:'https://www.space.com/space-exploration/human-spaceflight/spacex-launches-crew-11-astronauts-to-the-iss-for-nasa-on-milestone-crew-dragon-flight-video',
   fact:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html',
   sun:'https://science.nasa.gov/sun/facts',
   mercury:'https://science.nasa.gov/mercury/facts',
@@ -1259,7 +1268,7 @@ function hxSet(){const b=$('#hxBtn');if(!b)return;const g=D[cur].id==='galaxy',o
   nt.hidden=!on||!HX.info;nt.textContent=KIDM?HXT.k:HXT.r;
   const pk=$('#hxPick');pk.hidden=!on;if(on){const nm=KIDM?['ぜんぶ','すい','きん','ち','か','もく','ど','てん','かい']:['全部','水','金','地','火','木','土','天','海'];
     pk.innerHTML=nm.map((t,k)=>{const c=k?'#'+new THREE.Color(hxP[k-1].cc).getHexString():'';return `<button data-k="${k-1}" class="${HX.sel===k-1?'on':''}"${c?` style="border-color:${c};color:${HX.sel===k-1?'#0a0d1c':c}${HX.sel===k-1?';background:'+c:''}"`:''}>${t}</button>`}).join('')}}
-function ringBtnSet(){hxSet();try{const rb=$('#rocketBtn');rb.hidden=D[cur].id!=='earth';rb.textContent=KIDM?'ロケットで うちゅうへ':'ロケットで宇宙へ';jumpSet();if(ORB.on){orbBtns();ORB.hud=0;ORB.hudS=''}}catch(e){}const b=$('#ringBtn');b.hidden=D[cur].id!=='saturn';b.textContent=focus==='ringin'?(KIDM?'どせいに もどる':'土星にもどる'):(KIDM?'わの なかに はいる':'輪の中に入る')}
+function ringBtnSet(){hxSet();try{const rb=$('#rocketBtn');rb.hidden=D[cur].id!=='earth';rb.textContent=KIDM?'ロケットで うちゅうへ':'ロケットで宇宙へ';if(rb.hidden)$('#rocketPick').hidden=true;$('#lpH3').textContent=KIDM?'たねがしまから（にもつの ふね）':'種子島から：H3ロケット（補給船・人は乗っていません）';$('#lpF9').textContent=KIDM?'アメリカから（4にんが のってる）':'アメリカから：ファルコン9（4人が乗っています）';jumpSet();if(ORB.on){orbBtns();ORB.hud=0;ORB.hudS=''}}catch(e){}const b=$('#ringBtn');b.hidden=D[cur].id!=='saturn';b.textContent=focus==='ringin'?(KIDM?'どせいに もどる':'土星にもどる'):(KIDM?'わの なかに はいる':'輪の中に入る')}
 const ease=t=>t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function applyFlight(k){
   const f=flight;const e=ease(k);posOf(f.id,tmpV);
@@ -1421,14 +1430,26 @@ document.addEventListener('visibilitychange',()=>{if(!Snd.ctx)return;if(document
 
 /* ---------- ロケットで宇宙へ（種子島からの打ち上げ） ---------- */
 // 時刻と高さはJAXAの公表値（H3ロケット7号機／HTV-X1、2025年10月26日）
-const LSEQ=[[116,65],[118,67],[175,127],[292,216],[299,220],[312,228],[825,289],[843,288]];
-function lAlt(t){if(t<=0)return 0;if(t<116)return 65*(t/116)*(t/116);for(let k=1;k<LSEQ.length;k++){const a=LSEQ[k-1],b=LSEQ[k];if(t<=b[0])return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0])}return 288}
-const LMAP=[[0,0],[6,10],[12,30],[17,40],[25,50],[30,80],[37,120],[41,170],[47,300],[50,315],[57,825],[62,843]],LCD=6,LEND_A=63.5;
-function lAInv(t){for(let k=1;k<LMAP.length;k++){const p=LMAP[k-1],q=LMAP[k];if(t<=q[1])return p[0]+(q[0]-p[0])*(t-p[1])/(q[1]-p[1])}return 62}
-const lTOf=hk=>116*Math.sqrt(hk/65),LA_JET=lAInv(lTOf(6)),LA_PLANE=lAInv(lTOf(10.6));
-function lReal(a){if(a<=0)return a;for(let k=1;k<LMAP.length;k++){const p=LMAP[k-1],q=LMAP[k];if(a<=q[0])return p[1]+(q[1]-p[1])*(a-p[0])/(q[0]-p[0])}return 843}
+// ファルコン9は NASA と打ち上げの記録（クルー11、2025年8月1日）の秒ごとの流れ。高さの公式の数字は見つからなかったので目安
+const LVS={
+ h3:{id:'h3',t0:116,h0:65,pw:2,seq:[[116,65],[118,67],[175,127],[292,216],[299,220],[312,228],[825,289],[843,288]],tEnd:843,
+  map:[[0,0],[6,10],[12,30],[17,40],[25,50],[30,80],[37,120],[41,170],[47,300],[50,315],[57,825],[62,843]],endA:63.5,D:2.0e6,pad:[30.401,130.975],gAz:40,ang:2.119,ssLon:180,rough:0.22,
+  st0:{srb1:1,srb2:1,fair:1,s1:1,s2:1,pay:1},srbOff:116,s1Off:292,s2On:312,s2Off:825,bump:[116,175,299,843],yC:[30,45,51],dC:[125,72,32],
+  coast:[[30.84,131.05],[30.80,131.08],[30.70,131.08],[30.60,131.06],[30.50,131.04],[30.43,131.00],[30.405,130.985],[30.39,130.97],[30.37,130.92],[30.36,130.87],[30.42,130.86],[30.50,130.88],[30.60,130.92],[30.70,130.96],[30.78,131.00]]},
+ f9:{id:'f9',t0:144,h0:65,pw:2.3,seq:[[144,65],[155,72],[300,150],[526,200],[577,205],[625,208]],tEnd:625,hEst:1,
+  map:[[0,0],[6,12],[12,40],[17,52],[22,62],[26,72],[31,103],[36,144],[39,158],[43,210],[47,300],[52,470],[55,530],[59,580],[63,628]],endA:64.5,D:1.6e6,pad:[28.6084,-80.6043],gAz:150,ang:0.6396,ssLon:-54.2,rough:0.06,
+  st0:{s1:1,s2:1,pay:1,nose:1},srbOff:0,s1Off:147,s2On:155,s2Off:526,bump:[147,577],yC:[30,52,58],dC:[125,64,30],
+  coast:[[29.7,-81.25],[29.48,-81.12],[29.30,-81.04],[29.22,-81.00],[29.08,-80.92],[29.00,-80.87],[28.90,-80.80],[28.80,-80.73],[28.70,-80.66],[28.65,-80.625],[28.608,-80.597],[28.56,-80.574],[28.50,-80.545],[28.47,-80.530],[28.445,-80.527],[28.43,-80.555],[28.415,-80.585],[28.408,-80.595],[28.38,-80.603],[28.32,-80.606],[28.25,-80.600],[28.15,-80.585],[28.05,-80.555],[27.95,-80.50],[27.86,-80.445],[27.6,-80.35],[27.4,-80.29],[27.4,-83,0],[29.7,-83,0]],
+  lag:[[3000,[[28.80,-80.83],[28.70,-80.80],[28.62,-80.79],[28.52,-80.77],[28.43,-80.74],[28.35,-80.71],[28.25,-80.68],[28.15,-80.64],[28.05,-80.60],[27.95,-80.53],[27.85,-80.47]]],
+   [2500,[[28.55,-80.635],[28.50,-80.625],[28.42,-80.63],[28.35,-80.635],[28.25,-80.62],[28.17,-80.61]]],
+   [2500,[[29.02,-80.90],[28.95,-80.86],[28.85,-80.79],[28.78,-80.74],[28.73,-80.72]]]]}};
+let LV=LVS.h3,LSEQ,LMAP,LEND_A,LEV,LEND,LA_JET=0,LA_PLANE=0;const LCD=6;
+function lAlt(t){if(t<=0)return 0;if(t<LV.t0)return LV.h0*Math.pow(t/LV.t0,LV.pw);for(let k=1;k<LSEQ.length;k++){const a=LSEQ[k-1],b=LSEQ[k];if(t<=b[0])return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0])}return LSEQ[LSEQ.length-1][1]}
+function lAInv(t){for(let k=1;k<LMAP.length;k++){const p=LMAP[k-1],q=LMAP[k];if(t<=q[1])return p[0]+(q[0]-p[0])*(t-p[1])/(q[1]-p[1])}return LMAP[LMAP.length-1][0]}
+const lTOf=hk=>LV.t0*Math.pow(hk/LV.h0,1/LV.pw);
+function lReal(a){if(a<=0)return a;for(let k=1;k<LMAP.length;k++){const p=LMAP[k-1],q=LMAP[k];if(a<=q[0])return p[1]+(q[1]-p[1])*(a-p[0])/(q[0]-p[0])}return LMAP[LMAP.length-1][1]}
 function lRate(a){for(let k=1;k<LMAP.length;k++){const p=LMAP[k-1],q=LMAP[k];if(a<=q[0])return Math.round((q[1]-p[1])/(q[0]-p[0]))}return 1}
-const LEV=[
+const LEV_H3=[
  {t:0,a:'発射',s:'H3ロケット7号機・2025年10月26日・種子島宇宙センター',k:'はっしゃ！'},
  {h:0.3,a:'鳥の群れ',s:'お楽しみの絵です',k:'とりさんを おいこしたよ',v:'l-bird'},
  {h:3.776,a:'富士山の高さ 3776m',s:'日本でいちばん高い山です（高さをくらべるための絵です）',k:'ふじさんと おなじ たかさ',v:'l-fuji'},
@@ -1444,8 +1465,28 @@ const LEV=[
  {t:825,a:'2段目のエンジンを止めます',s:'',k:'エンジン ストップ'},
  {t:843,a:'補給船HTV-X1を切り離し',s:'打ち上げから約14分、高さ約288km',k:'にもつを はこぶ ふねを はなすよ',v:'launch-sep'}
 ];
-const LEND={a:'ロケットが運ぶのはここまでです。HTV-X1はこのあと自分で高さを上げ、約4日後の10月30日、油井亀美也宇宙飛行士が、宇宙ステーションのロボットアームでつかまえました。',
+const LEND_H3={a:'ロケットが運ぶのはここまでです。HTV-X1はこのあと自分で高さを上げ、約4日後の10月30日、油井亀美也宇宙飛行士が、宇宙ステーションのロボットアームでつかまえました。',
  k:'ロケットの しごとは ここまで。ここから ふねは 4にち くらい かけて、うちゅうステーションまで のぼって いきました。'};
+const LEV_F9=[
+ {t:0,a:'発射',s:'ファルコン9ロケット・2025年8月1日（日本時間8月2日）・アメリカのケネディ宇宙センター',k:'はっしゃ！'},
+ {t:3,a:'4人が乗っています',s:'NASAのカードマン飛行士とフィンク飛行士、JAXAの油井亀美也飛行士、ロスコスモスのプラトノフ飛行士',k:'4にんが のってるよ。ゆいさんも いるよ',v:'l9-crew'},
+ LEV_H3[1],LEV_H3[2],LEV_H3[3],LEV_H3[4],LEV_H3[5],
+ {t:72,a:'空気の抵抗がいちばん強いところ',s:'「マックスQ」と呼びます。打ち上げから約1分12秒',k:'くうきに いちばん おされる ところ'},
+ LEV_H3[6],
+ {t:147,a:'1段目を切り離し',s:'1段目のエンジンを止めて、外します（約2分27秒）',k:'したの おおきな ロケットを はずすよ'},
+ {t:155,a:'2段目のエンジンに点火',s:'ここからは2段目だけで進みます',k:'2だんめの エンジン スタート'},
+ LEV_H3[8],
+ {t:463,a:'1段目が地上に戻りました',s:'外した1段目は自分でエンジンをふかして戻り、約7分43秒でケープカナベラルの着陸場に立ちました',k:'はずした ロケットが じぶんで もどって、じめんに たったよ',v:'l9-land'},
+ {t:526,a:'2段目のエンジンを止めます',s:'約8分46秒',k:'エンジン ストップ。からだが ふわっと うくよ',v:'l9-float'},
+ {t:577,a:'クルードラゴンを切り離し',s:'打ち上げから約9分37秒。4人の乗った宇宙船が、ロケットから離れます',k:'4にんの ふねを はなすよ',v:'l9-sep'},
+ {t:625,a:'先っぽのふたを開けます',s:'宇宙ステーションにつなぐ口を出すためです（約10分25秒）',k:'さきっぽの ふたを あけるよ'}];
+const LEND_F9={a:'ロケットが運ぶのはここまでです。4人を乗せたクルードラゴン「エンデバー」はこのあと自分で高さを上げ、約15時間後に宇宙ステーションに着きました。',
+ k:'ロケットの しごとは ここまで。4にんの ふねは 15じかんくらい かけて、うちゅうステーションに つきました。'};
+Object.assign(LVS.h3,{ev:LEV_H3,end:LEND_H3,src:()=>`出典：JAXA <a href="${SRC.jaxaL}" target="_blank" rel="noopener">打ち上げの結果</a>・<a href="${SRC.jaxaS}" target="_blank" rel="noopener">飛行の計画</a>・<a href="${SRC.jaxaC}" target="_blank" rel="noopener">宇宙ステーションへの到着</a>`});
+Object.assign(LVS.f9,{ev:LEV_F9,end:LEND_F9,src:()=>`出典：NASA <a href="${SRC.n11m}" target="_blank" rel="noopener">打ち上げの流れ</a>・<a href="${SRC.n11l}" target="_blank" rel="noopener">1段目の着陸</a>・<a href="${SRC.n11d}" target="_blank" rel="noopener">宇宙ステーションへの到着</a>、<a href="${SRC.sls11}" target="_blank" rel="noopener">秒ごとの流れ</a>、<a href="${SRC.spc11}" target="_blank" rel="noopener">space.com</a>。高さは目安です`});
+let RE=6371000,D_END=2.0e6,PADLL=[30.401,130.975];
+function lvSet(id){LV=LVS[id]||LVS.h3;LSEQ=LV.seq;LMAP=LV.map;LEND_A=LV.endA;LEV=LV.ev;LEND=LV.end;D_END=LV.D;PADLL=LV.pad;LA_JET=lAInv(lTOf(6));LA_PLANE=lAInv(lTOf(10.6))}
+lvSet('h3');
 const LCH={on:false,A:0,ev:0,parts:[],trail:[],gsm:[],st:{},cap:-9,end:0,cdLast:9,rb:null,rbT:0,stars:[],clouds:[],lcl:[],birds:[],shake:0,lastH:0,hud:''};
 const lcv=$('#lc'),lg=lcv.getContext('2d');
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -1455,25 +1496,24 @@ function lRumble(on){const S=Snd;if(!S.ctx)return;
   if(on){if(LCH.rb)return;try{const c=S.ctx,len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+0.04*(Math.random()*2-1))/1.04;d[i]=l*3.5}
     const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=240;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(S.dry);s.start();LCH.rb={s,g}}catch(e){}}
   else if(LCH.rb){const r=LCH.rb;LCH.rb=null;try{r.g.gain.setTargetAtTime(0,S.ctx.currentTime,0.3);setTimeout(()=>{try{r.s.stop()}catch(e){}},1500)}catch(e){}}}
-function lchStart(){if(warping||LCH.on||ORB.on)return;if(cutId)closeCut();cutPending=null;noteOpen=false;jumpClose();
+function lchStart(id){if(warping||LCH.on||ORB.on)return;lvSet(typeof id==='string'?id:'h3');try{$('#rocketPick').hidden=true;$('#lsrc').innerHTML=LV.src()}catch(e){}if(cutId)closeCut();cutPending=null;noteOpen=false;jumpClose();
   autoTour=false;$('#auto').setAttribute('aria-pressed',false);
-  Object.assign(LCH,{on:true,A:0,ev:0,capQ:null,parts:[],trail:[],gsm:[],st:{srb1:1,srb2:1,fair:1,s1:1,s2:1,pay:1},cap:-9,end:0,cdLast:9,shake:0,lastH:0,hud:''});
+  Object.assign(LCH,{on:true,A:0,ev:0,capQ:null,parts:[],trail:[],gsm:[],st:Object.assign({},LV.st0),cap:-9,end:0,cdLast:9,shake:0,lastH:0,hud:''});
   LCH.stars=Array.from({length:170},()=>({x:Math.random(),y:Math.random(),r:Math.random()}));
   LCH.clouds=Array.from({length:9},()=>({x:Math.random(),a:1300+Math.random()*2200,s:0.6+Math.random()*0.8}));
   LCH.birds=Array.from({length:11},(_,i)=>{const j=Math.ceil(i/2),sd=i%2?1:-1;return{x:0.3-j*0.035,al:320+sd*j*16,s:0.85+Math.random()*0.3,ph:Math.random()*6}});
   LCH.lcl=Array.from({length:16},()=>({p:(Math.random()-0.5)*1.6,d:Math.random(),s:0.5+Math.random()}));
-  orbSetup();l3Basis();l3Build();l3Reset();L3.ay=L3.psiD;cloud.scale.setScalar((1+12/6371)/1.012);
+  orbSetup();l3Basis();l3Build();l3Veh();l3Reset();L3.ay=L3.psiD;cloud.scale.setScalar((1+12/6371)/1.012);
   lSize();const L=$('#launch');try{if(canvas.parentNode!==L){L3.cvP=canvas.parentNode;L3.cvN=canvas.nextSibling;L.insertBefore(canvas,lcv)}}catch(e){}L.style.background='transparent';L.hidden=false;L.classList.remove('fade');$('#lend').hidden=true;$('#lcap').style.opacity=0;$('#lcd').textContent='';
   try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}}
-function lchFinish(){if(!LCH.on)return;LCH.on=false;lRumble(false);try{if(vA){vA.pause()}}catch(e){}Snd.duck(false);
+function lchFinish(){if(!LCH.on)return;try{$('#lcab').style.display='none'}catch(e){}LCH.on=false;lRumble(false);try{if(vA){vA.pause()}}catch(e){}Snd.duck(false);
   cloud.scale.setScalar(1);try{if(L3.cvP){L3.cvP.insertBefore(canvas,L3.cvN);L3.cvP=null}}catch(e){}renderer.autoClear=true;
   orbEnter();const L=$('#launch');L.classList.add('fade');setTimeout(()=>{if(!LCH.on)L.hidden=true},900)}
 function lCap(e){if(LCH.cap>-9&&LCH.A-LCH.cap<2.2&&!e.now){LCH.capQ=Object.assign({now:1},e);return}const c=$('#lcap');if(KIDM){c.querySelector('b').textContent=e.k;c.querySelector('span').textContent=''}else{c.querySelector('b').textContent=e.a;c.querySelector('span').textContent=e.s}c.style.opacity=1;LCH.cap=LCH.A;
   if(e.v&&KIDM&&Snd.on)playVoice(e.v)}
 
 // ---------- 3Dの打ち上げ（長さはメートル。発射台が原点、Xが飛んでいく向き、Yが上） ----------
-const RE=6371000,D_END=2.0e6,PADLL=[30.401,130.975];
-const lD=t=>t<=0?0:t<=843?D_END*Math.pow(t/843,2.2):D_END+(t-843)*2.2*D_END/843;
+const lD=t=>{const e=LV.tEnd;return t<=0?0:t<=e?D_END*Math.pow(t/e,2.2):D_END+(t-e)*2.2*D_END/e};
 const L3={built:false,uy:0,up:0,ay:0,ayInit:false,drag:null,cvP:null,cvN:null,yC:30,dC:125,gYaw:0,psiD:0,psiF:0,psiE:0,
   F0:new THREE.Vector3(),U0:new THREE.Vector3(),Z0:new THREE.Vector3(),sun:new THREE.Vector3(0.5,0.6,0.3),alpha:0,parts:[],smk:[],gsm:[],lastN:null,
   qs:0,qn:0,qt:0,jet:null,pln:null,bal:null};
@@ -1489,33 +1529,34 @@ function l3Basis(){const pu=ORB.u0-ORB.du;
   const E=new THREE.Vector3(-Math.sin(lam),0,-Math.cos(lam)),N=new THREE.Vector3(-Math.sin(lat)*Math.cos(lam),Math.cos(lat),Math.sin(lat)*Math.sin(lam));
   L3.alpha=Math.atan2(L3.F0.dot(E),L3.F0.dot(N));
   const azXZ=az=>{const e=Math.sin(az),n=Math.cos(az),sa=Math.sin(L3.alpha),ca=Math.cos(L3.alpha);return Math.atan2(e*ca-n*sa,e*sa+n*ca)};
-  L3.azXZ=azXZ;L3.gYaw=azXZ(40*Math.PI/180);L3.psiD=Math.PI-L3.gYaw;L3.psiF=L3.psiD-0.75;L3.psiE=L3.psiD+0.75;}
+  L3.azXZ=azXZ;L3.gYaw=azXZ(LV.gAz*Math.PI/180);L3.psiD=Math.PI-L3.gYaw;L3.psiF=L3.psiD-0.75;L3.psiE=L3.psiD+0.75;}
 function l3EN(e,n){const sa=Math.sin(L3.alpha),ca=Math.cos(L3.alpha);return[e*sa+n*ca,e*ca-n*sa]}
 function l3LL(lat,lon){return l3EN((lon-PADLL[1])*111320*Math.cos(PADLL[0]*Math.PI/180),(lat-PADLL[0])*111000)}
 
 // ---------- 地面 ----------
-function l3Coast(){const TG=[[30.84,131.05],[30.80,131.08],[30.70,131.08],[30.60,131.06],[30.50,131.04],[30.43,131.00],[30.405,130.985],[30.39,130.97],[30.37,130.92],[30.36,130.87],[30.42,130.86],[30.50,130.88],[30.60,130.92],[30.70,130.96],[30.78,131.00]];
-  const rnd=l3Rand(7);let pts=TG.map(p=>l3LL(p[0],p[1]));
-  for(let lev=0;lev<11;lev++){const o=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];o.push(a);const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);
-    if(L>40){const k=(rnd()-0.5)*0.22;o.push([(a[0]+b[0])/2-dz*k,(a[1]+b[1])/2+dx*k])}}pts=o}
-  return pts}
+function l3Coast(){if(L3.coast&&L3.coastOf===LV.id)return L3.coast;
+  const rnd=l3Rand(7),rg=LV.rough;let pts=LV.coast.map(p=>{const q=l3LL(p[0],p[1]);q.c=p[2]!==0;return q});
+  for(let lev=0;lev<11;lev++){const o=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];o.push(a);if(!(a.c&&b.c))continue;const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);
+    if(L>40){const k=(rnd()-0.5)*rg;const q=[(a[0]+b[0])/2-dz*k,(a[1]+b[1])/2+dx*k];q.c=true;o.push(q)}}pts=o}
+  L3.coast=pts;L3.coastOf=LV.id;return pts}
 function l3GroundTex(N,S,coast,near){const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');const px=(x,z)=>[(x/S+0.5)*N,(z/S+0.5)*N],sc=N/S;
   const rnd=l3Rand(near?11:5);
   g.fillStyle='#1d4c78';g.fillRect(0,0,N,N);
   for(let i=0;i<(near?160:400);i++){g.fillStyle=`rgba(${20+rnd()*30|0},${70+rnd()*40|0},${110+rnd()*40|0},.25)`;const r=(near?30:2000)*sc*(0.5+rnd()*2);g.beginPath();g.arc(rnd()*N,rnd()*N,r,0,7);g.fill()}
   const path=()=>{g.beginPath();coast.forEach((p,i)=>{const q=px(p[0],p[1]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath()};
-  const yk=l3LL(30.34,130.53),yr=13000;
+  const H3=LV.id==='h3',yk=l3LL(30.34,130.53),yr=13000;
   // 浅い海
   g.lineJoin='round';path();g.strokeStyle='rgba(70,150,170,.55)';g.lineWidth=Math.max(2,(near?160:900)*sc);g.stroke();
   path();g.strokeStyle='rgba(120,190,190,.6)';g.lineWidth=Math.max(1,(near?60:300)*sc);g.stroke();
-  {const q=px(yk[0],yk[1]);g.fillStyle='rgba(70,150,170,.55)';g.beginPath();g.arc(q[0],q[1],(yr+900)*sc,0,7);g.fill()}
+  if(H3){const q=px(yk[0],yk[1]);g.fillStyle='rgba(70,150,170,.55)';g.beginPath();g.arc(q[0],q[1],(yr+900)*sc,0,7);g.fill()}
   // 陸
   path();g.fillStyle='#55803c';g.fill();
-  {const q=px(yk[0],yk[1]);const gr=g.createRadialGradient(q[0],q[1],0,q[0],q[1],yr*sc);gr.addColorStop(0,'#2f4a2a');gr.addColorStop(0.7,'#3d6332');gr.addColorStop(1,'#4f7a3c');g.fillStyle=gr;g.beginPath();g.arc(q[0],q[1],yr*sc,0,7);g.fill()}
+  if(H3){const q=px(yk[0],yk[1]);const gr=g.createRadialGradient(q[0],q[1],0,q[0],q[1],yr*sc);gr.addColorStop(0,'#2f4a2a');gr.addColorStop(0.7,'#3d6332');gr.addColorStop(1,'#4f7a3c');g.fillStyle=gr;g.beginPath();g.arc(q[0],q[1],yr*sc,0,7);g.fill()}
   g.save();path();g.clip();
   for(let i=0;i<(near?2600:900);i++){const x=rnd()*N,y=rnd()*N,r=(near?(6+rnd()*22):(300+rnd()*1500))*sc;const v=rnd();
     g.fillStyle=v<0.55?`rgba(40,70,35,${0.25+rnd()*0.3})`:v<0.85?`rgba(110,140,70,${0.2+rnd()*0.25})`:`rgba(150,140,100,${0.15+rnd()*0.2})`;g.beginPath();g.arc(x,y,Math.max(0.6,r),0,7);g.fill()}
-  if(near){// 発射場のまわり
+  if(near&&!H3)l3NearF9(g,px,sc);
+  if(near&&H3){// 発射場のまわり
     const box=(x0,z0,x1,z1,col)=>{const a=px(x0,z0),b=px(x1,z1);g.fillStyle=col;g.fillRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))};
     const seaDir=l3EN(0.7,-0.7);// 南東の海の向き
     g.save();const c0=px(0,0);g.translate(c0[0],c0[1]);g.rotate(Math.atan2(seaDir[1],seaDir[0]));
@@ -1526,6 +1567,8 @@ function l3GroundTex(N,S,coast,near){const c=document.createElement('canvas');c.
     g.strokeStyle='#a7a8a2';g.lineWidth=7*sc;g.beginPath();const r0=px(-700,300),r1=px(-1500,-200),r2=px(-2600,400);g.moveTo(c0[0],c0[1]);g.quadraticCurveTo(r0[0],r0[1],r1[0],r1[1]);g.lineTo(r2[0],r2[1]);g.stroke();
     {const v=l3EN(-520,-180),q=px(v[0],v[1]);g.fillStyle='#c9cbcc';g.fillRect(q[0]-45*sc,q[1]-45*sc,90*sc,90*sc)}}
   g.restore();
+  if(LV.lag){g.lineCap=g.lineJoin='round';for(const [w,ln] of LV.lag){g.beginPath();ln.forEach((p,i)=>{const v=l3LL(p[0],p[1]),q=px(v[0],v[1]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});
+    g.strokeStyle='rgba(60,120,120,.9)';g.lineWidth=Math.max(1.5,w*sc);g.stroke();g.strokeStyle='#2f6a7e';g.lineWidth=Math.max(1,w*0.8*sc);g.stroke()}}
   // 砂浜と波
   path();g.strokeStyle='rgba(225,215,180,.9)';g.lineWidth=Math.max(1,(near?14:80)*sc);g.stroke();
   if(near){path();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=Math.max(1,5*sc);g.setLineDash([22*sc,14*sc]);g.stroke();g.setLineDash([])}
@@ -1594,6 +1637,80 @@ function l3Rocket(){const R=L3.R;const ph=(c,s,sp)=>new THREE.MeshPhongMaterial(
     g.position.set(3.95*Math.cos(a),0.4,3.95*Math.sin(a));g.userData.dir=new THREE.Vector3(Math.cos(a),0,Math.sin(a));
     const fl=l3Flame(g,-1.9,0.86,[1,0.93,0.72],[1,0.42,0.08],0);R.add(keep(g));return{g,fl}});
   Object.assign(L3,{s1,s2,pay,fair,srb,le9,le5})}
+
+// ---------- ケネディ宇宙センター39A（ファルコン9） ----------
+function l3NearF9(g,px,sc){const c0=px(0,0);
+  // 発射台のまわりの囲い（八角形）とコンクリート
+  const oct=(r,fill,stroke,lw)=>{g.beginPath();for(let i=0;i<8;i++){const an=(i+0.5)*Math.PI/4,v=l3EN(r*Math.cos(an),r*Math.sin(an)),q=px(v[0],v[1]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.closePath();
+    if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw*sc;g.stroke()}};
+  oct(430,'#7f9a62','#c9c4b2',6);oct(300,'#b9b8b0');oct(120,'#a5a59f');
+  // 炎を逃がす溝（北へ）
+  g.save();g.translate(c0[0],c0[1]);const tn=l3EN(0,1);g.rotate(Math.atan2(tn[1],tn[0]));
+  g.fillStyle='#5f605c';g.fillRect(12*sc,-11*sc,330*sc,22*sc);g.fillStyle='#8c8d88';g.fillRect(342*sc,-30*sc,70*sc,60*sc);g.restore();
+  // 組み立て棟へのクローラーウェイ（西南西へ2本）
+  const vab=l3EN(-4600,-2400),L=Math.hypot(vab[0],vab[1]),ux=vab[0]/L,uz=vab[1]/L,nx=-uz,nz=ux;
+  for(const o of [-14,14]){const a=px(ux*130+nx*o,uz*130+nz*o),b=px(ux*L+nx*o,uz*L+nz*o);g.strokeStyle='#b7b2a2';g.lineWidth=Math.max(1,11*sc);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+  // 湿地の水たまり
+  const rnd=l3Rand(23);for(let i=0;i<70;i++){const x=(rnd()-0.5)*6000,z=(rnd()-0.5)*6000;if(Math.hypot(x,z)<520)continue;const q=px(x,z);g.fillStyle=`rgba(60,110,120,${0.25+rnd()*0.3})`;g.beginPath();g.ellipse(q[0],q[1],(40+rnd()*160)*sc,(20+rnd()*60)*sc,rnd()*3,0,7);g.fill()}}
+function l3PadF9(){const W=L3.W;const mG=new THREE.MeshLambertMaterial({color:0x8a8d91}),mK=new THREE.MeshBasicMaterial({color:0x141518}),mD=new THREE.MeshLambertMaterial({color:0x5d6066});
+  const box=(sx,sy,sz,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);b.position.set(x,y,z);W.add(b);return b};
+  box(30,6.6,30,0,3.3,0,mG);box(8,0.15,8,0,6.66,0,mK);
+  // ロケットを立てて支える台（発射の前に少し離れる）
+  {const v=l3EN(-0.7,-0.7),L=Math.hypot(v[0],v[1]),ux=v[0]/L,uz=v[1]/L;const lt=l3Lattice();lt.repeat.set(1,22);const mT=new THREE.MeshLambertMaterial({map:lt,alphaTest:0.5,side:THREE.DoubleSide,color:0xd0cec8});
+    const te=box(2.2,56,1.6,ux*4.6,6.6+28,uz*4.6,mT);te.rotation.y=Math.atan2(-uz,ux)+Math.PI/2}
+  // 鉄の塔（固定サービス構造）
+  const tp=l3EN(7,12.1),lt=l3Lattice();lt.repeat.set(3,26);const mT=new THREE.MeshLambertMaterial({map:lt,alphaTest:0.5,side:THREE.DoubleSide,color:0x8f9399});
+  const tw=box(10,82,10,tp[0],6.6+41,tp[1],mT);tw.rotation.y=Math.atan2(-tp[1],tp[0]);
+  for(let y=14;y<86;y+=9.5)box(10.4,0.5,10.4,tp[0],6.6+y,tp[1],mD).rotation.y=tw.rotation.y;
+  {const m=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.35,34,8),mD);m.position.set(tp[0],6.6+82+17,tp[1]);W.add(m)}
+  // 乗り込むための橋（発射の前に塔の方へ回して戻してある）
+  {const L=Math.hypot(tp[0],tp[1]),ux=-tp[0]/L,uz=-tp[1]/L,vx=-uz,vz=ux,an=75*Math.PI/180,dx=ux*Math.cos(an)+vx*Math.sin(an),dz=uz*Math.cos(an)+vz*Math.sin(an);
+    const hx=tp[0]+ux*5,hz=tp[1]+uz*5,y=6.6+58.6;const arm=box(8,2.6,2.3,hx+dx*4,y,hz+dz*4,new THREE.MeshLambertMaterial({color:0xcfd2d6}));arm.rotation.y=Math.atan2(-dz,dx);
+    box(2.6,3.2,2.8,hx+dx*8.6,y+0.2,hz+dz*8.6,new THREE.MeshLambertMaterial({color:0xf2f2f0})).rotation.y=arm.rotation.y;L3.arm=arm}
+  {const v=l3EN(0,1),L=Math.hypot(v[0],v[1]);L3.trench=[v[0]/L,v[1]/L]}
+  // 組み立て棟（VAB、高さ160m）
+  {const v=l3EN(-4600,-2400),b=box(218,160,158,v[0],80,v[1],new THREE.MeshLambertMaterial({color:0xd8dad5}));b.rotation.y=Math.atan2(-v[1],v[0]);
+    const d=box(219,150,22,v[0],75,v[1],new THREE.MeshLambertMaterial({color:0x9da1a6}));d.rotation.y=b.rotation.y+Math.PI/2}}
+// ---------- ファルコン9とクルードラゴン ----------
+function l3RocketF9(){const R=L3.R;const ph=(c,s,sp)=>new THREE.MeshPhongMaterial({color:c,shininess:s,specular:sp||0x2a2a2a});
+  const W=ph(0xf2f2ee,35),Gm=ph(0x9aa0a8,30),K=ph(0x1f2125,25),Nz=ph(0x34363b,70,0x777777),Sol=ph(0x1a2240,70,0x5566aa);Nz.side=THREE.DoubleSide;
+  const cyl=(r0,r1,y0,y1,m,seg,open,t0,tl)=>{const g=new THREE.CylinderGeometry(r1,r0,y1-y0,seg||48,1,!!open,t0||0,tl||Math.PI*2);g.translate(0,(y0+y1)/2,0);return new THREE.Mesh(g,m)};
+  const keep=o=>{o.userData.p0=o.position.clone();o.userData.q0=o.quaternion.clone();return o};
+  // 1段目（エンジン9基、たたんだ脚4本、黒いつなぎ目とグリッドフィン）
+  const s1=new THREE.Group();s1.add(cyl(1.83,1.83,0,37.5,W),cyl(1.86,1.83,-0.25,0,Gm),cyl(1.85,1.85,37.5,42,K));
+  for(let i=0;i<9;i++){const an=i*Math.PI/4,r=i<8?1.2:0,nz=cyl(0.46,0.2,-1.9,-0.25,Nz,16,true);nz.position.set(r*Math.cos(an),0,r*Math.sin(an));s1.add(nz)}
+  for(let i=0;i<4;i++){const an=i*Math.PI/2+Math.PI/4,leg=new THREE.Mesh(new THREE.BoxGeometry(0.3,9.5,0.6),K);leg.position.set(1.93*Math.cos(an),4.9,1.93*Math.sin(an));leg.rotation.y=-an;s1.add(leg);
+    const fin=new THREE.Mesh(new THREE.BoxGeometry(0.16,1.1,1.25),Gm);fin.position.set(1.95*Math.cos(an),41.2,1.95*Math.sin(an));fin.rotation.y=-an;s1.add(fin)}
+  const le9=[l3Flame(s1,-1.9,1.75,[1,0.9,0.66],[1,0.5,0.16],0.7)];R.add(keep(s1));
+  // 2段目
+  const s2=new THREE.Group();s2.add(cyl(1.83,1.83,42,53.5,W),cyl(1.6,0.5,38.2,41.9,ph(0x4a4440,60,0x776655),32,true),cyl(0.5,0.6,41.9,42,Gm,24));s2.children[1].material.side=THREE.DoubleSide;
+  const le5=l3Flame(s2,38.2,1.6,[1,0.82,0.62],[0.55,0.45,0.85],0.15);R.add(keep(s2));
+  // クルードラゴン（下のトランクは半分が太陽電池）
+  const pay=new THREE.Group();pay.add(cyl(1.83,1.83,53.5,56.3,W,48,false,0,Math.PI),cyl(1.83,1.83,53.5,56.3,Sol,48,false,Math.PI,Math.PI),cyl(1.95,2.0,56.1,56.35,K),cyl(2.0,1.05,56.35,60.1,W),cyl(0.62,0.55,60.1,60.45,Gm,24));
+  for(let i=0;i<4;i++){const an=i*Math.PI/2+0.4,p=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.9,0.75),K);p.position.set(1.82*Math.cos(an),57.3,1.82*Math.sin(an));p.rotation.y=-an;p.rotateZ(0.245);pay.add(p)}
+  for(const an of [-0.35,0.35]){const w=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.42,0.42),ph(0x0d1018,90,0x8899bb));const a=an+Math.PI*0.5;w.position.set(1.62*Math.cos(a),58.1,1.62*Math.sin(a));w.rotation.y=-a;w.rotateZ(0.245);pay.add(w)}
+  R.add(keep(pay));
+  // 先っぽのふた（ちょうつがいで開く）
+  const nose=new THREE.Group();nose.position.set(1.0,60.1,0);const dome=new THREE.Mesh(new THREE.LatheGeometry([[1.06,0],[1.02,0.45],[0.84,0.9],[0.5,1.2],[0,1.32]].map(p=>new THREE.Vector2(p[0],p[1])),32),W);
+  dome.position.set(-1.0,0,0);nose.add(dome);R.add(keep(nose));
+  Object.assign(L3,{s1,s2,pay,fair:[],srb:[],le9,le5,nose})}
+// 乗っている場所と、乗り込んだ橋に名札
+function l9Tags(g,k,W,H,a,r3){const st=LCH.st;
+  if(L3.arm&&a>-5.6&&a<-2.6){const al=sstep(-5.6,-5,a)*(1-sstep(-3.2,-2.6,a));l3Label(g,k,W,H,L3.arm,6.6+60.6,KIDM?'この はしを わたって のったよ':'4人はこの橋を渡って乗りました',al,r3.Rx,r3.Ry)}
+  let al=0;if(a>-2.6&&a<5)al=sstep(-2.6,-2,a)*(1-sstep(4,5,a));else if(!st.pay&&LCH.A-LCH.end<9999)al=sstep(58.8,59.6,a)*(1-sstep(62,62.8,a));
+  if(al>0.02){l3v.set(0,58.6,0).applyQuaternion(L3.R.quaternion);l3Tag(g,k,W,H,KIDM?'ここに 4にん のってるよ':'ここに4人が乗っています',al)}}
+// 機内のようす（絵）
+function l9Cabin(a,t,A){const c=$('#lcab');if(!c||!c.getContext)return;const on=LV.id==='f9'&&!LCH.end&&a>-5.5;c.style.display=on?'block':'none';if(!on)return;
+  const k=Math.min(window.devicePixelRatio||1,2),w=Math.round(156*k),h=Math.round(84*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,156,84);
+  g.fillStyle='rgba(8,12,26,.74)';g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.beginPath();if(g.roundRect)g.roundRect(0.5,0.5,155,83,10);else g.rect(0.5,0.5,155,83);g.fill();g.stroke();
+  g.font='10.5px "Zen Kaku Gothic New",sans-serif';g.fillStyle='rgba(255,255,255,.8)';g.textAlign='left';g.textBaseline='top';g.fillText(KIDM?'なかの ようす（え）':'機内のようす（絵）',8,5);
+  const burn=a>=0&&((t<147)||(t>=155&&t<526)),fl=t>=526,sh=burn?(t<147?1.4:0.6):0;
+  for(let i=0;i<4;i++){const fb=fl?-2.5*sstep(526,534,t)+Math.sin(A*1.4+i*1.7)*1.3:0,cx=22+i*37+(Math.random()-0.5)*sh,cy=43+(Math.random()-0.5)*sh;
+    g.fillStyle='#2a2f3c';g.fillRect(cx-13,cy-3,26,22);
+    g.fillStyle='#f1f1ee';g.beginPath();g.ellipse(cx,cy+9+fb,9.5,10.5,0,0,7);g.fill();g.fillStyle='#202329';g.fillRect(cx-1.4,cy+2+fb,2.8,15);
+    g.fillStyle='#f6f6f3';g.beginPath();g.arc(cx,cy-6+fb,7.5,0,7);g.fill();g.fillStyle='#1b2233';g.beginPath();g.ellipse(cx,cy-5+fb,5.2,3.8,0,0,7);g.fill()}
+  g.font='9.5px "Zen Kaku Gothic New",sans-serif';g.fillStyle='rgba(255,255,255,.88)';g.textAlign='center';g.textBaseline='alphabetic';
+  (KIDM?['カードマン','フィンク','ゆい','プラトノフ']:['カードマン','フィンク','油井','プラトノフ']).forEach((s,i)=>g.fillText(s,22+i*37,79))}
 
 // ---------- 富士山とエベレスト（本当の高さ） ----------
 function l3Mount(H,Rb,rug,seed,snow){const rnd=l3Rand(seed),NR=56,NA=112,pos=[],col=[],idx=[];const ph=[rnd()*6,rnd()*6,rnd()*6];
@@ -1695,14 +1812,18 @@ function l3Sky(){const S=new THREE.Scene(),C=new THREE.OrthographicCamera(-1,1,1
 
 function l3Build(){if(L3.built)return;L3.built=true;
   const S=new THREE.Scene();L3.S=S;L3.cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.5,4e5);
-  L3.W=new THREE.Group();L3.R=new THREE.Group();S.add(L3.W,L3.R);
   L3.sunL=new THREE.DirectionalLight(0xfff3e4,1.15);S.add(L3.sunL,L3.sunL.target);L3.hemi=new THREE.HemisphereLight(0xcfe0ff,0x5a6648,0.6);S.add(L3.hemi);
   S.fog=new THREE.Fog(0xb4d0ee,8000,150000);
-  l3Ground();l3Pad();l3Rocket();l3Mounts();l3Props();
+  l3Props();
   L3.puffTex=l3PuffTex();L3.cloudSys=l3PuffSys(400,L3.puffTex,4);L3.smkSys=l3PuffSys(760,L3.puffTex,5);L3.clouds=l3Clouds();
   l3Sky()}
+const L3VK=['W','R','gBig','gNear','fuji','ever','trench','s1','s2','pay','fair','srb','le9','le5','nose','arm'];
+function l3Veh(){const id=LV.id;L3.VB=L3.VB||{};for(const k in L3.VB)L3.S.remove(L3.VB[k].W,L3.VB[k].R);
+  let V=L3.VB[id];if(!V){L3.W=new THREE.Group();L3.R=new THREE.Group();L3.nose=null;L3.arm=null;L3.fair=[];L3.srb=[];
+    l3Ground();if(id==='f9'){l3PadF9();l3RocketF9()}else{l3Pad();l3Rocket()}l3Mounts();V={};for(const k of L3VK)V[k]=L3[k];L3.VB[id]=V}
+  Object.assign(L3,V);L3.S.add(L3.W,L3.R)}
 function l3Reset(){L3.R.children.forEach(o=>{if(o.userData.p0){o.position.copy(o.userData.p0);o.quaternion.copy(o.userData.q0);o.visible=true}});
-  L3.parts=[];L3.smk=[];L3.gsm=[];L3.lastN=null;L3.uy=0;L3.up=0;L3.ayInit=false;L3.yC=30;L3.dC=125;l3Flames.forEach(f=>{f.k=0;f.grp.visible=false});
+  L3.parts=[];L3.smk=[];L3.gsm=[];L3.lastN=null;L3.uy=0;L3.up=0;L3.ayInit=false;L3.yC=LV.yC[0];L3.dC=LV.dC[0];L3.noseT=0;l3Flames.forEach(f=>{f.k=0;f.grp.visible=false});
   for(const b of L3.birds){b.visible=true;b.userData.fly=null}[L3.jet,L3.pln,L3.bal].forEach(o=>{o.visible=false;o.userData.set=null})}
 // 切り離した部品（ロケットに対して後ろへ離れていく）
 function l3Sep(objs,v,acc,w){for(const o of objs){const ax=new THREE.Vector3(Math.random()-0.5,0,Math.random()-0.5).normalize();
@@ -1724,13 +1845,13 @@ function l3Frame(dt,a,t,h,m){const st=LCH.st,A=LCH.A,cam=L3.cam;
   l3m.makeBasis(l3X,l3A,l3Zv);L3.R.quaternion.setFromRotationMatrix(l3m);L3.W.position.set(-Rx,-Ry,0);
   l3Parts(dt);
   // 炎
-  const ex=1+1.6*sstep(12,60,h),srbOn=a>=0&&t<116,le9K=a<-3?0:(st.s1&&t<292?(a<0?0.55:1):0),le5K=(!st.s1&&st.pay&&t>=312&&t<825)?1:0;
+  const ex=1+1.6*sstep(12,60,h),srbOn=a>=0&&t<LV.srbOff,le9K=a<-3?0:(st.s1&&t<LV.s1Off?(a<0?0.55:1):0),le5K=(!st.s1&&st.pay&&t>=LV.s2On&&t<LV.s2Off)?1:0;
   L3.srb.forEach((s,i)=>l3SetFlame(s.fl,srbOn&&(i<2?st.srb1:st.srb2)?1:0,32,ex,A));
   L3.le9.forEach(f=>l3SetFlame(f,le9K,a<0?8:17,a<0?1:ex,A));l3SetFlame(L3.le5,le5K,16,2.4,A);
   // カメラ
-  const yT=st.s1?30:(st.pay?45:51);L3.yC+=(yT-L3.yC)*Math.min(1,dt*1.2);
-  let bump=0;for(const te of [116,175,299,843]){const ae=lAInv(te);bump=Math.max(bump,sstep(ae-0.3,ae+1.2,a)*(1-sstep(ae+3.5,ae+6,a)))}
-  const dT=(st.s1?125:(st.pay?72:32))*(1+0.45*bump);L3.dC+=(dT-L3.dC)*Math.min(1,dt);
+  const yT=st.s1?LV.yC[0]:(st.pay?LV.yC[1]:LV.yC[2]);L3.yC+=(yT-L3.yC)*Math.min(1,dt*1.2);
+  let bump=0;for(const te of LV.bump){const ae=lAInv(te);bump=Math.max(bump,sstep(ae-0.3,ae+1.2,a)*(1-sstep(ae+3.5,ae+6,a)))}
+  const dT=(st.s1?LV.dC[0]:(st.pay?LV.dC[1]:LV.dC[2]))*(1+0.45*bump);L3.dC+=(dT-L3.dC)*Math.min(1,dt);
   l3C.copy(l3A).multiplyScalar(L3.yC);
   let pT=L3.psiD+0.18*Math.sin(a*0.09);if(a>8&&a<14)pT=L3.psiF;else if(a>=16.5&&a<22.5)pT=L3.psiE;
   if(a>4)L3.ay+=wrapA(pT-L3.ay)*Math.min(1,dt*0.8);
@@ -1758,7 +1879,7 @@ function l3Frame(dt,a,t,h,m){const st=LCH.st,A=LCH.A,cam=L3.cam;
   l3Prop(L3.pln,Math.abs(a-LA_PLANE)<4.2,(B,H)=>{const s=(a-LA_PLANE)/4.2;L3.pln.position.copy(l3C).addScaledVector(B,190).addScaledVector(H,-s*260).addScaledVector(l3U,-35+10*s);l3v.copy(L3.pln.position).sub(H);L3.pln.up.copy(l3U);L3.pln.lookAt(l3v)});
   l3Prop(L3.bal,h>25.5&&h<35,(B,H)=>{L3.bal.position.copy(l3C).addScaledVector(B,55).addScaledVector(H,-28+Math.sin(A*0.7)*0.6).addScaledVector(l3U,(30-h)*26);L3.bal.up.copy(l3U);L3.bal.quaternion.setFromUnitVectors(l3v.set(0,1,0),l3U)});
   // けむり
-  const smokeK=1-sstep(15,45,h),engOn=(srbOn||le9K>0.5)&&t<292;const nx=Rx-l3A.x*4,ny=Ry-l3A.y*4;
+  const smokeK=1-sstep(15,45,h),engOn=(srbOn||le9K>0.5)&&t<LV.s1Off;const nx=Rx-l3A.x*4,ny=Ry-l3A.y*4;
   if(a>=0&&engOn&&smokeK>0.01){if(L3.lastN){const dx=nx-L3.lastN[0],dy=ny-L3.lastN[1],dist=Math.hypot(dx,dy),n=Math.min(6,Math.max(1,Math.ceil(dist/4)));const r0=Math.max(srbOn?5.5:3,dist/n*0.75);
       for(let i=0;i<n;i++){const f=(i+Math.random())/n;L3.smk.push({x:L3.lastN[0]+dx*f+(Math.random()-0.5)*3,y:L3.lastN[1]+dy*f+(Math.random()-0.5)*3,z:(Math.random()-0.5)*3,r:r0*(0.8+Math.random()*0.5),gr:srbOn?4.5:2.5,a:0.8*smokeK,fa:0.07+0.3*sstep(6,30,h),
         vx:(Math.random()-0.5)*3,vy:(Math.random()-0.5)*2,vz:(Math.random()-0.5)*3,c:srbOn?[0.93,0.93,0.92]:[0.96,0.97,0.99],rot:Math.random()*6,sh:0.3})}}
@@ -1786,7 +1907,8 @@ function l3Frame(dt,a,t,h,m){const st=LCH.st,A=LCH.A,cam=L3.cam;
   // 重いときは細かさを下げる
   L3.qn++;L3.qs+=dt;if(L3.qn>=60){if(L3.qs/L3.qn>0.034&&dpr>1){dpr=Math.max(1,dpr-0.25);qSet()}L3.qn=0;L3.qs=0}
   return{Rx,Ry,mA}}
-function l3Label(g,k,W,H,o,hgt,txt,al,Rx,Ry){if(al<0.02)return;l3v.set(o.position.x-Rx,hgt-Ry,o.position.z).project(L3.cam);if(l3v.z>1||l3v.z<-1)return;const x=(l3v.x+1)/2*W,y=(1-l3v.y)/2*H;if(x<-50||x>W+50||y<-20||y>H)return;
+function l3Label(g,k,W,H,o,hgt,txt,al,Rx,Ry){if(al<0.02)return;l3v.set(o.position.x-Rx,hgt-Ry,o.position.z);l3Tag(g,k,W,H,txt,al)}
+function l3Tag(g,k,W,H,txt,al){if(al<0.02)return;l3v.project(L3.cam);if(l3v.z>1||l3v.z<-1)return;const x=(l3v.x+1)/2*W,y=(1-l3v.y)/2*H;if(x<-50||x>W+50||y<-20||y>H)return;
   g.globalAlpha=al;g.font=`700 ${13*k}px "Zen Kaku Gothic New",sans-serif`;g.textAlign='center';g.textBaseline='bottom';g.fillStyle='rgba(0,0,0,.5)';g.fillText(txt,x+1*k,y-7*k);g.fillStyle='#fff';g.fillText(txt,x,y-8*k);
   g.fillRect(x-1*k,y-6*k,2*k,5*k);g.globalAlpha=1}
 
@@ -1803,18 +1925,23 @@ function lchFrame(dt){const k=lSize(),W=lcv.width,H=lcv.height,g=lg;
   if(LCH.cap>-9&&!LCH.capQ&&A-LCH.cap>4.6){$('#lcap').style.opacity=0;LCH.cap=-9}
   // 切り離し
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),out=o=>o.userData.dir.clone().multiplyScalar(6).add(V(0,1,0));
-  if(t>=116&&st.srb1){st.srb1=0;l3Sep(L3.srb.slice(0,2).map(s=>s.g),out,V(0,-16,0),0.5)}
+  if(LV.id==='f9'){if(t>=147&&st.s1){st.s1=0;l3Sep([L3.s1],V(0,-3,0),V(0,-9,0),0.12)}
+    if(t>=577&&st.pay){st.pay=0;l3Sep([L3.s2],V(0,-1.2,0),V(0,-2.2,0),0.08)}
+    if(t>=625&&st.nose){st.nose=0;L3.noseT=A}
+    if(L3.nose)L3.nose.rotation.z=st.nose?0:-2.0*sstep(0,3,A-L3.noseT)}
+  else{if(t>=116&&st.srb1){st.srb1=0;l3Sep(L3.srb.slice(0,2).map(s=>s.g),out,V(0,-16,0),0.5)}
   if(t>=118&&st.srb2){st.srb2=0;l3Sep(L3.srb.slice(2).map(s=>s.g),out,V(0,-16,0),0.5)}
   if(t>=175&&st.fair){st.fair=0;l3Sep(L3.fair,o=>V(Math.sign(o.userData.hx)*4,0,0),V(0,-5,0),0.8)}
   if(t>=299&&st.s1){st.s1=0;l3Sep([L3.s1],V(0,-3,0),V(0,-9,0),0.12)}
-  if(t>=843&&st.pay){st.pay=0;l3Sep([L3.s2],V(0,-1.2,0),V(0,-2.2,0),0.08)}
+  if(t>=843&&st.pay){st.pay=0;l3Sep([L3.s2],V(0,-1.2,0),V(0,-2.2,0),0.08)}}
   // 音
-  if(LCH.rb&&Snd.ctx&&A-LCH.rbT>0.2){LCH.rbT=A;const lv=!Snd.on?0:(t>=0&&t<292)?0.55*(1-0.75*sstep(10,120,h)):(t>=312&&t<825)?0.1:0;try{LCH.rb.g.gain.setTargetAtTime(lv,Snd.ctx.currentTime,0.25)}catch(e){}}
+  if(LCH.rb&&Snd.ctx&&A-LCH.rbT>0.2){LCH.rbT=A;const lv=!Snd.on?0:(t>=0&&t<LV.s1Off)?0.55*(1-0.75*sstep(10,120,h)):(t>=LV.s2On&&t<LV.s2Off)?0.1:0;try{LCH.rb.g.gain.setTargetAtTime(lv,Snd.ctx.currentTime,0.25)}catch(e){}}
   // 3Dの絵
   const r3=l3Frame(dt,a,t,h,m);
   // 文字の重ね描き
   g.clearRect(0,0,W,H);
   l3Label(g,k,W,H,L3.fuji,3776,KIDM?'ふじさん':'富士山 3776m',r3.mA,r3.Rx,r3.Ry);l3Label(g,k,W,H,L3.ever,8849,KIDM?'エベレスト':'エベレスト 8849m',r3.mA,r3.Rx,r3.Ry);
+  if(LV.id==='f9')l9Tags(g,k,W,H,a,r3);l9Cabin(a,t,A);
   // 高さのものさし
   const mx=W-16*k,y0=H*0.15,y1=H*0.72,f=x=>y1-(y1-y0)*Math.log10(1+x)/Math.log10(501);
   g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2*k;g.beginPath();g.moveTo(mx,y0);g.lineTo(mx,y1);g.stroke();
@@ -1825,7 +1952,7 @@ function lchFrame(dt){const k=lSize(),W=lcv.width,H=lcv.height,g=lg;
   let hud='';if(a<0)hud=KIDM?`はっしゃまで ${Math.ceil(-a)}びょう`:`発射まで ${Math.ceil(-a)}秒`;
   else{const mm=Math.floor(t/60),ss=Math.floor(t%60),r=lRate(a);
     hud=KIDM?`はっしゃから <b>${mm}ふん ${ss}びょう</b>`:`打ち上げから <b>${mm}分${String(ss).padStart(2,'0')}秒</b>`;if(r>1&&!LCH.end)hud+=KIDM?` <small>はやおくり</small>`:` <small>早送り ×${r}</small>`}
-  const hs=h<1?`${Math.round(m/10)*10}${KIDM?'メートル':'m'}`:`${Math.round(h)}${KIDM?'キロ':'km'}`;hud+=`<br>${KIDM?'たかさ':'高さ 約'} <b>${hs}</b>`;
+  const hs=h<1?`${Math.round(m/10)*10}${KIDM?'メートル':'m'}`:`${Math.round(h)}${KIDM?'キロ':'km'}`;hud+=`<br>${KIDM?'たかさ':(LV.hEst?'高さ（目安）約':'高さ 約')} <b>${hs}</b>`;
   if(hud!==LCH.hud){LCH.hud=hud;$('#lhud').innerHTML=hud}
   // おわり
   if(a>=LEND_A&&!LCH.end){LCH.end=A;$('#lend').querySelector('p').textContent=KIDM?LEND.k:LEND.a;$('#lgo').textContent=KIDM?'うちゅうステーションの たかさへ':'宇宙ステーションの高さへ';$('#lend').hidden=false;$('#lcap').style.opacity=0;LCH.cap=-9}
@@ -1872,13 +1999,13 @@ function orbSetup(){if(ORB.set)return;ORB.set=true;
   ORB.sv=solar.children.map(c=>c.visible);solar.children.forEach(c=>{if(c!==P.earth.orbit&&!c.isLight)c.visible=false});
   P.earth.orbit.children.forEach(c=>{if(c!==P.earth.holder)c.visible=false});moonPivot.visible=false;if(P.earth.shell)P.earth.shell.visible=false;
   // 10月の終わりの太陽の向き（赤緯およそ-12度）
-  P.earth.ang=2.119;P.earth.holder.position.set(Math.cos(2.119)*33,0,Math.sin(2.119)*33);
+  P.earth.ang=LV.ang;P.earth.holder.position.set(Math.cos(LV.ang)*33,0,Math.sin(LV.ang)*33);
   const tg=P.earth.mesh.parent;P.earth.holder.updateWorldMatrix(true,true);ORB.sT.set(0,0,0);tg.worldToLocal(ORB.sT);ORB.sT.normalize();
   const ls=Math.atan2(-ORB.sT.z,ORB.sT.x);
   // 種子島が朝9時ごろ（太陽の真下が東経180度あたり）
-  ORB.cOff=P.earth.mesh.rotation.y-cloud.rotation.y;ORB.E0=ls-Math.PI;
-  const lat0=TANE[0]*Math.PI/180,u0=Math.asin(Math.sin(lat0)/Math.sin(OR_I));
-  ORB.Om=TANE[1]*Math.PI/180+ORB.E0-Math.atan2(Math.cos(OR_I)*Math.sin(u0),Math.cos(u0));
+  ORB.cOff=P.earth.mesh.rotation.y-cloud.rotation.y;ORB.E0=ls-LV.ssLon*Math.PI/180;
+  const lat0=LV.pad[0]*Math.PI/180,u0=Math.asin(Math.sin(lat0)/Math.sin(OR_I));
+  ORB.Om=LV.pad[1]*Math.PI/180+ORB.E0-Math.atan2(Math.cos(OR_I)*Math.sin(u0),Math.cos(u0));
   // 打ち上げで進んだぶん（約2000km、絵のための値）先から回りはじめる
   ORB.du=D_END/RE;ORB.u0=u0+ORB.du;
   P.earth.mesh.rotation.y=ORB.E0;cloud.rotation.y=ORB.E0-ORB.cOff;
@@ -1918,7 +2045,8 @@ function orbHud(){const t=ORB.t;orbPos(t,oV);const s=ORB.sT,lit=oV.dot(s)>OR_C;
   if(html!==ORB.hudS){ORB.hudS=html;$('#orbInfo').innerHTML=html}}
 $('#orbFast').addEventListener('click',()=>{ORB.fast=!ORB.fast;orbBtns();ORB.hud=0});
 $('#orbBack').addEventListener('click',orbExit);
-$('#rocketBtn').addEventListener('click',lchStart);
+$('#rocketBtn').addEventListener('click',()=>{const p=$('#rocketPick');p.hidden=!p.hidden});
+$('#lpH3').addEventListener('click',()=>lchStart('h3'));$('#lpF9').addEventListener('click',()=>lchStart('f9'));
 $('#lskip').addEventListener('click',lchFinish);
 $('#lgo').addEventListener('click',lchFinish);
 
@@ -1960,7 +2088,7 @@ function jumpDraw(){J.raf=0;if(!J.on)return;J.raf=requestAnimationFrame(jumpDraw
   g.fillStyle='#ffd9a0';const lb=(x,hh)=>g.fillText(`${KIDM?'':'約'}${jFmt(hh,KIDM)}`,x,Math.max(14*k,yg-hh*ppm-fig*ppm-6*k));lb(xa,0.3);lb(xb,hb)}
 $('#jumpBtn').addEventListener('click',()=>{if(J.on)jumpClose();else jumpOpen();jumpSet()});
 $('#jumpAgain').addEventListener('click',()=>{J.t0=performance.now();if(KIDM&&Snd.on)playVoice('jump-'+J.id)});
-$('#lsrc1').href=SRC.jaxaL;$('#lsrc2').href=SRC.jaxaS;$('#lsrc3').href=SRC.jaxaC;$('#osrc1').href=SRC.iss;$('#osrc2').href=SRC.kscf;
+$('#osrc1').href=SRC.iss;$('#osrc2').href=SRC.kscf;
 
 /* ---------- 準備 ---------- */
 const goBtn=$('#go');let ready=false;
