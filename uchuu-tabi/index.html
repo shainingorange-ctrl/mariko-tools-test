@@ -1365,9 +1365,10 @@ const VOICE=true;let vA=null,vQ=[];const vC={};
 function vGet(n){let a=vC[n];if(!a){a=new Audio('audio/'+n+'.mp3');try{a.preload='auto'}catch(e){}vC[n]=a}return a}
 function vPre(l){if(!VOICE)return;l.forEach(n=>{try{vGet(n)}catch(e){}})}
 function vStop(){vQ=[];try{if(vA){vA.onended=vA.onerror=null;vA.pause()}}catch(e){}vA=null}
-function vNext(a){if(vA!==a)return;vA=null;const nx=vQ.shift();if(nx)vStart(nx);else Snd.duck(false)}
-function vStart(n){try{const a=vGet(n);vA=a;Snd.duck(true);a.onended=a.onerror=()=>vNext(a);try{a.currentTime=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>vNext(a))}catch(e){vA=null;Snd.duck(false)}}
-function playVoice(n,delay,q){if(!VOICE)return;const f=()=>{if(q&&vA&&!vA.ended){vQ.push(n);if(vQ.length>2)vQ.shift();return}vStop();vStart(n)};if(delay)setTimeout(f,delay);else f()}
+function vNext(a){if(vA!==a)return;vA=null;const nx=vQ.shift();if(nx)vStart(nx.n,nx.cb);else Snd.duck(false)}
+let vT=0;function vSlow(){if(vA){const d=vA.duration,lim=(isFinite(d)&&d>0?d*1000+2500:12000);if(performance.now()-vT>lim){vNext(vA);return 1}}return KIDM&&vQ.length?0.35:1}
+function vStart(n,cb){if(cb)try{cb()}catch(e){}try{const a=vGet(n);vA=a;vT=performance.now();Snd.duck(true);a.onended=a.onerror=()=>vNext(a);try{a.currentTime=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>vNext(a))}catch(e){vA=null;Snd.duck(false)}}
+function playVoice(n,delay,q,cb){if(!VOICE){if(cb)cb();return}const f=()=>{if(q&&vA&&!vA.ended){vQ.push({n,cb});if(vQ.length>2){const o=vQ.shift();if(o.cb)try{o.cb()}catch(e){}}return}vStop();vStart(n,cb)};if(delay)setTimeout(f,delay);else f()}
 function setKid(on){KIDM=on;try{localStorage.setItem('uchuu-tabi-kid',on?'1':'0')}catch(e){}document.body.classList.toggle('kid',on);$('#kid').setAttribute('aria-pressed',on);
   destsEl.querySelectorAll('button').forEach(b=>{const d=D[+b.dataset.i];b.textContent=on?KID[d.id].n:d.name});
   LABELS.forEach(l=>{l.el.textContent=on&&KLAB[l.t0]?KLAB[l.t0]:l.t0});$('#where').textContent=(on?KWORLDS:WORLDS)[curWorld];
@@ -1514,8 +1515,8 @@ function lchStart(id){if(warping||LCH.on||ORB.on)return;lvSet(typeof id==='strin
 function lchFinish(){if(!LCH.on)return;RDV.on=false;camera.near=0.05;camera.updateProjectionMatrix();try{$('#lcab').style.display='none'}catch(e){}LCH.on=false;lRumble(false);vStop();Snd.duck(false);
   cloud.scale.setScalar(1);try{if(L3.cvP){L3.cvP.insertBefore(canvas,L3.cvN);L3.cvP=null}}catch(e){}renderer.autoClear=true;
   orbEnter();const L=$('#launch');L.classList.add('fade');setTimeout(()=>{if(!LCH.on)L.hidden=true},900)}
-function lCap(e){if(LCH.cap>-9&&LCH.A-LCH.cap<2.2&&!e.now){LCH.capQ=Object.assign({now:1},e);return}const c=$('#lcap');if(KIDM){c.querySelector('b').textContent=e.k;c.querySelector('span').textContent=''}else{c.querySelector('b').textContent=e.a;c.querySelector('span').textContent=e.s}c.style.opacity=1;LCH.cap=LCH.A;
-  if(e.v&&KIDM&&Snd.on)playVoice(e.v,0,1)}
+function lCap(e){const kv=e.v&&KIDM&&Snd.on;if(!kv&&KIDM&&Snd.on&&vA&&!RDV.on){LCH.capQ=Object.assign({now:1},e);return}if(!kv&&LCH.cap>-9&&LCH.A-LCH.cap<2.2&&!e.now){LCH.capQ=Object.assign({now:1},e);return}const c=$('#lcap'),show=()=>{if(!LCH.on)return;if(KIDM){c.querySelector('b').textContent=e.k;c.querySelector('span').textContent=''}else{c.querySelector('b').textContent=e.a;c.querySelector('span').textContent=e.s}c.style.opacity=1;LCH.cap=LCH.A;if(kv)LCH.capQ=null};
+  if(kv)playVoice(e.v,0,1,show);else show()}
 
 // ---------- 3Dの打ち上げ（長さはメートル。発射台が原点、Xが飛んでいく向き、Yが上） ----------
 // 最初の約10秒はまっすぐ上へ。そのあと進む向きに機体を傾けていく（機体の向き＝進む向き）
@@ -1937,7 +1938,7 @@ function l3Tag(g,k,W,H,txt,al){if(al<0.02)return;l3v.project(L3.cam);if(l3v.z>1|
   g.globalAlpha=al;g.font=`700 ${13*k}px "Zen Kaku Gothic New",sans-serif`;g.textAlign='center';g.textBaseline='bottom';g.fillStyle='rgba(0,0,0,.5)';g.fillText(txt,x+1*k,y-7*k);g.fillStyle='#fff';g.fillText(txt,x,y-8*k);
   g.fillRect(x-1*k,y-6*k,2*k,5*k);g.globalAlpha=1}
 
-function lchFrame(dt){if(RDV.on){rdvFrame(dt);return}const k=lSize(),W=lcv.width,H=lcv.height,g=lg;
+function lchFrame(dt){dt*=vSlow();if(RDV.on){rdvFrame(dt);return}const k=lSize(),W=lcv.width,H=lcv.height,g=lg;
   LCH.A+=dt;const A=LCH.A,a=A-LCD,t=lReal(a),h=lAlt(t),m=h*1000,st=LCH.st;
   // 秒読み
   if(a<0){const n=Math.max(1,Math.min(5,Math.ceil(-a)));if(A>=1&&n!==LCH.cdLast){LCH.cdLast=n;$('#lcd').textContent=n;
@@ -1946,8 +1947,8 @@ function lchFrame(dt){if(RDV.on){rdvFrame(dt);return}const k=lSize(),W=lcv.width
   if(a>1.4&&$('#lcd').textContent)$('#lcd').textContent='';
   // 出来事
   while(LCH.ev<LEV.length){const e=LEV[LCH.ev];if(a<0)break;if(e.t!=null?t>=e.t:h>=e.h){LCH.ev++;if(LCH.ev===1&&KIDM)continue;lCap(e)}else break}
-  if(LCH.cap>-9&&LCH.capQ&&A-LCH.cap>2.2){const e=LCH.capQ;LCH.capQ=null;lCap(e)}
-  if(LCH.cap>-9&&!LCH.capQ&&A-LCH.cap>4.6){$('#lcap').style.opacity=0;LCH.cap=-9}
+  if(LCH.cap>-9&&LCH.capQ&&A-LCH.cap>2.2&&!(KIDM&&vA)){const e=LCH.capQ;LCH.capQ=null;lCap(e)}
+  if(LCH.cap>-9&&!LCH.capQ&&!vA&&A-LCH.cap>4.6){$('#lcap').style.opacity=0;LCH.cap=-9}
   // 切り離し
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),out=o=>o.userData.dir.clone().multiplyScalar(6).add(V(0,1,0));
   if(LV.id==='f9'){if(t>=147&&st.s1){st.s1=0;l3Sep([L3.s1],V(0,-3,0),V(0,-9,0),0.12)}
@@ -2424,7 +2425,7 @@ function rdvFrame(dt){const k=lSize(),W=lcv.width,H=lcv.height,g=lg,d=RDV.d;LCH.
   const fa=P===1?Math.max(1-sstep(0,0.8,S),sstep(T[0]-0.6,T[0],S)):(P===2||P===4||P===5?1-sstep(0,0.8,S):0);if(fa>0.01){g.fillStyle=`rgba(0,0,0,${fa})`;g.fillRect(0,0,W,H)}
   // 字幕
   const cl=P===1?d.c1:P===2?d.c2:P===3?d.c3:P===4?d.c4:d.c5;if(!RDV.done)while(RDV.ci<cl.length&&S>=cl[RDV.ci][0]){lCap(Object.assign({now:1},cl[RDV.ci][1]));RDV.ci++}
-  if(LCH.cap>-9&&LCH.A-LCH.cap>5.2){$('#lcap').style.opacity=0;LCH.cap=-9}
+  if(LCH.cap>-9&&!vA&&LCH.A-LCH.cap>5.2){$('#lcap').style.opacity=0;LCH.cap=-9}
   // 時間と高さ
   if(P===5){const r=rdvRetHud(S);let hud=(KIDM?`ステーションを はなれて <b>${rdvHrs(r[0],1)}</b>`:`離れてから（目安） <b>${rdvHrs(r[0],0)}</b>`)+(S<40.5?(KIDM?' <small>はやおくり</small>':' <small>早送り</small>'):'');
     hud+=`<br>${KIDM?'たかさ':'高さ（目安）約'} <b>${r[1]<0.05?0:r[1]<10?r[1].toFixed(1):Math.round(r[1]/10)*10}${KIDM?'キロ':'km'}</b>`;if(hud!==LCH.hud){LCH.hud=hud;$('#lhud').innerHTML=hud}
