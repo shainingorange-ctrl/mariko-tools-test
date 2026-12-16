@@ -67,7 +67,6 @@ body.kid #fnote{font-size:16px}
 #jc{display:block;width:100%;height:170px}
 #jumpTxt{font-size:14px;line-height:1.7;margin:6px 0 4px}
 #jumpTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#jumpTxt a,#lend a,#orb a{color:inherit}
-#jumpAgain{display:block;margin:2px auto 0;background:none;border:0;color:var(--gold);font-size:14px;min-height:36px;text-decoration:underline}
 #launch{position:fixed;inset:0;z-index:8;background:#000;opacity:1;transition:opacity .8s;color:#fff}
 #launch.fade{opacity:0;pointer-events:none}
 #lc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -187,7 +186,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   <button id="rocketBtn" class="pill" hidden>ロケットで宇宙へ</button>
   <div id="rocketPick" hidden><button id="lpH3" class="pill">種子島から：H3ロケット（補給船・人は乗っていません）</button><button id="lpF9" class="pill">アメリカから：ファルコン9（4人が乗っています）</button></div>
   <button id="jumpBtn" class="pill" hidden>ここでジャンプしたら</button>
-  <div id="jumpBox" hidden><canvas id="jc"></canvas><p id="jumpTxt"></p><button id="jumpAgain">もう一回</button></div>
+  <div id="jumpBox" hidden><canvas id="jc"></canvas><p id="jumpTxt"></p></div>
   <button id="hxBtn" class="pill" hidden>太陽系の進み方を見る</button>
   <button id="hxSpd" class="pill" hidden>本当の速さの比で見る</button>
   <div id="hxPick" hidden></div>
@@ -2129,7 +2128,7 @@ function jText(id){const g=JG[id],h=0.3/g,tt=0.4946/g,ts=tt<1?tt.toFixed(2):Stri
   if(KIDM)return `${JGAS[id]?'じめんは ないけど、くもの うえに たてたら。':''}ちきゅうで 30センチ とべる 子は、${jName(id,1)}では ${jFmt(h,1)} とべます。`;
   return `${JGAS[id]?'地面はないので、雲の上に立てたとしたら。':''}地球でその場で30cm跳べる人は、${jName(id)}では約${jFmt(h)}跳べて、約${ts}秒浮いています。重力が地球の${g}倍だからです。${id==='ceres'?'（ケレスの重力は、NASAの質量と大きさから計算した値です）':''}<span class="jsrc">出典：<a href="${SRC.ratio}" target="_blank" rel="noopener">NASA 惑星データ表（地球との比）</a>${id==='ceres'?'・<a href="'+SRC.astf+'" target="_blank" rel="noopener">NASA 小惑星データ表</a>':''}</span>`}
 function jumpSet(){const b=$('#jumpBtn'),id=D[cur].id,ok=!!JG[id]&&!ORB.on;b.hidden=!ok;if(J.on&&(!ok||J.id!==id))jumpClose();
-  b.textContent=J.on?(KIDM?'とじる':'ジャンプをとじる'):(KIDM?'ここで ジャンプ！':'ここでジャンプしたら');$('#jumpBox').hidden=!J.on;$('#jumpAgain').textContent=KIDM?'もういっかい':'もう一回';
+  b.textContent=J.on?(KIDM?'とじる':'ジャンプをとじる'):(KIDM?'ここで ジャンプ！':'ここでジャンプしたら');$('#jumpBox').hidden=!J.on;
   if(J.on)$('#jumpTxt').innerHTML=jText(J.id)}
 function jumpOpen(){J.on=true;J.id=D[cur].id;J.t0=performance.now();jumpSet();if(KIDM&&Snd.on)playVoice('jump-'+J.id,300);if(!J.raf)J.raf=requestAnimationFrame(jumpDraw)}
 function jumpClose(){J.on=false;if(J.raf){cancelAnimationFrame(J.raf);J.raf=0}const b=$('#jumpBox');if(b)b.hidden=true;const jb=$('#jumpBtn');if(jb)jb.textContent=KIDM?'ここで ジャンプ！':'ここでジャンプしたら'}
@@ -2153,7 +2152,6 @@ function jumpDraw(){J.raf=0;if(!J.on)return;J.raf=requestAnimationFrame(jumpDraw
   g.fillText(KIDM?'ちきゅう':'地球',xa,H-6*k);g.fillText(jName(id,KIDM,1),xb,H-6*k);
   g.fillStyle='#ffd9a0';const lb=(x,hh)=>g.fillText(`${KIDM?'':'約'}${jFmt(hh,KIDM)}`,x,Math.max(14*k,yg-hh*ppm-fig*ppm-6*k));lb(xa,0.3);lb(xb,hb)}
 $('#jumpBtn').addEventListener('click',()=>{if(J.on)jumpClose();else jumpOpen();jumpSet()});
-$('#jumpAgain').addEventListener('click',()=>{J.t0=performance.now();if(KIDM&&Snd.on)playVoice('jump-'+J.id)});
 
 
 /* ---------- ロケットと離れたあと：船が宇宙ステーションに着くまで ---------- */
