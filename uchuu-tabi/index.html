@@ -1515,7 +1515,7 @@ function lchStart(id){if(warping||LCH.on||ORB.on)return;lvSet(typeof id==='strin
 function lchFinish(){if(!LCH.on)return;RDV.on=false;camera.near=0.05;camera.updateProjectionMatrix();try{$('#lcab').style.display='none'}catch(e){}LCH.on=false;lRumble(false);vStop();Snd.duck(false);
   cloud.scale.setScalar(1);try{if(L3.cvP){L3.cvP.insertBefore(canvas,L3.cvN);L3.cvP=null}}catch(e){}renderer.autoClear=true;
   orbEnter();const L=$('#launch');L.classList.add('fade');setTimeout(()=>{if(!LCH.on)L.hidden=true},900)}
-function lCap(e){const kv=e.v&&KIDM&&Snd.on;if(!kv&&KIDM&&Snd.on&&vA&&!RDV.on){LCH.capQ=Object.assign({now:1},e);return}if(!kv&&LCH.cap>-9&&LCH.A-LCH.cap<2.2&&!e.now){LCH.capQ=Object.assign({now:1},e);return}const c=$('#lcap'),show=()=>{if(!LCH.on)return;if(KIDM){c.querySelector('b').textContent=e.k;c.querySelector('span').textContent=''}else{c.querySelector('b').textContent=e.a;c.querySelector('span').textContent=e.s}c.style.opacity=1;LCH.cap=LCH.A;if(kv)LCH.capQ=null};
+function lCap(e){const kv=e.v&&KIDM&&Snd.on;if(!kv&&KIDM&&Snd.on&&vA&&LCH.cap>-9){$('#lcap').querySelector('span').textContent=e.k;return}if(!kv&&LCH.cap>-9&&LCH.A-LCH.cap<2.2&&!e.now){LCH.capQ=Object.assign({now:1},e);return}const c=$('#lcap'),show=()=>{if(!LCH.on)return;if(KIDM){c.querySelector('b').textContent=e.k;c.querySelector('span').textContent=''}else{c.querySelector('b').textContent=e.a;c.querySelector('span').textContent=e.s}c.style.opacity=1;LCH.cap=LCH.A;if(kv)LCH.capQ=null};
   if(kv)playVoice(e.v,0,1,show);else show()}
 
 // ---------- 3Dの打ち上げ（長さはメートル。発射台が原点、Xが飛んでいく向き、Yが上） ----------
