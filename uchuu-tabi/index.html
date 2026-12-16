@@ -45,7 +45,7 @@ body.kid #fnote{font-size:16px}
 #fold{display:block;flex-shrink:0;margin:-4px auto 0;min-height:34px;padding:0 26px;border:0;background:transparent;color:#c9d2f2;font-size:14px;letter-spacing:.05em}
 #sheet{overflow-y:auto;overscroll-behavior:contain}#sheet>*{flex-shrink:0}#sheet>#body{flex-shrink:1;min-height:0}
 #sheet.mini #hxPick{margin-bottom:2px}
-#sheet.mini #dests,#sheet.mini #tag,#sheet.mini #voice,#sheet.mini #ringBtn,#sheet.mini #rocketBtn,#sheet.mini #rocketPick,#sheet.mini #jumpBtn,#sheet.mini #jumpBox,#sheet.mini #hxBtn,#sheet.mini #hxSpd,#sheet.mini #hxInfo,#sheet.mini #hxNote,#sheet.mini #coreBtn,#sheet.mini #bhThrow,#sheet.mini #cutNote,#sheet.mini #more,#sheet.mini #body{display:none!important}
+#sheet.mini #dests,#sheet.mini #tag,#sheet.mini #voice,#sheet.mini #ringBtn,#sheet.mini #rocketBtn,#sheet.mini #rocketPick,#sheet.mini #jumpBtn,#sheet.mini #jumpBox,#sheet.mini #landBtn,#sheet.mini #landBox,#sheet.mini #hxBtn,#sheet.mini #hxSpd,#sheet.mini #hxInfo,#sheet.mini #hxNote,#sheet.mini #coreBtn,#sheet.mini #bhThrow,#sheet.mini #cutNote,#sheet.mini #more,#sheet.mini #body{display:none!important}
 #sheet.mini .ttl h1{font-size:20px}#sheet.mini .head{padding-bottom:2px}
 #dests button{flex:none;scroll-snap-align:center;min-height:38px;padding:0 13px;border-radius:19px;border:1px solid var(--line);background:transparent;font-size:14px;color:#cfd6ee;white-space:nowrap}
 #dests button.on{background:#fff;color:#0a0d1c;border-color:#fff;font-weight:700}
@@ -72,6 +72,11 @@ body.kid #gnd{font-size:13px}
 #jumpBox{margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
 #jc{display:block;width:100%;height:170px}
 #jumpTxt{font-size:14px;line-height:1.7;margin:6px 0 4px}
+#landBtn{align-self:center;margin:8px 0 0;border-color:#9fc8ff;color:#bcd8ff}
+#landBox{margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+#ldc{display:block;width:100%;height:190px}
+#landTxt{font-size:14px;line-height:1.7;margin:6px 0 4px}
+#landTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#landTxt a{color:inherit}
 #jumpTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#jumpTxt a,#lend a,#orb a{color:inherit}
 #launch{position:fixed;inset:0;z-index:8;background:#000;opacity:1;transition:opacity .8s;color:#fff}
 #launch.fade{opacity:0;pointer-events:none}
@@ -195,6 +200,8 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   <div id="rocketPick" hidden><button id="lpH3" class="pill">種子島から：H3ロケット（補給船・人は乗っていません）</button><button id="lpF9" class="pill">アメリカから：ファルコン9（4人が乗っています）</button></div>
   <button id="jumpBtn" class="pill" hidden>ここでジャンプしたら</button>
   <div id="jumpBox" hidden><canvas id="jc"></canvas><p id="jumpTxt"></p></div>
+  <button id="landBtn" class="pill" hidden>ここに降りたら</button>
+  <div id="landBox" hidden><canvas id="ldc"></canvas><p id="landTxt"></p></div>
   <button id="hxBtn" class="pill" hidden>太陽系の進み方を見る</button>
   <button id="hxSpd" class="pill" hidden>本当の速さの比で見る</button>
   <div id="hxPick" hidden></div>
@@ -248,7 +255,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
 const $=s=>document.querySelector(s);
 const failMsg=()=>{const b=$('#go');if(b&&b.disabled)b.textContent='うまく準備できませんでした。ページを開き直してください'};
 addEventListener('error',failMsg);setTimeout(failMsg,25000);
-const SRC={bhfall:'https://science.nasa.gov/universe/black-holes/supermassive-black-holes/new-nasa-black-hole-visualization-takes-viewers-beyond-the-brink/',bhtde:'https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/',bhastro:'https://www.astronomy.com/science/ask-astro-can-an-observer-ever-see-something-fall-into-a-black-hole/',
+const SRC={moonw:'https://science.nasa.gov/moon/weather-on-the-moon/',titan:'https://www.planetary.org/articles/what-would-it-be-like-to-stand-on-the-surface-of-titan',bhfall:'https://science.nasa.gov/universe/black-holes/supermassive-black-holes/new-nasa-black-hole-visualization-takes-viewers-beyond-the-brink/',bhtde:'https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/',bhastro:'https://www.astronomy.com/science/ask-astro-can-an-observer-ever-see-something-fall-into-a-black-hole/',
   iss:'https://www.nasa.gov/international-space-station/space-station-facts-and-figures/',
   kscf:'https://www.kennedyspacecenter.com/the-20-most-frequently-asked-questions-about-the-international-space-station/',
   jaxaL:'https://global.jaxa.jp/press/2025/10/20251026-1_e.html',
@@ -809,6 +816,27 @@ const moon=new THREE.Mesh(new THREE.SphereGeometry(0.36,128,64),new THREE.MeshBa
 moon.position.set(2.7,0,0);moon.rotation.y=Math.PI;moonPivot.add(moon);moon.userData.dest='moon';pickables.solar.push(moon);
 texJobs.push(()=>{moon.material=planetMat(bake(5,2048,1024),{amb:0.03,dk:0});useMap('moon',moon.material);detailList.push({u:moon.material.uniforms.detail,obj:moon,r:0.36})});
 bodies.moon={obj:moon,r:0.36};
+// 海王星の衛星トリトン：海王星の自転と逆向きに回る（軌道は赤道から約23度かたむく）。うしろの細い線が進んできた道
+// 冥王星の衛星カロン：冥王星と、いつも同じ面を向け合ったまま回る
+// （距離と大きさは見やすいように縮めています。冥王星とカロンがいっしょに揺れる動きは省きました）
+function moonTex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g,w,h);const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;try{t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())}catch(e){}return t}
+function speckle(g,w,h,n,cols,rmin,rmax){for(let i=0;i<n;i++){g.fillStyle=cols[i%cols.length];g.globalAlpha=0.08+Math.random()*0.18;const r=rmin+Math.random()*(rmax-rmin);g.beginPath();g.ellipse(Math.random()*w,h*0.06+Math.random()*h*0.88,r*1.6,r,0,0,7);g.fill()}g.globalAlpha=1}
+const TRI_D=4.6;
+const tritonTilt=new THREE.Group();tritonTilt.rotation.x=0.40;P.neptune.mesh.parent.add(tritonTilt);
+const tritonPivot=new THREE.Group();tritonTilt.add(tritonPivot);
+const triton=new THREE.Mesh(new THREE.SphereGeometry(0.2,48,24),new THREE.MeshBasicMaterial({color:0xd8cfc8}));triton.position.set(TRI_D,0,0);tritonPivot.add(triton);
+{const pts=[],cols=[];for(let k=0;k<=48;k++){const d=k/48*1.3;pts.push(new THREE.Vector3(Math.cos(d)*TRI_D,0,-Math.sin(d)*TRI_D));const a=Math.pow(1-k/48,1.5);cols.push(a,a,a)}
+ const gm=new THREE.BufferGeometry().setFromPoints(pts);gm.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+ tritonPivot.add(new THREE.Line(gm,new THREE.LineBasicMaterial({vertexColors:true,color:0xbfe4ff,transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false})))}
+texJobs.push(()=>{const t=moonTex(512,256,(g,w,h)=>{g.fillStyle='#cfc6bf';g.fillRect(0,0,w,h);
+  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(150,160,150,0)');gr.addColorStop(0.35,'rgba(150,165,155,0.35)');gr.addColorStop(0.55,'rgba(150,165,155,0.15)');gr.addColorStop(0.62,'rgba(240,215,205,0)');gr.addColorStop(1,'rgba(245,215,210,0.9)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  speckle(g,w,h,900,['#8f9a90','#b8aaa3','#efe4de'],1,4)});
+ triton.material=planetMat(t,{amb:0.04,dk:0})});
+const charonPivot=new THREE.Group();P.pluto.mesh.parent.add(charonPivot);
+const charon=new THREE.Mesh(new THREE.SphereGeometry(0.21,48,24),new THREE.MeshBasicMaterial({color:0x777777}));charon.position.set(1.5,0,0);charon.rotation.y=Math.PI;charonPivot.add(charon);
+texJobs.push(()=>{const t=moonTex(512,256,(g,w,h)=>{g.fillStyle='#8d8a86';g.fillRect(0,0,w,h);speckle(g,w,h,1100,['#6d6a67','#a9a5a0','#5f5c59'],1,5);
+  const gr=g.createLinearGradient(0,0,0,h*0.3);gr.addColorStop(0,'rgba(120,60,40,0.95)');gr.addColorStop(0.6,'rgba(120,70,50,0.6)');gr.addColorStop(1,'rgba(120,70,50,0)');g.fillStyle=gr;g.fillRect(0,0,w,h*0.3)});
+ charon.material=planetMat(t,{amb:0.03,dk:0})});
 // 土星の輪
 const RV=`varying vec3 vL;varying vec3 vW;varying vec3 vN;void main(){vL=position;vN=normalize((modelMatrix*vec4(0.0,0.0,1.0,0.0)).xyz);vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const RF=`uniform float inRing;uniform float rin;uniform float rout;uniform vec3 sunPos;uniform vec3 center;uniform float pR;varying vec3 vL;varying vec3 vW;varying vec3 vN;
@@ -1042,7 +1070,7 @@ function cutPart(id){
   if(id==='moon')return{mesh:moon,par:moonPivot,pos:moon.position,R:0.36,hide:[]};
   if(id==='ceres')return{mesh:ceres,par:ceresHolder,R:0.35,hide:[]};
   if(id==='proxima')return{mesh:proxStar,par:prox,R:3,hide:[proxGlow,proxGlow2]};
-  const p=P[id];return{mesh:p.mesh,par:p.holder,R:p.r,hide:id==='earth'?[cloud,p.shell]:[p.shell]};
+  const p=P[id];return{mesh:p.mesh,par:p.holder,R:p.r,hide:id==='earth'?[cloud,p.shell]:id==='neptune'?[p.shell,tritonTilt]:id==='pluto'?[p.shell,charonPivot]:[p.shell]};
 }
 let cutId=null,cutPending=null,cutZoom=0,noteOpen=false;
 const cutU={time:{value:0}},cutBuilt={},cutQ=new THREE.Quaternion(),cutTq=new THREE.Quaternion();
@@ -1297,7 +1325,7 @@ function addLabel(world,obj,text,dest,r){const el=document.createElement('div');
   if(dest)el.addEventListener('click',e=>{e.stopPropagation();go(D.findIndex(d=>d.id===dest))});LABELS.push({world,obj,el,dest,r:r||0,t0:text});}
 addLabel('solar',sunMesh,'太陽','sun',8);
 PL.forEach(p=>addLabel('solar',p.holder,D.find(d=>d.id===p.id).name,p.id,p.r));
-addLabel('solar',moon,'月','moon',0.36);addLabel('solar',ceresHolder,'小惑星帯','ceres',0.35);addLabel('solar',voy,'ボイジャー1号','voyager',0.6);
+addLabel('solar',moon,'月','moon',0.36);addLabel('solar',triton,'トリトン',null,0.2);LABELS[LABELS.length-1].near=40;addLabel('solar',charon,'カロン',null,0.21);LABELS[LABELS.length-1].near=16;addLabel('solar',ceresHolder,'小惑星帯','ceres',0.35);addLabel('solar',voy,'ボイジャー1号','voyager',0.6);
 addLabel('proxima',proxStar,'プロキシマ・ケンタウリ',null,3);addLabel('proxima',proxBH,'プロキシマb',null,0.9);addLabel('proxima',bodies.alphaA.obj,'アルファ・ケンタウリAとB',null,4);
 addLabel('orion',ori,'トラペジウム',null,4);
 addLabel('galaxy',sunMark,'太陽系はこのあたり',null,4);
@@ -1370,7 +1398,7 @@ function hxSet(){const b=$('#hxBtn');if(!b)return;const g=D[cur].id==='galaxy',o
   nt.hidden=!on||!HX.info;nt.textContent=KIDM?HXT.k:HXT.r;
   const pk=$('#hxPick');pk.hidden=!on;if(on){const nm=KIDM?['ぜんぶ','すい','きん','ち','か','もく','ど','てん','かい']:['全部','水','金','地','火','木','土','天','海'];
     pk.innerHTML=nm.map((t,k)=>{const c=k?'#'+new THREE.Color(hxP[k-1].cc).getHexString():'';return `<button data-k="${k-1}" class="${HX.sel===k-1?'on':''}"${c?` style="border-color:${c};color:${HX.sel===k-1?'#0a0d1c':c}${HX.sel===k-1?';background:'+c:''}"`:''}>${t}</button>`}).join('')}}
-function ringBtnSet(){hxSet();try{bhSet()}catch(e){}try{const rb=$('#rocketBtn');rb.hidden=D[cur].id!=='earth';rb.textContent=KIDM?'ロケットで うちゅうへ':'ロケットで宇宙へ';if(rb.hidden)$('#rocketPick').hidden=true;$('#lpH3').textContent=KIDM?'たねがしまから（にもつの ふね）':'種子島から：H3ロケット（補給船・人は乗っていません）';$('#lpF9').textContent=KIDM?'アメリカから（4にんが のってる）':'アメリカから：ファルコン9（4人が乗っています）';jumpSet();if(ORB.on){orbBtns();ORB.hud=0;ORB.hudS=''}}catch(e){}const b=$('#ringBtn');b.hidden=D[cur].id!=='saturn';b.textContent=focus==='ringin'?(KIDM?'どせいに もどる':'土星にもどる'):(KIDM?'わの なかに はいる':'輪の中に入る')}
+function ringBtnSet(){hxSet();try{bhSet()}catch(e){}try{landSet()}catch(e){}try{const rb=$('#rocketBtn');rb.hidden=D[cur].id!=='earth';rb.textContent=KIDM?'ロケットで うちゅうへ':'ロケットで宇宙へ';if(rb.hidden)$('#rocketPick').hidden=true;$('#lpH3').textContent=KIDM?'たねがしまから（にもつの ふね）':'種子島から：H3ロケット（補給船・人は乗っていません）';$('#lpF9').textContent=KIDM?'アメリカから（4にんが のってる）':'アメリカから：ファルコン9（4人が乗っています）';jumpSet();if(ORB.on){orbBtns();ORB.hud=0;ORB.hudS=''}}catch(e){}const b=$('#ringBtn');b.hidden=D[cur].id!=='saturn';b.textContent=focus==='ringin'?(KIDM?'どせいに もどる':'土星にもどる'):(KIDM?'わの なかに はいる':'輪の中に入る')}
 const ease=t=>t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function applyFlight(k){
   const f=flight;const e=ease(k);posOf(f.id,tmpV);
@@ -1521,7 +1549,7 @@ $('#next').addEventListener('click',()=>go((cur+1)%D.length));
 $('#auto').addEventListener('click',()=>{autoTour=!autoTour;$('#auto').setAttribute('aria-pressed',autoTour);autoTimer=performance.now();if(autoTour){toast('ゆっくり順番にめぐります');$('#sheet').classList.remove('open');moreSet()}});
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go((cur+1)%D.length);if(e.key==='ArrowLeft')go((cur-1+D.length)%D.length)});
 function go(i){
-  if(warping)return;try{if(LCH.on||ORB.on)return;jumpClose()}catch(e){}autoTimer=performance.now();
+  if(warping)return;try{if(LCH.on||ORB.on)return;jumpClose();landClose()}catch(e){}autoTimer=performance.now();
   const nw=D[i].world;cur=i;showInfo(i);
   if(nw!==curWorld)warpTo(i);else flyTo(i);
   if(D[i].id==='sun')flareNext=Math.min(flareNext,simT+4);
@@ -2163,7 +2191,7 @@ function orbRegion(lat,lon,land){const f=r=>lat>=r[2]&&lat<=r[3]&&lon>=r[4]&&lon
   if(land){for(const r of ORG_L)if(f(r))return[r[0],r[1]];return['陸','りく']}
   if(lat>66)return['北極海','ほっきょくかい'];for(const r of ORG_S)if(f(r))return[r[0],r[1]];return['太平洋','たいへいよう']}
 function orbSetup(){if(ORB.set)return;ORB.set=true;
-  if(cutId)closeCut();cutPending=null;flight=null;focus=null;jumpClose();autoTour=false;$('#auto').setAttribute('aria-pressed',false);
+  if(cutId)closeCut();cutPending=null;flight=null;focus=null;jumpClose();try{landClose()}catch(e){}autoTour=false;$('#auto').setAttribute('aria-pressed',false);
   if(warping){warping=null;warpC.style.opacity=0;flash.style.opacity=0}
   if(curWorld!=='solar')setWorld('solar');
   const ei=D.findIndex(d=>d.id==='earth');if(cur!==ei){cur=ei;showInfo(ei)}
@@ -2236,7 +2264,7 @@ function jText(id){const g=JG[id],h=0.3/g,tt=0.4946/g,ts=tt<1?tt.toFixed(2):Stri
 function jumpSet(){const b=$('#jumpBtn'),id=D[cur].id,ok=!!JG[id]&&!ORB.on;b.hidden=!ok;if(J.on&&(!ok||J.id!==id))jumpClose();
   b.textContent=J.on?(KIDM?'とじる':'ジャンプをとじる'):(KIDM?'ここで ジャンプ！':'ここでジャンプしたら');$('#jumpBox').hidden=!J.on;
   if(J.on)$('#jumpTxt').innerHTML=jText(J.id)}
-function jumpOpen(){J.on=true;J.id=D[cur].id;J.t0=performance.now();jumpSet();if(KIDM&&Snd.on)playVoice('jump-'+J.id,300);if(!J.raf)J.raf=requestAnimationFrame(jumpDraw)}
+function jumpOpen(){try{landClose();landSet()}catch(e){}J.on=true;J.id=D[cur].id;J.t0=performance.now();jumpSet();if(KIDM&&Snd.on)playVoice('jump-'+J.id,300);if(!J.raf)J.raf=requestAnimationFrame(jumpDraw)}
 function jumpClose(){J.on=false;if(J.raf){cancelAnimationFrame(J.raf);J.raf=0}const b=$('#jumpBox');if(b)b.hidden=true;const jb=$('#jumpBtn');if(jb)jb.textContent=KIDM?'ここで ジャンプ！':'ここでジャンプしたら'}
 function jFig(g,x,yg,s,y,air,col){const hd=0.11*s;const top=yg-y-s;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=Math.max(2,s*0.05);g.lineCap='round';
   g.beginPath();g.arc(x,top+hd,hd,0,Math.PI*2);g.fill();const neck=top+hd*2,hip=yg-y-s*0.45;
@@ -2258,6 +2286,110 @@ function jumpDraw(){J.raf=0;if(!J.on)return;J.raf=requestAnimationFrame(jumpDraw
   g.fillText(KIDM?'ちきゅう':'地球',xa,H-6*k);g.fillText(jName(id,KIDM,1),xb,H-6*k);
   g.fillStyle='#ffd9a0';const lb=(x,hh)=>g.fillText(`${KIDM?'':'約'}${jFmt(hh,KIDM)}`,x,Math.max(14*k,yg-hh*ppm-fig*ppm-6*k));lb(xa,0.3);lb(xb,hb)}
 $('#jumpBtn').addEventListener('click',()=>{if(J.on)jumpClose();else jumpOpen();jumpSet()});
+/* ---------- ここに降りたら ---------- */
+// 平均気温と地表の空気の重さ（気圧）はNASA惑星データ表。水星・月の昼と夜はNASAの各ページ。タイタンはPlanetary Society。
+// ケレスは確かな温度の数字が見つからなかったので、数字は出していません。
+// dots＝空気のつぶの数（見た目の目安）、arrows＝上から押す空気の矢印の数と大きさ、suit＝0いらない・1宇宙服・2それでも無理
+const LAND={
+ earth:{t:15,dots:22,ar:[3,1],gr:'rock',suit:0,col:'#5f8a55'},
+ mercury:{t:[430,-180],dots:0,ar:[0,0],gr:'rock',suit:1,col:'#8a8580'},
+ venus:{t:464,dots:90,ar:[6,2.2],gr:'rock',suit:2,col:'#a8794a'},
+ moon:{t:[120,-130],dots:0,ar:[0,0],gr:'rock',suit:1,col:'#9a9a9a'},
+ mars:{t:-65,dots:4,ar:[2,0.35],gr:'rock',suit:1,col:'#b0603a'},
+ ceres:{t:null,dots:0,ar:[0,0],gr:'rock',suit:1,col:'#77736e'},
+ pluto:{t:-225,dots:1,ar:[0,0],gr:'rock',suit:1,col:'#c9b9a0'},
+ jupiter:{t:-110,dots:22,ar:[3,1],gr:'gas',suit:1,col:'#d9b48a'},
+ saturn:{t:-140,dots:22,ar:[3,1],gr:'gas',suit:1,col:'#e3cf9e'},
+ uranus:{t:-195,dots:22,ar:[3,1],gr:'gas',suit:1,col:'#a8e6ee'},
+ neptune:{t:-200,dots:22,ar:[3,1],gr:'gas',suit:1,col:'#6f93e8'},
+ sun:{t:5500,dots:0,ar:[0,0],gr:'sun',suit:2,col:'#ffb347'}
+};
+const LANDTX={
+ earth:['ちきゅうは ちょうど いい。ボンベも いらないよ。','平均気温は約15℃、空気の重さは1気圧。ボンベも宇宙服もいりません。'],
+ mercury:['くうきが ないよ。ひるは とっても あつくて、よるは とっても さむい。うちゅうふくが いるよ。','空気がほとんどなく、昼は約430℃、夜は約−180℃まで下がります。宇宙服なしでは体がもちません。'],
+ venus:['あつくて、くうきが おもすぎて、ぺちゃんこに なっちゃう。','空気の重さは地球の約92倍、平均気温は約464℃。ふつうの宇宙服では、熱と重さに耐えられません。'],
+ moon:['くうきが ないから、むかし うちゅうひこうしが うちゅうふくを きて あるいたよ。','空気がなく、昼は120℃をこえ、夜は約−130℃まで下がります。これまでに12人が宇宙服を着て歩きました。'],
+ mars:['くうきが うすすぎて、ボンベだけでは いきが できないよ。うちゅうふくを きれば あるけるよ。','空気の重さは地球の約100分の1、平均気温は約−65℃。空気がうすすぎて、ボンベの酸素を吸うだけでは体がもちません。体を包む宇宙服が必要です。'],
+ ceres:['くうきが なくて、とっても つめたいよ。うちゅうふくが いるよ。','空気がなく、とても冷たい星です。宇宙服が必要です。（温度は確かな数字が見つからなかったので、書いていません）'],
+ pluto:['くうきが ほとんど なくて、すごく さむい。あったかい うちゅうふくが いるよ。','空気の重さは地球の約10万分の1、平均気温は約−225℃。寒さに耐える宇宙服が必要です。'],
+ jupiter:['じめんが ないから、どんどん おちていくよ。','地面がありません。雲の中の、空気の重さが地球と同じ1気圧のところで約−110℃。もっと沈むと、まわりの重さでつぶされます。'],
+ saturn:['じめんが ないよ。でも、どせいの つき タイタンなら、ボンベと すごく あったかい ふくが あれば たてるんだって。','地面がなく、1気圧のところで約−140℃。でも土星の月タイタンには地面があり、空気は地球の約1.5倍、気温は約−179℃。ボンベと、とても暖かい服があれば立てるそうです。'],
+ uranus:['じめんが なくて、とっても さむい。','地面がなく、1気圧のところで約−195℃。もっと沈むと、まわりの重さでつぶされます。'],
+ neptune:['じめんが なくて、かぜも つよいよ。','地面がなく、1気圧のところで約−200℃。風もとても強い星です。'],
+ sun:['あつすぎて、ちかづくことも できないよ。','地面がなく、表面は約5500℃。近づくこともできません。']
+};
+const LANDSRC={mercury:[['mercury','NASA 水星']],moon:[['moonw','NASA 月の天気']],sun:[['sun','NASA 太陽']],ceres:[],saturn:[['fact','NASA 惑星データ表'],['titan','Planetary Society（タイタン）']]};
+function landText(id){const a=LANDTX[id];if(KIDM)return a[0];const s=LANDSRC[id]||[['fact','NASA 惑星データ表']];
+  return a[1]+(s.length?`<span class="jsrc">出典：${s.map(x=>`<a href="${SRC[x[0]]}" target="_blank" rel="noopener">${x[1]}</a>`).join('・')}</span>`:'')}
+const LD={on:false,id:null,t0:0,raf:0};const ldcv=$("#ldc"),ldg=ldcv.getContext("2d");
+function landFrac(t){return t>500?1:t<=0?0.45*Math.max(0,t+250)/250:0.45+0.55*t/500}
+function landCol(t){return t<-20?'#7cc4ff':t<45?'#8fe39a':t<200?'#ffc46b':'#ff7a5c'}
+function landNum(t){return (t<0?'−':'')+Math.abs(Math.round(t))}
+function landRand(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function landArrow(g,x,y0,len,w,col){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x,y0);g.lineTo(x,y0+len-w*2.2);g.stroke();
+  g.beginPath();g.moveTo(x-w*2,y0+len-w*2.6);g.lineTo(x+w*2,y0+len-w*2.6);g.lineTo(x,y0+len);g.closePath();g.fill()}
+function landPerson(g,x,yg,s,y,L,col,air){const hd=0.11*s,top=yg-y-s,neck=top+hd*2;
+  if(LD.id!=='earth'){g.fillStyle='#8fa3b8';const tw=s*0.13,th=s*0.27;g.beginPath();g.roundRect?g.roundRect(x+s*0.04,neck+s*0.02,tw,th,tw*0.4):g.rect(x+s*0.04,neck+s*0.02,tw,th);g.fill()}
+  jFig(g,x,yg,s,y,air,col);
+  if(L.suit>=1&&L.gr==='rock'){g.strokeStyle='rgba(200,230,255,.85)';g.lineWidth=Math.max(1.5,s*0.025);g.beginPath();g.arc(x,top+hd,hd*1.65,0,Math.PI*2);g.stroke()}}
+function landDraw(){LD.raf=0;if(!LD.on)return;LD.raf=requestAnimationFrame(landDraw);
+  const k=Math.min(window.devicePixelRatio||1,2),W=Math.round((ldcv.clientWidth||320)*k),H=Math.round((ldcv.clientHeight||190)*k);if(ldcv.width!==W||ldcv.height!==H){ldcv.width=W;ldcv.height=H}
+  const g=ldg,id=LD.id,L=LAND[id];if(!L)return;const T=(performance.now()-LD.t0)/1000,kid=KIDM;
+  g.clearRect(0,0,W,H);const SW=W*0.68,yg=H-30*k;
+  // 昼と夜（水星と月はゆっくり入れかわる）
+  let day=1;if(Array.isArray(L.t)){const c=(Math.cos(T*0.7)+1)/2;day=c*c*(3-2*c)}
+  const tNow=L.t==null?null:Array.isArray(L.t)?L.t[1]+(L.t[0]-L.t[1])*day:L.t;
+  g.save();g.beginPath();g.rect(0,0,SW,H);g.clip();
+  // 空のいろ
+  if(id==='venus'){g.fillStyle='rgba(255,170,80,.2)';g.fillRect(0,0,SW,H)}
+  else if(id==='mars'){g.fillStyle='rgba(230,150,120,.08)';g.fillRect(0,0,SW,H)}
+  else if(id==='earth'){g.fillStyle='rgba(110,170,255,.14)';g.fillRect(0,0,SW,H)}
+  else if(L.gr==='gas'){g.fillStyle=L.col;g.globalAlpha=0.1;g.fillRect(0,0,SW,H);g.globalAlpha=1}
+  // 空気のつぶ
+  for(let i=0;i<L.dots;i++){const px=(landRand(i)*SW+Math.sin(T*0.6+i)*4*k+SW)%SW,py=8*k+landRand(i+50)*(yg-14*k)+Math.cos(T*0.5+i*1.7)*3*k;
+    g.fillStyle=id==='venus'?'rgba(255,210,140,.75)':'rgba(220,235,255,.55)';g.beginPath();g.arc(px,py,(id==='venus'?2.2:1.8)*k,0,7);g.fill()}
+  // 上から押す空気の矢印
+  const [an,as]=L.ar;if(an){const pl=0.75+0.25*Math.sin(T*3);for(let i=0;i<an;i++){const x=SW*(i+0.5)/an,len=(14+16*as)*k*(id==='venus'?pl:1);
+    landArrow(g,x,4*k,len,Math.max(1.2,1.4*as)*k,id==='venus'?'rgba(255,140,80,.85)':'rgba(200,225,255,'+(as<0.5?0.35:0.6)+')')}}
+  const s=Math.min(H*0.42,SW*0.5),px=SW*0.5,col=L.suit>=1&&L.gr==='rock'?'#eef3ff':'#ffc46b';
+  if(L.gr==='rock'){
+    const lum=0.35+0.65*day;g.fillStyle=L.col;g.globalAlpha=lum;g.fillRect(0,yg,SW,H-yg);g.globalAlpha=1;
+    g.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<7;i++){g.beginPath();g.ellipse(landRand(i+9)*SW,yg+6*k+landRand(i+20)*(H-yg-10*k),(4+landRand(i+30)*8)*k,2*k,0,0,7);g.fill()}
+    if(id==='venus'){g.save();g.translate(px,yg);g.scale(1.35,0.58);landPerson(g,0,0,s,0,L,col,false);g.restore()}
+    else landPerson(g,px,yg,s,id==='earth'?Math.max(0,Math.sin(T*3))*s*0.05:0,L,col,id==='earth');
+  }else if(L.gr==='gas'){
+    const cyc=4.5,u=(T%cyc)/cyc,sink=u*u*s*1.4;g.globalAlpha=Math.max(0,1-u*1.1);landPerson(g,px,yg+sink,s,0,L,col,true);g.globalAlpha=1;
+    for(let b=0;b<4;b++){const by=yg-s*0.15+b*s*0.22,off=(T*12*k*(b%2?1:-1))%SW;g.fillStyle=L.col;g.globalAlpha=0.32+b*0.12;
+      for(let j=-1;j<4;j++){g.beginPath();g.ellipse(off+j*SW*0.42,by,SW*0.26,s*0.1,0,0,7);g.fill()}}g.globalAlpha=1;
+    g.strokeStyle='rgba(255,255,255,.5)';g.setLineDash([3*k,4*k]);g.lineWidth=1.2*k;g.beginPath();g.moveTo(px+s*0.35,yg-s*0.6);g.lineTo(px+s*0.35,yg+s*0.2);g.stroke();g.setLineDash([]);
+    g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.moveTo(px+s*0.3,yg+s*0.14);g.lineTo(px+s*0.4,yg+s*0.14);g.lineTo(px+s*0.35,yg+s*0.24);g.closePath();g.fill();
+  }else{
+    const fl=0.85+0.15*Math.sin(T*5);const gr=g.createLinearGradient(0,H*0.25,0,H);gr.addColorStop(0,'rgba(255,120,40,0)');gr.addColorStop(0.5,`rgba(255,150,50,${0.55*fl})`);gr.addColorStop(1,`rgba(255,230,150,${0.95*fl})`);g.fillStyle=gr;g.fillRect(0,0,SW,H);
+    const ps=s*0.45,qx=SW*0.2,qy=H*0.42;landPerson(g,qx,qy,ps,0,{suit:0,gr:'sun'},'#ffc46b',false);
+    g.strokeStyle='#ff5a5a';g.lineWidth=3*k;const rr=ps*0.62,cy=qy-ps*0.5;g.beginPath();g.arc(qx,cy,rr,0,7);g.stroke();g.beginPath();g.moveTo(qx-rr*0.7,cy-rr*0.7);g.lineTo(qx+rr*0.7,cy+rr*0.7);g.stroke();
+  }
+  // 昼と夜のしるし
+  if(Array.isArray(L.t)){const ix=16*k,iy=16*k;if(day>0.5){g.fillStyle='#ffe08a';g.beginPath();g.arc(ix,iy,7*k,0,7);g.fill()}else{g.fillStyle='#dfe6ff';g.beginPath();g.arc(ix,iy,7*k,0,7);g.fill();g.fillStyle='#0b0f1e';g.beginPath();g.arc(ix+3.5*k,iy-2*k,6*k,0,7);g.fill()}
+    g.fillStyle='#cfd6ee';g.font=`${12*k}px "Zen Kaku Gothic New",sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillText(day>0.5?(kid?'ひる':'昼'):(kid?'よる':'夜'),ix+12*k,iy)}
+  g.restore();
+  // 温度計
+  const tx=W*0.84,tw=12*k,ty=14*k,by=H-40*k,br=11*k,len=by-ty;
+  g.fillStyle='rgba(255,255,255,.1)';g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1.5*k;
+  g.beginPath();g.roundRect?g.roundRect(tx-tw/2,ty,tw,len,tw/2):g.rect(tx-tw/2,ty,tw,len);g.fill();g.stroke();g.beginPath();g.arc(tx,by+br*0.6,br,0,7);g.fill();g.stroke();
+  const fr=tNow==null?0.2:landFrac(tNow),fc=tNow==null?'#7cc4ff':landCol(tNow);g.fillStyle=fc;
+  g.beginPath();g.arc(tx,by+br*0.6,br-3*k,0,7);g.fill();g.fillRect(tx-tw/2+3*k,ty+len*(1-fr),tw-6*k,len*fr+br*0.4);
+  if(L.t===5500){const pl=0.6+0.4*Math.sin(T*6);const gg=g.createRadialGradient(tx,ty,0,tx,ty,26*k);gg.addColorStop(0,`rgba(255,120,60,${0.9*pl})`);gg.addColorStop(1,'rgba(255,60,40,0)');g.fillStyle=gg;g.beginPath();g.arc(tx,ty,26*k,0,7);g.fill()}
+  const ey=ty+len*(1-landFrac(15));g.strokeStyle='rgba(143,227,154,.9)';g.lineWidth=1.5*k;g.beginPath();g.moveTo(tx-tw/2-6*k,ey);g.lineTo(tx+tw/2+6*k,ey);g.stroke();
+  g.font=`${10*k}px "Zen Kaku Gothic New",sans-serif`;g.textAlign='right';g.textBaseline='middle';g.fillStyle='rgba(143,227,154,.95)';g.fillText(kid?'ちきゅう':'地球',tx-tw/2-8*k,ey);
+  g.font=`${12*k}px "Zen Kaku Gothic New",sans-serif`;g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#ffd9a0';
+  let lab;if(L.t==null)lab=kid?'とても つめたい':'とても冷たい';else if(Array.isArray(L.t)){const v=day>0.5?L.t[0]:L.t[1];lab=kid?`${landNum(v)}ど`:`約${landNum(v)}℃`}else lab=kid?`${landNum(L.t)}ど`:`約${landNum(L.t)}℃`;
+  g.fillText(lab,Math.min(tx,W-g.measureText(lab).width/2-2*k),H-4*k)}
+function landSet(){const b=$('#landBtn'),id=D[cur].id,ok=!!LAND[id]&&!ORB.on;b.hidden=!ok;if(LD.on&&(!ok||LD.id!==id))landClose();
+  b.textContent=LD.on?(KIDM?'とじる':'降りたらをとじる'):(KIDM?'ここに おりたら？':'ここに降りたら');$('#landBox').hidden=!LD.on;
+  if(LD.on)$('#landTxt').innerHTML=landText(LD.id)}
+function landOpen(){try{jumpClose();jumpSet()}catch(e){}LD.on=true;LD.id=D[cur].id;LD.t0=performance.now();landSet();if(KIDM&&Snd.on)playVoice('land-'+LD.id,300);if(!LD.raf)LD.raf=requestAnimationFrame(landDraw)}
+function landClose(){LD.on=false;if(LD.raf){cancelAnimationFrame(LD.raf);LD.raf=0}const b=$('#landBox');if(b)b.hidden=true;const lb=$('#landBtn');if(lb)lb.textContent=KIDM?'ここに おりたら？':'ここに降りたら'}
+$('#landBtn').addEventListener('click',()=>{if(LD.on)landClose();else landOpen();landSet()});
 
 
 /* ---------- ロケットと離れたあと：船が宇宙ステーションに着くまで ---------- */
@@ -2801,7 +2933,7 @@ function frame(now){
   if(!ORB.on)cloud.rotation.y+=dt*0.015;
   if(earthMat&&curWorld==='solar'){const eu=earthMat.uniforms;P.earth.holder.getWorldPosition(labelV);const kk=labelV.distanceTo(camera.position)/1.3;
    const fd=ORB.on?0.75:0.42+0.58*THREE.MathUtils.smoothstep(kk,1.7,4.2);cloudU.fade.value=fd;eu.cFade.value=fd;cloudU.detail.value=eu.detail.value;
-   eu.cOff.value=(((P.earth.mesh.rotation.y-cloud.rotation.y)/(Math.PI*2))%1+1)%1}moonPivot.rotation.y+=dt*0.06;belt.rotation.y+=dt*0.004;ceres.rotation.y+=dt*0.1;
+   eu.cOff.value=(((P.earth.mesh.rotation.y-cloud.rotation.y)/(Math.PI*2))%1+1)%1}moonPivot.rotation.y+=dt*0.06;if(!ORB.on)tritonPivot.rotation.y-=dt*0.07;charonPivot.rotation.y=P.pluto.mesh.rotation.y;belt.rotation.y+=dt*0.004;ceres.rotation.y+=dt*0.1;
   voy.rotation.z=Math.sin(simT*0.2)*0.04;
   // 輪と大気
   P.saturn.holder.getWorldPosition(ringU.center.value);
@@ -2865,7 +2997,7 @@ function frame(now){
   const H2=innerHeight/2,W2=innerWidth/2,tf=Math.tan(camera.fov*Math.PI/360);
   if(!ORB.on)for(const l of LABELS){if(l.world!==curWorld)continue;
     if(l.world==='galaxy'&&!!l.hx!==(focus==='helix')){l.el.style.opacity=0;l.el.style.pointerEvents='none';continue}
-    l.obj.getWorldPosition(labelV);const dd=labelV.distanceTo(camera.position);const hid=occluded(labelV);labelV.project(camera);
+    l.obj.getWorldPosition(labelV);const dd=labelV.distanceTo(camera.position);if(l.near&&dd>l.near){l.el.style.opacity=0;l.el.style.pointerEvents='none';continue}const hid=occluded(labelV);labelV.project(camera);
     if(hid||labelV.z>1||labelV.z<-1||warping||cutId){l.el.style.opacity=0;l.el.style.pointerEvents='none';continue}
     const x=(labelV.x+1)*W2,y=(1-labelV.y)*H2,rp=l.r/(dd*tf)*H2;
     const focused=l.dest&&l.dest===D[cur].id&&!flight;const tooBig=rp>H2*0.5;
