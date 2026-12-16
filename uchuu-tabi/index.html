@@ -57,6 +57,12 @@ body.kid #fnote{font-size:16px}
 .ttl h1{margin:0;font-size:26px;line-height:1.15;font-weight:700}
 .ttl h1 span{font-size:12px;font-weight:400;color:var(--mute);margin-left:8px;letter-spacing:.02em}
 .ttl p{margin:4px 0 0;font-size:14px;color:var(--gold)}
+#gnd{display:inline-flex;align-items:center;gap:6px;margin:4px auto 0;padding:2px 10px;min-height:24px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#cfd6ee;font-size:12px;line-height:1.4;max-width:100%;white-space:normal;text-align:left}
+#gnd[hidden]{display:none}
+#gnd::before{content:"";flex:none;width:8px;height:8px;border-radius:50%}
+#gnd[data-k=rock]::before{background:#b98d63}#gnd[data-k=ice]::before{background:#a8dcff}#gnd[data-k=both]::before{background:linear-gradient(90deg,#b98d63 50%,#a8dcff 50%)}#gnd[data-k=none]::before{border:1.5px dashed #cfd6ee;width:6px;height:6px}
+#gnd.open{color:#fff}
+body.kid #gnd{font-size:13px}
 #ringBtn{align-self:center;margin:8px 0 0;border-color:var(--gold);color:var(--gold)}
 #rocketBtn{align-self:center;margin:8px 0 0;border-color:#ff9d6b;color:#ffb48a}
 #rocketPick{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 0}#rocketPick[hidden]{display:none}
@@ -178,7 +184,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   <nav id="dests"></nav>
   <div class="head">
     <button class="arrow" id="prev" aria-label="前の行き先">‹</button>
-    <div class="ttl"><h1 id="name">太陽</h1><p id="tag"></p></div>
+    <div class="ttl"><h1 id="name">太陽</h1><button id="gnd" hidden></button><p id="tag"></p></div>
     <button class="arrow" id="next" aria-label="次の行き先">›</button>
   </div>
   <button id="voice" class="pill kidonly" hidden>▶ よんでもらう</button>
@@ -1340,8 +1346,25 @@ const destsEl=$('#dests');
 destsEl.innerHTML=D.map((d,i)=>{const sep=i>0&&D[i-1].world==='solar'&&d.world!=='solar'?'<span class="sep">太陽系の外へ</span>':'';return `${sep}<button data-i="${i}">${d.name}</button>`}).join('');
 destsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
 function refreshStamps(){const S=KIDM?kstamps:stamps;$('#stamps').textContent=`スタンプ ${S.length}/${D.length}`;destsEl.querySelectorAll('button').forEach(b=>b.classList.toggle('done',S.includes(D[+b.dataset.i].id)))}
+// 地面の札（NASA：海王星・天王星は固い地面がない、冥王星の山は水の氷・平原は窒素の氷、ケレスの地殻は岩と砂ぼこりと塩）
+const GND={
+ sun:['none','地面なし（光るガス）','見えている表面も光るガス。立てる所はありません','じめん なし','ひかる ガスだけ。たてる ところは ないよ'],
+ mercury:['rock','地面：岩','クレーターだらけの、月に似た岩の地面','じめん：いわ','でこぼこの いわの じめん'],
+ venus:['rock','地面：岩','厚い雲の下に、熱い岩の地面と火山','じめん：いわ','あつい くもの したに、あつい いわの じめん'],
+ earth:['rock','地面：岩と土、海','陸は岩と土。表面の約7割は海','じめん：つちと うみ','りくと うみ。うみの ほうが ひろいよ'],
+ moon:['rock','地面：岩と砂','細かい砂におおわれた岩の地面','じめん：いわと すな','こまかい すなに おおわれた いわ'],
+ mars:['rock','地面：岩と赤い砂','鉄さびをふくんだ赤い砂と岩','じめん：いわと あかい すな','さびた てつの いろの すなと いわ'],
+ ceres:['rock','地面：岩と砂ぼこり','岩と砂ぼこりの地面に塩の跡。すぐ下に氷の層があると考えられています','じめん：いわと すな','いわの じめん。したに こおりが あるかも'],
+ jupiter:['none','地面なし（ガス）','奥へ行くほどガスが濃くなり、液体に変わっていきます','じめん なし（ガス）','おくまで ガス。おりる ところが ないよ'],
+ saturn:['none','地面なし（ガス）','奥へ行くほどガスが濃くなり、液体に変わっていきます','じめん なし（ガス）','おくまで ガス。おりる ところが ないよ'],
+ uranus:['none','地面なし（ガスと液体）','ガスの下は、水などの氷がとけた液体です','じめん なし','ガスの したは、どろっとした みずだよ'],
+ neptune:['none','地面なし（ガスと液体）','ガスの下は、水などの氷がとけた液体です','じめん なし','ガスの したは、どろっとした みずだよ'],
+ pluto:['ice','地面：氷','山は水の氷、ハートの白い所は窒素の氷の平原','じめん：こおり','こおりの やまと、こおりの のはら'],
+ proxima:['none','地面なし（光るガス）','太陽と同じ、光るガスの星です','じめん なし','たいようと おなじ、ひかる ガスの ほし']};
+function gndSet(id){const b=$('#gnd'),g=GND[id];b.classList.remove('open');if(!g){b.hidden=true;return}b.hidden=false;b.dataset.k=g[0];b.dataset.id=id;b.textContent=KIDM?g[3]:g[1]}
+$('#gnd').addEventListener('click',()=>{const b=$('#gnd'),g=GND[b.dataset.id];if(!g)return;const o=!b.classList.contains('open');b.classList.toggle('open',o);b.textContent=o?(KIDM?g[3]+'　'+g[4]:g[1]+'　'+g[2]):(KIDM?g[3]:g[1])});
 function showInfo(i){
-  const d=D[i],kd=KID[d.id];if(KIDM){$('#name').textContent=kd.n;$('#tag').textContent=kd.t}else{$('#name').innerHTML=`${d.name}<span>${d.en}</span>`;$('#tag').textContent=d.tag}
+  const d=D[i],kd=KID[d.id];if(KIDM){$('#name').textContent=kd.n;$('#tag').textContent=kd.t}else{$('#name').innerHTML=`${d.name}<span>${d.en}</span>`;$('#tag').textContent=d.tag}gndSet(d.id);
   $('#voice').hidden=!VOICE;
   {const kg=kstamps.includes(d.id);$('#kquiz').innerHTML=`<button class="pill qplay" data-v="${d.id}-q"${VOICE?'':' hidden'}>▶ もんだいを きく</button><p class="q">${kd.q}</p><div class="kopts">${kd.a.map((a,k)=>`<button data-k="${k}"><span class="em">${a[0]}</span>${a[1]}</button>`).join('')}</div><p class="res">${kg?'この もんだいの スタンプは もう もっています。':''}</p>`}
   $('#chips').innerHTML=d.data.map(x=>`<div class="chip"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
