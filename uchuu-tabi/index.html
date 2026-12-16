@@ -17,6 +17,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 html,body{position:fixed;inset:0;width:100%;max-width:100vw;overflow:hidden;touch-action:manipulation}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;contain:strict}
+#flabs{position:fixed;inset:0;pointer-events:none;overflow:hidden;contain:strict}
+.flab{position:absolute;left:0;top:0;font-size:13px;line-height:1;color:#fff6dc;padding:6px 8px 6px 15px;white-space:nowrap;opacity:0;pointer-events:none;cursor:pointer;text-shadow:0 1px 4px #000,0 0 2px #000;will-change:transform;transition:opacity .25s}
+.flab::before{content:"";position:absolute;left:4px;top:9px;width:6px;height:6px;border-radius:50%;background:#ffd98a;box-shadow:0 0 0 1.5px rgba(0,0,0,.6),0 0 6px #ffd98a}
+body.kid .flab{font-size:15px}
+#fnote{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-10px);width:min(88vw,420px);box-sizing:border-box;background:rgba(12,16,34,.92);border:1px solid var(--line);padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.6;opacity:0;transition:.35s;pointer-events:none;z-index:6}
+#fnote b{display:block;color:#ffd98a;font-size:15px;margin-bottom:2px}
+#fnote.show{opacity:1;transform:translate(-50%,0)}
+body.kid #fnote{font-size:16px}
 #labels .lab{white-space:nowrap}
 #cutLabs{position:fixed;inset:0;pointer-events:none;overflow:hidden;contain:strict;z-index:2}
 .clab{position:absolute;left:0;top:0;background:rgba(8,10,22,.82);border:1px solid rgba(255,214,170,.35);border-radius:10px;padding:5px 10px 6px;text-align:center;white-space:nowrap;line-height:1.25;color:#fff;will-change:transform;transition:opacity .25s}
@@ -155,7 +163,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
 <canvas id="c"></canvas>
 <canvas id="warp"></canvas>
 <div id="flash"></div>
-<div id="labels"></div>
+<div id="labels"></div><div id="flabs"></div>
 <div id="cutLabs"></div>
 <header id="top">
   <div class="brand">宇宙の旅<small id="where">太陽系</small></div>
@@ -202,7 +210,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
     <p class="credit">読み上げの声：VOICEVOX:ずんだもん</p>
   </div>
 </section>
-<div id="toast"></div>
+<div id="toast"></div><div id="fnote" role="status"></div>
 <div id="launch" hidden><canvas id="lc"></canvas><div id="lhud"></div><canvas id="lcab"></canvas><div id="lcd"></div><div id="lcap"><b></b><span></span></div>
   <div id="lend" hidden><p></p><p class="lsrc" id="lsrc"></p><button id="lback" class="pill" hidden>帰り道を見る</button> <button id="lgo" class="pill">宇宙ステーションの高さへ</button></div>
   <button id="lskip" class="pill">とばす</button></div>
@@ -789,7 +797,7 @@ texJobs.push(()=>{const t=bake(4,1024,512);cloudU.map.value=t;cloud.material=new
 // 月
 const moonPivot=new THREE.Group();P.earth.holder.add(moonPivot);moonPivot.rotation.z=0.09;
 const moon=new THREE.Mesh(new THREE.SphereGeometry(0.36,128,64),new THREE.MeshBasicMaterial({color:0x333333}));
-moon.position.set(2.7,0,0);moonPivot.add(moon);moon.userData.dest='moon';pickables.solar.push(moon);
+moon.position.set(2.7,0,0);moon.rotation.y=Math.PI;moonPivot.add(moon);moon.userData.dest='moon';pickables.solar.push(moon);
 texJobs.push(()=>{moon.material=planetMat(bake(5,2048,1024),{amb:0.03,dk:0});useMap('moon',moon.material);detailList.push({u:moon.material.uniforms.detail,obj:moon,r:0.36})});
 bodies.moon={obj:moon,r:0.36};
 // 土星の輪
@@ -1238,7 +1246,7 @@ function viewFor(i){
 function azFor(i,v,tp){
   const id=D[i].id;
   if(v.az==='sun'){tmpV2.copy(tp).negate();return Math.atan2(tmpV2.z,tmpV2.x)+0.85}
-  if(v.az==='moon'){posOf('earth',tmpV2);tmpV2.sub(tp).negate();return Math.atan2(tmpV2.z,tmpV2.x)+0.35}
+  if(v.az==='moon'){posOf('earth',tmpV2);tmpV2.sub(tp);return Math.atan2(tmpV2.z,tmpV2.x)+0.35}
   if(id==='voyager'){return Math.atan2(-120,-150)+2.3}
   if(id==='proxima')return 0.4;
   return ctl.az;
@@ -1358,6 +1366,26 @@ const MAPNOTE={moon:1,mars:1,mercury:1,pluto:1,ceres:1,jupiter:1,saturn:1,venus:
 function mapNote(){if(flight||focus||cutId||warping){return}const id=D[cur].id,k=MAPNOTE[id];if(!k)return;if(id!==mnId){mnId=id;mnShown=false}
  if(ctl.dist>ctl.minD*2)mnShown=false;else if(!mnShown&&ctl.dist<ctl.minD*1.3){mnShown=true;
   toast(k===3?(KIDM?'だれも みたことが ない そうぞうの え だよ':'だれも見たことがない、想像の絵です'):KIDM?'ほんものに にせて かいた え だよ':k===1?'本物の地図をもとに、似せて描いた絵です':'本物の写真に、色を似せて描いた絵です')}}
+const FEAT={"earth":[["日本","にほん",138.5,36.5,"わたしたちが住んでいる国です。細長い島が、海の上にならんでいます。","わたしたちが すんでいる くにです。"],["エベレスト","エベレスト",86.9,28.0,"世界でいちばん高い山です。高さは8849メートルあります。","せかいで いちばん たかい やまです。"],["サハラ砂漠","サハラさばく",13,23,"世界でいちばん大きな、暑い砂漠です。アフリカの北にあります。","せかいで いちばん おおきな あつい さばくです。"],["太平洋","たいへいよう",-160,10,"世界でいちばん広い海です。地球の表面の、3分の1くらいがこの海です。","せかいで いちばん ひろい うみです。"]],"moon":[["静かの海","しずかの うみ",23.5,0.7,"1969年、アポロ11号で、人がはじめて月に降りた場所です。","はじめて ひとが つきに おりた ばしょです。"],["雨の海","あめの うみ",-15.6,32.8,"黒っぽいところを「海」とよびますが、水はありません。昔とけた岩が流れて固まった、平らな場所です。","うみと いうけど、みずは ありません。くろい いわの たいらな ばしょです。"],["ティコ","ティコ",-11.2,-43.3,"白い光の筋がのびる、新しいクレーターです。できたのは1億年くらい前です。","しろい すじが のびている クレーターです。"]],"mars":[["オリンポス山","オリンポスさん",-133.8,18.65,"太陽系でいちばん大きな火山です。高さは富士山の6倍くらいあります。","たいようけいで いちばん おおきな かざんです。ふじさんの 6ばいくらい たかいです。"],["マリネリス峡谷","マリネリスきょうこく",-60,-12.5,"長さ4000キロくらいの、とても大きな谷です。日本がまるごと入る長さです。","とても ながい たにです。にほんが まるごと はいるくらい ながいです。"],["北極の氷","ほっきょくの こおり",0,86,"白いのは氷です。水の氷の上に、冬はドライアイス（二酸化炭素の氷）が積もります。","しろいのは こおりです。"],["ヘラス平原","ヘラス",70,-42,"大きな隕石がぶつかってできた、深いくぼ地です。","おおきな いしが ぶつかって できた くぼちです。"]],"mercury":[["カロリス盆地","カロリス",170.2,30.5,"大きな隕石がぶつかってできた、直径1500キロくらいの丸いくぼ地です。","おおきな いしが ぶつかって できた まるい くぼちです。"],["ホクサイ","ホクサイ",16.8,57.8,"日本の絵かき、葛飾北斎の名前がついたクレーターです。白い光の筋がのびています。","にほんの えかきさん、ほくさいの なまえが ついた クレーターです。"]],"pluto":[["スプートニク平原","ハート",180,22,"ハートの左半分です。ちっ素の氷でできた、平らな氷の野原です。","ハートの ところは、こおりの のはらです。"],["ベルトン地域","くろい おび",90,-5,"赤黒い、広い地域です。赤っぽい色は、氷の成分が太陽の光で変わってできたと考えられています。","あかくて くろっぽい ところです。"]],"ceres":[["オッカトル","オッカトル",-120.7,19.8,"白く光る点は、地下から出てきた塩です。水が蒸発して、塩だけが残りました。","しろく ひかって いるのは、しおです。"],["アフナ山","アフナさん",-43.8,-10.5,"ぽつんと立つ、高さ4キロくらいの山です。氷の火山と考えられています。","こおりの かざんかも しれない やまです。"]],"jupiter":[["大赤斑","だいせきはん",60,-22.5,"地球がまるごと入るくらい大きな、うずまく嵐です。150年以上、ずっと続いています。","ちきゅうが まるごと はいるくらい おおきな あらしです。"],["オーバルBA","ちいさな あらし",25,-33,"2000年ごろ、白い嵐が3つ合わさってできた嵐です。","しろい あらしが 3つ くっついて できた あらしです。"],["しま模様","しまもよう",-120,14,"明るい帯と暗い帯は、雲の流れです。となりあう帯どうしで、風が反対向きにふいています。","しまもようは くもの ながれです。"]],"saturn":[["北極の六角形","ろっかっけい",0,89,"北極にある、六角形の雲の流れです。1つの辺は、地球の直径より長いです。","ほっきょくに ろっかっけいの くもが あります。"]]};
+const flabsEl=$('#flabs');const FL=[];const flV=new THREE.Vector3(),flC=new THREE.Vector3(),flN=new THREE.Vector3();
+(function(){const M={moon:[moon,0.36],ceres:[ceres,0.35]};for(const id in FEAT){const m=M[id]||(P[id]&&[P[id].mesh,P[id].r]);if(!m)continue;
+  FEAT[id].forEach((f,k)=>{const lo=f[2]*Math.PI/180,la=f[3]*Math.PI/180,ph=(f[2]+180)/360*Math.PI*2;const a=new THREE.Object3D();
+    a.position.set(-Math.cos(ph)*Math.cos(la),Math.sin(la),Math.sin(ph)*Math.cos(la)).multiplyScalar(m[1]*1.003);m[0].add(a);
+    const el=document.createElement('div');el.className='flab';el.textContent=f[0];flabsEl.appendChild(el);
+    const o={id,k,f,a,mesh:m[0],el,w:0,wt:''};el.addEventListener('click',e=>{e.stopPropagation();featTap(o)});FL.push(o)})}})();
+function featText(){FL.forEach(o=>{o.el.textContent=KIDM?o.f[1]:o.f[0]})}
+let fnT=0;function featTap(o){const t=$('#fnote');t.innerHTML='';const b=document.createElement('b');b.textContent=KIDM?o.f[1]:o.f[0];t.appendChild(b);t.appendChild(document.createTextNode(KIDM?o.f[5]:o.f[4]));
+  $('#toast').classList.remove('show');t.classList.add('show');clearTimeout(fnT);fnT=setTimeout(()=>t.classList.remove('show'),KIDM?6500:8000);if(KIDM&&Snd.on)playVoice(`f-${o.id}-${o.k+1}`)}
+function featDraw(){const id=D[cur].id;const on=curWorld==='solar'&&!flight&&!cutId&&!warping&&!ORB.on&&FEAT[id];
+  const fade=on?Math.max(0,Math.min(1,(ctl.minD*2.4-ctl.dist)/(ctl.minD*0.5))):0;const H2=innerHeight/2,W2=innerWidth/2;
+  for(const o of FL){if(!fade||o.id!==id){if(o.vis){o.el.style.opacity=0;o.el.style.pointerEvents='none';o.vis=0}continue}
+    o.a.getWorldPosition(flV);o.mesh.getWorldPosition(flC);flN.copy(flV).sub(flC).normalize();flC.copy(camera.position).sub(flV).normalize();
+    const face=flN.dot(flC);const op=fade*Math.max(0,Math.min(1,(face-0.12)/0.18));
+    if(op<=0.02){if(o.vis){o.el.style.opacity=0;o.el.style.pointerEvents='none';o.vis=0}continue}
+    flV.project(camera);const x=(flV.x+1)*W2,y=(1-flV.y)*H2;if(x<0||x>innerWidth||y<0||y>innerHeight){o.el.style.opacity=0;o.el.style.pointerEvents='none';o.vis=0;continue}
+    if(!o.w||o.wt!==o.el.textContent){o.w=o.el.offsetWidth||80;o.wt=o.el.textContent}
+    let tx=x-7,ty=y-12;if(tx+o.w>innerWidth-4)tx=Math.max(4,innerWidth-4-o.w);
+    o.el.style.transform=`translate(${tx}px,${ty}px)`;o.el.style.opacity=op;o.el.style.pointerEvents=op>0.5?'auto':'none';o.vis=1}}
 let toastT=0;function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
 function moreSet(){$('#more').textContent=$('#sheet').classList.contains('open')?'とじる':(KIDM?'もんだいを とく':'くわしく見る');sheetTop()}
 function sheetTop(){const sh=$('#sheet');sh.scrollTop=sh.classList.contains('open')?Math.max(0,$('#body').offsetTop-$('#more').offsetHeight):0}
@@ -1381,7 +1409,7 @@ function vStart(n,cb){if(cb)try{cb()}catch(e){}try{const a=vGet(n);vA=a;vT=perfo
 function playVoice(n,delay,q,cb){if(!VOICE){if(cb)cb();return}const f=()=>{if(q&&vA&&!vA.ended){vQ.push({n,cb});if(vQ.length>2){const o=vQ.shift();if(o.cb)try{o.cb()}catch(e){}}return}vStop();vStart(n,cb)};if(delay)setTimeout(f,delay);else f()}
 function setKid(on){KIDM=on;try{localStorage.setItem('uchuu-tabi-kid',on?'1':'0')}catch(e){}document.body.classList.toggle('kid',on);$('#kid').setAttribute('aria-pressed',on);
   destsEl.querySelectorAll('button').forEach(b=>{const d=D[+b.dataset.i];b.textContent=on?KID[d.id].n:d.name});
-  LABELS.forEach(l=>{l.el.textContent=on&&KLAB[l.t0]?KLAB[l.t0]:l.t0});$('#where').textContent=(on?KWORLDS:WORLDS)[curWorld];
+  LABELS.forEach(l=>{l.el.textContent=on&&KLAB[l.t0]?KLAB[l.t0]:l.t0});featText();$('#where').textContent=(on?KWORLDS:WORLDS)[curWorld];
   showInfo(cur);refreshStamps();if(cutId)cutLabels(cutId);cutUI();ringBtnSet();moreSet()}
 $('#prev').addEventListener('click',()=>go((cur-1+D.length)%D.length));
 $('#next').addEventListener('click',()=>go((cur+1)%D.length));
@@ -2738,7 +2766,7 @@ function frame(now){
       if(off&&!l.hx){l.el.style.opacity=0;l.el.style.pointerEvents='none';continue}
       tx=Math.max(4,Math.min(innerWidth-l.w-4,tx));ty=Math.max(4,Math.min(innerHeight-28,ty));
       l.el.style.transform=`translate(${tx}px,${ty}px)`}}
-  cutLabelsDraw();
+  cutLabelsDraw();featDraw();
   renderer.render(scene,camera);
 }
 // 先に星空だけ描きはじめ、表面の絵を順番に作る
