@@ -76,6 +76,7 @@ body.kid #gnd{font-size:13px}
 #landBox{margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
 #ldc{display:block;width:100%;height:190px}
 #landTxt{font-size:14px;line-height:1.7;margin:6px 0 4px}
+#landSuit{display:flex;gap:8px;justify-content:center;margin:0 0 8px}#landSuit .pill{min-height:36px;font-size:13px;padding:6px 14px}#landSuit .pill[aria-pressed="true"]{background:#9fc8ff;color:#0a0d1c;border-color:#9fc8ff}
 #landTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#landTxt a{color:inherit}
 #jumpTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#jumpTxt a,#lend a,#orb a{color:inherit}
 #launch{position:fixed;inset:0;z-index:8;background:#000;opacity:1;transition:opacity .8s;color:#fff}
@@ -201,7 +202,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   <button id="jumpBtn" class="pill" hidden>ここでジャンプしたら</button>
   <div id="jumpBox" hidden><canvas id="jc"></canvas><p id="jumpTxt"></p></div>
   <button id="landBtn" class="pill" hidden>ここに降りたら</button>
-  <div id="landBox" hidden><canvas id="ldc"></canvas><p id="landTxt"></p></div>
+  <div id="landBox" hidden><div id="landSuit"><button class="pill" data-s="0" aria-pressed="true">宇宙服なし</button><button class="pill" data-s="1" aria-pressed="false">宇宙服あり</button></div><canvas id="ldc"></canvas><p id="landTxt"></p></div>
   <button id="hxBtn" class="pill" hidden>太陽系の進み方を見る</button>
   <button id="hxSpd" class="pill" hidden>本当の速さの比で見る</button>
   <div id="hxPick" hidden></div>
@@ -295,7 +296,13 @@ const SRC={moonw:'https://science.nasa.gov/moon/weather-on-the-moon/',titan:'htt
   gcenter:'https://openstax.org/books/astronomy-2e/pages/25-4-the-center-of-the-galaxy',
   bhp:'https://chandra.cfa.harvard.edu/blackhole/',
   disk:'https://svs.gsfc.nasa.gov/13326',
-  sgr13:'https://chandra.si.edu/press/13_releases/press_082913.html'
+  sgr13:'https://chandra.si.edu/press/13_releases/press_082913.html',
+  gaia:'https://cfa.harvard.edu/index.php/news/astronomers-discover-closest-black-hole-earth',
+  spag:'https://www.astronomy.com/science/ask-astro-why-are-small-black-holes-more-dangerous-than-big-ones/',
+  suit:'https://www.nasa.gov/centers-and-facilities/johnson/spacewalk-spacesuit-basics/',
+  sciam:'https://scientificamerican.com/article/survival-in-space-unprotected-possible',
+  venera:'https://www.guinnessworldrecords.com/world-records/78367-longest-time-survived-on-venus-by-a-spacecraft',
+  armstrong:'https://en.wikipedia.org/wiki/Armstrong_limit'
 };
 
 /* ---------- 行き先 ---------- */
@@ -390,6 +397,12 @@ const D=[
  facts:['暗い場所なら、肉眼でもぼんやり見えます。','中心には、トラペジウムと呼ばれる若くて重い4つの星が台形に並んでいます。','その強い光がまわりのガスを光らせ、雲に大きなくぼみを削っています。'],
  luca:'冬の夜空にある場所ですよ。三つ星を見つけたら、その少し下です。',
  q:{q:'オリオン大星雲は何をしている場所？',a:['星が生まれている','星が爆発したあと','銀河の中心'],c:0},src:['orion','NASA ハッブル M42']},
+{id:'gaiabh',name:'Gaia BH1',en:'Gaia BH1',world:'gaiabh',tag:'いちばん近くで見つかった、小さなブラックホール',
+ data:[['距離','約1600光年'],['場所','へびつかい座の方向'],['重さ','太陽の約10倍'],['ふちの半径','約30km'],['発表','2022年']],
+ text:'いま知られている中で、地球にいちばん近いブラックホールです。重さは太陽の約10倍。太陽に似た星が、地球と太陽くらいの距離で、まわりを回っています。',
+ facts:['まわりのガスを吸いこんでいないので、X線などで光りません。ガイア衛星のデータで、となりの星の動きに小さなゆれが見つかり、見えない重いものがあるとわかりました。','太陽と同じ重さのブラックホールなら、ふち（事象の地平線）の半径は約2.9kmです。Gaia BH1は約10倍の重さなので、約30kmになります。','小さなブラックホールでは、ふちに着く前から、近い側と遠い側を引っぱる力の差がとても大きくなり、物は細長くのびます。いて座A*のような巨大なブラックホールでは、ふちでもこの差は小さく、のびません。','この絵の、となりの星の距離や大きさは、見やすいように縮めています。'],
+ luca:'いて座A*より、ずっと小さくて、ずっと近い。小さい方が、近づくと手荒いですよ。',
+ q:{q:'Gaia BH1は、どうやって見つかった？',a:['となりの星の動きのゆれ','強いX線','光る円盤'],c:0},src:['gaia','ハーバード・スミソニアン天体物理学センター','spag','Astronomy 小さなブラックホール']},
 {id:'galaxy',name:'天の川銀河',en:'Milky Way',world:'galaxy',tag:'わたしたちの太陽がいる、星の渦',
  data:[['差しわたし','約10万光年'],['星の数','約1000億個以上'],['太陽系の位置','中心から約2万5千光年']],
  text:'太陽は、この大きな渦の中のひとつの星にすぎません。夜空に見える天の川は、この円盤を内側から横向きに見た姿です。',
@@ -417,10 +430,10 @@ const WHY={bh:[
   q:'吸い込む力がすごいのに、なぜ吹き飛ばされるの？',a:'ガスは回る勢いを持ったまま近づくので、まっすぐには落ちません。中へ入るには熱と回る勢いを手放す必要があり、ほとんどのガスが外へ放り出されることで、少しだけが中へ届きます（2013年の観測をした研究チームの説明より）。'}
 ],bhSrc:[['bhp','チャンドラ ブラックホール入門'],['disk','NASA 円盤の可視化'],['sgr13','チャンドラ 2013年の観測'],['bhfall','NASA 落ちていく様子の映像'],['bhtde','NASA 近づきすぎた星'],['bhastro','Astronomy 遠くから見た落ち方']]};
 let KIDM=false;try{KIDM=localStorage.getItem("uchuu-tabi-kid")==="1"}catch(e){}
-const KID={"sun": {"n": "たいよう", "t": "たいようは、とても あつい ガスの おおきな たまです。ちきゅうを あたためて、あかるく してくれます。", "q": "たいようと ちきゅう、おおきいのは どっち？", "a": [["🌏", "ちきゅう"], ["☀️", "たいよう"]], "c": 1, "cn": "まんなかで ひかりと ねつが うまれて、ゆっくり そとへ でていきます。"}, "mercury": {"n": "すいせい", "t": "たいようの いちばん ちかくを まわる、ちいさな ほしです。ひるは とても あつくて、よるは とても さむいです。", "q": "すいせいの ひるは どんな かんじ？", "a": [["🔥", "とても あつい"], ["⛄", "ゆきが ふる"]], "c": 0, "cn": "まんなかに、とても おおきな てつの たまが あります。"}, "venus": {"n": "きんせい", "t": "ぶあつい くもに つつまれた ほしです。じめんは、なまりも とけるほど あついです。", "q": "きんせいを つつんでいるのは なに？", "a": [["🌊", "ひろい うみ"], ["☁️", "ぶあつい くも"], ["🌳", "もり"]], "c": 1, "cn": "きんせいの なかは、まだ だれも しらべられて いません。ちきゅうと にていると かんがえられています。"}, "earth": {"n": "ちきゅう", "t": "わたしたちが すんでいる ほしです。うみと そらが あって、たくさんの いきものが います。", "q": "ちきゅうの まわりを まわっているのは？", "a": [["🌙", "つき"], ["☀️", "たいよう"]], "c": 0, "cn": "まんなかは、たいようの ひょうめんと おなじくらい あつい てつです。"}, "moon": {"n": "つき", "t": "ちきゅうの まわりを まわっている ほしです。まるい くぼみは、いしが ぶつかった あとです。", "q": "つきに いったことが あるのは どっち？", "a": [["🐇", "うさぎ"], ["🧑‍🚀", "うちゅうひこうし"]], "c": 1, "cn": "まんなかに、ちいさな てつの たまが あります。"}, "mars": {"n": "かせい", "t": "あかい ほしです。つちに てつの さびが まじっているので、あかく みえます。", "q": "かせいは なにいろに みえる？", "a": [["🔵", "あお"], ["🟢", "みどり"], ["🔴", "あか"]], "c": 2, "cn": "たんさきが かせいの じしんを きいて、なかの ようすが わかりました。"}, "ceres": {"n": "しょうわくせいたい", "t": "かせいと もくせいの あいだを、いわが たくさん まわっています。いちばん おおきいのが ケレスです。", "q": "しょうわくせいたいに たくさん あるのは？", "a": [["🪨", "いわ"], ["🍬", "あめだま"]], "c": 0, "cn": "ケレスは、こおりと いわが まざっています。しおみずが たまった ところも あります。"}, "jupiter": {"n": "もくせい", "t": "たいようけいで いちばん おおきな ほしです。あかい もようは、ちきゅうより おおきな あらしです。", "q": "もくせいの あかい もようは なに？", "a": [["🌋", "かざん"], ["🌀", "おおきな あらし"]], "c": 1, "cn": "ほとんどが すいそです。まんなかは、まだ よく わかって いません。"}, "saturn": {"n": "どせい", "t": "きれいな わの ある ほしです。わは、こおりの つぶが たくさん あつまって できています。", "q": "どせいの わは なにで できている？", "a": [["🧊", "こおりの つぶ"], ["🍩", "ドーナツ"]], "c": 0, "cn": "もくせいと にています。まんなかに、てつと いわが あります。"}, "uranus": {"n": "てんのうせい", "t": "よこに ねころんだまま まわっている、あおみどりいろの ほしです。", "q": "てんのうせいは ねころんだまま まわっている。ほんとう？", "a": [["⭕", "ほんとう"], ["❌", "うそ"]], "c": 0, "cn": "あつい みずのような そうが、ほとんどです。"}, "neptune": {"n": "かいおうせい", "t": "たいようから とても とおい、あおい ほしです。とても つよい かぜが ふいています。", "q": "かいおうせいは なにいろ？", "a": [["🟡", "きいろ"], ["🔵", "あお"], ["🔴", "あか"]], "c": 1, "cn": "てんのうせいと にています。"}, "pluto": {"n": "めいおうせい", "t": "こおりで できた ちいさな ほしです。ハートの かたちの もようが あります。", "q": "めいおうせいで みつかった もようの かたちは？", "a": [["⭐", "ほし"], ["🌙", "みかづき"], ["❤️", "ハート"]], "c": 2, "cn": "いわを こおりが つつんでいます。おくに うみが あるかも しれません。"}, "voyager": {"n": "ボイジャー1ごう", "t": "1977ねんに ちきゅうから とびたった きかいです。いまも とおくへ すすんでいます。", "q": "ボイジャー1ごうは なに？", "a": [["🐦", "とり"], ["🛰️", "ひとが つくった きかい"]], "c": 1, "cn": "ボイジャーは きかいなので、ほしのような そうは ありません。きんいろの レコードを のせています。"}, "proxima": {"n": "プロキシマ・ケンタウリ", "t": "たいようの つぎに ちきゅうに ちかい ほしです。ちいさくて、あかく ひかっています。", "q": "プロキシマ・ケンタウリは なにいろの ほし？", "a": [["🔴", "あか"], ["🔵", "あお"]], "c": 0, "cn": "まんなかから そとまで、ガスが ぐるぐる まざっています。"}, "orion": {"n": "オリオンだいせいうん", "t": "ガスと ちりの おおきな くもです。この くもの なかで、あたらしい ほしが うまれています。", "q": "オリオンだいせいうんで うまれているのは？", "a": [["🐟", "さかな"], ["⭐", "ほし"]], "c": 1, "cn": "ガスと ちりの くもなので、かたい なかみは ありません。"}, "galaxy": {"n": "あまのがわぎんが", "t": "わたしたちの ぎんがです。たいようのような ほしが、すごく たくさん あつまっています。", "q": "ぎんがには ほしが どれくらい ある？", "a": [["✨", "すごく たくさん"], ["☝️", "ひとつだけ"]], "c": 0, "cn": "なかみは、たくさんの ほしと ガスです。たいようも そのひとつです。"}, "bh": {"n": "ブラックホール", "t": "なんでも すいこんでしまう、とても おもい ところです。ひかりも でてこられません。", "q": "ブラックホールから ひかりは でてこられる？", "a": [["⭕", "でてこられる"], ["❌", "でてこられない"]], "c": 1, "cn": "ひかりも でてこられないので、なかは だれにも みえません。"}};
-const KLAB={"太陽の進む向き": "たいようの すすむ むき", "太陽": "たいよう", "水星": "すいせい", "金星": "きんせい", "地球": "ちきゅう", "火星": "かせい", "木星": "もくせい", "土星": "どせい", "天王星": "てんのうせい", "海王星": "かいおうせい", "冥王星": "めいおうせい", "月": "つき", "小惑星帯": "しょうわくせいたい", "ボイジャー1号": "ボイジャー1ごう", "プロキシマ・ケンタウリ": "プロキシマ・ケンタウリ", "アルファ・ケンタウリAとB": "アルファ・ケンタウリ", "太陽系はこのあたり": "たいようけいは このあたり", "中心 いて座A*": "まんなかの ブラックホール"};
-const KWORLDS={"solar": "たいようけい", "proxima": "となりの ほし", "orion": "オリオンざ", "galaxy": "ぎんがの そと", "bh": "ぎんがの まんなか"};
-const WORLDS={solar:'太陽系',proxima:'となりの星',orion:'オリオン座',galaxy:'銀河の外',bh:'銀河の中心'};
+const KID={"sun": {"n": "たいよう", "t": "たいようは、とても あつい ガスの おおきな たまです。ちきゅうを あたためて、あかるく してくれます。", "q": "たいようと ちきゅう、おおきいのは どっち？", "a": [["🌏", "ちきゅう"], ["☀️", "たいよう"]], "c": 1, "cn": "まんなかで ひかりと ねつが うまれて、ゆっくり そとへ でていきます。"}, "mercury": {"n": "すいせい", "t": "たいようの いちばん ちかくを まわる、ちいさな ほしです。ひるは とても あつくて、よるは とても さむいです。", "q": "すいせいの ひるは どんな かんじ？", "a": [["🔥", "とても あつい"], ["⛄", "ゆきが ふる"]], "c": 0, "cn": "まんなかに、とても おおきな てつの たまが あります。"}, "venus": {"n": "きんせい", "t": "ぶあつい くもに つつまれた ほしです。じめんは、なまりも とけるほど あついです。", "q": "きんせいを つつんでいるのは なに？", "a": [["🌊", "ひろい うみ"], ["☁️", "ぶあつい くも"], ["🌳", "もり"]], "c": 1, "cn": "きんせいの なかは、まだ だれも しらべられて いません。ちきゅうと にていると かんがえられています。"}, "earth": {"n": "ちきゅう", "t": "わたしたちが すんでいる ほしです。うみと そらが あって、たくさんの いきものが います。", "q": "ちきゅうの まわりを まわっているのは？", "a": [["🌙", "つき"], ["☀️", "たいよう"]], "c": 0, "cn": "まんなかは、たいようの ひょうめんと おなじくらい あつい てつです。"}, "moon": {"n": "つき", "t": "ちきゅうの まわりを まわっている ほしです。まるい くぼみは、いしが ぶつかった あとです。", "q": "つきに いったことが あるのは どっち？", "a": [["🐇", "うさぎ"], ["🧑‍🚀", "うちゅうひこうし"]], "c": 1, "cn": "まんなかに、ちいさな てつの たまが あります。"}, "mars": {"n": "かせい", "t": "あかい ほしです。つちに てつの さびが まじっているので、あかく みえます。", "q": "かせいは なにいろに みえる？", "a": [["🔵", "あお"], ["🟢", "みどり"], ["🔴", "あか"]], "c": 2, "cn": "たんさきが かせいの じしんを きいて、なかの ようすが わかりました。"}, "ceres": {"n": "しょうわくせいたい", "t": "かせいと もくせいの あいだを、いわが たくさん まわっています。いちばん おおきいのが ケレスです。", "q": "しょうわくせいたいに たくさん あるのは？", "a": [["🪨", "いわ"], ["🍬", "あめだま"]], "c": 0, "cn": "ケレスは、こおりと いわが まざっています。しおみずが たまった ところも あります。"}, "jupiter": {"n": "もくせい", "t": "たいようけいで いちばん おおきな ほしです。あかい もようは、ちきゅうより おおきな あらしです。", "q": "もくせいの あかい もようは なに？", "a": [["🌋", "かざん"], ["🌀", "おおきな あらし"]], "c": 1, "cn": "ほとんどが すいそです。まんなかは、まだ よく わかって いません。"}, "saturn": {"n": "どせい", "t": "きれいな わの ある ほしです。わは、こおりの つぶが たくさん あつまって できています。", "q": "どせいの わは なにで できている？", "a": [["🧊", "こおりの つぶ"], ["🍩", "ドーナツ"]], "c": 0, "cn": "もくせいと にています。まんなかに、てつと いわが あります。"}, "uranus": {"n": "てんのうせい", "t": "よこに ねころんだまま まわっている、あおみどりいろの ほしです。", "q": "てんのうせいは ねころんだまま まわっている。ほんとう？", "a": [["⭕", "ほんとう"], ["❌", "うそ"]], "c": 0, "cn": "あつい みずのような そうが、ほとんどです。"}, "neptune": {"n": "かいおうせい", "t": "たいようから とても とおい、あおい ほしです。とても つよい かぜが ふいています。", "q": "かいおうせいは なにいろ？", "a": [["🟡", "きいろ"], ["🔵", "あお"], ["🔴", "あか"]], "c": 1, "cn": "てんのうせいと にています。"}, "pluto": {"n": "めいおうせい", "t": "こおりで できた ちいさな ほしです。ハートの かたちの もようが あります。", "q": "めいおうせいで みつかった もようの かたちは？", "a": [["⭐", "ほし"], ["🌙", "みかづき"], ["❤️", "ハート"]], "c": 2, "cn": "いわを こおりが つつんでいます。おくに うみが あるかも しれません。"}, "voyager": {"n": "ボイジャー1ごう", "t": "1977ねんに ちきゅうから とびたった きかいです。いまも とおくへ すすんでいます。", "q": "ボイジャー1ごうは なに？", "a": [["🐦", "とり"], ["🛰️", "ひとが つくった きかい"]], "c": 1, "cn": "ボイジャーは きかいなので、ほしのような そうは ありません。きんいろの レコードを のせています。"}, "proxima": {"n": "プロキシマ・ケンタウリ", "t": "たいようの つぎに ちきゅうに ちかい ほしです。ちいさくて、あかく ひかっています。", "q": "プロキシマ・ケンタウリは なにいろの ほし？", "a": [["🔴", "あか"], ["🔵", "あお"]], "c": 0, "cn": "まんなかから そとまで、ガスが ぐるぐる まざっています。"}, "orion": {"n": "オリオンだいせいうん", "t": "ガスと ちりの おおきな くもです。この くもの なかで、あたらしい ほしが うまれています。", "q": "オリオンだいせいうんで うまれているのは？", "a": [["🐟", "さかな"], ["⭐", "ほし"]], "c": 1, "cn": "ガスと ちりの くもなので、かたい なかみは ありません。"}, "gaiabh": {"n": "ちいさな ブラックホール", "t": "いちばん ちかくで みつかった ブラックホール。たいように にた ほしが、まわりを まわって いるよ。", "q": "ちいさい ブラックホールに ちかづくと、ものは どうなる？", "a": [["🍝", "ほそながく のびる"], ["⚽", "まるい まま"]], "c": 0, "cn": "なかは ひかりも でてこられないので、だれにも みえません。"}, "galaxy": {"n": "あまのがわぎんが", "t": "わたしたちの ぎんがです。たいようのような ほしが、すごく たくさん あつまっています。", "q": "ぎんがには ほしが どれくらい ある？", "a": [["✨", "すごく たくさん"], ["☝️", "ひとつだけ"]], "c": 0, "cn": "なかみは、たくさんの ほしと ガスです。たいようも そのひとつです。"}, "bh": {"n": "ブラックホール", "t": "なんでも すいこんでしまう、とても おもい ところです。ひかりも でてこられません。", "q": "ブラックホールから ひかりは でてこられる？", "a": [["⭕", "でてこられる"], ["❌", "でてこられない"]], "c": 1, "cn": "ひかりも でてこられないので、なかは だれにも みえません。"}};
+const KLAB={"太陽の進む向き": "たいようの すすむ むき", "太陽": "たいよう", "水星": "すいせい", "金星": "きんせい", "地球": "ちきゅう", "火星": "かせい", "木星": "もくせい", "土星": "どせい", "天王星": "てんのうせい", "海王星": "かいおうせい", "冥王星": "めいおうせい", "月": "つき", "小惑星帯": "しょうわくせいたい", "ボイジャー1号": "ボイジャー1ごう", "プロキシマ・ケンタウリ": "プロキシマ・ケンタウリ", "アルファ・ケンタウリAとB": "アルファ・ケンタウリ", "太陽系はこのあたり": "たいようけいは このあたり", "中心 いて座A*": "まんなかの ブラックホール", "となりの星（太陽に似た星）": "となりの ほし（たいように にた ほし）"};
+const KWORLDS={"solar": "たいようけい", "proxima": "となりの ほし", "orion": "オリオンざ", "gaiabh": "へびつかいざ", "galaxy": "ぎんがの そと", "bh": "ぎんがの まんなか"};
+const WORLDS={solar:'太陽系',proxima:'となりの星',orion:'オリオン座',gaiabh:'へびつかい座',galaxy:'銀河の外',bh:'銀河の中心'};
 
 /* ---------- three ---------- */
 if(!window.THREE){$('#go').textContent='読み込めませんでした。ページを開き直してください';return}
@@ -723,7 +736,7 @@ const skyStars=starPoints(innerWidth*innerHeight>900000?5200:4000,8000,1.4,5.5,1
 /* ---------- 太陽系 ---------- */
 const worlds={};
 const solar=new THREE.Group();scene.add(solar);worlds.solar=solar;
-const bodies={};const pickables={solar:[],proxima:[],orion:[],galaxy:[],bh:[]};
+const bodies={};const pickables={solar:[],proxima:[],orion:[],gaiabh:[],galaxy:[],bh:[]};
 const sunLight=new THREE.PointLight(0xfff2dd,1.5,0);solar.add(sunLight);
 solar.add(new THREE.AmbientLight(0x404660,0.35));
 const sunMesh=starMesh(8,0xfff2a8,0xff8a1c,0xffffff);solar.add(sunMesh);
@@ -1063,7 +1076,8 @@ const NOCUT={
  voyager:'ボイジャーは機械なので、星のような層はありません。プルトニウムの熱で電気をつくる電池と、地球の音や写真を入れた金色のレコードを積んでいます。',
  orion:'星雲はガスとちりの雲なので、かたい中身はありません。雲の奥で新しい星が生まれています。',
  galaxy:'銀河の中身は、たくさんの星とガスとちりです。太陽もそのひとつです。',
- bh:'ブラックホールの中は、光も出てこられないので、だれにも見ることができません。'
+ bh:'ブラックホールの中は、光も出てこられないので、だれにも見ることができません。',
+ gaiabh:'ブラックホールの中は、光も出てこられないので、だれにも見ることができません。'
 };
 function cutPart(id){
   if(id==='sun')return{mesh:sunMesh,par:solar,R:8,hide:[corona,sunGlow1,sunGlow2]};
@@ -1240,15 +1254,37 @@ const shadow=new THREE.Mesh(new THREE.CircleGeometry(2.05,64),new THREE.MeshBasi
 {const hit=new THREE.Mesh(new THREE.SphereGeometry(4,8,6),new THREE.MeshBasicMaterial({visible:false}));hit.userData.dest='bh';bhW.add(hit);pickables.bh.push(hit)}
 bodies.bh={obj:shadow,r:2};
 
+/* ---------- Gaia BH1（小さなブラックホール） ---------- */
+// まわりのガスを吸っていないので光る円盤はない。黒い影と、うしろの星の光が曲がってできる細い輪だけ。
+const gW=new THREE.Group();scene.add(gW);worlds.gaiabh=gW;gW.visible=false;
+const GRF=`varying vec2 vUv;void main(){vec2 p=(vUv-0.5)*12.0;float r=length(p);
+ float ring=exp(-sq((r-2.18)/0.05))*0.9+exp(-sq((r-2.4)/0.35))*0.12;
+ gl_FragColor=vec4(vec3(0.75,0.85,1.0)*ring*smoothstep(2.0,2.1,r),1.0);}`;
+const gRing=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.ShaderMaterial({vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'float sq(float x){return x*x;}\n'+GRF,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));
+gW.add(gRing);
+const gShadow=new THREE.Mesh(new THREE.CircleGeometry(2.05,64),new THREE.MeshBasicMaterial({color:0x000000}));gW.add(gShadow);
+const gStarPivot=new THREE.Group();gStarPivot.rotation.set(0.35,0,0.12);gW.add(gStarPivot);
+const gStar=new THREE.Mesh(new THREE.SphereGeometry(1.1,32,20),new THREE.MeshBasicMaterial({color:0xfff2cc}));gStar.position.set(21,0,0);gStarPivot.add(gStar);
+gStar.add(glow(softTex,7,0xffd890,0.8));
+{const pts=[];for(let i=0;i<=128;i++){const a=i/128*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*21,0,Math.sin(a)*21))}
+ const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0xffe0a0,transparent:true,opacity:0.22,dashSize:0.8,gapSize:0.8}));ln.computeLineDistances();gStarPivot.add(ln)}
+{const hit=new THREE.Mesh(new THREE.SphereGeometry(4,8,6),new THREE.MeshBasicMaterial({visible:false}));hit.userData.dest='gaiabh';gW.add(hit);pickables.gaiabh.push(hit)}
+bodies.gaiabh={obj:gShadow,r:2};
+
 /* ---------- なげこんでみる ---------- */
-const BHT={list:[],open:false};
+const BHT={list:[],open:false};const BHW={bh:bhW,gaiabh:gW};const bhOn=()=>!!BHW[D[cur].id];
 const BHK=[['rocket','ロケット','ロケット'],['ball','ボール','ボール'],['train','新幹線','しんかんせん'],['star','星','ほし']];
 const BHC={
  c1:['回りながら、少しずつ近づいていきます','ぐるぐる まわりながら、ちかづいていくよ','bhn-1'],
  c2:['ここは大きなブラックホールなので、小さな物はのびずに近づきます','ここの ブラックホールは おおきいから、ちいさい ものは のびないんだって','bhn-2'],
  c3:['遠くから見ると、ふちの手前で止まったように見えたまま、赤く暗くなって消えていきます','ふちで とまったみたいに みえて、あかく くらく なって きえちゃった','bhn-3'],
  s2:['星は大きいので、近い側ほど強く引っぱられ、ちぎれて長い帯になります','ほしは おおきいから、ひっぱられて ちぎれて ながい おびに なっちゃう！','bhn-4'],
- s3:['ちぎれたガスの一部は、まわりを回る光る円盤に加わります','ちぎれた ガスは、ひかる わに まざっていくよ','bhn-5']};
+ s3:['ちぎれたガスの一部は、まわりを回る光る円盤に加わります','ちぎれた ガスは、ひかる わに まざっていくよ','bhn-5'],
+ g1:['小さなブラックホールなので、近い側ほどずっと強く引っぱられて、のびはじめます','ちかい ほうが つよく ひっぱられて、のびてきた！','gbh-1'],
+ g2:['ふちに着く前に、スパゲッティのように細長くなっていきます','スパゲッティみたいに ほそながく なっちゃう！','gbh-2'],
+ g3:['細い糸になって、回りながら、ふちの向こうへ吸いこまれていきます','ほそい いとに なって、すいこまれて いったよ','gbh-3'],
+ gs3:['ちぎれたガスは、回りながら、少しずつ吸いこまれていきます','ちぎれた ガスは、ぐるぐる まわって すいこまれて いくよ','gbh-4']};
+const BHPAL={rocket:[0xf3f3f3,0xf3f3f3,0xf3f3f3,0xd8392b,0x2b4fa8,0xffa040],ball:[0xf23333,0xffffff,0x2673f2,0xffd926,0xffffff],train:[0xf4f4f2,0xf4f4f2,0xf4f4f2,0x1d5fd0,0x1b2434]};
 const bhV1=new THREE.Vector3(),bhV2=new THREE.Vector3(),bhV3=new THREE.Vector3(),bhRed=new THREE.Color(1,0.15,0.05);
 function bhMat(c,o){return new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:1})}
 function bhMake(k){const g=new THREE.Group();const mats=[];
@@ -1272,27 +1308,39 @@ function bhMake(k){const g=new THREE.Group();const mats=[];
   add(new THREE.SphereGeometry(0.06,12,8),bhMat(0x1b2434),0,0.07,0.78,0,1.6,0.8,1.4)}
  else{const m=add(new THREE.SphereGeometry(0.6,28,18),bhMat(0xfff0c8));const gl=glow(softTex,4.2,0xffc864,0.85);g.add(gl);g.userData.glow=gl;g.userData.core=m}
  g.userData.mats=mats;return g}
-function bhFree(o){if(o.g){o.g.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material&&m.material!==softTex){if(m.material.dispose)m.material.dispose()}});bhW.remove(o.g)}
- if(o.pts){o.pts.geometry.dispose();o.pts.material.dispose();bhW.remove(o.pts)}}
+function bhFree(o){if(o.g){o.g.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material&&m.material!==softTex){if(m.material.dispose)m.material.dispose()}});if(o.g.parent)o.g.parent.remove(o.g)}
+ if(o.wrap&&o.wrap.parent)o.wrap.parent.remove(o.wrap);
+ if(o.pts){o.pts.geometry.dispose();o.pts.material.dispose();if(o.pts.parent)o.pts.parent.remove(o.pts)}}
 function bhClear(){BHT.list.forEach(bhFree);BHT.list.length=0}
 function bhNote(o,j){if(o!==BHT.list[BHT.list.length-1])return;const c=BHC[j];const t=$('#fnote');t.innerHTML='';const b=document.createElement('b');b.textContent=KIDM?o.kn:o.an;t.appendChild(b);
  t.appendChild(document.createTextNode(KIDM?c[1]:c[0]));$('#toast').classList.remove('show');t.classList.add('show');clearTimeout(fnT);fnT=setTimeout(()=>t.classList.remove('show'),KIDM?6500:7000);
  if(KIDM&&Snd.on)playVoice(c[2],0,true)}
-function bhSet(){const b=$('#bhThrow'),p=$('#bhPick');const on=D[cur].id==='bh';b.hidden=!on;b.textContent=KIDM?'なげこんで みる':'なげこんでみる';b.setAttribute('aria-pressed',BHT.open&&on);
+function bhSet(){const b=$('#bhThrow'),p=$('#bhPick');const on=bhOn();b.hidden=!on;b.textContent=KIDM?'なげこんで みる':'なげこんでみる';b.setAttribute('aria-pressed',BHT.open&&on);
  if(!on){BHT.open=false}p.hidden=!(on&&BHT.open);if(p.childElementCount!==BHK.length){p.innerHTML='';BHK.forEach((k,j)=>{const x=document.createElement('button');x.className='pill';x.dataset.k=j;p.appendChild(x)})}
  p.querySelectorAll('button').forEach(x=>{const k=BHK[+x.dataset.k];x.textContent=KIDM?k[2]:k[1]})}
-function bhThrow(j){if(curWorld!=='bh'||warping)return;const k=BHK[j];if(BHT.list.length>=5)bhFree(BHT.list.shift());
+function bhThrow(j){if(!BHW[curWorld]||curWorld!==D[cur].id||warping)return;const k=BHK[j];if(BHT.list.length>=5)bhFree(BHT.list.shift());
  const asp=innerWidth/innerHeight,hw=ctl.dist*Math.tan(27.5*Math.PI/180)*Math.min(asp,1.4);const r0=Math.max(6,Math.min(13,hw*0.9));
  const thc=Math.atan2(camera.position.z,camera.position.x);
- const o={k:k[0],an:k[1],kn:k[2],r:r0,r0,th:thc+Math.PI/2,y:1.3,ph:'A',t:0,tB:0,n:0,g:bhMake(k[0])};
- o.g.position.set(Math.cos(o.th)*o.r,o.y,Math.sin(o.th)*o.r);bhW.add(o.g);BHT.list.push(o);bhNote(o,'c1');autoTimer=performance.now()}
+  const o={k:k[0],an:k[1],kn:k[2],r:r0,r0,th:thc+Math.PI/2,y:1.3,ph:'A',t:0,tB:0,n:0,g:bhMake(k[0]),W:BHW[curWorld],small:curWorld==='gaiabh'};
+  o.g.position.set(Math.cos(o.th)*o.r,o.y,Math.sin(o.th)*o.r);o.W.add(o.g);BHT.list.push(o);bhNote(o,'c1');autoTimer=performance.now()}
 function bhStar(o){const N=420,pos=new Float32Array(N*3),col=new Float32Array(N*3);o.P=[];
  for(let i=0;i<N;i++){let x,y,z;do{x=Math.random()*2-1;y=Math.random()*2-1;z=Math.random()*2-1}while(x*x+y*y+z*z>1);
   const dr=x*0.9,u=Math.random();o.P.push({r:o.r+dr,th:o.th+z*0.6/o.r,y:o.y+y*0.35,v:dr<0?-(0.25+u*0.5):(0.05+u*0.25),c:0.6+0.4*Math.random(),a:1})}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
- o.pts=new THREE.Points(g,new THREE.PointsMaterial({size:0.42,map:softTex,vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,sizeAttenuation:true}));o.pts.frustumCulled=false;bhW.add(o.pts)}
+ o.pts=new THREE.Points(g,new THREE.PointsMaterial({size:0.42,map:softTex,vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,sizeAttenuation:true}));o.pts.frustumCulled=false;o.W.add(o.pts)}
 const bhOm=r=>0.9*Math.pow(6/Math.max(r,1.5),1.5);
-function bhThrowUpdate(dt){const L=BHT.list;if(!L.length)return;if(curWorld!=='bh'||D[cur].id!=='bh'){bhClear();return}
+// 小さなブラックホール：ふちの手前で、ブラックホールの方向にのびる（のびた物は細い糸のつぶになって吸いこまれる）
+function bhThread(o){const N=280,pos=new Float32Array(N*3),col=new Float32Array(N*3);o.Q=[];const pal=BHPAL[o.k]||[0xffffff];const c=new THREE.Color();
+  for(let i=0;i<N;i++){const u=i/(N-1);c.setHex(pal[Math.floor(Math.random()*pal.length)]);
+   o.Q.push({r:o.r-o.len*0.5+o.len*u+(Math.random()-0.5)*0.05,th:o.th+(Math.random()-0.5)*0.03,y:o.y+(Math.random()-0.5)*0.04,a:1,cr:c.r,cg:c.g,cb:c.b})}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  o.pts=new THREE.Points(g,new THREE.PointsMaterial({size:0.16,map:softTex,vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,sizeAttenuation:true}));o.pts.frustumCulled=false;o.W.add(o.pts)}
+function bhNoodle(o,dt,w){const rs=o.rs,s=1+5*Math.pow(Math.max(0,(rs-o.r)/(rs-3.2)),1.6);o.st=s;
+  o.wrap.position.set(Math.cos(o.th)*o.r,o.y,Math.sin(o.th)*o.r);o.wrap.lookAt(0,o.y,0);const q=1/Math.sqrt(s);o.wrap.scale.set(q,q,s);
+  o.len=Math.min(o.r-2.2,(o.k==='ball'?0.72:1.3)*s);
+  if(o.n<2&&s>2.2){o.n=2;bhNote(o,'g2')}
+  if(o.r<=3.4){if(o.g.parent)o.g.parent.remove(o.g);o.wrap.visible=false;bhThread(o);o.ph='T';o.tB=0}}
+function bhThrowUpdate(dt){const L=BHT.list;if(!L.length)return;if(!BHW[curWorld]||curWorld!==D[cur].id||L.some(o=>o.W!==BHW[curWorld])){bhClear();return}
  for(let i=L.length-1;i>=0;i--){const o=L[i];o.t+=dt;
   if(o.ph==='A'){const c=o.r0/30;o.r=Math.max(2.9,o.r-c*Math.pow(o.r0/o.r,1.2)*dt);const w=bhOm(o.r);o.th-=w*dt;
    const f=Math.max(0,Math.min(1,(o.r-3)/(o.r0-3)));o.y=0.3+1.0*f;
@@ -1300,8 +1348,18 @@ function bhThrowUpdate(dt){const L=BHT.list;if(!L.length)return;if(curWorld!=='b
    if(o.k==='ball'){o.g.rotation.x+=dt*2.3;o.g.rotation.y+=dt*1.4}
    else{bhV2.set(Math.sin(o.th)*w*o.r-Math.cos(o.th)*c,0,-Math.cos(o.th)*w*o.r-Math.sin(o.th)*c);o.g.lookAt(bhV3.copy(bhV1).add(bhV2))}
    if(o.g.userData.flame)o.g.userData.flame.scale.set(1,0.8+0.4*Math.random(),1);
-   if(o.k==='star'){if(o.r<Math.min(6,o.r0*0.8)){o.ph='S';o.tB=0;bhStar(o);bhNote(o,'s2')}}
+   if(o.k==='star'){if(o.r<Math.min(o.small?8:6,o.r0*(o.small?0.85:0.8))){o.ph='S';o.tB=0;bhStar(o);bhNote(o,'s2')}}
+   else if(o.small){if(o.r<Math.min(9,o.r0*0.85)){o.ph='N';o.rs=o.r;o.n=1;o.wrap=new THREE.Group();o.W.add(o.wrap);o.g.parent.remove(o.g);o.g.position.set(0,0,0);o.g.rotation.set(0,0,0);o.wrap.add(o.g);bhNote(o,'g1')}}
    else{if(o.n<1&&o.r<o.r0*0.88){o.n=1;bhNote(o,'c2')}if(o.r<=3.0){o.ph='B';o.tB=0;bhNote(o,'c3')}}}
+  else if(o.ph==='N'){const c=o.r0/30;o.r=Math.max(3.3,o.r-c*Math.pow(o.r0/o.r,1.3)*dt*1.15);const w=bhOm(o.r);o.th-=w*dt;o.y=0.3+(o.y-0.3)*Math.exp(-dt*1.5);
+    if(o.g.userData.flame)o.g.userData.flame.scale.set(1,0.8+0.4*Math.random(),1);bhNoodle(o,dt,w)}
+  else if(o.ph==='T'){o.tB+=dt;const pa=o.pts.geometry.attributes.position,ca=o.pts.geometry.attributes.color;let live=0;
+    o.Q.forEach((q,j)=>{q.th-=bhOm(q.r)*dt;q.r-=dt*(0.35+1.4*Math.pow(3.4/Math.max(q.r,2.1),3));q.y*=Math.exp(-dt*1.2);
+     if(q.r<2.6)q.a-=dt*2.2;q.a=Math.max(0,q.a);if(q.a>0)live++;
+     pa.setXYZ(j,Math.cos(q.th)*q.r,q.y,Math.sin(q.th)*q.r);ca.setXYZ(j,q.cr*q.a,q.cg*q.a,q.cb*q.a)});
+    pa.needsUpdate=true;ca.needsUpdate=true;
+    if(o.n<3&&o.tB>0.6){o.n=3;bhNote(o,'g3')}
+    if(o.tB>1&&live===0||o.tB>12){bhFree(o);L.splice(i,1)}}
   else if(o.ph==='B'){o.tB+=dt;bhV1.copy(camera.position).normalize();bhV2.copy(o.g.position);bhV3.copy(bhV1).multiplyScalar(bhV2.dot(bhV1));bhV2.sub(bhV3);
    if(bhV2.lengthSq()<1e-6)bhV2.set(1,0,0);bhV2.normalize().multiplyScalar(2.15).addScaledVector(bhV1,2.6);
    o.g.position.lerp(bhV2,1-Math.exp(-dt*1.2*Math.max(0.15,1.6-o.tB*0.3)));
@@ -1314,7 +1372,7 @@ function bhThrowUpdate(dt){const L=BHT.list;if(!L.length)return;if(curWorld!=='b
     if(q.v<0&&q.r<3.1)q.a-=dt*1.4;else if(q.v>=0&&o.tB>4)q.a-=dt*0.35;q.a=Math.max(0,q.a);if(q.a>0)live++;
     pa.setXYZ(j,Math.cos(q.th)*q.r,q.y,Math.sin(q.th)*q.r);const hot=q.r<4?1:0.8;const b=q.a*q.c*Math.min(1,o.tB*3);ca.setXYZ(j,b*1.0,b*(0.55+0.3*hot),b*(0.25+0.2*hot))});
    pa.needsUpdate=true;ca.needsUpdate=true;
-   if(o.n<1&&o.tB>3.6){o.n=1;bhNote(o,'s3')}
+   if(o.n<1&&o.tB>3.6){o.n=1;bhNote(o,o.small?'gs3':'s3')}
    if(o.tB>3&&live===0||o.tB>16){bhFree(o);L.splice(i,1)}}}}
 $('#bhThrow').addEventListener('click',()=>{if(warping)return;autoTimer=performance.now();BHT.open=!BHT.open;bhSet()});
 $('#bhPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bhThrow(+b.dataset.k)});
@@ -1328,6 +1386,7 @@ PL.forEach(p=>addLabel('solar',p.holder,D.find(d=>d.id===p.id).name,p.id,p.r));
 addLabel('solar',moon,'月','moon',0.36);addLabel('solar',triton,'トリトン',null,0.2);LABELS[LABELS.length-1].near=40;addLabel('solar',charon,'カロン',null,0.21);LABELS[LABELS.length-1].near=16;addLabel('solar',ceresHolder,'小惑星帯','ceres',0.35);addLabel('solar',voy,'ボイジャー1号','voyager',0.6);
 addLabel('proxima',proxStar,'プロキシマ・ケンタウリ',null,3);addLabel('proxima',proxBH,'プロキシマb',null,0.9);addLabel('proxima',bodies.alphaA.obj,'アルファ・ケンタウリAとB',null,4);
 addLabel('orion',ori,'トラペジウム',null,4);
+addLabel('gaiabh',gStar,'となりの星（太陽に似た星）',null,1.1);
 addLabel('galaxy',sunMark,'太陽系はこのあたり',null,4);
 hxP.forEach((p,k)=>{addLabel('galaxy',p.sp,D.find(d=>d.id===p.id).name,null,p.id==='jupiter'||p.id==='saturn'?0.6:0.35);const l=LABELS[LABELS.length-1];l.hx=1;l.hxi=k;l.el.classList.add('hxl');l.el.style.color='#'+new THREE.Color(p.cc).lerp(new THREE.Color(0xffffff),0.35).getHexString()});addLabel('galaxy',hxAhead,'太陽の進む向き',null,0.3);LABELS[LABELS.length-1].hx=1;addLabel('galaxy',sgrMark,'中心 いて座A*','bh',6);
 
@@ -1355,7 +1414,7 @@ function viewFor(i){
   if(id==='proxima')return{dist:16,el:0.16,min:3.5,max:400};
   if(id==='orion')return{dist:190,el:0.15,min:40,max:900};
   if(id==='galaxy')return{dist:560,el:0.85,min:160,max:1500};
-  if(id==='bh')return{dist:27,el:0.12,min:9,max:120};
+  if(id==='bh'||id==='gaiabh')return{dist:27,el:0.12,min:9,max:120};
   const r=bodies[id].r;const k=id==='saturn'?5.2:id==='pluto'?6:4.3;
   return{dist:r*k+0.8,el:id==='saturn'?0.32:0.12,min:r*(id==='saturn'?1.2:id==='earth'?1.2:1.12),max:Math.max(60,r*40),az:'sun'};
 }
@@ -1430,7 +1489,7 @@ const warpC=$('#warp'),wg=warpC.getContext('2d'),flash=$('#flash');
 const streaks=Array.from({length:170},()=>({a:Math.random()*Math.PI*2,r:Math.random(),v:0.4+Math.random()*0.8,h:Math.random()}));
 function sizeWarp(){const k=Math.min(window.devicePixelRatio||1,1.5);warpC.width=innerWidth*k;warpC.height=innerHeight*k}
 sizeWarp();
-const SKYK={solar:1,proxima:1,orion:0.9,galaxy:0.12,bh:1.25};
+const SKYK={solar:1,proxima:1,orion:0.9,gaiabh:1.1,galaxy:0.12,bh:1.25};
 function setWorld(w){try{qBad=9}catch(e){}Object.entries(worlds).forEach(([k,g])=>g.visible=(k===w));curWorld=w;$('#where').textContent=(KIDM?KWORLDS:WORLDS)[w];
   if(skyMesh)skyMesh.material.color.setScalar(SKYK[w]);skyStars.visible=w!=='galaxy';
   const sp=w==='proxima'?new THREE.Vector3(0,0,0):new THREE.Vector3(0,0,0);sunUniformsAll.forEach(u=>u.value.copy(sp));
@@ -1597,7 +1656,7 @@ const Snd={ctx:null,on:true,master:null,wet:null,timer:0,cut:null,
  whoosh(){if(!this.ctx||!this.on)return;const c=this.ctx,t=c.currentTime;const len=c.sampleRate*2.8,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
   const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(180,t);f.frequency.exponentialRampToValueAtTime(2200,t+1.3);f.frequency.exponentialRampToValueAtTime(250,t+2.7);
   const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.16,t+1.2);g.gain.linearRampToValueAtTime(0,t+2.7);s.connect(f);f.connect(g);g.connect(this.dry);g.connect(this.wet);s.start(t)},
- world(w){if(!this.ctx)return;const v={solar:2600,proxima:1500,orion:3200,galaxy:2200,bh:900}[w]||2600;this.cut.frequency.setTargetAtTime(v,this.ctx.currentTime,1.5)},
+ world(w){if(!this.ctx)return;const v={solar:2600,proxima:1500,orion:3200,gaiabh:1100,galaxy:2200,bh:900}[w]||2600;this.cut.frequency.setTargetAtTime(v,this.ctx.currentTime,1.5)},
  duck(on){if(!this.ctx)return;this.master.gain.setTargetAtTime(this.on?(on?0.18:0.7):0,this.ctx.currentTime,0.25)},
  apply(){if(!this.ctx)return;this.master.gain.setTargetAtTime(this.on?0.7:0,this.ctx.currentTime,0.6);$('#snd').setAttribute('aria-pressed',this.on);$('#snd').textContent=this.on?'音':'音 なし'},
  toggle(){this.on=!this.on;try{localStorage.setItem('uchuu-tabi-sound',this.on?'on':'off')}catch(e){}if(this.ctx&&this.ctx.state!=='running')this.ctx.resume();this.apply()}
@@ -2290,38 +2349,56 @@ $('#jumpBtn').addEventListener('click',()=>{if(J.on)jumpClose();else jumpOpen();
 // 平均気温と地表の空気の重さ（気圧）はNASA惑星データ表。水星・月の昼と夜はNASAの各ページ。タイタンはPlanetary Society。
 // ケレスは確かな温度の数字が見つからなかったので、数字は出していません。
 // dots＝空気のつぶの数（見た目の目安）、arrows＝上から押す空気の矢印の数と大きさ、suit＝0いらない・1宇宙服・2それでも無理
+// nm＝宇宙服なしのとき（ok だいじょうぶ・vac 空気がなく体が泡でふくらむ・crush つぶされる・sink 沈む・sun 近づけない）
+// sm＝宇宙服ありのとき（o もつ・x もたない・q 温度が分からないので○✕なし）。熱い・冷たいはNASAの宇宙遊泳の温度（約−157℃〜121℃）とくらべる
 const LAND={
- earth:{t:15,dots:22,ar:[3,1],gr:'rock',suit:0,col:'#5f8a55'},
- mercury:{t:[430,-180],dots:0,ar:[0,0],gr:'rock',suit:1,col:'#8a8580'},
- venus:{t:464,dots:90,ar:[6,2.2],gr:'rock',suit:2,col:'#a8794a'},
- moon:{t:[120,-130],dots:0,ar:[0,0],gr:'rock',suit:1,col:'#9a9a9a'},
- mars:{t:-65,dots:4,ar:[2,0.35],gr:'rock',suit:1,col:'#b0603a'},
- ceres:{t:null,dots:0,ar:[0,0],gr:'rock',suit:1,col:'#77736e'},
- pluto:{t:-225,dots:1,ar:[0,0],gr:'rock',suit:1,col:'#c9b9a0'},
- jupiter:{t:-110,dots:22,ar:[3,1],gr:'gas',suit:1,col:'#d9b48a'},
- saturn:{t:-140,dots:22,ar:[3,1],gr:'gas',suit:1,col:'#e3cf9e'},
- uranus:{t:-195,dots:22,ar:[3,1],gr:'gas',suit:1,col:'#a8e6ee'},
- neptune:{t:-200,dots:22,ar:[3,1],gr:'gas',suit:1,col:'#6f93e8'},
- sun:{t:5500,dots:0,ar:[0,0],gr:'sun',suit:2,col:'#ffb347'}
+ earth:{t:15,dots:22,ar:[3,1],gr:'rock',suit:0,col:'#5f8a55',nm:'ok',sm:'o'},
+ mercury:{t:[430,-180],dots:0,ar:[0,0],gr:'rock',suit:1,col:'#8a8580',nm:'vac',sm:'x'},
+ venus:{t:464,dots:90,ar:[6,2.2],gr:'rock',suit:2,col:'#a8794a',nm:'crush',sm:'x'},
+ moon:{t:[120,-130],dots:0,ar:[0,0],gr:'rock',suit:1,col:'#9a9a9a',nm:'vac',sm:'o'},
+ mars:{t:-65,dots:4,ar:[2,0.35],gr:'rock',suit:1,col:'#b0603a',nm:'vac',sm:'o'},
+ ceres:{t:null,dots:0,ar:[0,0],gr:'rock',suit:1,col:'#77736e',nm:'vac',sm:'q'},
+ pluto:{t:-225,dots:1,ar:[0,0],gr:'rock',suit:1,col:'#c9b9a0',nm:'vac',sm:'x'},
+ jupiter:{t:-110,dots:22,ar:[3,1],gr:'gas',suit:1,col:'#d9b48a',nm:'sink',sm:'x'},
+ saturn:{t:-140,dots:22,ar:[3,1],gr:'gas',suit:1,col:'#e3cf9e',nm:'sink',sm:'x'},
+ uranus:{t:-195,dots:22,ar:[3,1],gr:'gas',suit:1,col:'#a8e6ee',nm:'sink',sm:'x'},
+ neptune:{t:-200,dots:22,ar:[3,1],gr:'gas',suit:1,col:'#6f93e8',nm:'sink',sm:'x'},
+ sun:{t:5500,dots:0,ar:[0,0],gr:'sun',suit:2,col:'#ffb347',nm:'sun',sm:'x'}
 };
 const LANDTX={
- earth:['ちきゅうは ちょうど いい。ボンベも いらないよ。','平均気温は約15℃、空気の重さは1気圧。ボンベも宇宙服もいりません。'],
- mercury:['くうきが ないよ。ひるは とっても あつくて、よるは とっても さむい。うちゅうふくが いるよ。','空気がほとんどなく、昼は約430℃、夜は約−180℃まで下がります。宇宙服なしでは体がもちません。'],
- venus:['あつくて、くうきが おもすぎて、ぺちゃんこに なっちゃう。','空気の重さは地球の約92倍、平均気温は約464℃。ふつうの宇宙服では、熱と重さに耐えられません。'],
- moon:['くうきが ないから、むかし うちゅうひこうしが うちゅうふくを きて あるいたよ。','空気がなく、昼は120℃をこえ、夜は約−130℃まで下がります。これまでに12人が宇宙服を着て歩きました。'],
- mars:['くうきが うすすぎて、ボンベだけでは いきが できないよ。うちゅうふくを きれば あるけるよ。','空気の重さは地球の約100分の1、平均気温は約−65℃。空気がうすすぎて、ボンベの酸素を吸うだけでは体がもちません。体を包む宇宙服が必要です。'],
- ceres:['くうきが なくて、とっても つめたいよ。うちゅうふくが いるよ。','空気がなく、とても冷たい星です。宇宙服が必要です。（温度は確かな数字が見つからなかったので、書いていません）'],
- pluto:['くうきが ほとんど なくて、すごく さむい。あったかい うちゅうふくが いるよ。','空気の重さは地球の約10万分の1、平均気温は約−225℃。寒さに耐える宇宙服が必要です。'],
- jupiter:['じめんが ないから、どんどん おちていくよ。','地面がありません。雲の中の、空気の重さが地球と同じ1気圧のところで約−110℃。もっと沈むと、まわりの重さでつぶされます。'],
- saturn:['じめんが ないよ。でも、どせいの つき タイタンなら、ボンベと すごく あったかい ふくが あれば たてるんだって。','地面がなく、1気圧のところで約−140℃。でも土星の月タイタンには地面があり、空気は地球の約1.5倍、気温は約−179℃。ボンベと、とても暖かい服があれば立てるそうです。'],
- uranus:['じめんが なくて、とっても さむい。','地面がなく、1気圧のところで約−195℃。もっと沈むと、まわりの重さでつぶされます。'],
- neptune:['じめんが なくて、かぜも つよいよ。','地面がなく、1気圧のところで約−200℃。風もとても強い星です。'],
- sun:['あつすぎて、ちかづくことも できないよ。','地面がなく、表面は約5500℃。近づくこともできません。']
+ earth:{n:['ちきゅうは ちょうど いい。ふくも ボンベも いらないよ。','平均気温は約15℃、空気の重さは1気圧。宇宙服もボンベもいりません。'],
+  s:['ふくは いらないけど、きても だいじょうぶ。','○ 宇宙服はいりませんが、着ていても大丈夫です。']},
+ mercury:{n:['くうきが ないと、からだの みずが あわに なって、からだが ふくらんで、すぐ うごけなく なっちゃう。','空気がほとんどありません。服がないと、体の水分や血にとけたガスが泡になって体がふくらみ、15秒もしないうちに気を失います。昼は約430℃、夜は約−180℃です。'],
+  s:['ひるは あつすぎて、よるは さむすぎて、うちゅうふくでも もたないよ。','✕ 昼の約430℃も、夜の約−180℃も、NASAの宇宙遊泳の温度（約−157℃〜121℃）の外です。']},
+ venus:{n:['あつくて、くうきが おもすぎて、ぺちゃんこに なっちゃう。','空気の重さは地球の約92倍、平均気温は約464℃。上から押しつぶされ、焼けてしまいます。'],
+  s:['うちゅうふくでも、あつくて つぶれちゃう。じょうぶな きかいでも、2じかんくらいで こわれたんだって。','✕ 約464℃で、空気の重さは地球の約92倍。頑丈に作った探査機ベネラ13号でも、着陸して127分しかもちませんでした。']},
+ moon:{n:['くうきが ないと、からだの みずが あわに なって、からだが ふくらんで、すぐ うごけなく なっちゃう。','空気がありません。服がないと、体の水分や血にとけたガスが泡になって体がふくらみ、15秒もしないうちに気を失います。昼は120℃をこえ、夜は約−130℃です。'],
+  s:['うちゅうふくを きれば あるけるよ。むかし、12にんが あるいたんだ。','○ 宇宙服が空気の重さと酸素を保ち、冷たい水の通る下着で体温を整えます。これまでに12人が宇宙服を着て歩きました。']},
+ mars:{n:['くうきが うすすぎて、うちゅうと おなじ。からだの みずが あわに なって、ふくらんじゃう。','空気の重さは地球の約100分の1。体の水分が泡になりはじめる重さ（約0.06気圧）の、さらに10分の1ほどです。ボンベがあっても、体の水分が泡になってふくらみ、気を失います。平均気温は約−65℃です。'],
+  s:['うちゅうふくを きれば、あるけそう。まだ だれも おりて いないよ。','○ 平均気温は約−65℃。NASAの宇宙遊泳の温度（約−157℃〜121℃）の中です。まだ誰も降りたことはありません。']},
+ ceres:{n:['くうきが ないと、からだの みずが あわに なって、ふくらんじゃう。','空気がありません。服がないと、体の水分や血にとけたガスが泡になって体がふくらみ、15秒もしないうちに気を失います。（温度は確かな数字が見つからなかったので、書いていません）'],
+  s:['どのくらい つめたいか、まだ よく わからないんだって。','？ 空気がないので宇宙服は必要です。温度の確かな数字が見つからなかったので、○✕はつけていません。']},
+ pluto:{n:['くうきが ほとんど なくて、からだが あわで ふくらんじゃう。それに、とっても さむい。','空気の重さは地球の約10万分の1。服がないと、体の水分や血にとけたガスが泡になって体がふくらみ、15秒もしないうちに気を失います。平均気温は約−225℃です。'],
+  s:['さむすぎて、うちゅうふくでも もたないよ。','✕ 約−225℃。NASAの宇宙遊泳の温度（いちばん冷たくて約−157℃）より、ずっと冷たい星です。']},
+ jupiter:{n:['じめんが ないから、どんどん しずんで、ぎゅうっと つぶされちゃう。','地面がないので、どんどん沈みます。空気の重さが地球と同じ1気圧のところで約−110℃。沈むほど、まわりの重さでつぶされます。'],
+  s:['うちゅうふくを きても、たつ じめんが ないよ。しずんで、ふくごと つぶされちゃう。','✕ 宇宙服を着ても、立つ地面がありません。沈むほどまわりの重さが増えて、服ごとつぶされます。']},
+ saturn:{n:['じめんが ないから、どんどん しずんで、ぎゅうっと つぶされちゃう。','地面がなく、1気圧のところで約−140℃。沈むほど、まわりの重さでつぶされます。'],
+  s:['じめんが ないよ。でも、どせいの つき タイタンなら、ぶあつい うちゅうふくと ボンベで たてるんだって。','✕ 地面がなく、沈めば服ごとつぶされます。でも土星の月タイタンには地面があり、空気の重さは地球の約1.5倍、気温は約−179℃。分厚く断熱した宇宙服とボンベがあれば立てるそうです。']},
+ uranus:{n:['じめんが なくて、とっても さむい。しずむと、ぎゅうっと つぶされちゃう。','地面がなく、1気圧のところで約−195℃。沈むほど、まわりの重さでつぶされます。'],
+  s:['じめんが なくて、うちゅうふくでも しずんで つぶされちゃう。とっても さむいよ。','✕ 地面がなく、沈めば服ごとつぶされます。1気圧のところで約−195℃と、とても冷たい星です。']},
+ neptune:{n:['じめんが なくて、かぜも つよいよ。しずむと、ぎゅうっと つぶされちゃう。','地面がなく、1気圧のところで約−200℃。風もとても強く、沈むほどつぶされます。'],
+  s:['じめんが なくて、うちゅうふくでも しずんで つぶされちゃう。かぜも つよいよ。','✕ 地面がなく、沈めば服ごとつぶされます。1気圧のところで約−200℃、風もとても強い星です。']},
+ sun:{n:['あつすぎて、ちかづくことも できないよ。','地面がなく、表面は約5500℃。近づくこともできません。'],
+  s:['あつすぎて、うちゅうふくでも ちかづけないよ。','✕ 表面は約5500℃。宇宙服でも近づけません。']}
 };
-const LANDSRC={mercury:[['mercury','NASA 水星']],moon:[['moonw','NASA 月の天気']],sun:[['sun','NASA 太陽']],ceres:[],saturn:[['fact','NASA 惑星データ表'],['titan','Planetary Society（タイタン）']]};
-function landText(id){const a=LANDTX[id];if(KIDM)return a[0];const s=LANDSRC[id]||[['fact','NASA 惑星データ表']];
+const LANDSRC={mercury:[['mercury','NASA 水星']],moon:[['moonw','NASA 月の天気']],sun:[['sun','NASA 太陽']],ceres:[]};
+function landSrcs(id){const L=LAND[id];const b=(LANDSRC[id]||[['fact','NASA 惑星データ表']]).slice();
+  if(!LD.suit){if(L.nm==='vac')b.push(['sciam','サイエンティフィック・アメリカン']);if(id==='mars')b.push(['armstrong','ウィキペディア アームストロング限界'])}
+  else{if(id!=='earth'&&id!=='sun')b.push(['suit','NASA 宇宙服の基本']);if(id==='venus')b.push(['venera','ギネス世界記録 ベネラ13号']);if(id==='saturn')b.push(['titan','Planetary Society（タイタン）'])}
+  return b}
+function landText(id){const a=LANDTX[id][LD.suit?'s':'n'];if(KIDM)return a[0];const s=landSrcs(id);
   return a[1]+(s.length?`<span class="jsrc">出典：${s.map(x=>`<a href="${SRC[x[0]]}" target="_blank" rel="noopener">${x[1]}</a>`).join('・')}</span>`:'')}
-const LD={on:false,id:null,t0:0,raf:0};const ldcv=$("#ldc"),ldg=ldcv.getContext("2d");
+const LD={on:false,id:null,t0:0,raf:0,suit:false};const ldcv=$("#ldc"),ldg=ldcv.getContext("2d");
 function landFrac(t){return t>500?1:t<=0?0.45*Math.max(0,t+250)/250:0.45+0.55*t/500}
 function landCol(t){return t<-20?'#7cc4ff':t<45?'#8fe39a':t<200?'#ffc46b':'#ff7a5c'}
 function landNum(t){return (t<0?'−':'')+Math.abs(Math.round(t))}
@@ -2332,6 +2409,32 @@ function landPerson(g,x,yg,s,y,L,col,air){const hd=0.11*s,top=yg-y-s,neck=top+hd
   if(LD.id!=='earth'){g.fillStyle='#8fa3b8';const tw=s*0.13,th=s*0.27;g.beginPath();g.roundRect?g.roundRect(x+s*0.04,neck+s*0.02,tw,th,tw*0.4):g.rect(x+s*0.04,neck+s*0.02,tw,th);g.fill()}
   jFig(g,x,yg,s,y,air,col);
   if(L.suit>=1&&L.gr==='rock'){g.strokeStyle='rgba(200,230,255,.85)';g.lineWidth=Math.max(1.5,s*0.025);g.beginPath();g.arc(x,top+hd,hd*1.65,0,Math.PI*2);g.stroke()}}
+function landSm(t){return t<0.5?0:t>1?1:t}
+function landEase(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
+// 宇宙服の人（熱いと赤く、冷たいと青く霜がつく）
+function landSuitFig(g,x,yg,s,y,tNow,T,k,air){const hd=0.11*s,top=yg-y-s,neck=top+hd*2,hip=yg-y-s*0.45,ly=yg-y;
+  const hot=tNow==null?0:Math.max(0,Math.min(1,(tNow-121)/150)),cold=tNow==null?0:Math.max(0,Math.min(1,(-157-tNow)/30));
+  const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));let c=[238,243,255];c=mix(c,[255,96,70],hot);c=mix(c,[140,196,255],cold);const col=`rgb(${c[0]},${c[1]},${c[2]})`;
+  if(hot>0){const gg=g.createRadialGradient(x,top+s*0.45,0,x,top+s*0.45,s*0.75);gg.addColorStop(0,`rgba(255,90,40,${0.45*hot})`);gg.addColorStop(1,'rgba(255,90,40,0)');g.fillStyle=gg;g.beginPath();g.arc(x,top+s*0.45,s*0.75,0,7);g.fill()}
+  g.fillStyle='#8fa3b8';g.beginPath();g.roundRect?g.roundRect(x+s*0.05,neck,s*0.17,s*0.3,s*0.05):g.rect(x+s*0.05,neck,s*0.17,s*0.3);g.fill();
+  g.strokeStyle=col;g.lineCap='round';g.lineWidth=s*0.13;g.beginPath();g.moveTo(x,neck+s*0.04);g.lineTo(x,hip);
+  const ay=air?neck-s*0.08:neck+s*0.2;g.moveTo(x,neck+s*0.07);g.lineTo(x-s*0.2,ay);g.moveTo(x,neck+s*0.07);g.lineTo(x+s*0.2,ay);
+  g.moveTo(x,hip);g.lineTo(x-s*0.09,ly-s*0.04);g.moveTo(x,hip);g.lineTo(x+s*0.09,ly-s*0.04);g.stroke();
+  g.fillStyle=col;g.beginPath();g.arc(x,top+hd,hd*1.6,0,7);g.fill();g.fillStyle='rgba(30,40,70,.85)';g.beginPath();g.ellipse(x+hd*0.35,top+hd,hd*0.95,hd*0.75,0,0,7);g.fill();
+  g.fillStyle='rgba(255,210,120,.55)';g.beginPath();g.ellipse(x+hd*0.1,top+hd*0.7,hd*0.35,hd*0.2,-0.4,0,7);g.fill();
+  if(hot>0){g.strokeStyle=`rgba(255,140,80,${0.7*hot})`;g.lineWidth=1.6*k;for(let w=0;w<3;w++){const wx=x+(w-1)*s*0.2,ph=(T*1.4+w*0.33)%1;g.beginPath();for(let q=0;q<=12;q++){const yy=top-s*0.05-q*s*0.035-ph*s*0.15;const xx=wx+Math.sin(q*0.9+T*5+w)*s*0.03;q?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke()}}
+  if(cold>0){g.strokeStyle=`rgba(235,248,255,${0.9*cold})`;g.lineWidth=1.3*k;for(let f=0;f<7;f++){const fx=x+(landRand(f+70)-0.5)*s*0.5,fy=top+landRand(f+80)*s*0.95,r=(3+landRand(f+90)*3)*k*(0.75+0.25*Math.sin(T*2+f));
+    for(let a=0;a<3;a++){const an=a*Math.PI/3;g.beginPath();g.moveTo(fx-Math.cos(an)*r,fy-Math.sin(an)*r);g.lineTo(fx+Math.cos(an)*r,fy+Math.sin(an)*r);g.stroke()}}}}
+function landBadge(g,x,y,m,k){const r=11*k;g.lineWidth=3*k;g.lineCap='round';
+  if(m==='o'){g.strokeStyle='#8fe39a';g.beginPath();g.arc(x,y,r,0,7);g.stroke()}
+  else if(m==='x'){g.strokeStyle='#ff6a5c';g.beginPath();g.moveTo(x-r,y-r);g.lineTo(x+r,y+r);g.moveTo(x+r,y-r);g.lineTo(x-r,y+r);g.stroke()}
+  else{g.fillStyle='#cfd6ee';g.font=`bold ${20*k}px "Zen Kaku Gothic New",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('？',x,y)}}
+// 宇宙服なしで空気のない所：体の水分が泡になってふくらみ、気を失う
+function landVac(g,px,yg,s,T,L,k){const cyc=7,u=(T%cyc)/cyc,sw=landEase(0.04,0.4,u),fa=landEase(0.5,0.72,u),al=1-landEase(0.9,1,u);
+  g.save();g.globalAlpha=al;g.translate(px,yg);g.rotate(fa*1.45);g.scale(1+0.32*sw,1+0.05*sw);landPerson(g,0,0,s,0,{suit:0,gr:'rock'},'#ffc46b',false);g.restore();
+  for(let i=0;i<12;i++){const p=(T*0.9+i*0.29)%1,bx=px+(landRand(i+40)-0.5)*s*0.4*(1+0.3*sw),by=yg-s*(0.25+landRand(i+60)*0.55)-p*s*0.5;
+    const a=sw*(1-p)*(1-fa)*al;if(a<=0.02)continue;g.strokeStyle=`rgba(200,230,255,${0.85*a})`;g.lineWidth=1.3*k;g.beginPath();g.arc(bx,by,(1.6+landRand(i+20)*2.4)*k*(0.6+p),0,7);g.stroke()}
+  g.globalAlpha=1}
 function landDraw(){LD.raf=0;if(!LD.on)return;LD.raf=requestAnimationFrame(landDraw);
   const k=Math.min(window.devicePixelRatio||1,2),W=Math.round((ldcv.clientWidth||320)*k),H=Math.round((ldcv.clientHeight||190)*k);if(ldcv.width!==W||ldcv.height!==H){ldcv.width=W;ldcv.height=H}
   const g=ldg,id=LD.id,L=LAND[id];if(!L)return;const T=(performance.now()-LD.t0)/1000,kid=KIDM;
@@ -2351,23 +2454,28 @@ function landDraw(){LD.raf=0;if(!LD.on)return;LD.raf=requestAnimationFrame(landD
   // 上から押す空気の矢印
   const [an,as]=L.ar;if(an){const pl=0.75+0.25*Math.sin(T*3);for(let i=0;i<an;i++){const x=SW*(i+0.5)/an,len=(14+16*as)*k*(id==='venus'?pl:1);
     landArrow(g,x,4*k,len,Math.max(1.2,1.4*as)*k,id==='venus'?'rgba(255,140,80,.85)':'rgba(200,225,255,'+(as<0.5?0.35:0.6)+')')}}
-  const s=Math.min(H*0.42,SW*0.5),px=SW*0.5,col=L.suit>=1&&L.gr==='rock'?'#eef3ff':'#ffc46b';
+  const s=Math.min(H*0.42,SW*0.5),px=SW*0.5,col='#ffc46b',su=LD.suit;
   if(L.gr==='rock'){
     const lum=0.35+0.65*day;g.fillStyle=L.col;g.globalAlpha=lum;g.fillRect(0,yg,SW,H-yg);g.globalAlpha=1;
     g.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<7;i++){g.beginPath();g.ellipse(landRand(i+9)*SW,yg+6*k+landRand(i+20)*(H-yg-10*k),(4+landRand(i+30)*8)*k,2*k,0,0,7);g.fill()}
-    if(id==='venus'){g.save();g.translate(px,yg);g.scale(1.35,0.58);landPerson(g,0,0,s,0,L,col,false);g.restore()}
-    else landPerson(g,px,yg,s,id==='earth'?Math.max(0,Math.sin(T*3))*s*0.05:0,L,col,id==='earth');
+    if(id==='venus'){g.save();g.translate(px,yg);g.scale(1.35,0.58);if(su)landSuitFig(g,0,0,s,0,tNow,T,k,false);else landPerson(g,0,0,s,0,{suit:0,gr:'rock'},col,false);g.restore()}
+    else if(id==='earth'){const jy=Math.max(0,Math.sin(T*3))*s*0.05;if(su)landSuitFig(g,px,yg,s,jy,tNow,T,k,true);else landPerson(g,px,yg,s,jy,L,col,true)}
+    else if(su)landSuitFig(g,px,yg,s,0,tNow,T,k,false);
+    else landVac(g,px,yg,s,T,L,k);
   }else if(L.gr==='gas'){
-    const cyc=4.5,u=(T%cyc)/cyc,sink=u*u*s*1.4;g.globalAlpha=Math.max(0,1-u*1.1);landPerson(g,px,yg+sink,s,0,L,col,true);g.globalAlpha=1;
+    const cyc=4.5,u=(T%cyc)/cyc,sink=u*u*s*1.4;g.globalAlpha=Math.max(0,1-u*1.1);
+    g.save();g.translate(px,yg+sink);g.scale(1+u*0.35,1-u*0.3);if(su)landSuitFig(g,0,0,s,0,tNow,T,k,true);else landPerson(g,0,0,s,0,L,col,true);g.restore();g.globalAlpha=1;
     for(let b=0;b<4;b++){const by=yg-s*0.15+b*s*0.22,off=(T*12*k*(b%2?1:-1))%SW;g.fillStyle=L.col;g.globalAlpha=0.32+b*0.12;
       for(let j=-1;j<4;j++){g.beginPath();g.ellipse(off+j*SW*0.42,by,SW*0.26,s*0.1,0,0,7);g.fill()}}g.globalAlpha=1;
     g.strokeStyle='rgba(255,255,255,.5)';g.setLineDash([3*k,4*k]);g.lineWidth=1.2*k;g.beginPath();g.moveTo(px+s*0.35,yg-s*0.6);g.lineTo(px+s*0.35,yg+s*0.2);g.stroke();g.setLineDash([]);
     g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.moveTo(px+s*0.3,yg+s*0.14);g.lineTo(px+s*0.4,yg+s*0.14);g.lineTo(px+s*0.35,yg+s*0.24);g.closePath();g.fill();
   }else{
     const fl=0.85+0.15*Math.sin(T*5);const gr=g.createLinearGradient(0,H*0.25,0,H);gr.addColorStop(0,'rgba(255,120,40,0)');gr.addColorStop(0.5,`rgba(255,150,50,${0.55*fl})`);gr.addColorStop(1,`rgba(255,230,150,${0.95*fl})`);g.fillStyle=gr;g.fillRect(0,0,SW,H);
-    const ps=s*0.45,qx=SW*0.2,qy=H*0.42;landPerson(g,qx,qy,ps,0,{suit:0,gr:'sun'},'#ffc46b',false);
+    const ps=s*0.45,qx=SW*0.2,qy=H*0.42;if(su)landSuitFig(g,qx,qy,ps,0,tNow,T,k,false);else landPerson(g,qx,qy,ps,0,{suit:0,gr:'sun'},col,false);
     g.strokeStyle='#ff5a5a';g.lineWidth=3*k;const rr=ps*0.62,cy=qy-ps*0.5;g.beginPath();g.arc(qx,cy,rr,0,7);g.stroke();g.beginPath();g.moveTo(qx-rr*0.7,cy-rr*0.7);g.lineTo(qx+rr*0.7,cy+rr*0.7);g.stroke();
   }
+  // ○✕（宇宙服なし：地球だけ○。あり：服がもつか）
+  if(id!=='sun')landBadge(g,SW-18*k,20*k,su?L.sm:(L.nm==='ok'?'o':'x'),k);
   // 昼と夜のしるし
   if(Array.isArray(L.t)){const ix=16*k,iy=16*k;if(day>0.5){g.fillStyle='#ffe08a';g.beginPath();g.arc(ix,iy,7*k,0,7);g.fill()}else{g.fillStyle='#dfe6ff';g.beginPath();g.arc(ix,iy,7*k,0,7);g.fill();g.fillStyle='#0b0f1e';g.beginPath();g.arc(ix+3.5*k,iy-2*k,6*k,0,7);g.fill()}
     g.fillStyle='#cfd6ee';g.font=`${12*k}px "Zen Kaku Gothic New",sans-serif`;g.textAlign='left';g.textBaseline='middle';g.fillText(day>0.5?(kid?'ひる':'昼'):(kid?'よる':'夜'),ix+12*k,iy)}
@@ -2384,12 +2492,14 @@ function landDraw(){LD.raf=0;if(!LD.on)return;LD.raf=requestAnimationFrame(landD
   g.font=`${12*k}px "Zen Kaku Gothic New",sans-serif`;g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#ffd9a0';
   let lab;if(L.t==null)lab=kid?'とても つめたい':'とても冷たい';else if(Array.isArray(L.t)){const v=day>0.5?L.t[0]:L.t[1];lab=kid?`${landNum(v)}ど`:`約${landNum(v)}℃`}else lab=kid?`${landNum(L.t)}ど`:`約${landNum(L.t)}℃`;
   g.fillText(lab,Math.min(tx,W-g.measureText(lab).width/2-2*k),H-4*k)}
-function landSet(){const b=$('#landBtn'),id=D[cur].id,ok=!!LAND[id]&&!ORB.on;b.hidden=!ok;if(LD.on&&(!ok||LD.id!==id))landClose();
+function landSuitSet(){const n=$('#landSuit');if(!n)return;n.querySelectorAll('button').forEach(x=>{const on=(+x.dataset.s===1)===LD.suit;x.setAttribute('aria-pressed',on);x.textContent=x.dataset.s==='1'?(KIDM?'うちゅうふく あり':'宇宙服あり'):(KIDM?'うちゅうふく なし':'宇宙服なし')})}
+function landSet(){landSuitSet();const b=$('#landBtn'),id=D[cur].id,ok=!!LAND[id]&&!ORB.on;b.hidden=!ok;if(LD.on&&(!ok||LD.id!==id))landClose();
   b.textContent=LD.on?(KIDM?'とじる':'降りたらをとじる'):(KIDM?'ここに おりたら？':'ここに降りたら');$('#landBox').hidden=!LD.on;
   if(LD.on)$('#landTxt').innerHTML=landText(LD.id)}
-function landOpen(){try{jumpClose();jumpSet()}catch(e){}LD.on=true;LD.id=D[cur].id;LD.t0=performance.now();landSet();if(KIDM&&Snd.on)playVoice('land-'+LD.id,300);if(!LD.raf)LD.raf=requestAnimationFrame(landDraw)}
+function landOpen(){try{jumpClose();jumpSet()}catch(e){}LD.on=true;LD.id=D[cur].id;LD.t0=performance.now();landSet();if(KIDM&&Snd.on)playVoice('land-'+LD.id+(LD.suit?'-s':'-n'),300);if(!LD.raf)LD.raf=requestAnimationFrame(landDraw)}
 function landClose(){LD.on=false;if(LD.raf){cancelAnimationFrame(LD.raf);LD.raf=0}const b=$('#landBox');if(b)b.hidden=true;const lb=$('#landBtn');if(lb)lb.textContent=KIDM?'ここに おりたら？':'ここに降りたら'}
 $('#landBtn').addEventListener('click',()=>{if(LD.on)landClose();else landOpen();landSet()});
+$('#landSuit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!LD.on)return;const v=b.dataset.s==='1';autoTimer=performance.now();if(v===LD.suit)return;LD.suit=v;LD.t0=performance.now();landSet();if(KIDM&&Snd.on)playVoice('land-'+LD.id+(v?'-s':'-n'),200)});
 
 
 /* ---------- ロケットと離れたあと：船が宇宙ステーションに着くまで ---------- */
@@ -2985,7 +3095,7 @@ function frame(now){
    HX.off+=(want-HX.off)*Math.min(1,dt*4);if(Math.abs(HX.off-want)<0.5)HX.off=want;
    if(HX.off>0.5)camera.setViewOffset(innerWidth,innerHeight,0,HX.off,innerWidth,innerHeight);else if(camera.view&&camera.view.enabled)camera.clearViewOffset()}
   skyGroup.position.copy(camera.position);
-  halo.quaternion.copy(camera.quaternion);shadow.quaternion.copy(camera.quaternion);corona.quaternion.copy(camera.quaternion);
+  halo.quaternion.copy(camera.quaternion);shadow.quaternion.copy(camera.quaternion);gShadow.quaternion.copy(camera.quaternion);gRing.quaternion.copy(camera.quaternion);if(curWorld==='gaiabh')gStarPivot.rotation.y-=dt*0.06;corona.quaternion.copy(camera.quaternion);
   if(curWorld==='solar'){camera.updateMatrixWorld();corona.material.uniforms.flareV.value.copy(flareDir).transformDirection(camera.matrixWorldInverse)}
   for(const it of detailList){it.obj.getWorldPosition(labelV);const k=labelV.distanceTo(camera.position)/it.r;it.u.value=Math.max(0,Math.min(1,(6.5-k)/4))}
   {const k=camera.position.length();sunMats[0].uniforms.detail.value=curWorld==='solar'?Math.max(0,Math.min(1,(40-k)/22)):0;sunMats[1].uniforms.detail.value=curWorld==='proxima'?Math.max(0,Math.min(1,(16-k)/10)):0}
