@@ -657,7 +657,7 @@ void main(){if(cutOn>0.5&&dot(vW-cutC,cutA)>0.0&&dot(vW-cutC,cutB)>0.0)discard;v
  float g=snoise(p*28.0+vec3(time*0.08))*0.5+0.5;
  float s=smoothstep(0.35,0.75,fbm3(p*2.0-vec3(time*0.005)));
  vec3 c=mix(c2,c1,0.55+0.45*n);c=mix(c,c3,g*0.35);c*=1.0-0.35*s*smoothstep(0.55,0.75,abs(n)+0.5);
- if(detail>0.001){float gr=abs(snoise(p*120.0+vec3(time*0.03)));c*=1.0-detail*0.3*(1.0-smoothstep(0.0,0.35,gr));c*=1.0+detail*0.12*snoise(p*45.0-vec3(time*0.02));}
+ if(detail>0.001){vec3 q=p*70.0+snoise(p*21.0+vec3(time*0.01))*vec3(0.4);vec3 ci=floor(q);vec3 cf=fract(q);float f1=8.0,f2=8.0;float hv=0.0;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)for(int k=-1;k<=1;k++){vec3 b=vec3(float(i),float(j),float(k));vec3 h=fract(sin(vec3(dot(ci+b,vec3(127.1,311.7,74.7)),dot(ci+b,vec3(269.5,183.3,246.1)),dot(ci+b,vec3(113.5,271.9,124.6))))*43758.5453);h=0.5+0.42*sin(time*0.05+6.2831*h);vec3 r=b+h-cf;float d=dot(r,r);if(d<f1){f2=f1;f1=d;hv=h.x;}else if(d<f2){f2=d;}}float e=sqrt(f2)-sqrt(f1);float lane=1.0-smoothstep(0.0,0.09,e);float dome=smoothstep(0.0,0.45,e);float gb=0.66+0.34*dome+0.14*(hv-0.5);gb=mix(gb,0.38,lane);gb*=1.0+0.06*snoise(p*280.0);c*=mix(1.0,gb*1.15,detail);c=mix(c,c*vec3(1.05,0.85,0.6),detail*lane*0.5);}
  if(flare.w>0.001){vec3 fd=normalize(flare.xyz);float fa=acos(clamp(dot(p,fd),-1.0,1.0));
   vec3 tg=normalize(cross(fd,normalize(vec3(0.3,1.0,0.2))));vec3 bt=cross(fd,tg);vec3 dp=p-fd;vec2 q=vec2(dot(dp,tg),dot(dp,bt));
   float ry=(abs(q.y)-0.035)/0.012;float rx=q.x/0.16;float rib=exp(-ry*ry)*exp(-rx*rx);
@@ -2670,6 +2670,10 @@ ctl.target.set(0,0,0);ctl.dist=230;ctl.el=0.5;
 /* ---------- ループ ---------- */
 let last=performance.now(),qT=last,qN=0,qS=0,qHold=0,qBad=9,simT=0;const qCap=Math.min(maxDPR,1.75);
 function qSet(){renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight,false);ptUni.pr.value=dpr;qHold=performance.now()}
+const OCC=[];function occInit(){OCC.length=0;OCC.push({m:sunMesh,r:8});PL.forEach(p=>OCC.push({m:p.holder,r:p.r}));OCC.push({m:moon,r:0.36},{m:ceres,r:0.35})}
+const ocS=new THREE.Vector3(),ocD=new THREE.Vector3();
+function occluded(L){if(curWorld!=='solar')return false;if(!OCC.length)occInit();const C=camera.position;ocD.copy(L).sub(C);const len=ocD.length();ocD.multiplyScalar(1/len);
+  for(const o of OCC){o.m.getWorldPosition(ocS);if(ocS.distanceTo(L)<o.r*1.02)continue;ocS.sub(C);const t=ocS.dot(ocD);if(t<=0)continue;const h2=ocS.lengthSq()-t*t;const r2=o.r*o.r;if(h2>=r2)continue;if(t-Math.sqrt(r2-h2)<len)return true}return false}
 const labelV=new THREE.Vector3(),bhR=new THREE.Vector3(),bhT=new THREE.Vector3(),bhC=new THREE.Vector3();
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);sizeWarp()}
 addEventListener('resize',resize);
@@ -2722,7 +2726,7 @@ function frame(now){
       const rr=new THREE.Vector3(Math.random()-0.5,Math.random()-0.5,Math.random()-0.5);rr.addScaledVector(tmpV2,-rr.dot(tmpV2)).normalize();
       if(Math.random()<0.8)flareDir.copy(rr).addScaledVector(tmpV2,(Math.random()-0.6)*0.25).normalize();
       else flareDir.copy(rr).multiplyScalar(0.6).add(tmpV2).normalize();
-      if(D[cur].id==='sun'&&!flight)toast('太陽フレアです')}
+      }
     const ft=simT-flareT,live=ft>=0&&ft<11,fade=1-THREE.MathUtils.smoothstep(ft,8,11);
     const env=live?(ft<0.15?ft/0.15:fade):0;
     const sw=live?(ft<0.4?ft/0.4:0.35+0.65*Math.exp(-(ft-0.4)/1.2))*fade:0;
@@ -2756,8 +2760,8 @@ function frame(now){
   const H2=innerHeight/2,W2=innerWidth/2,tf=Math.tan(camera.fov*Math.PI/360);
   if(!ORB.on)for(const l of LABELS){if(l.world!==curWorld)continue;
     if(l.world==='galaxy'&&!!l.hx!==(focus==='helix')){l.el.style.opacity=0;l.el.style.pointerEvents='none';continue}
-    l.obj.getWorldPosition(labelV);const dd=labelV.distanceTo(camera.position);labelV.project(camera);
-    if(labelV.z>1||labelV.z<-1||warping||cutId){l.el.style.opacity=0;l.el.style.pointerEvents='none';continue}
+    l.obj.getWorldPosition(labelV);const dd=labelV.distanceTo(camera.position);const hid=occluded(labelV);labelV.project(camera);
+    if(hid||labelV.z>1||labelV.z<-1||warping||cutId){l.el.style.opacity=0;l.el.style.pointerEvents='none';continue}
     const x=(labelV.x+1)*W2,y=(1-labelV.y)*H2,rp=l.r/(dd*tf)*H2;
     const focused=l.dest&&l.dest===D[cur].id&&!flight;const tooBig=rp>H2*0.5;
     const op=focused||tooBig||(l.hxi!=null&&HX.sel>=0&&l.hxi!==HX.sel)?0:1;l.el.style.opacity=op;l.el.style.pointerEvents=op?'auto':'none';
