@@ -79,6 +79,19 @@ body.kid #gnd{font-size:13px}
 #landSuit{display:flex;gap:8px;justify-content:center;margin:0 0 8px}#landSuit .pill{min-height:36px;font-size:13px;padding:6px 14px}#landSuit .pill[aria-pressed="true"]{background:#9fc8ff;color:#0a0d1c;border-color:#9fc8ff}
 #landTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#landTxt a{color:inherit}
 #jumpTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#jumpTxt a,#lend a,#orb a{color:inherit}
+#jfBtn{display:block;margin:8px auto 2px;border-color:#ffb36b;color:#ffd2a6}#jfBtn[hidden]{display:none}
+#jf{position:fixed;inset:0;z-index:8;background:#000;color:#fff;opacity:1;transition:opacity .8s;touch-action:none;user-select:none;-webkit-user-select:none}
+#jf.fade{opacity:0;pointer-events:none}
+#jfgl,#jfov{position:absolute;inset:0;width:100%;height:100%}#jfov{pointer-events:none}
+#jfhud{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 14px);font-size:13px;line-height:1.6;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6);pointer-events:none;font-variant-numeric:tabular-nums}
+#jfhud b{font-size:19px}#jfhud small{font-size:11px;color:#ffd9a0;margin-left:6px}
+#jfcap{position:absolute;left:16px;right:16px;top:40%;text-align:center;transition:opacity .6s;opacity:0;pointer-events:none;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.7)}
+#jfcap b{display:block;font-size:21px}#jfcap span{display:block;font-size:14px;line-height:1.6;margin-top:6px;color:#eef1ff}
+#jfhint{position:absolute;left:20px;right:20px;top:62%;text-align:center;font-size:14px;color:#ffe2b8;transition:opacity 1s;pointer-events:none;text-shadow:0 1px 3px #000}
+#jfend{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 70px);background:rgba(12,16,34,.92);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.7}
+#jfend small{display:block;font-size:12px;color:#c9cfe6;margin-top:8px;line-height:1.6}#jfend .lsrc{font-size:12px;color:var(--mute);margin-top:6px}#jfend a{color:inherit}
+#jfend .row{display:flex;gap:10px;justify-content:center;margin-top:10px}
+#jfx{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);background:rgba(0,0,0,.35)}
 #launch{position:fixed;inset:0;z-index:8;background:#000;opacity:1;transition:opacity .8s;color:#fff}
 #launch.fade{opacity:0;pointer-events:none}
 #lc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -212,7 +225,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   <button id="jumpBtn" class="pill" hidden>ここでジャンプしたら</button>
   <div id="jumpBox" hidden><canvas id="jc"></canvas><p id="jumpTxt"></p></div>
   <button id="landBtn" class="pill" hidden>ここに降りたら</button>
-  <div id="landBox" hidden><div id="landSuit"><button class="pill" data-s="0" aria-pressed="true">宇宙服なし</button><button class="pill" data-s="1" aria-pressed="false">宇宙服あり</button></div><canvas id="ldc"></canvas><p id="landTxt"></p></div>
+  <div id="landBox" hidden><div id="landSuit"><button class="pill" data-s="0" aria-pressed="true">宇宙服なし</button><button class="pill" data-s="1" aria-pressed="false">宇宙服あり</button></div><canvas id="ldc"></canvas><p id="landTxt"></p><button id="jfBtn" class="pill" hidden>雲の中へ落ちてみる</button></div>
   <button id="hxBtn" class="pill" hidden>太陽系の進み方を見る</button>
   <button id="hxSpd" class="pill" hidden>本当の速さの比で見る</button>
   <div id="hxPick" hidden></div>
@@ -243,6 +256,9 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
 <div id="launch" hidden><canvas id="lc"></canvas><div id="lhud"></div><canvas id="lcab"></canvas><div id="lcd"></div><div id="lcap"><b></b><span></span></div>
   <div id="lend" hidden><p></p><p class="lsrc" id="lsrc"></p><button id="lback" class="pill" hidden>帰り道を見る</button> <button id="lgo" class="pill">宇宙ステーションの高さへ</button></div>
   <button id="lskip" class="pill">とばす</button></div>
+<div id="jf" hidden><canvas id="jfgl"></canvas><canvas id="jfov"></canvas><div id="jfhud"></div><div id="jfcap"><b></b><span></span></div><p id="jfhint"></p>
+  <div id="jfend" hidden><p></p><p class="lsrc" id="jfsrc"></p><div class="row"><button id="jfagain" class="pill">もういちど</button><button id="jfout" class="pill">とじる</button></div></div>
+  <button id="jfx" class="pill">とじる</button></div>
 <div id="orb" hidden><div id="orbInfo"></div><div class="row"><button id="orbFast" class="pill">早送り ×60</button><button id="orbBack" class="pill">地球にもどる</button></div>
   <p class="osrc">高さと速さの出典：<a id="osrc1" target="_blank" rel="noopener">NASA</a>・<a id="osrc2" target="_blank" rel="noopener">ケネディ宇宙センター</a>。1周の時間は高さ420kmとして計算した約93分です。</p></div>
 <div id="start">
@@ -268,7 +284,8 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
 const $=s=>document.querySelector(s);
 const failMsg=()=>{const b=$('#go');if(b&&b.disabled)b.textContent='うまく準備できませんでした。ページを開き直してください'};
 addEventListener('error',failMsg);setTimeout(failMsg,25000);
-const SRC={moonw:'https://science.nasa.gov/moon/weather-on-the-moon/',titan:'https://www.planetary.org/articles/what-would-it-be-like-to-stand-on-the-surface-of-titan',bhfall:'https://science.nasa.gov/universe/black-holes/supermassive-black-holes/new-nasa-black-hole-visualization-takes-viewers-beyond-the-brink/',bhtde:'https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/',bhastro:'https://www.astronomy.com/science/ask-astro-can-an-observer-ever-see-something-fall-into-a-black-hole/',
+const SRC={galp:'https://science.nasa.gov/mission/galileo-jupiter-atmospheric-probe',galt:'https://nssdc.gsfc.nasa.gov/planetary/galileo_probe_time.html',galq:'https://astro.sci.muni.cz/pub/galileo/first_science_summary.html',seiff:'https://scilit.com/publications/6b0a667f02c25225fbbd3003a586a7e2',atk:'https://ui.adsabs.harvard.edu/abs/1997Natur.388..649A/abstract',jfact:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html',ostx:'https://openstax.org/books/astronomy-2e/pages/11-3-atmospheres-of-the-giant-planets',
+  moonw:'https://science.nasa.gov/moon/weather-on-the-moon/',titan:'https://www.planetary.org/articles/what-would-it-be-like-to-stand-on-the-surface-of-titan',bhfall:'https://science.nasa.gov/universe/black-holes/supermassive-black-holes/new-nasa-black-hole-visualization-takes-viewers-beyond-the-brink/',bhtde:'https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/',bhastro:'https://www.astronomy.com/science/ask-astro-can-an-observer-ever-see-something-fall-into-a-black-hole/',
   iss:'https://www.nasa.gov/international-space-station/space-station-facts-and-figures/',
   kscf:'https://www.kennedyspacecenter.com/the-20-most-frequently-asked-questions-about-the-international-space-station/',
   jaxaL:'https://global.jaxa.jp/press/2025/10/20251026-1_e.html',
@@ -2593,11 +2610,150 @@ function landDraw(){LD.raf=0;if(!LD.on)return;LD.raf=requestAnimationFrame(landD
 function landSuitSet(){const n=$('#landSuit');if(!n)return;n.querySelectorAll('button').forEach(x=>{const on=(+x.dataset.s===1)===LD.suit;x.setAttribute('aria-pressed',on);x.textContent=x.dataset.s==='1'?(KIDM?'うちゅうふく あり':'宇宙服あり'):(KIDM?'うちゅうふく なし':'宇宙服なし')})}
 function landSet(){landSuitSet();const b=$('#landBtn'),id=D[cur].id,ok=!!LAND[id]&&!ORB.on;b.hidden=!ok;if(LD.on&&(!ok||LD.id!==id))landClose();
   b.textContent=LD.on?(KIDM?'とじる':'降りたらをとじる'):(KIDM?'ここに おりたら？':'ここに降りたら');$('#landBox').hidden=!LD.on;
-  if(LD.on)$('#landTxt').innerHTML=landText(LD.id)}
+  if(LD.on)$('#landTxt').innerHTML=landText(LD.id);{const jb=$('#jfBtn');if(jb){jb.hidden=!(LD.on&&LD.id==='jupiter');jb.textContent=KIDM?'くもの なかへ おちてみる':'雲の中へ落ちてみる（ガリレオ探査機の記録から）'}}}
 function landOpen(){try{jumpClose();jumpSet()}catch(e){}LD.on=true;LD.id=D[cur].id;LD.t0=performance.now();landSet();if(KIDM&&Snd.on)playVoice('land-'+LD.id+(LD.suit?'-s':'-n'),300);if(!LD.raf)LD.raf=requestAnimationFrame(landDraw)}
 function landClose(){LD.on=false;if(LD.raf){cancelAnimationFrame(LD.raf);LD.raf=0}const b=$('#landBox');if(b)b.hidden=true;const lb=$('#landBtn');if(lb)lb.textContent=KIDM?'ここに おりたら？':'ここに降りたら'}
 $('#landBtn').addEventListener('click',()=>{if(LD.on)landClose();else landOpen();landSet()});
 $('#landSuit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!LD.on)return;const v=b.dataset.s==='1';autoTimer=performance.now();if(v===LD.suit)return;LD.suit=v;LD.t0=performance.now();landSet();if(KIDM&&Snd.on)playVoice('land-'+LD.id+(v?'-s':'-n'),200)});
+
+
+/* ---------- 木星の雲の中へ：ガリレオ探査機（1995年12月7日）の記録をもとに ---------- */
+// NASA ガリレオ突入機：時速170,590kmで突入、測定58分、22.7気圧で通信が途切れた
+// NSSDC 突入の時刻表：パラシュートが開いて測定開始、1気圧・室温になった時刻。探査機はそのあと蒸発したと見積もり
+// Seiff 1998：22気圧で429K、1気圧から133km下。0.51気圧より上に薄い雲
+// Atkinson 1997：横の風 0.7気圧で80〜100m/s、4〜21気圧で約170m/s
+// NSSDC 木星データ表：1気圧で165K。JPL 速報：薄い雲、近くで光は見えず、地球1個分ほど離れた雷の電波
+// 測定点のあいだは計算でつないだ（温度は気圧のべき、落ちる速さは空気の密度から）。表は [秒, 落ちたkm, 気圧, ℃, 落ちる速さm/s]
+const JFT=[[0,-0.0,0.35,-153.8,400.0],[10,3.14,0.413,-147.6,243.4],[20,5.11,0.456,-143.7,159.0],[30,6.45,0.487,-141.0,113.5],[40,7.45,0.511,-139.0,88.9],[50,8.27,0.531,-137.4,75.7],[60,8.99,0.549,-136.0,68.4],[70,9.65,0.566,-134.7,64.4],[80,10.29,0.583,-133.4,62.2],[90,10.9,0.6,-132.2,60.9],[100,11.5,0.616,-131.0,60.0],[110,12.1,0.633,-129.8,59.5],[120,12.7,0.65,-128.7,59.1],[150,14.45,0.702,-125.2,58.3],[180,16.19,0.757,-121.7,57.6],[210,17.91,0.813,-118.3,56.9],[240,19.61,0.872,-115.0,56.3],[270,21.29,0.933,-111.6,55.8],[300,22.95,0.996,-108.4,55.2],[330,24.6,1.061,-105.1,54.7],[360,26.24,1.129,-101.9,54.2],[390,27.85,1.199,-98.7,53.7],[420,29.46,1.271,-95.5,53.2],[450,31.05,1.345,-92.3,52.7],[480,32.62,1.422,-89.2,52.3],[510,34.18,1.501,-86.1,51.9],[540,35.73,1.583,-83.1,51.5],[570,37.27,1.666,-80.0,51.1],[600,38.8,1.752,-77.0,50.7],[700,43.8,2.056,-67.1,49.4],[800,48.69,2.385,-57.4,48.3],[900,53.47,2.742,-48.0,47.3],[1000,58.16,3.125,-38.7,46.4],[1100,62.75,3.536,-29.6,45.5],[1200,67.27,3.974,-20.7,44.7],[1300,71.7,4.44,-11.9,44.0],[1400,76.06,4.933,-3.3,43.3],[1500,80.36,5.455,5.2,42.6],[1600,84.59,6.006,13.6,42.0],[1700,88.76,6.585,21.9,41.4],[1800,92.88,7.192,30.0,40.9],[1900,96.94,7.829,38.0,40.3],[2000,100.95,8.495,46.0,39.8],[2100,104.91,9.191,53.8,39.4],[2200,108.82,9.916,61.5,38.9],[2300,112.69,10.671,69.2,38.5],[2400,116.52,11.456,76.8,38.1],[2500,120.31,12.271,84.3,37.7],[2600,124.05,13.116,91.7,37.3],[2700,127.77,13.992,99.0,36.9],[2800,131.44,14.899,106.3,36.6],[2900,135.08,15.836,113.5,36.2],[3000,138.69,16.804,120.7,35.9],[3100,142.27,17.803,127.7,35.6],[3200,145.81,18.834,134.7,35.3],[3300,149.33,19.895,141.7,35.0],[3400,152.81,20.988,148.6,34.7],[3490,155.93,22.0,154.8,34.5]];
+const JFS="#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform vec2 uR;uniform float uZ,uT,uX,uYaw,uPit,uFl,uLamp,uE;uniform vec3 uFp;\nfloat h3(vec3 p){p=fract(p*0.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}\nfloat vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);\n float a=h3(i),b=h3(i+vec3(1.0,0.0,0.0)),c=h3(i+vec3(0.0,1.0,0.0)),d=h3(i+vec3(1.0,1.0,0.0)),e=h3(i+vec3(0.0,0.0,1.0)),g=h3(i+vec3(1.0,0.0,1.0)),k=h3(i+vec3(0.0,1.0,1.0)),l=h3(i+vec3(1.0,1.0,1.0));\n return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(mix(e,g,f.x),mix(k,l,f.x),f.y),f.z);}\nfloat fb(vec3 p){float s=0.0,a=0.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=0.5;}return s;}\nfloat fb2(vec3 p){return 0.5*vn(p)+0.25*vn(p*2.03+vec3(1.7,9.2,3.1));}\nfloat gs(float z,float c,float w){float d=(z-c)/w;return exp(-d*d);}\nfloat cov(float z){return 0.55*gs(z,-13.0,3.5)+0.44*gs(z,10.0,4.0)+0.36*gs(z,54.0,7.0);}\nfloat amt(float z){return 1.1*gs(z,-13.0,3.5)+0.9*gs(z,10.0,4.0)+1.2*gs(z,54.0,7.0)+0.12*gs(z,-20.0,6.0);}\nvec3 cq(vec3 p){return vec3(p.x*0.19+uT*0.012,p.y*0.42+uT*0.02,p.z*0.19);}\nfloat murk(vec3 p,float z){float m=0.02+0.16*smoothstep(60.0,130.0,z);if(z>50.0)m*=0.4+1.3*fb2(p*0.5);return m;}\nfloat den(vec3 p){float z=-p.y;float m=amt(z);float mk=murk(p,z);if(m<0.02)return mk;\n return m*clamp((fb(cq(p))-(1.0-cov(z)))*4.0,0.0,1.0)+mk;}\nfloat sun(float z){return z<-15.0?1.0:z<0.0?mix(1.0,0.55,(z+15.0)/15.0):z<20.0?mix(0.55,0.22,z/20.0):z<60.0?mix(0.22,0.05,(z-20.0)/40.0):mix(0.05,0.008,clamp((z-60.0)/50.0,0.0,1.0));}\nvec3 alb(float z){vec3 a=vec3(0.96,0.93,0.86),b=vec3(0.86,0.66,0.45),c=vec3(0.6,0.52,0.45),d=vec3(0.42,0.4,0.4);\n return z<-4.0?a:z<4.0?mix(a,b,(z+4.0)/8.0):z<30.0?b:z<45.0?mix(b,c,(z-30.0)/15.0):z<80.0?c:mix(c,d,clamp((z-80.0)/30.0,0.0,1.0));}\nvec3 sky(vec3 d,float z){float s=sun(z),k=smoothstep(-22.0,-9.0,z);\n vec3 up=mix(vec3(0.13,0.21,0.46),vec3(0.55,0.52,0.5)*alb(z),k);\n vec3 hz=mix(vec3(0.72,0.76,0.84),alb(z)*vec3(0.85,0.82,0.8),k);vec3 dn=alb(z+8.0)*0.55;\n vec3 c=d.y>0.0?mix(hz,up,pow(d.y,0.45)):mix(hz,dn,pow(-d.y,0.5));return c*(s*0.9+0.02);}\nvoid main(){vec2 uv=(gl_FragCoord.xy*2.0-uR)/uR.y;\n float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPit),sp=sin(uPit);\n vec3 f=vec3(sy*cp,sp,-cy*cp),r=normalize(vec3(cy,0.0,sy)),u=cross(r,f);\n vec3 d=normalize(f*1.35+r*uv.x+u*uv.y);\n vec3 o=vec3(uX,-uZ,0.0);\n vec3 col=vec3(0.0);float tr=1.0,t=0.12;\n for(int i=0;i<24;i++){float dt=t*0.23+0.05;vec3 p=o+d*(t+dt*0.5);float z=-p.y;\n  float de=den(p);\n  if(de>0.004){float a=1.0-exp(-de*dt*1.3);float s=sun(z);\n   vec3 pq=p+vec3(0.0,0.8,0.0);float zq=-pq.y;float oc=amt(zq)*clamp((fb2(cq(pq))+0.18-(1.0-cov(zq)))*4.0,0.0,1.0);\n   float sh=0.35+0.65*exp(-oc*1.6);\n   vec3 c=alb(z)*(s*sh+0.18*s+0.012);\n   c+=uLamp*exp(-t*0.7)*vec3(1.0,0.95,0.85)*0.12;\n   c+=uFl*exp(-length(p-o-uFp)*0.35)*vec3(0.8,0.85,1.0)*1.1;\n   col+=tr*a*c;tr*=1.0-a;}\n  t+=dt;if(tr<0.02)break;}\n vec3 bg=sky(d,uZ)+uFl*0.08*exp(-max(0.0,1.0-dot(d,normalize(uFp)))*4.0)*vec3(0.8,0.85,1.0);\n col+=tr*bg;col*=uE;\n col=col/(1.0+col*0.15);col=pow(col,vec3(0.92));\n gl_FragColor=vec4(col,1.0);}\n";
+const JFCP=[
+ {t:0,v:'jf-0',k:['パラシュートが ひらいたよ','うちゅうから じそく17まんキロで とびこんで、ここまで ブレーキしたんだ'],a:['パラシュートが開いた（約0.35気圧）','探査機は時速約17万kmで大気に飛び込み、数分で音の速さくらいまで減速。ここから測定が始まりました。']},
+ {t:80,v:'jf-1',k:['しろい くもに はいるよ','アンモニアが こおった くもだよ'],a:['白い雲（約0.5〜0.6気圧）','見えている雲は凍ったアンモニア。ガリレオの真上は薄く、少し離れた所に厚い雲がありました。']},
+ {t:302,v:'jf-2',k:['くうきの おもさが ちきゅうと おなじに なった','でも マイナス108ど。とっても さむいよ'],a:['1気圧：地球の地上と同じ空気の重さ','気温は約−108℃。木星の大きさは、この1気圧の高さで測ります。']},
+ {t:520,v:'jf-3',k:['2ばんめの うすい くも','くさった たまごみたいな においの くもかも'],a:['2つめの薄い雲（1〜2気圧のあたり）','硫化水素アンモニウムの雲かもしれない、とされています。腐った卵のようなにおいの成分を含みます。']},
+ {t:1206,v:'jf-4',k:['かぜに のって、よこにも ながされてるよ','しんかんせんの 2ばいくらいの はやさだよ'],a:['風に流される（約4気圧より下）','横の風は秒速約170m＝時速約610km。新幹線の最高速度（時速320km）の約2倍です。']},
+ {t:1290,v:'jf-5',fl:1,k:['とおくで ピカッ！ かみなり','ガリレオは、ちきゅう 1こぶん とおくの かみなりの でんぱを きいたよ'],a:['遠くの雷','探査機は近くで光を見ていません。地球1個分ほど離れた雷の電波をとらえました。光は想像で描いています。']},
+ {t:1431,v:'jf-6',k:['0ど。みずが こおる おんど','みずの くもが あるはずだったけど、ガリレオの ところは かわいてたんだって'],a:['0℃（約5気圧）','水の雲があると考えられていた深さ。ガリレオが落ちた所は乾いた場所で、水の雲はありませんでした。']},
+ {t:1669,v:'jf-7',k:['20ど。おへやと おなじくらい','でも くうきの おもさは ちきゅうの 6ばい'],a:['約20℃、でも空気は地球の約6倍','パラシュートが開いてから約28分。地球の部屋と同じくらいの温度です。']},
+ {t:2712,v:'jf-8',k:['100ど！ おゆが わく あつさ','ここから さきは、もっと あつく なるよ'],a:['100℃（約14気圧）','地上で水が沸く温度。ここは圧力が高いので、水は沸きません。']},
+ {t:2990,v:'jf-9',k:['ほんものの うちゅうふくは ここまで','ここからは「もしも」の ふくで すすむよ'],a:['121℃をこえた','NASAの宇宙服は約121℃まで。ここから先は「もしも」の服です。']},
+ {t:3490,v:'jf-10',k:['でんぱが とどかなく なった','ガリレオは ここまで 58ふん がんばったよ'],a:['通信が途切れた（約22気圧・約155℃）','測定は約58分。海の深さ約210mと同じくらいの圧力です。']}];
+const JF={on:false,t:0,rt:0,boost:0,yaw:0,pit:-0.28,fl:0,fp:[0,0.1,-8],flN:4,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,x:0,ss:0.42,dtA:0,dtN:0,gl:undefined,g2:null,parts:[],hudT:0,drag:null,dragged:false,snd:null,vig:null,vigW:0,vigH:0,raf:0};
+const jfcv=$('#jfgl'),jfov=$('#jfov'),jfo=jfov.getContext('2d');
+function jfAt(t){let i=0;while(i<JFT.length-2&&JFT[i+1][0]<=t)i++;const a=JFT[i],b=JFT[i+1],k=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));
+  return{f:a[1]+(b[1]-a[1])*k,P:a[2]*Math.pow(b[2]/a[2],k),T:a[3]+(b[3]-a[3])*k,v:a[4]+(b[4]-a[4])*k}}
+function jfWind(P){return P<0.7?90:P<1?90+10*(P-0.7)/0.3:P<4?100+70*(P-1)/3:170}
+function jfSun(z){const L=(a,b,k)=>a+(b-a)*Math.max(0,Math.min(1,k));return z<-15?1:z<0?L(1,0.55,(z+15)/15):z<20?L(0.55,0.22,z/20):z<60?L(0.22,0.05,(z-20)/40):L(0.05,0.008,(z-60)/50)}
+function jfAlb(z){const a=[0.96,0.93,0.86],b=[0.86,0.66,0.45],c=[0.6,0.52,0.45],d=[0.42,0.4,0.4],m=(p,q,k)=>p.map((v,i)=>v+(q[i]-v)*Math.max(0,Math.min(1,k)));
+  return z<-4?a:z<4?m(a,b,(z+4)/8):z<30?b:z<45?m(b,c,(z-30)/15):z<80?c:m(c,d,(z-80)/30)}
+function jfAmt(z){const g=(c,w)=>Math.exp(-((z-c)/w)*((z-c)/w));return 1.1*g(-13,3.5)+0.9*g(10,4)+1.2*g(54,7)+0.12*g(-20,6)}
+function jfGL(){if(JF.gl!==undefined)return JF.gl;JF.gl=null;
+  try{const g=jfcv.getContext('webgl',{antialias:false,depth:false,alpha:false})||jfcv.getContext('experimental-webgl');if(!g)return null;JF.raw=g;
+    const sh=(ty,src)=>{const o=g.createShader(ty);g.shaderSource(o,src);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)){try{console.warn(g.getShaderInfoLog(o))}catch(e){}return null}return o};
+    const vs=sh(g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}'),fs=sh(g.FRAGMENT_SHADER,JFS);if(!vs||!fs)return null;
+    const pr=g.createProgram();g.attachShader(pr,vs);g.attachShader(pr,fs);g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))return null;
+    const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+    g.useProgram(pr);const loc=g.getAttribLocation(pr,'p');g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,2,g.FLOAT,false,0,0);
+    const u={};['uR','uZ','uT','uX','uYaw','uPit','uFl','uLamp','uE','uFp'].forEach(n=>u[n]=g.getUniformLocation(pr,n));
+    JF.gl={g,pr,u}}catch(e){JF.gl=null}
+  return JF.gl}
+function jfSize(){const k=Math.min(window.devicePixelRatio||1,2),W=innerWidth,H=innerHeight;
+  const w=Math.max(80,Math.round(W*JF.ss)),h=Math.max(120,Math.round(H*JF.ss));if(jfcv.width!==w||jfcv.height!==h){jfcv.width=w;jfcv.height=h}
+  const ow=Math.round(W*k),oh=Math.round(H*k);if(jfov.width!==ow||jfov.height!==oh){jfov.width=ow;jfov.height=oh;JF.vig=null}return k}
+function jfVig(){const w=jfov.width,h=jfov.height;if(JF.vig&&JF.vigW===w&&JF.vigH===h)return JF.vig;
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const r=Math.hypot(w,h)/2;
+  try{const g=x.createRadialGradient(w/2,h*0.46,r*0.48,w/2,h*0.46,r*1.02);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(0.55,'rgba(0,0,0,0.35)');g.addColorStop(0.8,'rgba(4,5,8,0.85)');g.addColorStop(1,'rgba(4,5,8,1)');
+    x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.strokeStyle='rgba(255,255,255,0.10)';x.lineWidth=w*0.012;x.beginPath();x.ellipse(w/2,h*0.46,w*0.62,h*0.47,0,Math.PI*1.08,Math.PI*1.42);x.stroke();
+    x.strokeStyle='rgba(255,255,255,0.05)';x.lineWidth=w*0.006;x.beginPath();x.ellipse(w/2,h*0.46,w*0.58,h*0.44,0,Math.PI*1.12,Math.PI*1.3);x.stroke();
+    x.strokeStyle='rgba(20,22,28,0.95)';x.lineWidth=w*0.05;x.beginPath();x.ellipse(w/2,h*0.46,w*0.74,h*0.56,0,0,Math.PI*2);x.stroke()}catch(e){}
+  JF.vig=c;JF.vigW=w;JF.vigH=h;return c}
+function jfParts(){JF.parts=Array.from({length:80},()=>({x:Math.random(),y:Math.random(),d:0.3+Math.random()*0.7,r:Math.random()}))}
+function jfSound(on){const S=Snd;if(!S.ctx||!S.dry)return;
+  if(on){if(JF.snd||!S.on)return;try{const c=S.ctx,len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=0.6;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(S.dry);s.start();JF.snd={s,g,f,b}}catch(e){}}
+  else if(JF.snd){const r=JF.snd;JF.snd=null;try{r.g.gain.setTargetAtTime(0,S.ctx.currentTime,0.2);setTimeout(()=>{try{r.s.stop()}catch(e){}},900)}catch(e){}}}
+function jfThunder(){const S=Snd;if(!S.ctx||!S.on||!JF.snd)return;try{const c=S.ctx,s=c.createBufferSource();s.buffer=JF.snd.b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=110;const g=c.createGain();const t=c.currentTime+1.2;
+  g.gain.setValueAtTime(0,c.currentTime);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.9,t+0.15);g.gain.exponentialRampToValueAtTime(0.001,t+2.6);s.connect(f);f.connect(g);g.connect(S.dry);s.start();s.stop(t+2.8)}catch(e){}}
+function jfFlash(near){const a=JF.yaw+(Math.random()-0.5)*(near?1.0:2.2),d=near?7:8+Math.random()*7;JF.fp=[Math.sin(a)*d,(Math.random()-0.35)*d*0.4,-Math.cos(a)*d];JF.fl=1.6;JF.fl2=0.12+Math.random()*0.2;jfThunder()}
+function jfOpen(){try{jumpClose();jumpSet()}catch(e){}if(cutId)closeCut();
+  autoTour=false;$('#auto').setAttribute('aria-pressed',false);
+  if(KIDM)vPre(JFCP.map(c=>c.v).concat(['jf-end']));
+  Object.assign(JF,{on:true,t:0,rt:0,boost:0,yaw:0,pit:-0.28,fl:0,fl2:0,flN:3,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,x:0,hudT:0,drag:null,dragged:false});jfParts();
+  const E=$('#jf');E.hidden=false;E.classList.remove('fade');$('#jfend').hidden=true;$('#jfcap').style.opacity=0;
+  $('#jfhint').textContent=KIDM?'ゆびで したへ なぞると、はやく おちるよ。よこに なぞると、まわりを みられるよ':'下へなぞると早く落ちます。横になぞると見まわせます';$('#jfhint').style.opacity=1;
+  $('#jfx').textContent=KIDM?'とじる':'とじる';jfSize();jfGL();
+  try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}jfSound(true)}
+function jfClose(){if(!JF.on)return;JF.on=false;jfSound(false);try{vStop();Snd.duck(false)}catch(e){}const E=$('#jf');E.classList.add('fade');setTimeout(()=>{if(!JF.on)E.hidden=true},800);autoTimer=performance.now();try{landSet()}catch(e){}}
+function jfCap(i){const c=JFCP[i],x=KIDM?c.k:c.a;$('#jfcap b').textContent=x[0];$('#jfcap span').textContent=x[1];$('#jfcap').style.opacity=1;JF.capT=performance.now();JF.hold=1;
+  if(c.fl)jfFlash(true);if(KIDM&&Snd.on)playVoice(c.v,150)}
+function jfHoldDone(now){const el=now-JF.capT;if(el>14000)return true;if(JF.boost>1.2&&el>1500)return true;
+  if(KIDM&&Snd.on)return el>3200&&!vA;return el>(JF.cp>=JFCP.length?3000:5200)}
+function jfEnd(){JF.end=1;JF.endT=performance.now()}
+function jfShowEnd(){const p=$('#jfend');p.hidden=false;
+  p.querySelector('p').innerHTML=KIDM?'ガリレオは ここで でんぱが とどかなく なったよ。このあと あつさで とけちゃったんだって。<br>もくせいには じめんが ないから、この したも ずっと ガスが つづいているよ。'
+   :'ガリレオ探査機は、ここで通信が途切れました。そのあと熱と圧力で溶けて、蒸発したと考えられています。木星には地面がなく、この下も濃いガスがずっと続きます。<br><small>数字はガリレオが測った点のあいだを計算でつないだものです。落ちる速さはパラシュートで落ちた探査機の速さ。雲の形と量は想像です（ガリレオは乾いたすき間を通りました）。時間は約35倍の早送りで、雨やひょうは描いていません。</small>';
+  $('#jfsrc').innerHTML=KIDM?'':'出典：'+[['galp','NASA ガリレオ突入機'],['galt','NSSDC 突入の時刻表'],['galq','JPL 速報'],['seiff','Seiff ほか 1998'],['atk','Atkinson ほか 1997'],['jfact','NSSDC 木星データ表'],['ostx','OpenStax 天文学'],['suit','NASA 宇宙服の基本']].map(x=>`<a href="${SRC[x[0]]}" target="_blank" rel="noopener">${x[1]}</a>`).join('・');
+  if(KIDM&&Snd.on)playVoice('jf-end',200,true)}
+function jfHud(s,z,now){if(now-JF.hudT<160)return;JF.hudT=now;const w=jfWind(s.P),kmh=Math.round(w*3.6/10)*10,T=Math.round(s.T),air=s.P<1.5?s.P.toFixed(1):Math.round(s.P);
+  const tc=T<0?'#a8d4ff':T<50?'#fff':T<121?'#ffd08a':'#ff8a78',tt=(T<0?'−':'')+Math.abs(T),mm=Math.floor(JF.t/60),ss=String(Math.floor(JF.t%60)).padStart(2,'0');
+  $('#jfhud').innerHTML=KIDM?`<b>${s.f.toFixed(1)}</b>km おちた<br><span style="color:${tc}"><b>${tt}</b>ど</span><br>くうき ちきゅうの ${air}ばい<br>したへ びょうそく ${Math.round(s.v)}m<br>よこへ じそく ${kmh}km`
+   :`パラシュートが開いて ${mm}分${ss}秒<small>早送り×${Math.round(JF.rate||35)}</small><br>落ちた距離 <b>${s.f.toFixed(1)}</b>km<br>気温 <b style="color:${tc}">${tt}</b>℃<br>空気の重さ 地球の${air}倍<br>落ちる速さ 秒速${Math.round(s.v)}m<br>横に流される速さ 時速${kmh}km`}
+function jfDraw2D(s,z,now,k){const w=jfov.width,h=jfov.height,o=jfo;o.clearRect(0,0,w,h);
+  const sun=jfSun(z),E=Math.pow(Math.max(1,Math.min(7,0.55/sun)),0.8),lamp=Math.max(0,Math.min(1,(z-35)/25)),lit=Math.min(1,sun*E*0.9+lamp*0.35+JF.fl*0.4),al=jfAlb(z),amt=jfAmt(z);
+  // 雲のつぶ（落ちていくぶん、上へ流れる）
+  const sp=(0.15+s.v/120)*(1+JF.boost)*(JF.hold?0.25:1),dt=JF.dt||0.016,pa=Math.min(0.85,0.12+amt*0.55)*Math.max(0.25,lit);
+  const pc=`rgba(${al.map(v=>Math.round(Math.min(255,v*255*(0.6+0.5*lit)))).join(',')},`;
+  for(const p of JF.parts){p.y-=sp*p.d*dt;p.x-=JF.dyaw*p.d*0.35;if(p.y<-0.05){p.y+=1.1;p.x=Math.random()}if(p.x<0)p.x+=1;if(p.x>1)p.x-=1;
+    const L=Math.min(0.12,sp*p.d*0.05)*h+1.5*k;o.strokeStyle=pc+(pa*p.d).toFixed(3)+')';o.lineWidth=(0.8+p.r*1.6)*k*p.d;o.beginPath();o.moveTo(p.x*w,p.y*h);o.lineTo(p.x*w,p.y*h+L);o.stroke()}
+  if(JF.end){const e=(now-JF.endT)/1000;if(e<1.6){for(let i=0;i<220;i++){o.fillStyle=`rgba(${Math.random()<0.5?'230,230,230':'20,20,20'},${0.25+0.5*Math.min(1,e)})`;o.fillRect(Math.random()*w,Math.random()*h,(2+Math.random()*30)*k,(1+Math.random()*3)*k)}}
+    o.fillStyle=`rgba(0,0,0,${Math.min(0.92,Math.max(0,(e-1.0)/1.2))})`;o.fillRect(0,0,w,h)}
+  o.drawImage(jfVig(),0,0);
+  // うで（手首の画面に、落ちる速さ）
+  const bb=0.32+0.68*lit,col=v=>Math.round(v*bb);
+  o.save();o.lineCap='round';o.strokeStyle=`rgb(${col(205)},${col(208)},${col(214)})`;o.lineWidth=w*0.17;o.beginPath();o.moveTo(-w*0.12,h*1.08);o.lineTo(w*0.27,h*0.875);o.stroke();
+  o.strokeStyle=`rgb(${col(150)},${col(152)},${col(160)})`;o.lineWidth=w*0.035;o.beginPath();o.moveTo(w*0.22,h*0.85);o.lineTo(w*0.3,h*0.97);o.stroke();
+  o.fillStyle=`rgb(${col(120)},${col(122)},${col(130)})`;o.beginPath();o.ellipse(w*0.36,h*0.85,w*0.075,w*0.06,-0.5,0,Math.PI*2);o.fill();
+  o.translate(w*0.155,h*0.925);o.rotate(-0.42);const sw=w*0.2,sh=w*0.085;o.fillStyle='#0b1418';o.fillRect(-sw/2,-sh/2,sw,sh);o.strokeStyle='rgba(140,220,255,0.6)';o.lineWidth=1.2*k;o.strokeRect(-sw/2,-sh/2,sw,sh);
+  o.fillStyle='#8fe3ff';o.font=`700 ${Math.round(sh*0.42)}px sans-serif`;o.textAlign='center';o.textBaseline='middle';o.fillText((KIDM?'↓':'↓ ')+Math.round(s.v)+' m/s',0,sh*0.04);o.restore();
+  // 右はしの深さのものさし
+  const gx=w-16*k,gt=h*0.2,gb=h*0.72,F=JFT[JFT.length-1][1];o.strokeStyle='rgba(255,255,255,0.35)';o.lineWidth=2*k;o.beginPath();o.moveTo(gx,gt);o.lineTo(gx,gb);o.stroke();
+  o.font=`${Math.round(11*k)}px sans-serif`;o.textAlign='right';o.textBaseline='middle';
+  [[80,KIDM?'しろいくも':'白い雲'],[1431,KIDM?'0ど':'0℃'],[2712,KIDM?'100ど':'100℃'],[3490,KIDM?'ここまで':'通信が切れた']].forEach(m=>{const y=gt+(gb-gt)*jfAt(m[0]).f/F;o.fillStyle='rgba(255,255,255,0.55)';o.fillRect(gx-6*k,y-1*k,12*k,2*k);o.fillText(m[1],gx-9*k,y)});
+  const yy=gt+(gb-gt)*s.f/F;o.fillStyle='rgba(255,180,90,0.8)';o.fillRect(gx-1.5*k,gt,3*k,yy-gt);o.fillStyle='#ffb35a';o.beginPath();o.arc(gx,yy,5*k,0,Math.PI*2);o.fill()}
+function jfFallback(z){try{const w=jfcv.width,h=jfcv.height,sun=jfSun(z),E=Math.pow(Math.max(1,Math.min(7,0.55/sun)),0.8),b=Math.min(1,sun*E*0.9+JF.fl*0.3),a=jfAlb(z),a2=jfAlb(z+8),k=Math.max(0,Math.min(1,(z+22)/13));
+  if(JF.raw){const r=JF.raw;r.viewport(0,0,w,h);r.clearColor(a[0]*b*0.8,a[1]*b*0.8,a[2]*b*0.8,1);r.clear(r.COLOR_BUFFER_BIT);return}if(!JF.g2)JF.g2=jfcv.getContext('2d');const o=JF.g2;if(!o)return;
+  const cs=(c,m)=>`rgb(${c.map(v=>Math.round(Math.min(255,v*255*m))).join(',')})`;const g=o.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,cs([0.13+(0.55*a[0]-0.13)*k,0.21+(0.52*a[1]-0.21)*k,0.46+(0.5*a[2]-0.46)*k],b));g.addColorStop(0.45,cs(a,b*0.9));g.addColorStop(1,cs(a2,b*0.5));o.fillStyle=g;o.fillRect(0,0,w,h)}catch(e){}}
+function jfFrame(dt){const now=performance.now();JF.dt=dt;const k=jfSize();
+  JF.dtA+=dt;JF.dtN++;if(JF.dtN>=40){const m=JF.dtA/JF.dtN;if(m>0.042&&JF.ss>0.24)JF.ss=Math.max(0.24,JF.ss-0.06);else if(m<0.022&&JF.ss<0.55)JF.ss+=0.03;JF.dtA=0;JF.dtN=0}
+  JF.boost*=Math.exp(-dt*1.1);JF.dyaw=JF.dyaw*Math.exp(-dt*8)||0;
+  if(!JF.end){
+    if(JF.hold){if(jfHoldDone(now)){JF.hold=0;JF.capOff=now+1200;if(JF.cp>=JFCP.length)jfEnd()}}
+    if(JF.capOff&&now>JF.capOff){$('#jfcap').style.opacity=0;JF.capOff=0}
+    JF.rate=JF.hold?3:35*(1+JF.boost);
+    if(!JF.hold||JF.cp<JFCP.length){JF.t+=dt*JF.rate}
+    if(JF.cp<JFCP.length&&JF.t>=JFCP[JF.cp].t){JF.t=JFCP[JF.cp].t;jfCap(JF.cp);JF.cp++}
+    if(JF.cp>=JFCP.length)JF.t=Math.min(JF.t,JFT[JFT.length-1][0])}
+  else if(now-JF.endT>2400&&$('#jfend').hidden)jfShowEnd();
+  JF.rt+=dt;const s=jfAt(JF.t),z=s.f-23.1;JF.x+=dt*(JF.hold?3:JF.rate)*jfWind(s.P)*0.00012;
+  if(!JF.end&&JF.t>1230&&JF.t<1760){JF.flN-=dt;if(JF.flN<0){jfFlash(false);JF.flN=2.5+Math.random()*4}}
+  if(JF.fl>0){JF.fl*=Math.exp(-dt*7);if(JF.fl2>0){JF.fl2-=dt;if(JF.fl2<=0)JF.fl=Math.max(JF.fl,1.1)}if(JF.fl<0.01)JF.fl=0}
+  if(JF.snd&&Snd.ctx){try{JF.snd.g.gain.setTargetAtTime(JF.end?0:Math.min(0.5,0.05+s.v/500)*(1+JF.boost*0.3),Snd.ctx.currentTime,0.3)}catch(e){}}
+  if(JF.dragged||JF.rt>9)$('#jfhint').style.opacity=0;
+  const G=jfGL(),sun=jfSun(z),E=Math.pow(Math.max(1,Math.min(7,0.55/sun)),0.8),lamp=Math.max(0,Math.min(1,(z-35)/25));
+  if(G){const g=G.g,u=G.u;try{g.viewport(0,0,jfcv.width,jfcv.height);g.uniform2f(u.uR,jfcv.width,jfcv.height);g.uniform1f(u.uZ,z);g.uniform1f(u.uT,JF.rt);g.uniform1f(u.uX,JF.x);g.uniform1f(u.uYaw,JF.yaw);g.uniform1f(u.uPit,JF.pit);
+    g.uniform1f(u.uFl,JF.fl);g.uniform1f(u.uLamp,lamp);g.uniform1f(u.uE,E);g.uniform3f(u.uFp,JF.fp[0],JF.fp[1],JF.fp[2]);g.drawArrays(g.TRIANGLES,0,3)}catch(e){}}
+  else jfFallback(z);
+  jfDraw2D(s,z,now,k);jfHud(s,z,now)}
+{const E=$('#jf');
+  E.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,a,#jfend'))return;JF.drag={x:e.clientX,y:e.clientY};try{E.setPointerCapture(e.pointerId)}catch(er){}});
+  E.addEventListener('pointermove',e=>{const d=JF.drag;if(!d||!JF.on)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;
+    const ya=dx/Math.max(300,innerWidth)*2.4;JF.yaw-=ya;JF.dyaw=-ya;if(dy>0)JF.boost=Math.min(4,JF.boost+dy/Math.max(400,innerHeight)*9);if(Math.abs(dx)+Math.abs(dy)>6)JF.dragged=true});
+  const up=()=>{JF.drag=null};E.addEventListener('pointerup',up);E.addEventListener('pointercancel',up)}
+$('#jfx').addEventListener('click',jfClose);$('#jfout').addEventListener('click',jfClose);
+$('#jfagain').addEventListener('click',()=>{try{vStop()}catch(e){}jfOpen()});
+$('#jfBtn').addEventListener('click',jfOpen);
 
 
 /* ---------- ロケットと離れたあと：船が宇宙ステーションに着くまで ---------- */
@@ -3127,6 +3283,7 @@ function frame(now){
   if(document.hidden)return;
   const dt=Math.min(0.05,(now-last)/1000);last=now;simT+=dt;
   if(LCH.on){lchFrame(dt);return}
+  if(JF.on){jfFrame(dt);return}
   mapNote();
   // 品質の自動調整
   // 品質の自動調整（準備中・ワープ中・一瞬の引っかかりは数えない。重かった細かさには戻さない）
