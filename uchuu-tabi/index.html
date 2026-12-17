@@ -167,6 +167,16 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-10px);background:rgba(12,16,34,.9);border:1px solid var(--line);padding:8px 16px;border-radius:18px;font-size:14px;opacity:0;transition:.4s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+#sizeBtn{align-self:center;margin:8px 0 0;border-color:#9fc8ff;color:#cfe3ff}#sheet.mini #sizeBtn{display:none}
+.szk{display:none}body.kid .szk{display:inline}body.kid .sza{display:none}
+#sz{position:fixed;inset:0;z-index:8;background:#03040a;display:flex;flex-direction:column}#sz[hidden]{display:none}
+#szTop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 4px}
+#szTtl{font-weight:700;font-size:17px;letter-spacing:.04em}#szNum{font-size:13px;color:var(--mute);margin-left:8px;font-weight:400}
+#szSvg{flex:1;min-height:0;width:100%;overflow:hidden}#szSvg svg{display:block}
+#szCap{padding:6px 16px 4px;min-height:112px}#szName{margin:0;font-size:18px}#szLen{margin:2px 0 0;color:var(--gold);font-size:15px}
+#szTxt{margin:4px 0 0;font-size:15px;line-height:1.65}body.kid #szTxt{font-size:17px}
+#szPlay{margin:6px 0 0;border-color:var(--cyan);color:var(--cyan)}#szPlay[hidden]{display:none}
+#szNav{display:flex;gap:10px;justify-content:space-between;padding:6px 12px calc(env(safe-area-inset-bottom) + 12px)}#szNav .pill{flex:1;min-height:48px;font-size:16px}#szNav .pill:disabled{opacity:.35}
 #err{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center;background:var(--bg);z-index:9}
 @media(prefers-reduced-motion:reduce){#sheet,#start,#toast{transition:none}}
 @media(min-width:900px){#sheet{left:auto;right:16px;bottom:16px;border-radius:20px;border-bottom:1px solid var(--line);width:420px;max-height:calc(100vh - 100px)}}
@@ -212,6 +222,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   <p id="cutNote" hidden></p>
   <button id="bhThrow" class="pill" hidden>なげこんでみる</button>
   <div id="bhPick" hidden></div>
+  <button id="sizeBtn" class="pill"><span class="sza">大きさくらべ</span><span class="szk">おおきさ くらべ</span></button>
   <button id="more">くわしく見る</button>
   <div id="body">
     <div class="kidonly"><h2>かえちゃんの もんだい</h2><div id="kquiz"></div><div id="kwhy"></div><h2>おとなの人むけ</h2></div>
@@ -227,6 +238,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
     <p class="credit">読み上げの声：VOICEVOX:ずんだもん</p>
   </div>
 </section>
+<div id="sz" hidden role="dialog" aria-label="大きさくらべ"><div id="szTop"><div><span id="szTtl">大きさくらべ</span><span id="szNum"></span></div><button class="pill" id="szClose">閉じる</button></div><div id="szSvg"></div><div id="szCap"><h2 id="szName"></h2><p id="szLen"></p><p id="szTxt"></p><button class="pill" id="szPlay" hidden>▶ よんでもらう</button></div><div id="szNav"><button class="pill" id="szPrev">‹ 前へ</button><button class="pill" id="szNext">次へ ›</button></div></div>
 <div id="toast"></div><div id="fnote" role="status"></div>
 <div id="launch" hidden><canvas id="lc"></canvas><div id="lhud"></div><canvas id="lcab"></canvas><div id="lcd"></div><div id="lcap"><b></b><span></span></div>
   <div id="lend" hidden><p></p><p class="lsrc" id="lsrc"></p><button id="lback" class="pill" hidden>帰り道を見る</button> <button id="lgo" class="pill">宇宙ステーションの高さへ</button></div>
@@ -1606,7 +1618,7 @@ function setKid(on){KIDM=on;try{localStorage.setItem('uchuu-tabi-kid',on?'1':'0'
 $('#prev').addEventListener('click',()=>go((cur-1+D.length)%D.length));
 $('#next').addEventListener('click',()=>go((cur+1)%D.length));
 $('#auto').addEventListener('click',()=>{autoTour=!autoTour;$('#auto').setAttribute('aria-pressed',autoTour);autoTimer=performance.now();if(autoTour){toast('ゆっくり順番にめぐります');$('#sheet').classList.remove('open');moreSet()}});
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')go((cur+1)%D.length);if(e.key==='ArrowLeft')go((cur-1+D.length)%D.length)});
+addEventListener('keydown',e=>{if(SZ.open){if(e.key==='ArrowRight')szGo(SZ.k+1,true);if(e.key==='ArrowLeft')szGo(SZ.k-1,true);if(e.key==='Escape')szClose();return}if(e.key==='ArrowRight')go((cur+1)%D.length);if(e.key==='ArrowLeft')go((cur-1+D.length)%D.length)});
 function go(i){
   if(warping)return;try{if(LCH.on||ORB.on)return;jumpClose();landClose()}catch(e){}autoTimer=performance.now();
   const nw=D[i].world;cur=i;showInfo(i);
@@ -1628,6 +1640,90 @@ $('#hxInfo').addEventListener('click',()=>{HX.info=!HX.info;autoTimer=performanc
 $('#hxSpd').addEventListener('click',()=>{HX.real=!HX.real;autoTimer=performance.now();hxSet()});
 $('#ringBtn').addEventListener('click',()=>{if(warping)return;autoTimer=performance.now();if(focus==='ringin'){flyTo(cur);ringBtnSet()}else enterRing()});
 
+/* ---------- 大きさくらべ ---------- */
+const LY=9.4607e12;
+const SZD=[
+ {k:'train',n:'新幹線（N700S・16両）',kn:'しんかんせん',d:0.4047,sz:'長さ 約400m',c:'ここから始めます。新幹線を、ものさしにします。',kt:'しんかんせん。16りょう つなぐと、ながさは 400メートルくらい。'},
+ {k:'gaiabh',n:'Gaia BH1（小さなブラックホール）',kn:'ちいさな ブラックホール',d:60,sz:'さしわたし 約60km（ふちまで）',c:'新幹線の約150倍。京都から大阪までより、少し長いくらいです。重さは太陽の約10倍あります。',kt:'ちいさな ブラックホール。しんかんせんを 150ぽん ならべた くらい。'},
+ {k:'ceres',n:'ケレス',kn:'ケレス',d:950,sz:'さしわたし 約950km',c:'Gaia BH1の約16倍。小惑星帯でいちばん大きな天体です。',kt:'ケレス。しょうわくせいたいで いちばん おおきい ほし。'},
+ {k:'charon',n:'カロン（冥王星の月）',kn:'カロン',d:1214,sz:'さしわたし 約1200km',c:'ケレスより少し大きく、冥王星の半分くらいです。',kt:'カロン。めいおうせいの つきです。'},
+ {k:'pluto',n:'冥王星',kn:'めいおうせい',d:2376,sz:'さしわたし 約2400km',c:'カロンの約2倍。地球の約5分の1で、月より小さいです。',kt:'めいおうせい。つきより ちいさいよ。'},
+ {k:'triton',n:'トリトン（海王星の月）',kn:'トリトン',d:2700,sz:'さしわたし 約2700km',c:'冥王星より、少しだけ大きいです。',kt:'トリトン。かいおうせいの つきです。めいおうせいより すこし おおきい。'},
+ {k:'moon',n:'月',kn:'つき',d:3475,sz:'さしわたし 約3500km',c:'地球の約4分の1です。',kt:'つき。つきを 4こ ならべると、ちきゅうの はばくらい。'},
+ {k:'mercury',n:'水星',kn:'すいせい',d:4879,sz:'さしわたし 約4900km',c:'月より少し大きく、太陽系の惑星ではいちばん小さいです。',kt:'すいせい。わくせいの なかで いちばん ちいさい。'},
+ {k:'mars',n:'火星',kn:'かせい',d:6792,sz:'さしわたし 約6800km',c:'地球の約半分です。',kt:'かせい。ちきゅうの はんぶん くらい。'},
+ {k:'venus',n:'金星',kn:'きんせい',d:12104,sz:'さしわたし 約1万2100km',c:'地球と、ほぼ同じ大きさです。',kt:'きんせい。ちきゅうと ほとんど おなじ。'},
+ {k:'earth',n:'地球',kn:'ちきゅう',d:12756,sz:'さしわたし 約1万2800km',c:'わたしたちの星。ここからは、地球とくらべます。',kt:'ちきゅう。わたしたちの ほし。'},
+ {k:'neptune',n:'海王星',kn:'かいおうせい',d:49528,sz:'さしわたし 約5万km',c:'地球の約4倍です。',kt:'かいおうせい。ちきゅうを 4こ ならべた くらい。'},
+ {k:'uranus',n:'天王星',kn:'てんのうせい',d:51118,sz:'さしわたし 約5万1000km',c:'地球の約4倍。海王星より、ほんの少しだけ大きいです。',kt:'てんのうせい。かいおうせいより ほんの すこし おおきい。'},
+ {k:'saturn',n:'土星',kn:'どせい',d:120536,sz:'さしわたし 約12万km（輪をのぞく）',c:'地球の約9倍。輪までふくめると、もっと大きく見えます。',kt:'どせい。ちきゅうを 9こ ならべた くらい。'},
+ {k:'jupiter',n:'木星',kn:'もくせい',d:142984,sz:'さしわたし 約14万3000km',c:'地球の約11倍。太陽系の惑星では、いちばん大きいです。',kt:'もくせい。わくせいで いちばん おおきい。ちきゅうを 11こ ならべた くらい。'},
+ {k:'proxima',n:'プロキシマ・ケンタウリ',kn:'プロキシマ・ケンタウリ',d:214800,sz:'さしわたし 約21万km',c:'木星の約1.5倍。小さな赤い星ですが、木星よりは大きいです。太陽の約0.15倍です。',kt:'プロキシマ・ケンタウリ。ちいさな あかい ほし。でも もくせいより おおきい。'},
+ {k:'sun',n:'太陽',kn:'たいよう',d:1392700,sz:'さしわたし 約139万km',c:'地球の約109倍です。',kt:'たいよう。ちきゅうを 109こ ならべた くらい。'},
+ {k:'bh',n:'いて座A*（銀河のまんなかのブラックホール）',kn:'おおきな ブラックホール',d:2.36e7,sz:'さしわたし 約2400万km（ふちまで）',c:'太陽の約17倍。それでも、水星の通り道（さしわたし約1.2億km）より小さいです。重さは太陽の約400万倍。',kt:'おおきな ブラックホール。たいようを 17こ ならべた くらい。'},
+ {k:'solar',n:'太陽系（海王星の通り道）',kn:'たいようけい',d:8.99e9,sz:'さしわたし 約90億km',c:'いて座A*の約380倍。光でわたっても、約8時間かかります。',kt:'たいようけい。ひかりでも わたるのに 8じかん くらい かかる。'},
+ {k:'orion',n:'オリオン大星雲',kn:'オリオンだいせいうん',d:25*LY,sz:'さしわたし 約25光年',c:'太陽系（海王星の通り道）の約2万6000倍。光でわたっても、約25年かかります。',kt:'オリオンだいせいうん。ひかりでも わたるのに 25ねん かかる。'},
+ {k:'galaxy',n:'天の川銀河',kn:'あまのがわぎんが',d:1e5*LY,sz:'さしわたし 約10万光年',c:'オリオン大星雲の約4000倍。光でわたっても、約10万年かかります。太陽系は、この中のひと粒です。',kt:'あまのがわぎんが。ひかりでも 10まんねん かかる。たいようも この なかに あるよ。'}
+];
+const SZDEST={voyager:'solar'};
+(function(){let x=0,p=null;SZD.forEach((o,i)=>{o.r=o.d/2;o.h=o.k==='train'?0.0036:o.d;if(!p)x=o.r;else x=p.x+p.r+o.r*0.3+o.r;o.x=x;p=o})})();
+const SZ={open:false,k:0,from:0,t0:0,dur:1300,raf:0,W:360,H:400,cam:null};
+function szView(k,W,H){const L=SZD[0].x-SZD[0].r,o=SZD[k],R=o.x+o.r,pad=18;
+  const s=Math.min((W-2*pad)/(R-L),(H*0.6)/o.h);return {s,sx:pad+((W-2*pad)-(R-L)*s)/2}}
+function szSize(){const el=$('#szSvg');const r=el.getBoundingClientRect();SZ.W=Math.max(200,r.width|0);SZ.H=Math.max(160,r.height|0)}
+function szCol(k){return {gaiabh:'#ffb36b',ceres:'#8d8a86',charon:'#a8a099',pluto:'#dcc4a3',triton:'#c9c6c2',moon:'#c4c4c4',mercury:'#a09a93',mars:'#c8502a',venus:'#ead2a2',earth:'#3a7bd5',neptune:'#3f63d6',uranus:'#9ad6dc',saturn:'#e2c68d',jupiter:'#d9b48b',proxima:'#ff5b3b',sun:'#ffd062',bh:'#ffb36b',solar:'#86a8ff',orion:'#ff86b6',galaxy:'#cfd6ff'}[k]||'#ccc'}
+function szShape(o,cx,by,r,a){const k=o.k,cy=by-r;let s='';const op=a<1?` opacity="${a.toFixed(3)}"`:'';
+  if(k==='train'){const L=2*r,h=Math.max(4,o.h*SZ.cam.s),x0=cx-r;const nz=Math.min(L*0.07,h*6);
+    s=`<path d="M${x0+nz} ${by-h}H${x0+L-nz}Q${x0+L} ${by-h} ${x0+L} ${by}H${x0}Q${x0} ${by-h} ${x0+nz} ${by-h}Z" fill="#f4f6fb"/>`+(h>=5?`<rect x="${x0+nz*0.6}" y="${by-h*0.42}" width="${L-nz*1.2}" height="${Math.max(1,h*0.12)}" fill="#1f4fbf"/>`:'');}
+  else if(k==='gaiabh'||k==='bh'){const w=Math.max(1.4,r*0.07);s=`<circle cx="${cx}" cy="${cy}" r="${r+w*1.4}" fill="url(#szGlowO)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#000" stroke="#ffb36b" stroke-width="${w}"/>`;}
+  else if(k==='solar'){s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#86a8ff" stroke-width="1.5" stroke-dasharray="6 5"/><circle cx="${cx}" cy="${cy}" r="${Math.max(2.5,r*0.0003)}" fill="#ffd062"/>`+(r>60?`<circle cx="${cx}" cy="${cy}" r="${r*0.0333}" fill="none" stroke="#86a8ff" stroke-opacity=".45" stroke-width="1"/>`:'');}
+  else if(k==='orion'){s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#szOri)"/><ellipse cx="${cx-r*0.2}" cy="${cy+r*0.1}" rx="${r*0.55}" ry="${r*0.4}" fill="url(#szOri2)"/>`;}
+  else if(k==='galaxy'){let arms='';for(let j=0;j<2;j++){let d='';for(let i=0;i<=40;i++){const t=i/40*3.6,rr=r*(0.12+0.85*i/40),an=t+j*Math.PI;d+=(i?'L':'M')+(cx+rr*Math.cos(an)).toFixed(1)+' '+(cy+rr*Math.sin(an)*0.92).toFixed(1)}arms+=`<path d="${d}" fill="none" stroke="#e6ecff" stroke-opacity=".5" stroke-width="${Math.max(1,r*0.05)}" stroke-linecap="round"/>`}
+    s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#szGal)"/>${arms}<circle cx="${cx}" cy="${cy}" r="${r*0.12}" fill="#fff1c9" fill-opacity=".85"/>`;}
+  else if(k==='sun'||k==='proxima'){s=`<circle cx="${cx}" cy="${cy}" r="${r*1.18}" fill="url(#szGlow${k==='sun'?'Y':'R'})"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#szG_${k})"/>`;}
+  else if(k==='saturn'){const rx=r*2.27,ry=rx*0.2,w=Math.max(1,r*0.35);s=`<ellipse cx="${cx}" cy="${cy}" rx="${rx*0.8}" ry="${ry*0.8}" fill="none" stroke="#d9c49a" stroke-opacity=".55" stroke-width="${w}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#szG_saturn)"/><path d="M${cx-rx*0.8} ${cy}A${rx*0.8} ${ry*0.8} 0 0 0 ${cx+rx*0.8} ${cy}" fill="none" stroke="#e6d3aa" stroke-opacity=".8" stroke-width="${w}"/>`;}
+  else{s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#szG_${k})"/>`;
+    if(k==='jupiter'&&r>6)s+=`<g clip-path="url(#szCj)" transform="translate(${cx} ${cy}) scale(${r})"><rect x="-1" y="-.42" width="2" height=".12" fill="#b07a52" fill-opacity=".6"/><rect x="-1" y="-.12" width="2" height=".16" fill="#a86c44" fill-opacity=".55"/><rect x="-1" y=".25" width="2" height=".1" fill="#b98a62" fill-opacity=".5"/><ellipse cx=".3" cy=".3" rx=".14" ry=".08" fill="#c0573a" fill-opacity=".8"/></g>`;
+    if(k==='earth'&&r>6)s+=`<g clip-path="url(#szCj)" transform="translate(${cx} ${cy}) scale(${r})"><path d="M-.5 -.6 Q-.1 -.7 0 -.4 Q.1 -.1 -.2 0 Q-.5 .1 -.6 -.2Z M.2 .1 Q.5 0 .55 .3 Q.5 .6 .3 .7 Q.15 .4 .2 .1Z" fill="#4d9a52" fill-opacity=".9"/></g>`;}
+  return a<1?`<g${op}>${s}</g>`:s}
+function szDefs(){let g='';SZD.forEach(o=>{const c=szCol(o.k);g+=`<radialGradient id="szG_${o.k}" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".18" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></radialGradient>`});
+  return `<defs>${g}<radialGradient id="szGlowO"><stop offset=".6" stop-color="#ffb36b" stop-opacity=".0"/><stop offset=".8" stop-color="#ffb36b" stop-opacity=".35"/><stop offset="1" stop-color="#ffb36b" stop-opacity="0"/></radialGradient><radialGradient id="szGlowY"><stop offset=".75" stop-color="#ffcf5a" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf5a" stop-opacity="0"/></radialGradient><radialGradient id="szGlowR"><stop offset=".75" stop-color="#ff5b3b" stop-opacity=".5"/><stop offset="1" stop-color="#ff5b3b" stop-opacity="0"/></radialGradient><radialGradient id="szOri"><stop offset="0" stop-color="#ffd2e4" stop-opacity=".9"/><stop offset=".45" stop-color="#ff7fae" stop-opacity=".5"/><stop offset="1" stop-color="#5d7dff" stop-opacity="0"/></radialGradient><radialGradient id="szOri2"><stop offset="0" stop-color="#7ff0e0" stop-opacity=".5"/><stop offset="1" stop-color="#7ff0e0" stop-opacity="0"/></radialGradient><radialGradient id="szGal"><stop offset="0" stop-color="#fff3d4" stop-opacity=".9"/><stop offset=".3" stop-color="#b9c6ff" stop-opacity=".45"/><stop offset="1" stop-color="#6a7cff" stop-opacity="0"/></radialGradient><clipPath id="szCj" clipPathUnits="userSpaceOnUse"><circle r="1"/></clipPath></defs>`}
+function szEsc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function szSvg(t){const W=SZ.W,H=SZ.H,by=H-34,a=SZ.from,b=SZ.k;
+  const v0=szView(a,W,H),v1=szView(b,W,H),e=t<1?(t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2):1;
+  const s=Math.exp(Math.log(v0.s)+(Math.log(v1.s)-Math.log(v0.s))*e),sx=v0.sx+(v1.sx-v0.sx)*e,L=SZD[0].x-SZD[0].r;SZ.cam={s};
+  const top=Math.max(a,b),here=SZDEST[D[cur].id]||D[cur].id;const LB=[];let out=szDefs()+`<line x1="0" y1="${by}" x2="${W}" y2="${by}" stroke="#fff" stroke-opacity=".18"/>`,labs='';
+  for(let i=0;i<=top;i++){const o=SZD[i];let al=1;if(i>b)al=1-e;else if(i>a)al=Math.min(1,e*1.6);if(al<=0.01)continue;
+    const r=o.r*s,cx=sx+(o.x-L)*s;if(r>W*4)continue;if(cx+r<-4||cx-r>W+4)continue;
+    out+=r<0.9?`<circle cx="${cx}" cy="${by-1}" r="1" fill="${szCol(o.k)}" fill-opacity="${al}"/>`:szShape(o,cx,by,r,al);
+    const isCur=i===b,isPrev=i===b-1,isHere=o.k===here;
+    if(isCur||isPrev||isHere){const hh=(o.k==='train'?Math.max(4,o.h*s):2*r),nm=KIDM?o.kn:o.n.replace(/（.*$/,''),fs=isCur?15:12,col=isHere?'#ffc46b':(isCur?'#eef1fb':'#aab1ca');
+      const small=hh<14&&!isCur,top=by-hh,y0=small?Math.min(top-10,by-30):top-(isCur?10:7);
+      if(isHere&&!isCur&&!isPrev||isHere&&small)LB.push({cx,top,y:y0,fs:12,col:'#ffc46b',t:(KIDM?'いま いる ところ・':'いまいるところ・')+nm,al,pri:1,small});
+      else{LB.push({cx,top,y:y0,fs,col,t:nm,al,pri:isCur?0:2,small,fw:isCur?700:400});if(isHere)LB.push({cx,top,y:y0-fs-3,fs:12,col:'#ffc46b',t:KIDM?'いま いる ところ':'いまいるところ',al,pri:0,small})}}}
+  LB.sort((p,q)=>p.pri-q.pri);const placed=[];
+  LB.forEach(l=>{const w=[...l.t].reduce((a,c)=>a+(c.charCodeAt(0)<256?0.56:1),0)*l.fs;let x=Math.min(W-6-w/2,Math.max(6+w/2,l.cx)),y=l.y;
+    for(let g=0;g<12;g++){const hit=placed.some(p=>Math.abs(p.x-x)<(p.w+w)/2+4&&Math.abs(p.y-y)<(p.fs+l.fs)/2+3);if(!hit)break;y-=l.fs+3}
+    placed.push({x,y,w,fs:l.fs});
+    if(l.small||y<l.y-1)labs+=`<line x1="${l.cx}" y1="${y+3}" x2="${l.cx}" y2="${l.top-2}" stroke="${l.col}" stroke-width="1" opacity="${l.al*0.7}"/>`;
+    labs+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="${l.fs}" font-weight="${l.fw||400}" fill="${l.col}" opacity="${l.al}">${szEsc(l.t)}</text>`});
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Zen Kaku Gothic New,system-ui,sans-serif">${out}${labs}</svg>`}
+function szDraw(){const t=Math.min(1,(performance.now()-SZ.t0)/SZ.dur);$('#szSvg').innerHTML=szSvg(t);if(t<1&&SZ.open)SZ.raf=requestAnimationFrame(szDraw);else SZ.raf=0}
+function szCap(){const o=SZD[SZ.k],here=SZDEST[D[cur].id]||D[cur].id;
+  $('#szNum').textContent=`${SZ.k+1} / ${SZD.length}`;$('#szTtl').textContent=KIDM?'おおきさ くらべ':'大きさくらべ';
+  $('#szName').textContent=(KIDM?o.kn:o.n)+(o.k===here?(KIDM?'（いま いる ところ）':'（いまいるところ）'):'');
+  $('#szLen').textContent=KIDM?'':o.sz;$('#szLen').hidden=KIDM;
+  $('#szTxt').textContent=KIDM?o.kt:o.c+(D[cur].id==='voyager'&&o.k==='solar'?'ボイジャー1号は、この通り道のずっと外を飛んでいます。':'');
+  $('#szPlay').hidden=!KIDM;$('#szPrev').disabled=SZ.k===0;$('#szNext').disabled=SZ.k===SZD.length-1;
+  $('#szPrev').textContent=KIDM?'‹ まえ':'‹ 前へ';$('#szNext').textContent=KIDM?'つぎ ›':'次へ ›';$('#szClose').textContent=KIDM?'とじる':'閉じる'}
+function szGo(k,anim){k=Math.max(0,Math.min(SZD.length-1,k));SZ.from=anim?SZ.k:k;SZ.k=k;SZ.t0=anim?performance.now():-1e9;szCap();if(!SZ.raf)szDraw();
+  if(KIDM&&Snd.on)playVoice('sz-'+SZD[k].k,anim?250:0)}
+function szOpen(){SZ.open=true;if(autoTour){autoTour=false;$('#auto').setAttribute('aria-pressed',false)}$('#sz').hidden=false;szSize();szGo(0,false)}
+function szClose(){SZ.open=false;$('#sz').hidden=true;if(SZ.raf)cancelAnimationFrame(SZ.raf);SZ.raf=0;try{vStop();Snd.duck(false)}catch(e){}autoTimer=performance.now()}
+$('#sizeBtn').addEventListener('click',szOpen);$('#szClose').addEventListener('click',szClose);
+$('#szPrev').addEventListener('click',()=>szGo(SZ.k-1,true));$('#szNext').addEventListener('click',()=>szGo(SZ.k+1,true));
+$('#szPlay').addEventListener('click',()=>playVoice('sz-'+SZD[SZ.k].k));
+addEventListener('resize',()=>{if(SZ.open){szSize();if(!SZ.raf)szDraw()}});
 /* ---------- 音 ---------- */
 const Snd={ctx:null,on:true,master:null,wet:null,timer:0,cut:null,
  init(){if(this.ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;let c;try{c=new AC({latencyHint:'playback'})}catch(e){c=new AC()}this.ctx=c;
