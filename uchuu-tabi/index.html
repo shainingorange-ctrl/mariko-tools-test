@@ -1786,17 +1786,17 @@ function lRate(a){for(let k=1;k<LMAP.length;k++){const p=LMAP[k-1],q=LMAP[k];if(
 const LEV_H3=[
  {t:0,a:'発射',s:'H3ロケット7号機・2025年10月26日・種子島宇宙センター',k:'はっしゃ！'},
  {h:0.3,a:'鳥の群れ',s:'お楽しみの絵です',k:'とりさんを おいこしたよ',v:'l-bird'},
- {h:3.776,a:'富士山の高さ 3776m',s:'日本でいちばん高い山です（高さをくらべるための絵です）',k:'ふじさんと おなじ たかさ',v:'l-fuji'},
+ {h:3.776,a:'富士山の高さ 3776m',s:'日本でいちばん高い山です（高さをくらべるための絵です）',k:'ふじさんの たかさを こえたよ',v:'l-fuji'},
  {h:6,a:'戦闘機',s:'お楽しみの絵です。本当の打ち上げで、ロケットのそばを飛ぶわけではありません',k:'せんとうき びゅーん',v:'l-jet'},
  {h:8.849,a:'エベレストの高さ 8849m',s:'世界でいちばん高い山です（8848.86m、2020年に中国とネパールが発表）',k:'エベレストより たかく なったよ',v:'l-everest'},
- {h:11,a:'高さ約11km',s:'旅客機が飛ぶくらいの高さです',k:'ひこうきが とぶ たかさ',v:'l-plane'},
+ {h:11,a:'高さ約11km',s:'旅客機が飛ぶくらいの高さです',k:'ひこうきが とぶ たかさを こえたよ',v:'l-plane'},
  {h:30,a:'気象観測の気球',s:'気象庁は毎日9時と21時に、気球で高さ約30kmまでの気温・湿度・風を測っています',k:'てんきを しらべる ふうせん',v:'l-balloon'},
- {t:116,a:'補助ロケットを切り離し',s:'4本の固体ロケットブースターを、2本ずつ外します',k:'よこの ロケットを 4ほん はずすよ'},
+ {t:116,a:'補助ロケットを切り離し',s:'4本の固体ロケットブースターを、2本ずつ外します',k:'よこの ロケットを 4ほん はずすよ',v:'l-srb'},
  {h:100,a:'高さ100km',s:'ここから先を、宇宙と呼ぶことが多いです',k:'たかさ 100キロ。ここから うちゅう！',v:'launch-space'},
- {t:175,a:'フェアリングを切り離し',s:'空気がほとんどなくなったので、荷物を守っていた先のカバーを外します',k:'さきっぽの カバーを はずすよ'},
- {t:299,a:'1段目を切り離し',s:'1段目のエンジンを止めて、外します',k:'したの おおきな ロケットを はずすよ'},
- {t:312,a:'2段目のエンジンに点火',s:'ここからは2段目だけで進みます',k:'2だんめの エンジン スタート'},
- {t:825,a:'2段目のエンジンを止めます',s:'',k:'エンジン ストップ'},
+ {t:175,a:'フェアリングを切り離し',s:'空気がほとんどなくなったので、荷物を守っていた先のカバーを外します',k:'さきっぽの カバーを はずすよ',v:'l-fair'},
+ {t:299,a:'1段目を切り離し',s:'1段目のエンジンを止めて、外します',k:'したの おおきな ロケットを はずすよ',v:'l-s1'},
+ {t:312,a:'2段目のエンジンに点火',s:'ここからは2段目だけで進みます',k:'2だんめの エンジン スタート',v:'l-s2'},
+ {t:825,a:'2段目のエンジンを止めます',s:'',k:'エンジン ストップ',v:'l-stop'},
  {t:843,a:'補給船HTV-X1を切り離し',s:'打ち上げから約14分、高さ約288km',k:'にもつを はこぶ ふねを はなすよ',v:'launch-sep'}
 ];
 const LEND_H3={a:'ロケットが運ぶのはここまでです。HTV-X1はこのあと自分で高さを上げ、約4日後の10月30日、油井亀美也宇宙飛行士が、宇宙ステーションのロボットアームでつかまえました。',
@@ -1805,15 +1805,15 @@ const LEV_F9=[
  {t:0,a:'発射',s:'ファルコン9ロケット・2025年8月1日（日本時間8月2日）・アメリカのケネディ宇宙センター',k:'はっしゃ！'},
  {t:3,a:'4人が乗っています',s:'NASAのカードマン飛行士とフィンク飛行士、JAXAの油井亀美也飛行士、ロスコスモスのプラトノフ飛行士',k:'4にんが のってるよ。ゆいさんも いるよ',v:'l9-crew'},
  LEV_H3[1],LEV_H3[2],LEV_H3[3],LEV_H3[4],LEV_H3[5],
- {t:72,a:'空気の抵抗がいちばん強いところ',s:'「マックスQ」と呼びます。打ち上げから約1分12秒',k:'くうきに いちばん おされる ところ'},
+ {t:72,a:'空気の抵抗がいちばん強いところ',s:'「マックスQ」と呼びます。打ち上げから約1分12秒',k:'くうきに いちばん おされる ところ',v:'l9-maxq'},
  LEV_H3[6],
- {t:147,a:'1段目を切り離し',s:'1段目のエンジンを止めて、外します（約2分27秒）',k:'したの おおきな ロケットを はずすよ'},
- {t:155,a:'2段目のエンジンに点火',s:'ここからは2段目だけで進みます',k:'2だんめの エンジン スタート'},
+ {t:147,a:'1段目を切り離し',s:'1段目のエンジンを止めて、外します（約2分27秒）',k:'したの おおきな ロケットを はずすよ',v:'l-s1'},
+ {t:155,a:'2段目のエンジンに点火',s:'ここからは2段目だけで進みます',k:'2だんめの エンジン スタート',v:'l-s2'},
  LEV_H3[8],
  {t:463,a:'1段目が地上に戻りました',s:'外した1段目は自分でエンジンをふかして戻り、約7分43秒でケープカナベラルの着陸場に立ちました',k:'はずした ロケットが じぶんで もどって、じめんに たったよ',v:'l9-land'},
  {t:526,a:'2段目のエンジンを止めます',s:'約8分46秒',k:'エンジン ストップ。からだが ふわっと うくよ',v:'l9-float'},
  {t:577,a:'クルードラゴンを切り離し',s:'打ち上げから約9分37秒。4人の乗った宇宙船が、ロケットから離れます',k:'4にんの ふねを はなすよ',v:'l9-sep'},
- {t:625,a:'先っぽのふたを開けます',s:'宇宙ステーションにつなぐ口を出すためです（約10分25秒）',k:'さきっぽの ふたを あけるよ'}];
+ {t:625,a:'先っぽのふたを開けます',s:'宇宙ステーションにつなぐ口を出すためです（約10分25秒）',k:'さきっぽの ふたを あけるよ',v:'l9-hatch'}];
 const LEND_F9={a:'ロケットが運ぶのはここまでです。4人を乗せたクルードラゴン「エンデバー」はこのあと自分で高さを上げ、約15時間後に宇宙ステーションに着きました。',
  k:'ロケットの しごとは ここまで。4にんの ふねは 15じかんくらい かけて、うちゅうステーションに つきました。'};
 Object.assign(LVS.h3,{ev:LEV_H3,end:LEND_H3,src:()=>`出典：JAXA <a href="${SRC.jaxaL}" target="_blank" rel="noopener">打ち上げの結果</a>・<a href="${SRC.jaxaS}" target="_blank" rel="noopener">飛行の計画</a>・<a href="${SRC.jaxaC}" target="_blank" rel="noopener">宇宙ステーションへの到着</a>、collectSPACE <a href="${SRC.cs1}" target="_blank" rel="noopener">つかまえたとき</a>。絵の近づき方は目安です`});
@@ -1830,7 +1830,7 @@ function lRumble(on){const S=Snd;if(!S.ctx)return;
   if(on){if(LCH.rb)return;try{const c=S.ctx,len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+0.04*(Math.random()*2-1))/1.04;d[i]=l*3.5}
     const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=240;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(S.dry);s.start();LCH.rb={s,g}}catch(e){}}
   else if(LCH.rb){const r=LCH.rb;LCH.rb=null;try{r.g.gain.setTargetAtTime(0,S.ctx.currentTime,0.3);setTimeout(()=>{try{r.s.stop()}catch(e){}},1500)}catch(e){}}}
-function lchStart(id){if(warping||LCH.on||ORB.on)return;lvSet(typeof id==='string'?id:'h3');{const c=['cd5','cd4','cd3','cd2','cd1','cd0','l-bird','l-fuji','l-jet','l-everest','l-plane','l-balloon','launch-space','rdv-0','rdv-1','rdv-2','rdv-3','rdv-4'],f=['l9-crew','l9-land','l9-float','l9-sep','rdv-pass','rdv-up','rdv-down','rdv-win','rdv-dock','rdv-hatch','rdv-welcome','in-1','in-2','in-3','in-4','ret-1','ret-2','ret-3','ret-4','ret-5','ret-6','ret-7','ret-8'],h=['launch-sep','rdv-wait','rdv-arm','rdv-catch','rdv-berth'];if(KIDM)vPre(c.concat(id==='f9'?f:h))}try{$('#rocketPick').hidden=true;$('#lsrc').innerHTML=LV.src()}catch(e){}if(cutId)closeCut();cutPending=null;noteOpen=false;jumpClose();
+function lchStart(id){if(warping||LCH.on||ORB.on)return;lvSet(typeof id==='string'?id:'h3');{const c=['cd5','cd4','cd3','cd2','cd1','cd0','l-bird','l-fuji','l-jet','l-everest','l-plane','l-balloon','launch-space','l-s1','l-s2','rdv-0','rdv-1','rdv-2','rdv-3','rdv-4'],f=['l9-crew','l9-maxq','l9-hatch','l9-land','l9-float','l9-sep','rdv-pass','rdv-up','rdv-down','rdv-win','rdv-dock','rdv-hatch','rdv-welcome','in-1','in-2','in-3','in-4','ret-1','ret-2','ret-3','ret-4','ret-5','ret-6','ret-7','ret-8'],h=['launch-sep','l-srb','l-fair','l-stop','rdv-wait','rdv-arm','rdv-catch','rdv-berth'];if(KIDM)vPre(c.concat(id==='f9'?f:h))}try{$('#rocketPick').hidden=true;$('#lsrc').innerHTML=LV.src()}catch(e){}if(cutId)closeCut();cutPending=null;noteOpen=false;jumpClose();
   autoTour=false;$('#auto').setAttribute('aria-pressed',false);
   RDV.on=false;RDV.done=0;Object.assign(LCH,{on:true,A:0,ev:0,capQ:null,parts:[],trail:[],gsm:[],st:Object.assign({},LV.st0),cap:-9,end:0,cdLast:9,shake:0,lastH:0,hud:''});
   LCH.stars=Array.from({length:170},()=>({x:Math.random(),y:Math.random(),r:Math.random()}));
