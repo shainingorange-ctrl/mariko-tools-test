@@ -225,7 +225,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   <button id="jumpBtn" class="pill" hidden>ここでジャンプしたら</button>
   <div id="jumpBox" hidden><canvas id="jc"></canvas><p id="jumpTxt"></p></div>
   <button id="landBtn" class="pill" hidden>ここに降りたら</button>
-  <div id="landBox" hidden><div id="landSuit"><button class="pill" data-s="0" aria-pressed="true">宇宙服なし</button><button class="pill" data-s="1" aria-pressed="false">宇宙服あり</button></div><canvas id="ldc"></canvas><p id="landTxt"></p><button id="jfBtn" class="pill" hidden>雲の中へ落ちてみる</button></div>
+  <div id="landBox" hidden><div id="landSuit"><button class="pill" data-s="0" aria-pressed="true">宇宙服なし</button><button class="pill" data-s="1" aria-pressed="false">宇宙服あり</button></div><canvas id="ldc"></canvas><p id="landTxt"></p><button id="jfBtn" class="pill" hidden>木星の嵐の中へ落ちてみる</button></div>
   <button id="hxBtn" class="pill" hidden>太陽系の進み方を見る</button>
   <button id="hxSpd" class="pill" hidden>本当の速さの比で見る</button>
   <div id="hxPick" hidden></div>
@@ -284,7 +284,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
 const $=s=>document.querySelector(s);
 const failMsg=()=>{const b=$('#go');if(b&&b.disabled)b.textContent='うまく準備できませんでした。ページを開き直してください'};
 addEventListener('error',failMsg);setTimeout(failMsg,25000);
-const SRC={galp:'https://science.nasa.gov/mission/galileo-jupiter-atmospheric-probe',galt:'https://nssdc.gsfc.nasa.gov/planetary/galileo_probe_time.html',galq:'https://astro.sci.muni.cz/pub/galileo/first_science_summary.html',seiff:'https://scilit.com/publications/6b0a667f02c25225fbbd3003a586a7e2',atk:'https://ui.adsabs.harvard.edu/abs/1997Natur.388..649A/abstract',jfact:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html',ostx:'https://openstax.org/books/astronomy-2e/pages/11-3-atmospheres-of-the-giant-planets',
+const SRC={junoL:'https://www.jpl.nasa.gov/news/shallow-lightning-and-mushballs-reveal-ammonia-to-nasas-juno-scientists/',becker:'https://www.nature.com/articles/s41586-020-2532-1',guillot:'https://arxiv.org/pdf/2012.14316v1.pdf',swri:'https://www.missionjuno.swri.edu/jupiter/the-interior/',galp:'https://science.nasa.gov/mission/galileo-jupiter-atmospheric-probe',galt:'https://nssdc.gsfc.nasa.gov/planetary/galileo_probe_time.html',galq:'https://astro.sci.muni.cz/pub/galileo/first_science_summary.html',seiff:'https://scilit.com/publications/6b0a667f02c25225fbbd3003a586a7e2',atk:'https://ui.adsabs.harvard.edu/abs/1997Natur.388..649A/abstract',jfact:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html',ostx:'https://openstax.org/books/astronomy-2e/pages/11-3-atmospheres-of-the-giant-planets',
   moonw:'https://science.nasa.gov/moon/weather-on-the-moon/',titan:'https://www.planetary.org/articles/what-would-it-be-like-to-stand-on-the-surface-of-titan',bhfall:'https://science.nasa.gov/universe/black-holes/supermassive-black-holes/new-nasa-black-hole-visualization-takes-viewers-beyond-the-brink/',bhtde:'https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/',bhastro:'https://www.astronomy.com/science/ask-astro-can-an-observer-ever-see-something-fall-into-a-black-hole/',
   iss:'https://www.nasa.gov/international-space-station/space-station-facts-and-figures/',
   kscf:'https://www.kennedyspacecenter.com/the-20-most-frequently-asked-questions-about-the-international-space-station/',
@@ -2610,44 +2610,66 @@ function landDraw(){LD.raf=0;if(!LD.on)return;LD.raf=requestAnimationFrame(landD
 function landSuitSet(){const n=$('#landSuit');if(!n)return;n.querySelectorAll('button').forEach(x=>{const on=(+x.dataset.s===1)===LD.suit;x.setAttribute('aria-pressed',on);x.textContent=x.dataset.s==='1'?(KIDM?'うちゅうふく あり':'宇宙服あり'):(KIDM?'うちゅうふく なし':'宇宙服なし')})}
 function landSet(){landSuitSet();const b=$('#landBtn'),id=D[cur].id,ok=!!LAND[id]&&!ORB.on;b.hidden=!ok;if(LD.on&&(!ok||LD.id!==id))landClose();
   b.textContent=LD.on?(KIDM?'とじる':'降りたらをとじる'):(KIDM?'ここに おりたら？':'ここに降りたら');$('#landBox').hidden=!LD.on;
-  if(LD.on)$('#landTxt').innerHTML=landText(LD.id);{const jb=$('#jfBtn');if(jb){jb.hidden=!(LD.on&&LD.id==='jupiter');jb.textContent=KIDM?'くもの なかへ おちてみる':'雲の中へ落ちてみる（ガリレオ探査機の記録から）'}}}
+  if(LD.on)$('#landTxt').innerHTML=landText(LD.id);{const jb=$('#jfBtn');if(jb){jb.hidden=!(LD.on&&LD.id==='jupiter');jb.textContent=KIDM?'もくせいの あらしに おちてみる':'木星の嵐の中へ落ちてみる'}}}
 function landOpen(){try{jumpClose();jumpSet()}catch(e){}LD.on=true;LD.id=D[cur].id;LD.t0=performance.now();landSet();if(KIDM&&Snd.on)playVoice('land-'+LD.id+(LD.suit?'-s':'-n'),300);if(!LD.raf)LD.raf=requestAnimationFrame(landDraw)}
 function landClose(){LD.on=false;if(LD.raf){cancelAnimationFrame(LD.raf);LD.raf=0}const b=$('#landBox');if(b)b.hidden=true;const lb=$('#landBtn');if(lb)lb.textContent=KIDM?'ここに おりたら？':'ここに降りたら'}
 $('#landBtn').addEventListener('click',()=>{if(LD.on)landClose();else landOpen();landSet()});
 $('#landSuit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!LD.on)return;const v=b.dataset.s==='1';autoTimer=performance.now();if(v===LD.suit)return;LD.suit=v;LD.t0=performance.now();landSet();if(KIDM&&Snd.on)playVoice('land-'+LD.id+(v?'-s':'-n'),200)});
 
 
-/* ---------- 木星の雲の中へ：ガリレオ探査機（1995年12月7日）の記録をもとに ---------- */
-// NASA ガリレオ突入機：時速170,590kmで突入、測定58分、22.7気圧で通信が途切れた
-// NSSDC 突入の時刻表：パラシュートが開いて測定開始、1気圧・室温になった時刻。探査機はそのあと蒸発したと見積もり
-// Seiff 1998：22気圧で429K、1気圧から133km下。0.51気圧より上に薄い雲
-// Atkinson 1997：横の風 0.7気圧で80〜100m/s、4〜21気圧で約170m/s
-// NSSDC 木星データ表：1気圧で165K。JPL 速報：薄い雲、近くで光は見えず、地球1個分ほど離れた雷の電波
-// 測定点のあいだは計算でつないだ（温度は気圧のべき、落ちる速さは空気の密度から）。表は [秒, 落ちたkm, 気圧, ℃, 落ちる速さm/s]
+/* ---------- 木星の嵐の中へ：ガリレオ探査機の記録と、ジュノーの観測・研究をもとに ---------- */
+// 雲の上から22気圧まで：深さ・気圧・気温・落ちる速さはガリレオ突入機の記録（Seiff 1998、NSSDC 時刻表）を計算でつないだもの
+// 浅い雷：JPL 2020・Becker ほか 2020（Nature）水の雲より25km以上上、−88℃より寒い所、2気圧より上
+// どろどろのひょう：JPL 2020・Guillot ほか 2020（JGR）水とアンモニアのシャーベットに氷の殻、7〜25気圧まで運ばれて蒸発、上昇気流は秒速50mで計算
+// 22気圧より下：SwRI ジュノー「木星の中」 約1000気圧・約1000℃（中心までの1％より浅い）、液体の水素、金属水素は約200万気圧・8000〜10000℃・中心までの約3分の1、中心は約4500万気圧・約2万℃
+// 22気圧から1000気圧までの深さ（約600km）は、断熱の大気として見積もった目安
 const JFT=[[0,-0.0,0.35,-153.8,400.0],[10,3.14,0.413,-147.6,243.4],[20,5.11,0.456,-143.7,159.0],[30,6.45,0.487,-141.0,113.5],[40,7.45,0.511,-139.0,88.9],[50,8.27,0.531,-137.4,75.7],[60,8.99,0.549,-136.0,68.4],[70,9.65,0.566,-134.7,64.4],[80,10.29,0.583,-133.4,62.2],[90,10.9,0.6,-132.2,60.9],[100,11.5,0.616,-131.0,60.0],[110,12.1,0.633,-129.8,59.5],[120,12.7,0.65,-128.7,59.1],[150,14.45,0.702,-125.2,58.3],[180,16.19,0.757,-121.7,57.6],[210,17.91,0.813,-118.3,56.9],[240,19.61,0.872,-115.0,56.3],[270,21.29,0.933,-111.6,55.8],[300,22.95,0.996,-108.4,55.2],[330,24.6,1.061,-105.1,54.7],[360,26.24,1.129,-101.9,54.2],[390,27.85,1.199,-98.7,53.7],[420,29.46,1.271,-95.5,53.2],[450,31.05,1.345,-92.3,52.7],[480,32.62,1.422,-89.2,52.3],[510,34.18,1.501,-86.1,51.9],[540,35.73,1.583,-83.1,51.5],[570,37.27,1.666,-80.0,51.1],[600,38.8,1.752,-77.0,50.7],[700,43.8,2.056,-67.1,49.4],[800,48.69,2.385,-57.4,48.3],[900,53.47,2.742,-48.0,47.3],[1000,58.16,3.125,-38.7,46.4],[1100,62.75,3.536,-29.6,45.5],[1200,67.27,3.974,-20.7,44.7],[1300,71.7,4.44,-11.9,44.0],[1400,76.06,4.933,-3.3,43.3],[1500,80.36,5.455,5.2,42.6],[1600,84.59,6.006,13.6,42.0],[1700,88.76,6.585,21.9,41.4],[1800,92.88,7.192,30.0,40.9],[1900,96.94,7.829,38.0,40.3],[2000,100.95,8.495,46.0,39.8],[2100,104.91,9.191,53.8,39.4],[2200,108.82,9.916,61.5,38.9],[2300,112.69,10.671,69.2,38.5],[2400,116.52,11.456,76.8,38.1],[2500,120.31,12.271,84.3,37.7],[2600,124.05,13.116,91.7,37.3],[2700,127.77,13.992,99.0,36.9],[2800,131.44,14.899,106.3,36.6],[2900,135.08,15.836,113.5,36.2],[3000,138.69,16.804,120.7,35.9],[3100,142.27,17.803,127.7,35.6],[3200,145.81,18.834,134.7,35.3],[3300,149.33,19.895,141.7,35.0],[3400,152.81,20.988,148.6,34.7],[3490,155.93,22.0,154.8,34.5]];
-const JFS="#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform vec2 uR;uniform float uZ,uT,uX,uYaw,uPit,uFl,uLamp,uE;uniform vec3 uFp;\nfloat h3(vec3 p){p=fract(p*0.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}\nfloat vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);\n float a=h3(i),b=h3(i+vec3(1.0,0.0,0.0)),c=h3(i+vec3(0.0,1.0,0.0)),d=h3(i+vec3(1.0,1.0,0.0)),e=h3(i+vec3(0.0,0.0,1.0)),g=h3(i+vec3(1.0,0.0,1.0)),k=h3(i+vec3(0.0,1.0,1.0)),l=h3(i+vec3(1.0,1.0,1.0));\n return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(mix(e,g,f.x),mix(k,l,f.x),f.y),f.z);}\nfloat fb(vec3 p){float s=0.0,a=0.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=0.5;}return s;}\nfloat fb2(vec3 p){return 0.5*vn(p)+0.25*vn(p*2.03+vec3(1.7,9.2,3.1));}\nfloat gs(float z,float c,float w){float d=(z-c)/w;return exp(-d*d);}\nfloat cov(float z){return 0.55*gs(z,-13.0,3.5)+0.44*gs(z,10.0,4.0)+0.36*gs(z,54.0,7.0);}\nfloat amt(float z){return 1.1*gs(z,-13.0,3.5)+0.9*gs(z,10.0,4.0)+1.2*gs(z,54.0,7.0)+0.12*gs(z,-20.0,6.0);}\nvec3 cq(vec3 p){return vec3(p.x*0.19+uT*0.012,p.y*0.42+uT*0.02,p.z*0.19);}\nfloat murk(vec3 p,float z){float m=0.02+0.16*smoothstep(60.0,130.0,z);if(z>50.0)m*=0.4+1.3*fb2(p*0.5);return m;}\nfloat den(vec3 p){float z=-p.y;float m=amt(z);float mk=murk(p,z);if(m<0.02)return mk;\n return m*clamp((fb(cq(p))-(1.0-cov(z)))*4.0,0.0,1.0)+mk;}\nfloat sun(float z){return z<-15.0?1.0:z<0.0?mix(1.0,0.55,(z+15.0)/15.0):z<20.0?mix(0.55,0.22,z/20.0):z<60.0?mix(0.22,0.05,(z-20.0)/40.0):mix(0.05,0.008,clamp((z-60.0)/50.0,0.0,1.0));}\nvec3 alb(float z){vec3 a=vec3(0.96,0.93,0.86),b=vec3(0.86,0.66,0.45),c=vec3(0.6,0.52,0.45),d=vec3(0.52,0.43,0.36);\n return z<-4.0?a:z<4.0?mix(a,b,(z+4.0)/8.0):z<30.0?b:z<45.0?mix(b,c,(z-30.0)/15.0):z<80.0?c:mix(c,d,clamp((z-80.0)/30.0,0.0,1.0));}\nvec3 sky(vec3 d,float z){float s=sun(z),k=smoothstep(-22.0,-9.0,z);\n vec3 up=mix(vec3(0.13,0.21,0.46),vec3(0.55,0.52,0.5)*alb(z),k);\n vec3 hz=mix(vec3(0.72,0.76,0.84),alb(z)*vec3(0.85,0.82,0.8),k);vec3 dn=alb(z+8.0)*0.55;\n vec3 c=d.y>0.0?mix(hz,up,pow(d.y,0.45)):mix(hz,dn,pow(-d.y,0.5));return c*(s*0.9+0.02);}\nvoid main(){vec2 uv=(gl_FragCoord.xy*2.0-uR)/uR.y;\n float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPit),sp=sin(uPit);\n vec3 f=vec3(sy*cp,sp,-cy*cp),r=normalize(vec3(cy,0.0,sy)),u=cross(r,f);\n vec3 d=normalize(f*1.35+r*uv.x+u*uv.y);\n vec3 o=vec3(uX,-uZ,0.0);\n vec3 col=vec3(0.0);float tr=1.0,t=0.12;\n for(int i=0;i<24;i++){float dt=t*0.23+0.05;vec3 p=o+d*(t+dt*0.5);float z=-p.y;\n  float de=den(p);\n  if(de>0.004){float a=1.0-exp(-de*dt*1.3);float s=sun(z);\n   vec3 pq=p+vec3(0.0,0.8,0.0);float zq=-pq.y;float oc=amt(zq)*clamp((fb2(cq(pq))+0.18-(1.0-cov(zq)))*4.0,0.0,1.0);\n   float sh=0.35+0.65*exp(-oc*1.6);\n   vec3 c=alb(z)*(s*sh+0.18*s+0.012);\n   c+=uLamp*exp(-t*0.6)*vec3(1.0,0.95,0.85)*(0.9/uE);\n   c+=uFl*exp(-length(p-o-uFp)*0.35)*vec3(0.8,0.85,1.0)*(5.0/uE);\n   col+=tr*a*c;tr*=1.0-a;}\n  t+=dt;if(tr<0.02)break;}\n vec3 bg=sky(d,uZ)+uFl*(0.38/uE)*exp(-max(0.0,1.0-dot(d,normalize(uFp)))*4.0)*vec3(0.8,0.85,1.0);\n col+=tr*bg;col*=uE;\n col=col/(1.0+col*0.15);col=pow(col,vec3(0.92));\n gl_FragColor=vec4(col,1.0);}\n";
+const JFS="#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform vec2 uR;uniform float uZ,uT,uX,uYaw,uPit,uFl,uLamp,uE,uDeep,uMet;uniform vec3 uFp,uGlow;\nfloat h3(vec3 p){p=fract(p*0.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}\nfloat vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);\n float a=h3(i),b=h3(i+vec3(1.0,0.0,0.0)),c=h3(i+vec3(0.0,1.0,0.0)),d=h3(i+vec3(1.0,1.0,0.0)),e=h3(i+vec3(0.0,0.0,1.0)),g=h3(i+vec3(1.0,0.0,1.0)),k=h3(i+vec3(0.0,1.0,1.0)),l=h3(i+vec3(1.0,1.0,1.0));\n return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(mix(e,g,f.x),mix(k,l,f.x),f.y),f.z);}\nfloat fb(vec3 p){float s=0.0,a=0.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=0.5;}return s;}\nfloat fb2(vec3 p){return 0.5*vn(p)+0.25*vn(p*2.03+vec3(1.7,9.2,3.1));}\nfloat gs(float z,float c,float w){float d=(z-c)/w;return exp(-d*d);}\nfloat cov(float z){return 0.55*gs(z,-13.0,3.5)+0.6*gs(z,4.0,9.0)+0.42*gs(z,25.0,10.0)+0.66*gs(z,56.0,9.0)+0.4*gs(z,82.0,14.0);}\nfloat amt(float z){return 1.1*gs(z,-13.0,3.5)+0.9*gs(z,4.0,9.0)+0.55*gs(z,25.0,10.0)+1.4*gs(z,56.0,9.0)+0.3*gs(z,82.0,14.0)+0.12*gs(z,-20.0,6.0);}\nvec3 cq(vec3 p){return vec3(p.x*0.19+uT*0.012,p.y*0.42+uT*0.02,p.z*0.19);}\nfloat murk(float z){return 0.02+0.16*smoothstep(60.0,130.0,z);}\nfloat den(vec3 p){float z=-p.y;float m=amt(z);float mk=murk(z);if(m<0.02)return mk;\n return m*clamp((fb(cq(p))-(1.0-cov(z)))*4.0,0.0,1.0)+mk;}\nfloat sun(float z){return z<-15.0?1.0:z<0.0?mix(1.0,0.55,(z+15.0)/15.0):z<20.0?mix(0.55,0.22,z/20.0):z<60.0?mix(0.22,0.05,(z-20.0)/40.0):mix(0.05,0.008,clamp((z-60.0)/50.0,0.0,1.0));}\nvec3 alb(float z){vec3 a=vec3(0.96,0.93,0.86),b=vec3(0.86,0.66,0.45),c=vec3(0.6,0.56,0.55),d=vec3(0.52,0.43,0.36);\n return z<-4.0?a:z<4.0?mix(a,b,(z+4.0)/8.0):z<30.0?b:z<45.0?mix(b,c,(z-30.0)/15.0):z<80.0?c:mix(c,d,clamp((z-80.0)/30.0,0.0,1.0));}\nvec3 sky(vec3 d,float z){float s=sun(z),k=smoothstep(-22.0,-9.0,z);\n vec3 up=mix(vec3(0.13,0.21,0.46),vec3(0.55,0.52,0.5)*alb(z),k);\n vec3 hz=mix(vec3(0.72,0.76,0.84),alb(z)*vec3(0.85,0.82,0.8),k);vec3 dn=alb(z+8.0)*0.55;\n vec3 c=d.y>0.0?mix(hz,up,pow(d.y,0.45)):mix(hz,dn,pow(-d.y,0.5));return c*(s*0.9+0.02);}\nvoid main(){vec2 uv=(gl_FragCoord.xy*2.0-uR)/uR.y;\n float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPit),sp=sin(uPit);\n vec3 f=vec3(sy*cp,sp,-cy*cp),r=normalize(vec3(cy,0.0,sy)),u=cross(r,f);\n vec3 d=normalize(f*1.35+r*uv.x+u*uv.y);\n vec3 o=vec3(uX,-uZ,0.0);\n float dk=clamp(uDeep,0.0,1.0),cl=1.0-dk;\n vec3 col=vec3(0.0);float tr=1.0,t=0.12;\n for(int i=0;i<24;i++){float dt=t*0.23+0.05;vec3 p=o+d*(t+dt*0.5);float z=-p.y;\n  float de=den(p)*cl+0.3*dk;\n  if(de>0.004){float a=1.0-exp(-de*dt*1.3);vec3 c=vec3(0.0);\n   if(cl>0.001){float s=sun(z);\n    vec3 pq=p+vec3(0.0,0.8,0.0);float zq=-pq.y;float oc=amt(zq)*clamp((fb2(cq(pq))+0.18-(1.0-cov(zq)))*4.0,0.0,1.0);\n    float sh=0.35+0.65*exp(-oc*1.6);\n    c=alb(z)*(s*sh+0.18*s+0.012)*cl;\n    c+=uLamp*cl*exp(-t*0.6)*vec3(1.0,0.95,0.85)*(0.9/uE);}\n   if(dk>0.001){vec3 q=p*0.3+vec3(0.0,uT*0.35,uT*0.06);float n=fb(q);\n    c+=uGlow*(0.3+1.4*n*n)*dk;\n    float fl=clamp(1.0-abs(vn(p*0.7+vec3(uT*0.5,uT*0.2,0.0))-0.5)*2.0,0.0,1.0);fl=fl*fl;fl=fl*fl;fl=fl*fl;\n    c+=uMet*fl*vec3(0.55,0.85,1.4)*1.0;}\n   c+=uFl*exp(-length(p-o-uFp)*0.35)*vec3(0.8,0.85,1.0)*(5.0/uE);\n   col+=tr*a*c;tr*=1.0-a;}\n  t+=dt;if(tr<0.02)break;}\n vec3 bg=sky(d,uZ)*cl+uGlow*0.45*dk+uFl*(0.38/uE)*exp(-max(0.0,1.0-dot(d,normalize(uFp)))*4.0)*vec3(0.8,0.85,1.0);\n col+=tr*bg;col*=uE;\n col=col/(1.0+col*0.15);col=pow(col,vec3(0.92));\n gl_FragColor=vec4(col,1.0);}\n";
+const JRAD=71492;
+// 遊ぶ時間（秒）と深さ（km、1気圧より23km上が0）
+const JFK=[[0,0],[5,9],[13,30],[19,34],[25,38],[32,24],[38,40],[47,77],[53,84],[62,109],[68,139],[74,155.93],[83,600],[90,1500],[100,23830],[110,64000],[116,68000]];
+const JFDEEP=[[155.93,22,154.8],[600,1000,1000],[23830,2e6,8000],[64000,4.5e7,20000],[JRAD,4.5e7,20000]];
 const JFCP=[
- {t:0,v:'jf-0',k:['パラシュートが ひらいたよ','うちゅうから じそく17まんキロで とびこんで、ここまで ブレーキしたんだ'],a:['パラシュートが開いた（約0.35気圧）','探査機は時速約17万kmで大気に飛び込み、数分で音の速さくらいまで減速。ここから測定が始まりました。']},
- {t:80,v:'jf-1',k:['しろい くもに はいるよ','アンモニアが こおった くもだよ'],a:['白い雲（約0.5〜0.6気圧）','見えている雲は凍ったアンモニア。ガリレオの真上は薄く、少し離れた所に厚い雲がありました。']},
- {t:302,v:'jf-2',k:['くうきの おもさが ちきゅうと おなじに なった','でも マイナス108ど。とっても さむいよ'],a:['1気圧：地球の地上と同じ空気の重さ','気温は約−108℃。木星の大きさは、この1気圧の高さで測ります。']},
- {t:520,v:'jf-3',k:['2ばんめの うすい くも','くさった たまごみたいな においの くもかも'],a:['2つめの薄い雲（1〜2気圧のあたり）','硫化水素アンモニウムの雲かもしれない、とされています。腐った卵のようなにおいの成分を含みます。']},
- {t:1206,v:'jf-4',k:['かぜに のって、よこにも ながされてるよ','しんかんせんの 2ばいくらいの はやさだよ'],a:['風に流される（約4気圧より下）','横の風は秒速約170m＝時速約610km。新幹線の最高速度（時速320km）の約2倍です。']},
- {t:1290,v:'jf-5',fl:1,k:['とおくで ピカッ！ かみなり','ガリレオは、ちきゅう 1こぶん とおくの かみなりの でんぱを きいたよ'],a:['遠くの雷','探査機は近くで光を見ていません。地球1個分ほど離れた雷の電波をとらえました。光は想像で描いています。']},
- {t:1431,v:'jf-6',k:['0ど。みずが こおる おんど','みずの くもが あるはずだったけど、ガリレオの ところは かわいてたんだって'],a:['0℃（約5気圧）','水の雲があると考えられていた深さ。ガリレオが落ちた所は乾いた場所で、水の雲はありませんでした。']},
- {t:1669,v:'jf-7',k:['20ど。おへやと おなじくらい','でも くうきの おもさは ちきゅうの 6ばい'],a:['約20℃、でも空気は地球の約6倍','パラシュートが開いてから約28分。地球の部屋と同じくらいの温度です。']},
- {t:2712,v:'jf-8',k:['100ど！ おゆが わく あつさ','ここから さきは、もっと あつく なるよ'],a:['100℃（約14気圧）','地上で水が沸く温度。ここは圧力が高いので、水は沸きません。']},
- {t:2990,v:'jf-9',k:['ほんものの うちゅうふくは ここまで','ここからは「もしも」の ふくで すすむよ'],a:['121℃をこえた','NASAの宇宙服は約121℃まで。ここから先は「もしも」の服です。']},
- {t:3490,v:'jf-10',k:['でんぱが とどかなく なった','ガリレオは ここまで 58ふん がんばったよ'],a:['通信が途切れた（約22気圧・約155℃）','測定は約58分。海の深さ約210mと同じくらいの圧力です。']}];
-const JF={on:false,t:0,rt:0,boost:0,yaw:0,pit:-0.28,fl:0,fp:[0,0.1,-8],flN:4,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,x:0,ss:0.42,dtA:0,dtN:0,gl:undefined,g2:null,parts:[],hudT:0,drag:null,dragged:false,snd:null,vig:null,vigW:0,vigH:0,raf:0};
+ {t:0,v:'jf-0',k:['パラシュートが ひらいたよ','うちゅうから じそく17まんキロで とびこんで、ここまで ブレーキしたんだ'],a:['パラシュートが開いた（約0.35気圧）','ガリレオ探査機と同じ深さまで、今度は嵐の雲の中を通って落ちていきます。']},
+ {t:5,v:'jf-1',k:['しろい くもに はいるよ','アンモニアが こおった くもだよ'],a:['白い雲（約0.5〜0.6気圧・約−135℃）','見えている雲は凍ったアンモニア。この下で、嵐の雲が高く湧き上がっています。']},
+ {t:13,v:'jf-11',sp:1,k:['パチパチ！ ちいさい かみなり','アンモニアと みずが まざった くもで おきるんだ。ジュノーが みつけたよ'],a:['浅い雷（約1.3気圧・約−95℃）','水の雲より25km以上も上で光る小さな雷。氷にアンモニアが溶けてできた液体の粒がぶつかって起きる、と2020年にジュノーの観測から分かりました。']},
+ {t:19,v:'jf-12',k:['どろどろの ひょうが ふってきた！','みずと アンモニアの シャーベットに、こおりの から。マッシュボールって いうよ'],a:['どろどろのひょう「マッシュボール」','水とアンモニアが混ざったシャーベット状の芯に、厚い氷の殻。地球のひょうと同じように、上下しながら育ちます（大きさはまだ分かっていません）。']},
+ {t:25,v:'jf-13',k:['うわっ！ うえに ふきあげられる！','あらしの なかは、したから すごい かぜが ふいてるよ'],a:['上昇気流で押し戻される','研究では、嵐の中の上向きの風を秒速50mとして計算しています。ひょうはこの風で何度も持ち上げられて大きくなります。']},
+ {t:47,v:'jf-14',k:['みずの くもと、あめ','ここは 0どくらい。ちきゅうと おなじ、みずの あめだよ'],a:['水の雲と雨（約5気圧・0℃前後）','嵐の中では、この深さで水が雲になって雨が降ると考えられています（ガリレオが通った所は乾いていました）。']},
+ {t:53,v:'jf-15',fl:1,k:['ドーン！ おおきな かみなり','ひかりが くもの なかで ひろがって、30キロより おおきく みえるよ'],a:['水の雲の雷','大きな雷はこの水の雲で生まれると考えられてきました。光は雲の中で散らばって、30km以上に広がって見えます（ボイジャーとジュノーの観測）。']},
+ {t:62,v:'jf-16',k:['ひょうが とけて、きえていく','あつくて、ひょうも あめも ガスに もどるんだ'],a:['ひょうが消える（約10気圧・約60℃）','温かい深さで、ひょうは溶けて蒸発します。研究では7〜25気圧のあたりまで運ばれるとされ、ジュノーが見た「アンモニアが少ない層」はこの仕組みで説明できます。']},
+ {t:68,v:'jf-9',k:['ほんものの うちゅうふくは ここまで','ここからは「もしも」の ふくで すすむよ'],a:['121℃をこえた','NASAの宇宙服は約121℃まで。ここから先は「もしも」の服です。']},
+ {t:74,v:'jf-17',k:['ガリレオが はかれたのは ここまで','ここから したは、だれも いったことが ない ばしょ'],a:['約22気圧・約155℃：ガリレオの通信が途切れた深さ','ここから下は、ジュノーの観測と計算から考えられている様子を、想像で描きます。']},
+ {t:83,v:'jf-18',k:['くうきの おもさ 1000ばい、1000ど！','ジュノーの でんぱの めが とどくのは ここまで'],a:['約1000気圧・約1000℃','ジュノーのマイクロ波放射計で見通せるのはこのあたりまで。中心までの1％よりも浅い所です。']},
+ {t:90,v:'jf-19',k:['じめんは ないよ','ガスが だんだん えきたいに なって、いつのまにか うみの なか'],a:['気体から液体へ、境目なし','水素はだんだん液体のようになります。くっきりした海面はなく、少しずつ変わると考えられています。']},
+ {t:100,v:'jf-20',k:['すいそが きんぞくに なった！','でんきを とおす ふしぎな すいそ。8000ど より あついよ'],a:['金属水素（約200万気圧・8,000〜10,000℃）','中心までの約3分の1。押しつぶされた水素が、金属のように電気を通します。']},
+ {t:110,v:'jf-21',k:['まんなかに ちかづいた…','2まんど。ここに なにが あるかは、まだ だれも しらないんだ'],a:['中心（4500万気圧以上・約2万℃）','固いのか溶けているのか、どこから中心なのかも、まだ分かっていません。']}];
+const JF={on:false,t:0,rt:0,boost:0,yaw:0,pit:-0.28,fl:0,fp:[0,0.1,-8],cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,x:0,ss:0.42,dtA:0,dtN:0,gl:undefined,g2:null,parts:[],hail:[],rain:[],bolts:[],spN:0,bgN:0,shake:0,hudT:0,drag:null,dragged:false,snd:null,vig:null,vigW:0,vigH:0,raf:0};
 const jfcv=$('#jfgl'),jfov=$('#jfov'),jfo=jfov.getContext('2d');
-function jfAt(t){let i=0;while(i<JFT.length-2&&JFT[i+1][0]<=t)i++;const a=JFT[i],b=JFT[i+1],k=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));
-  return{f:a[1]+(b[1]-a[1])*k,P:a[2]*Math.pow(b[2]/a[2],k),T:a[3]+(b[3]-a[3])*k,v:a[4]+(b[4]-a[4])*k}}
+const jfC=(a,b,k)=>Math.max(a,Math.min(b,k)),jfWin=(D,a,b,c,d)=>jfC(0,1,(D-a)/(b-a))*jfC(0,1,(d-D)/(d-c));
+// 遊ぶ時間 → 深さ（22気圧より下は、深さの対数でつなぐ）
+function jfDepth(t){let i=0;while(i<JFK.length-2&&JFK[i+1][0]<=t)i++;const a=JFK[i],b=JFK[i+1],k=jfC(0,1,(t-a[0])/(b[0]-a[0]));
+  const D=a[1]>=155&&b[1]>155?Math.exp(Math.log(a[1])+(Math.log(b[1])-Math.log(a[1]))*k):a[1]+(b[1]-a[1])*k;return{D,up:b[1]<a[1]}}
+// 深さ → 気圧・気温・落ちる速さ
+function jfAt(D){if(D<=JFT[JFT.length-1][1]){let i=0;while(i<JFT.length-2&&JFT[i+1][1]<=D)i++;const a=JFT[i],b=JFT[i+1],k=jfC(0,1,(D-a[1])/(b[1]-a[1]));
+    return{D,P:a[2]*Math.pow(b[2]/a[2],k),T:a[3]+(b[3]-a[3])*k,v:a[4]+(b[4]-a[4])*k}}
+  let i=0;while(i<JFDEEP.length-2&&JFDEEP[i+1][0]<=D)i++;const a=JFDEEP[i],b=JFDEEP[i+1],k=jfC(0,1,Math.log(D/a[0])/Math.log(b[0]/a[0]));
+  const lp=Math.log(a[1])+(Math.log(b[1])-Math.log(a[1]))*k,P=Math.exp(lp),kk=b[1]>a[1]?(lp-Math.log(a[1]))/(Math.log(b[1])-Math.log(a[1])):k;
+  return{D,P,T:a[2]+(b[2]-a[2])*kk,v:0}}
 function jfWind(P){return P<0.7?90:P<1?90+10*(P-0.7)/0.3:P<4?100+70*(P-1)/3:170}
-function jfSun(z){const L=(a,b,k)=>a+(b-a)*Math.max(0,Math.min(1,k));return z<-15?1:z<0?L(1,0.55,(z+15)/15):z<20?L(0.55,0.22,z/20):z<60?L(0.22,0.05,(z-20)/40):L(0.05,0.008,(z-60)/50)}
+function jfSun(z){const L=(a,b,k)=>a+(b-a)*jfC(0,1,k);return z<-15?1:z<0?L(1,0.55,(z+15)/15):z<20?L(0.55,0.22,z/20):z<60?L(0.22,0.05,(z-20)/40):L(0.05,0.008,(z-60)/50)}
 function jfExp(sun){return Math.pow(Math.max(1,Math.min(60,0.8/sun)),0.92)}
-function jfAlb(z){const a=[0.96,0.93,0.86],b=[0.86,0.66,0.45],c=[0.6,0.52,0.45],d=[0.52,0.43,0.36],m=(p,q,k)=>p.map((v,i)=>v+(q[i]-v)*Math.max(0,Math.min(1,k)));
+function jfAlb(z){const a=[0.96,0.93,0.86],b=[0.86,0.66,0.45],c=[0.6,0.56,0.55],d=[0.52,0.43,0.36],m=(p,q,k)=>p.map((v,i)=>v+(q[i]-v)*jfC(0,1,k));
   return z<-4?a:z<4?m(a,b,(z+4)/8):z<30?b:z<45?m(b,c,(z-30)/15):z<80?c:m(c,d,(z-80)/30)}
-function jfAmt(z){const g=(c,w)=>Math.exp(-((z-c)/w)*((z-c)/w));return 1.1*g(-13,3.5)+0.9*g(10,4)+1.2*g(54,7)+0.12*g(-20,6)}
+function jfAmt(z){const g=(c,w)=>Math.exp(-((z-c)/w)*((z-c)/w));return 1.1*g(-13,3.5)+0.9*g(4,9)+0.55*g(25,10)+1.4*g(56,9)+0.3*g(82,14)+0.12*g(-20,6)}
+// 熱いものの光の色（だいたいの色）
+function jfHot(T){const K=T+273,t=K/100;let r,g,b;
+  if(t<=66){r=1;g=jfC(0,1,(99.47*Math.log(t)-161.12)/255);b=t<=19?0:jfC(0,1,(138.52*Math.log(t-10)-305.04)/255)}
+  else{r=jfC(0,1,329.7*Math.pow(t-60,-0.1332)/255);g=jfC(0,1,288.12*Math.pow(t-60,-0.0755)/255);b=1}return[r,g,b]}
+// 深い所の光（22気圧で0、1000気圧で1）
+function jfDeepK(P){return jfC(0,1,(Math.log10(P)-Math.log10(22))/(3-Math.log10(22)))}
+function jfGlow(s){const dk=jfDeepK(s.P),c=jfHot(s.T),I=Math.pow(dk,1.6)*(0.8+0.12*jfC(0,1,Math.log(Math.max(1,s.T)/1000)/Math.log(20)));return c.map(v=>v*I)}
+function jfMet(D){return jfC(0,1,(Math.log(D)-Math.log(9000))/(Math.log(23830)-Math.log(9000)))}
 function jfGL(){if(JF.gl!==undefined)return JF.gl;JF.gl=null;
   try{const g=jfcv.getContext('webgl',{antialias:false,depth:false,alpha:false})||jfcv.getContext('experimental-webgl');if(!g)return null;JF.raw=g;
     const sh=(ty,src)=>{const o=g.createShader(ty);g.shaderSource(o,src);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)){try{console.warn(g.getShaderInfoLog(o))}catch(e){}return null}return o};
@@ -2655,7 +2677,7 @@ function jfGL(){if(JF.gl!==undefined)return JF.gl;JF.gl=null;
     const pr=g.createProgram();g.attachShader(pr,vs);g.attachShader(pr,fs);g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))return null;
     const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
     g.useProgram(pr);const loc=g.getAttribLocation(pr,'p');g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,2,g.FLOAT,false,0,0);
-    const u={};['uR','uZ','uT','uX','uYaw','uPit','uFl','uLamp','uE','uFp'].forEach(n=>u[n]=g.getUniformLocation(pr,n));
+    const u={};['uR','uZ','uT','uX','uYaw','uPit','uFl','uLamp','uE','uFp','uDeep','uMet','uGlow'].forEach(n=>u[n]=g.getUniformLocation(pr,n));
     JF.gl={g,pr,u}}catch(e){JF.gl=null}
   return JF.gl}
 function jfSize(){const k=Math.min(window.devicePixelRatio||1,2),W=innerWidth,H=innerHeight;
@@ -2669,99 +2691,158 @@ function jfVig(){const w=jfov.width,h=jfov.height;if(JF.vig&&JF.vigW===w&&JF.vig
     x.strokeStyle='rgba(255,255,255,0.05)';x.lineWidth=w*0.006;x.beginPath();x.ellipse(w/2,h*0.46,w*0.58,h*0.44,0,Math.PI*1.12,Math.PI*1.3);x.stroke();
     x.strokeStyle='rgba(20,22,28,0.95)';x.lineWidth=w*0.05;x.beginPath();x.ellipse(w/2,h*0.46,w*0.74,h*0.56,0,0,Math.PI*2);x.stroke()}catch(e){}
   JF.vig=c;JF.vigW=w;JF.vigH=h;return c}
-function jfParts(){JF.parts=Array.from({length:80},()=>({x:Math.random(),y:Math.random(),d:0.3+Math.random()*0.7,r:Math.random()}))}
+function jfParts(){const R=Math.random;JF.parts=Array.from({length:80},()=>({x:R(),y:R(),d:0.3+R()*0.7,r:R()}));
+  JF.hail=Array.from({length:24},()=>({x:R(),y:R(),s:R(),ph:R()*6.3}));JF.rain=Array.from({length:120},()=>({x:R(),y:R(),l:0.5+R(),d:0.4+R()*0.6}));JF.bolts=[]}
+// 音：風（帯域）、雨（高い音）、深い所のうなり（低い音）
 function jfSound(on){const S=Snd;if(!S.ctx||!S.dry)return;
   if(on){if(JF.snd||!S.on)return;try{const c=S.ctx,len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
-    const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=0.6;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(S.dry);s.start();JF.snd={s,g,f,b}}catch(e){}}
-  else if(JF.snd){const r=JF.snd;JF.snd=null;try{r.g.gain.setTargetAtTime(0,S.ctx.currentTime,0.2);setTimeout(()=>{try{r.s.stop()}catch(e){}},900)}catch(e){}}}
-function jfThunder(){const S=Snd;if(!S.ctx||!S.on||!JF.snd)return;try{const c=S.ctx,s=c.createBufferSource();s.buffer=JF.snd.b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=110;const g=c.createGain();const t=c.currentTime+1.2;
-  g.gain.setValueAtTime(0,c.currentTime);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.9,t+0.15);g.gain.exponentialRampToValueAtTime(0.001,t+2.6);s.connect(f);f.connect(g);g.connect(S.dry);s.start();s.stop(t+2.8)}catch(e){}}
-function jfFlash(near){const a=JF.yaw+(Math.random()-0.5)*(near?1.0:2.2),d=near?7:8+Math.random()*7;JF.fp=[Math.sin(a)*d,(Math.random()-0.35)*d*0.4,-Math.cos(a)*d];JF.fl=1.6;JF.fl2=0.12+Math.random()*0.2;jfThunder()}
+    const mk=(type,f,q)=>{const s=c.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=Math.random();const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(S.dry);s.start();return{s,fl,g}};
+    const w=mk('bandpass',420,0.6),r=mk('highpass',2600,0.5),u=mk('lowpass',90,0.8);JF.snd={b,w,r,u,g:w.g}}catch(e){}}
+  else if(JF.snd){const R=JF.snd;JF.snd=null;try{[R.w,R.r,R.u].forEach(x=>x.g.gain.setTargetAtTime(0,S.ctx.currentTime,0.2));setTimeout(()=>{[R.w,R.r,R.u].forEach(x=>{try{x.s.stop()}catch(e){}})},900)}catch(e){}}}
+function jfBurst(big){const S=Snd;if(!S.ctx||!S.on||!JF.snd)return;try{const c=S.ctx,s=c.createBufferSource();s.buffer=JF.snd.b;const f=c.createBiquadFilter();const g=c.createGain();
+  if(big){f.type='lowpass';f.frequency.value=120;const t=c.currentTime+0.5;g.gain.setValueAtTime(0,c.currentTime);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1.0,t+0.08);g.gain.exponentialRampToValueAtTime(0.001,t+2.8);s.stop(t+3)}
+  else{f.type='highpass';f.frequency.value=3200;const t=c.currentTime;g.gain.setValueAtTime(0.35,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12);s.stop(t+0.15)}
+  s.loopStart=Math.random();s.connect(f);f.connect(g);g.connect(S.dry);s.start()}catch(e){}}
+// いなずま：折れ線を細かく分けて、ずらす
+function jfBolt(x0,y0,x1,y1,dep,amp){let p=[[x0,y0],[x1,y1]];for(let l=0;l<dep;l++){const q=[p[0]];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),o=(Math.random()-0.5)*amp*L;
+    q.push([(a[0]+b[0])/2-dy/L*o,(a[1]+b[1])/2+dx/L*o],b)}p=q}return p}
+function jfSpark(big){const w=jfov.width,h=jfov.height,k=Math.min(window.devicePixelRatio||1,2),R=Math.random;
+  if(big){const x0=w*(0.1+R()*0.8),y0=h*(0.05+R()*0.25),x1=x0+(R()-0.5)*w*0.6,y1=h*(0.55+R()*0.35),m=jfBolt(x0,y0,x1,y1,6,0.45),br=[];
+    for(let i=0;i<3;i++){const s=m[Math.floor(m.length*(0.2+R()*0.5))];br.push(jfBolt(s[0],s[1],s[0]+(R()-0.5)*w*0.4,s[1]+h*(0.1+R()*0.2),5,0.5))}
+    JF.bolts.push({m,br,life:0.5,max:0.5,w:1,c:[235,232,255],big:1});const a=JF.yaw+((x0+x1)/2/w-0.5)*1.4;JF.fp=[Math.sin(a)*7,1.5,-Math.cos(a)*7];JF.fl=1.7;JF.fl2=0.1+R()*0.15;JF.shake=Math.max(JF.shake,6*k);jfBurst(true)}
+  else{const L=(40+R()*80)*k,x0=w*(0.08+R()*0.84),y0=h*(0.15+R()*0.6),an=R()*6.3,m=jfBolt(x0,y0,x0+Math.cos(an)*L,y0+Math.sin(an)*L,4,0.6);
+    JF.bolts.push({m,br:[],life:0.18,max:0.18,w:0.45,c:[170,205,255],big:0});const a=JF.yaw+(x0/w-0.5)*1.4;JF.fp=[Math.sin(a)*3,(0.5-y0/h)*2,-Math.cos(a)*3];JF.fl=Math.max(JF.fl,0.45);jfBurst(false)}}
 function jfOpen(){try{jumpClose();jumpSet()}catch(e){}if(cutId)closeCut();
   autoTour=false;$('#auto').setAttribute('aria-pressed',false);
-  if(KIDM)vPre(JFCP.map(c=>c.v).concat(['jf-end']));
-  Object.assign(JF,{on:true,t:0,rt:0,boost:0,yaw:0,pit:-0.28,fl:0,fl2:0,flN:3,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,x:0,hudT:0,drag:null,dragged:false});jfParts();
+  if(KIDM)vPre(JFCP.map(c=>c.v).concat(['jf-end2']));
+  Object.assign(JF,{on:true,t:0,rt:0,boost:0,yaw:0,pit:-0.28,fl:0,fl2:0,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,x:0,spN:0.6,bgN:1.5,shake:0,hudT:0,drag:null,dragged:false});jfParts();
   const E=$('#jf');E.hidden=false;E.classList.remove('fade');$('#jfend').hidden=true;$('#jfcap').style.opacity=0;
   $('#jfhint').textContent=KIDM?'ゆびで したへ なぞると、はやく おちるよ。よこに なぞると、まわりを みられるよ':'下へなぞると早く落ちます。横になぞると見まわせます';$('#jfhint').style.opacity=1;
-  $('#jfx').textContent=KIDM?'とじる':'とじる';jfSize();jfGL();
+  $('#jfx').textContent='とじる';jfSize();jfGL();
   try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}jfSound(true)}
-function jfClose(){if(!JF.on)return;JF.on=false;jfSound(false);try{vStop();Snd.duck(false)}catch(e){}const E=$('#jf');E.classList.add('fade');setTimeout(()=>{if(!JF.on)E.hidden=true},800);autoTimer=performance.now();try{landSet()}catch(e){}}
+function jfClose(){if(!JF.on)return;JF.on=false;jfSound(false);try{vStop();Snd.duck(false)}catch(e){}jfcv.style.transform='';jfov.style.transform='';const E=$('#jf');E.classList.add('fade');setTimeout(()=>{if(!JF.on)E.hidden=true},800);autoTimer=performance.now();try{landSet()}catch(e){}}
 function jfCap(i){const c=JFCP[i],x=KIDM?c.k:c.a;$('#jfcap b').textContent=x[0];$('#jfcap span').textContent=x[1];$('#jfcap').style.opacity=1;JF.capT=performance.now();JF.hold=1;
-  if(c.fl)jfFlash(true);if(KIDM&&Snd.on)playVoice(c.v,150)}
+  if(c.fl)jfSpark(true);if(c.sp){jfSpark(false);jfSpark(false)}if(KIDM&&Snd.on)playVoice(c.v,150)}
 function jfHoldDone(now){const el=now-JF.capT;if(el>14000)return true;if(JF.boost>1.2&&el>1500)return true;
-  if(KIDM&&Snd.on)return el>3200&&!vA;return el>(JF.cp>=JFCP.length?3000:5200)}
+  if(KIDM&&Snd.on)return el>3000&&!vA;return el>4800}
 function jfEnd(){JF.end=1;JF.endT=performance.now()}
 function jfShowEnd(){const p=$('#jfend');p.hidden=false;
-  p.querySelector('p').innerHTML=KIDM?'ガリレオは ここで でんぱが とどかなく なったよ。このあと あつさで とけちゃったんだって。<br>もくせいには じめんが ないから、この したも ずっと ガスが つづいているよ。'
-   :'ガリレオ探査機は、ここで通信が途切れました。そのあと熱と圧力で溶けて、蒸発したと考えられています。木星には地面がなく、この下も濃いガスがずっと続きます。<br><small>数字はガリレオが測った点のあいだを計算でつないだものです。落ちる速さはパラシュートで落ちた探査機の速さ。雲の形と量は想像です（ガリレオは乾いたすき間を通りました）。時間は約35倍の早送りで、雨やひょうは描いていません。画面は目が慣れていくように明るく見せています。本当は雲の下へ行くほど、もっと暗くなります。</small>';
-  $('#jfsrc').innerHTML=KIDM?'':'出典：'+[['galp','NASA ガリレオ突入機'],['galt','NSSDC 突入の時刻表'],['galq','JPL 速報'],['seiff','Seiff ほか 1998'],['atk','Atkinson ほか 1997'],['jfact','NSSDC 木星データ表'],['ostx','OpenStax 天文学'],['suit','NASA 宇宙服の基本']].map(x=>`<a href="${SRC[x[0]]}" target="_blank" rel="noopener">${x[1]}</a>`).join('・');
-  if(KIDM&&Snd.on)playVoice('jf-end',200,true)}
-function jfHud(s,z,now){if(now-JF.hudT<160)return;JF.hudT=now;const w=jfWind(s.P),kmh=Math.round(w*3.6/10)*10,T=Math.round(s.T),air=s.P<1.5?s.P.toFixed(1):Math.round(s.P);
-  const tc=T<0?'#a8d4ff':T<50?'#fff':T<121?'#ffd08a':'#ff8a78',tt=(T<0?'−':'')+Math.abs(T),mm=Math.floor(JF.t/60),ss=String(Math.floor(JF.t%60)).padStart(2,'0');
-  $('#jfhud').innerHTML=KIDM?`<b>${s.f.toFixed(1)}</b>km おちた<br><span style="color:${tc}"><b>${tt}</b>ど</span><br>くうき ちきゅうの ${air}ばい<br>したへ びょうそく ${Math.round(s.v)}m<br>よこへ じそく ${kmh}km`
-   :`パラシュートが開いて ${mm}分${ss}秒<small>早送り×${Math.round(JF.rate||35)}</small><br>落ちた距離 <b>${s.f.toFixed(1)}</b>km<br>気温 <b style="color:${tc}">${tt}</b>℃<br>空気の重さ 地球の${air}倍<br>落ちる速さ 秒速${Math.round(s.v)}m<br>横に流される速さ 時速${kmh}km`}
-function jfDraw2D(s,z,now,k){const w=jfov.width,h=jfov.height,o=jfo;o.clearRect(0,0,w,h);
-  const sun=jfSun(z),E=jfExp(sun),lamp=Math.max(0,Math.min(1,(z-35)/25)),lit=Math.min(1,sun*E*0.9+lamp*0.2+JF.fl*0.3),al=jfAlb(z),amt=jfAmt(z);
-  // 雲のつぶ（落ちていくぶん、上へ流れる）
-  const sp=(0.15+s.v/120)*(1+JF.boost)*(JF.hold?0.25:1),dt=JF.dt||0.016,pa=Math.min(0.85,0.12+amt*0.55)*Math.max(0.25,lit);
+  p.querySelector('p').innerHTML=KIDM?'ほんとうに はかれたのは、いちばん うえの ほんの すこしだけ。そこから したは、かがくしゃの よそうだよ。<br>まんなかの ひみつは、まだ だれも しらないんだ。'
+   :'ガリレオ探査機が実際に測れたのは、いちばん上のほんの少し（中心までの0.2％）。ジュノーの電波でも1％足らずです。その下は、重さや磁場の測定と計算から考えられている姿です。<br><small>雲の上から22気圧までの深さ・気温・気圧はガリレオの記録を計算でつないだもの（ガリレオは乾いた場所に落ちたので、嵐の中では少し違うはずです）。雷・ひょう・雨・上昇気流はジュノーの観測と研究から。雲の形、光の色、ひょうの大きさ、時間の早さは想像です。22気圧から1000気圧までの深さ（約600km）は目安として計算したもの。その下の深さ・気圧・気温は、ジュノーのチームが示す層の数字のあいだを計算でつないでいます。木星の中まで落ちていくことは、本当はできません。</small>';
+  $('#jfsrc').innerHTML=KIDM?'':'出典：'+[['galp','NASA ガリレオ突入機'],['galt','NSSDC 突入の時刻表'],['seiff','Seiff ほか 1998'],['atk','Atkinson ほか 1997'],['junoL','JPL 浅い雷とマッシュボール（2020）'],['becker','Becker ほか 2020'],['guillot','Guillot ほか 2020'],['swri','SwRI ジュノー 木星の中'],['jfact','NSSDC 木星データ表'],['suit','NASA 宇宙服の基本']].map(x=>`<a href="${SRC[x[0]]}" target="_blank" rel="noopener">${x[1]}</a>`).join('・');
+  if(KIDM&&Snd.on)playVoice('jf-end2',200,true)}
+function jfNum(v){v=Math.round(v);if(v<10000)return String(v);let m=Math.floor(v/10000),r=Math.round((v%10000)/1000)*1000;if(r>=10000){m++;r=0}return m+(KIDM?'まん':'万')+(r&&m<100?r:'')}
+function jfHud(s,now,up){if(now-JF.hudT<160)return;JF.hudT=now;const deep=s.D>156,w=jfWind(s.P),kmh=Math.round(w*3.6/10)*10,T=Math.round(s.T),air=s.P<10?s.P.toFixed(1):jfNum(s.P);
+  const tc=T<0?'#a8d4ff':T<50?'#fff':T<121?'#ffd08a':T<3000?'#ff8a78':'#d8e4ff',tt=(T<0?'−':'')+jfNum(Math.abs(T)),dkm=s.D<156?s.D.toFixed(1):s.D<1000?String(Math.round(s.D/10)*10):jfNum(s.D),pc=Math.round(s.D/JRAD*1000)/10;
+  const mv=up?(KIDM?'うえへ びょうそく 50m':'上へ押し上げられる 秒速50m'):deep?(KIDM?`まんなかまで ${pc<1?pc.toFixed(1):Math.round(pc)}%`:`中心までの ${pc<1?pc.toFixed(1):Math.round(pc)}%`):(KIDM?`したへ びょうそく ${Math.round(s.v)}m`:`落ちる速さ 秒速${Math.round(s.v)}m`);
+  $('#jfhud').innerHTML=KIDM?`<b>${dkm}</b>km おちた<br><span style="color:${tc}"><b>${tt}</b>ど</span><br>くうき ちきゅうの ${air}ばい<br>${mv}${deep?'':`<br>よこへ じそく ${kmh}km`}`
+   :`落ちた深さ <b>${dkm}</b>km<br>気温 <b style="color:${tc}">${tt}</b>℃<br>空気の重さ 地球の${air}倍<br>${mv}${deep?'':`<br>横に流される速さ 時速${kmh}km`}`}
+function jfRul(D){const a=0.5;return D<=155.93?a*D/155.93:a+(1-a)*Math.log(D/155.93)/Math.log(JRAD/155.93)}
+// 終わりの絵：木星を半分に切った図と、たどった道
+function jfCut(o,w,h,k,e){const cx=w/2,cy=h*0.3,R=Math.min(w*0.36,h*0.2),q=jfC(0,1,(e-2.2)/1.2);if(q<=0)return;o.save();o.globalAlpha=q;
+  try{let g=o.createLinearGradient(cx,cy-R,cx,cy+R);[[0,'#d9b58c'],[0.2,'#b98a62'],[0.35,'#e6d2b5'],[0.5,'#a8744f'],[0.65,'#e2c9a6'],[0.8,'#b07d55'],[1,'#d6b892']].forEach(c=>g.addColorStop(c[0],c[1]));
+    o.fillStyle=g;o.beginPath();o.arc(cx,cy,R,0,Math.PI*2);o.fill()}catch(er){}
+  o.beginPath();o.moveTo(cx,cy);o.arc(cx,cy,R,-Math.PI/2,0);o.closePath();o.fillStyle='#c98a4e';o.fill();
+  o.beginPath();o.moveTo(cx,cy);o.arc(cx,cy,R*0.67,-Math.PI/2,0);o.closePath();o.fillStyle='#8aa0b8';o.fill();
+  try{const g2=o.createRadialGradient(cx,cy,0,cx,cy,R*0.32);g2.addColorStop(0,'rgba(255,250,235,0.95)');g2.addColorStop(0.6,'rgba(220,200,170,0.6)');g2.addColorStop(1,'rgba(138,160,184,0)');o.fillStyle=g2;o.beginPath();o.moveTo(cx,cy);o.arc(cx,cy,R*0.32,-Math.PI/2,0);o.closePath();o.fill()}catch(er){}
+  o.strokeStyle='rgba(255,255,255,0.9)';o.lineWidth=2*k;o.beginPath();o.arc(cx,cy,R,-Math.PI/2,0);o.stroke();
+  // たどった道（上の点から中心へ）
+  const pq=jfC(0,1,(e-3.2)/2.2);o.setLineDash([6*k,5*k]);o.strokeStyle='#ffb35a';o.lineWidth=3*k;o.beginPath();o.moveTo(cx+R*0.06,cy-R);o.lineTo(cx+R*0.06,cy-R+R*pq);o.stroke();o.setLineDash([]);
+  o.fillStyle='#ffb35a';o.beginPath();o.arc(cx+R*0.06,cy-R+R*pq,5*k,0,Math.PI*2);o.fill();
+  o.fillStyle='#fff';o.beginPath();o.arc(cx+R*0.06,cy-R,4*k,0,Math.PI*2);o.fill();
+  o.font=`700 ${Math.round(12*k)}px sans-serif`;o.textBaseline='middle';o.fillStyle='#fff';o.textAlign='right';
+  o.fillText(KIDM?'ガリレオは ここまで':'ガリレオはここまで',cx-6*k,cy-R-12*k);
+  o.textAlign='left';o.font=`${Math.round(11*k)}px sans-serif`;
+  [[0.2,0.78,KIDM?'えきたいの すいそ':'液体の水素'],[0.14,0.46,KIDM?'きんぞく すいそ':'金属水素'],[0.12,0.1,KIDM?'まんなか？':'中心？']].forEach(m=>{o.fillStyle='rgba(0,0,0,0.6)';const tx=cx+R*m[0],ty=cy-R*m[1];
+    o.fillText(m[2],tx+1*k,ty+1*k);o.fillStyle='#fff';o.fillText(m[2],tx,ty)});
+  if(pq>=1){o.font=`700 ${Math.round(12*k)}px sans-serif`;o.fillStyle='#ffd2a6';o.textAlign='center';o.fillText(KIDM?'ここから したは そうぞう':'ここから下は想像',cx,cy+R+16*k)}
+  o.restore()}
+function jfDraw2D(s,z,now,k,up,glow){const w=jfov.width,h=jfov.height,o=jfo,D=s.D,dt=JF.dt||0.016;o.clearRect(0,0,w,h);
+  const deep=jfDeepK(s.P),sun=jfSun(z),E=jfExp(sun),lamp=jfC(0,1,(z-35)/25)*(1-deep),lit=Math.min(1,sun*E*0.9+lamp*0.2+JF.fl*0.3+deep*0.8),al=deep>0?glow.map((v,i)=>jfAlb(z)[i]*(1-deep)+Math.min(1,v*1.4)*deep):jfAlb(z),amt=jfAmt(z)*(1-deep)+0.5*deep;
+  const spd=JF.hold?0.35:(1+JF.boost);
+  // 雲のつぶ（落ちるぶん上へ。押し上げられる時は下へ）
+  const sp=(up?-0.9:(0.15+(deep?0.8:s.v/120)))*spd,pa=Math.min(0.85,0.12+amt*0.55)*Math.max(0.25,lit);
   const pc=`rgba(${al.map(v=>Math.round(Math.min(255,v*255*(0.6+0.5*lit)))).join(',')},`;
-  for(const p of JF.parts){p.y-=sp*p.d*dt;p.x-=JF.dyaw*p.d*0.35;if(p.y<-0.05){p.y+=1.1;p.x=Math.random()}if(p.x<0)p.x+=1;if(p.x>1)p.x-=1;
-    const L=Math.min(0.12,sp*p.d*0.05)*h+1.5*k;o.strokeStyle=pc+(pa*p.d).toFixed(3)+')';o.lineWidth=(0.8+p.r*1.6)*k*p.d;o.beginPath();o.moveTo(p.x*w,p.y*h);o.lineTo(p.x*w,p.y*h+L);o.stroke()}
+  for(const p of JF.parts){p.y-=sp*p.d*dt;p.x-=JF.dyaw*p.d*0.35;if(p.y<-0.05){p.y+=1.1;p.x=Math.random()}if(p.y>1.05){p.y-=1.1;p.x=Math.random()}if(p.x<0)p.x+=1;if(p.x>1)p.x-=1;
+    const L=Math.min(0.12,Math.abs(sp)*p.d*0.05)*h+1.5*k;o.strokeStyle=pc+(pa*p.d).toFixed(3)+')';o.lineWidth=(0.8+p.r*1.6)*k*p.d;o.beginPath();o.moveTo(p.x*w,p.y*h);o.lineTo(p.x*w,p.y*h+L);o.stroke()}
+  // 雨（水の雲のあたり）
+  const rv=jfWin(D,50,58,98,108);if(rv>0){o.strokeStyle=`rgba(200,215,235,${(0.35*rv*Math.max(0.35,lit)).toFixed(3)})`;o.lineWidth=1.2*k;o.beginPath();
+    for(const r of JF.rain){r.y+=(1.5+r.d)*dt*(up?1.8:1)*spd;r.x-=JF.dyaw*r.d*0.35;if(r.y>1.05){r.y-=1.1;r.x=Math.random()}if(r.x<0)r.x+=1;if(r.x>1)r.x-=1;const L=0.045*h*r.l;o.moveTo(r.x*w,r.y*h);o.lineTo(r.x*w-L*0.22,r.y*h+L)}o.stroke()}
+  // どろどろのひょう（育って、深い所で溶けて消える）
+  const hv=jfWin(D,31,34,96,110);if(hv>0){const sh=D<34?0.6+0.4*(D-31)/3:D>92?jfC(0.15,1,1-(D-92)/18):1;
+    for(const b of JF.hail){b.y+=(0.18+0.3*b.s)*dt*(up?3.2:1)*spd;b.ph+=dt*2;b.x+=Math.sin(b.ph)*0.0006-JF.dyaw*0.3*(0.4+b.s*0.6);if(b.y>1.1){b.y-=1.2;b.x=Math.random()}if(b.x<-0.05)b.x+=1.1;if(b.x>1.05)b.x-=1.1;
+      const r=(4+b.s*13)*k*sh,x=b.x*w,y=b.y*h,lb=Math.max(0.35,lit);
+      try{const g=o.createRadialGradient(x-r*0.3,y-r*0.3,r*0.1,x,y,r);g.addColorStop(0,`rgba(${Math.round(250*lb)},${Math.round(252*lb)},${Math.round(255*lb)},${0.95*hv})`);g.addColorStop(0.55,`rgba(${Math.round(200*lb)},${Math.round(212*lb)},${Math.round(222*lb)},${0.9*hv})`);g.addColorStop(1,`rgba(${Math.round(150*lb)},${Math.round(165*lb)},${Math.round(180*lb)},${0.75*hv})`);o.fillStyle=g}catch(er){o.fillStyle='#ddd'}
+      o.beginPath();o.ellipse(x,y,r,r*(0.86+0.1*Math.sin(b.ph*1.7)),b.ph*0.2,0,Math.PI*2);o.fill()}}
+  // いなずま
+  if(JF.bolts.length){o.save();o.globalCompositeOperation='lighter';o.lineCap='round';o.lineJoin='round';
+    for(const b of JF.bolts){b.life-=dt;const a=jfC(0,1,b.life/b.max)*(Math.random()<0.25?0.4:1);const path=(m)=>{o.beginPath();o.moveTo(m[0][0],m[0][1]);for(let i=1;i<m.length;i++)o.lineTo(m[i][0],m[i][1]);o.stroke()};
+      [[14,0.12],[6,0.32],[2,0.95]].forEach(([lw,al2])=>{o.strokeStyle=`rgba(${b.c.join(',')},${(al2*a).toFixed(3)})`;o.lineWidth=lw*b.w*k;path(b.m);o.lineWidth=lw*b.w*k*0.55;b.br.forEach(path)})}
+    o.restore();JF.bolts=JF.bolts.filter(b=>b.life>0)}
   if(JF.end){const e=(now-JF.endT)/1000;if(e<1.6){for(let i=0;i<220;i++){o.fillStyle=`rgba(${Math.random()<0.5?'230,230,230':'20,20,20'},${0.25+0.5*Math.min(1,e)})`;o.fillRect(Math.random()*w,Math.random()*h,(2+Math.random()*30)*k,(1+Math.random()*3)*k)}}
-    o.fillStyle=`rgba(0,0,0,${Math.min(0.92,Math.max(0,(e-1.0)/1.2))})`;o.fillRect(0,0,w,h)}
+    o.fillStyle=`rgba(0,0,0,${Math.min(0.95,Math.max(0,(e-1.0)/1.2))})`;o.fillRect(0,0,w,h);jfCut(o,w,h,k,e);return}
   o.drawImage(jfVig(),0,0);
-  // うで（宇宙服の左うで。手首の画面に、落ちる速さ）
-  {const m=Math.min(w*1.2,h),bb=0.4+0.6*lit,C=(r,g,b,a)=>`rgba(${Math.round(r*bb)},${Math.round(g*bb)},${Math.round(b*bb)},${a==null?1:a})`;
+  // うで（宇宙服の左うで。手首の画面に、深さか速さ）
+  {const m=Math.min(w*1.2,h),bb=0.4+0.6*lit,C=(r,g,b,a)=>deep>0?`rgba(${Math.round(Math.min(255,r*bb*(1-deep)+r*glow[0]*1.2*deep))},${Math.round(Math.min(255,g*bb*(1-deep)+g*glow[1]*1.2*deep))},${Math.round(Math.min(255,b*bb*(1-deep)+b*glow[2]*1.2*deep))},${a==null?1:a})`:`rgba(${Math.round(r*bb)},${Math.round(g*bb)},${Math.round(b*bb)},${a==null?1:a})`;
   const ax=-0.06*m,ay=h+0.10*m,wx=0.30*m,wy=h-0.20*m,dx=wx-ax,dy=wy-ay,L=Math.hypot(dx,dy),an=Math.atan2(dy,dx);
   o.save();o.translate(ax,ay);o.rotate(an);
-  // 前うで（太い袖、上が明るい）
   const th0=0.19*m,th1=0.135*m;let g;try{g=o.createLinearGradient(0,-th0/2,0,th0/2);g.addColorStop(0,C(236,236,240));g.addColorStop(0.45,C(205,206,212));g.addColorStop(1,C(120,122,130))}catch(e){g=C(205,206,212)}
   o.fillStyle=g;o.beginPath();o.moveTo(-0.1*m,-th0/2);o.lineTo(L,-th1/2);o.quadraticCurveTo(L+0.02*m,0,L,th1/2);o.lineTo(-0.1*m,th0/2);o.closePath();o.fill();
-  // 袖のしわ
   o.strokeStyle=C(150,152,160,0.55);o.lineWidth=Math.max(1,0.006*m);for(const q of[0.32,0.5,0.66]){const x=L*q,t=th0+(th1-th0)*q;o.beginPath();o.moveTo(x-0.012*m,-t*0.42);o.quadraticCurveTo(x+0.012*m,0,x-0.012*m,t*0.42);o.stroke()}
-  // 手首のリング
   o.fillStyle=C(70,74,84);o.fillRect(L-0.035*m,-th1*0.58,0.035*m,th1*1.16);o.fillStyle=C(150,155,168);o.fillRect(L-0.03*m,-th1*0.58,0.008*m,th1*1.16);
-  // 手袋（親指を立てて、指を軽くにぎる）
   o.translate(L,0);let gg;try{gg=o.createLinearGradient(0,-0.08*m,0,0.08*m);gg.addColorStop(0,C(232,232,236));gg.addColorStop(1,C(140,142,150))}catch(e){gg=C(200,200,205)}
   o.fillStyle=gg;o.beginPath();o.ellipse(0.075*m,0,0.085*m,0.068*m,0,0,Math.PI*2);o.fill();
   for(let f=0;f<4;f++){const fy=-0.045*m+f*0.03*m;o.beginPath();o.ellipse(0.155*m-f*0.004*m,fy,0.03*m,0.016*m,0,0,Math.PI*2);o.fill()}
   o.strokeStyle=C(110,112,122,0.7);o.lineWidth=Math.max(1,0.004*m);for(let f=1;f<4;f++){const fy=-0.045*m+f*0.03*m-0.015*m;o.beginPath();o.moveTo(0.13*m,fy);o.lineTo(0.18*m,fy);o.stroke()}
   o.fillStyle=gg;o.beginPath();o.ellipse(0.115*m,-0.062*m,0.022*m,0.042*m,0.55,0,Math.PI*2);o.fill();
   o.restore();
-  // 手首の画面（袖の上に付いた小さい画面）
   o.save();o.translate(ax+Math.cos(an)*(L*0.72),ay+Math.sin(an)*(L*0.72));o.rotate(an);const sw=0.15*m,sh=0.07*m;o.translate(0,-0.045*m);
   o.fillStyle=C(60,64,72);o.fillRect(-sw/2-0.008*m,-sh/2-0.008*m,sw+0.016*m,sh+0.016*m);o.fillStyle='#0b1418';o.fillRect(-sw/2,-sh/2,sw,sh);o.strokeStyle='rgba(140,220,255,0.6)';o.lineWidth=1.2*k;o.strokeRect(-sw/2,-sh/2,sw,sh);
-  o.fillStyle='#8fe3ff';o.font=`700 ${Math.round(sh*0.46)}px sans-serif`;o.textAlign='center';o.textBaseline='middle';o.fillText((KIDM?'↓':'↓ ')+Math.round(s.v)+' m/s',0,sh*0.04);o.restore()}
-  // 右はしの深さのものさし
-  const gx=w-16*k,gt=h*0.2,gb=h*0.72,F=JFT[JFT.length-1][1];o.strokeStyle='rgba(255,255,255,0.35)';o.lineWidth=2*k;o.beginPath();o.moveTo(gx,gt);o.lineTo(gx,gb);o.stroke();
+  const st=up?'↑ 50 m/s':D>156?`${Math.round(s.T)}℃`:'↓ '+Math.round(s.v)+' m/s';
+  o.fillStyle=up?'#ffd28f':'#8fe3ff';o.font=`700 ${Math.round(sh*0.46)}px sans-serif`;o.textAlign='center';o.textBaseline='middle';o.fillText(st,0,sh*0.04);o.restore()}
+  // 想像の札（ガリレオより下）
+  if(D>156){const tx=KIDM?'ここから さきは そうぞう':'ここから先は想像（計算と予想）';o.font=`700 ${Math.round(12*k)}px sans-serif`;const tw=o.measureText(tx).width,bx=w/2,by=h*0.16;
+    o.fillStyle='rgba(0,0,0,0.5)';o.beginPath();if(o.roundRect)o.roundRect(bx-tw/2-10*k,by-11*k,tw+20*k,22*k,11*k);else o.rect(bx-tw/2-10*k,by-11*k,tw+20*k,22*k);o.fill();
+    o.strokeStyle='rgba(255,179,90,0.8)';o.lineWidth=1.2*k;o.stroke();o.fillStyle='#ffd2a6';o.textAlign='center';o.textBaseline='middle';o.fillText(tx,bx,by)}
+  // 右はしの深さのものさし（上の半分は雲の中、下の半分は中心まで）
+  const gx=w-16*k,gt=h*0.2,gb=h*0.72;o.strokeStyle='rgba(255,255,255,0.35)';o.lineWidth=2*k;o.beginPath();o.moveTo(gx,gt);o.lineTo(gx,gb);o.stroke();
   o.font=`${Math.round(11*k)}px sans-serif`;o.textAlign='right';o.textBaseline='middle';
-  [[80,KIDM?'しろいくも':'白い雲'],[1431,KIDM?'0ど':'0℃'],[2712,KIDM?'100ど':'100℃'],[3490,KIDM?'ここまで':'通信が切れた']].forEach(m=>{const y=gt+(gb-gt)*jfAt(m[0]).f/F;o.fillStyle='rgba(255,255,255,0.55)';o.fillRect(gx-6*k,y-1*k,12*k,2*k);o.fillText(m[1],gx-9*k,y)});
-  const yy=gt+(gb-gt)*s.f/F;o.fillStyle='rgba(255,180,90,0.8)';o.fillRect(gx-1.5*k,gt,3*k,yy-gt);o.fillStyle='#ffb35a';o.beginPath();o.arc(gx,yy,5*k,0,Math.PI*2);o.fill()}
-function jfFallback(z){try{const w=jfcv.width,h=jfcv.height,sun=jfSun(z),E=jfExp(sun),b=Math.min(1,sun*E*0.85+JF.fl*0.2),a=jfAlb(z),a2=jfAlb(z+8),k=Math.max(0,Math.min(1,(z+22)/13));
-  if(JF.raw){const r=JF.raw;r.viewport(0,0,w,h);r.clearColor(a[0]*b*0.8,a[1]*b*0.8,a[2]*b*0.8,1);r.clear(r.COLOR_BUFFER_BIT);return}if(!JF.g2)JF.g2=jfcv.getContext('2d');const o=JF.g2;if(!o)return;
-  const cs=(c,m)=>`rgb(${c.map(v=>Math.round(Math.min(255,v*255*m))).join(',')})`;const g=o.createLinearGradient(0,0,0,h);
-  g.addColorStop(0,cs([0.13+(0.55*a[0]-0.13)*k,0.21+(0.52*a[1]-0.21)*k,0.46+(0.5*a[2]-0.46)*k],b));g.addColorStop(0.45,cs(a,b*0.9));g.addColorStop(1,cs(a2,b*0.5));o.fillStyle=g;o.fillRect(0,0,w,h)}catch(e){}}
+  [[9,KIDM?'しろいくも':'白い雲'],[77,KIDM?'みずのくも':'水の雲'],[155.93,KIDM?'ガリレオ':'ガリレオ'],[600,KIDM?'ジュノーのめ':'ジュノーの目'],[23830,KIDM?'きんぞくすいそ':'金属水素'],[JRAD,KIDM?'まんなか':'中心']].forEach(m=>{const y=gt+(gb-gt)*jfRul(m[0]);o.fillStyle='rgba(255,255,255,0.55)';o.fillRect(gx-6*k,y-1*k,12*k,2*k);o.fillText(m[1],gx-9*k,y)});
+  const yy=gt+(gb-gt)*jfRul(Math.max(0.01,D));o.fillStyle='rgba(255,180,90,0.8)';o.fillRect(gx-1.5*k,gt,3*k,yy-gt);o.fillStyle='#ffb35a';o.beginPath();o.arc(gx,yy,5*k,0,Math.PI*2);o.fill()}
+function jfFallback(z,deep,glow){try{const w=jfcv.width,h=jfcv.height,sun=jfSun(z),E=jfExp(sun),b=Math.min(1,sun*E*0.85+JF.fl*0.2),a0=jfAlb(z),a=a0.map((v,i)=>v*b*(1-deep)+glow[i]*deep),a2=jfAlb(z+8).map((v,i)=>v*b*0.5*(1-deep)+glow[i]*0.6*deep),k=jfC(0,1,(z+22)/13);
+  if(JF.raw){const r=JF.raw;r.viewport(0,0,w,h);r.clearColor(Math.min(1,a[0]*0.8),Math.min(1,a[1]*0.8),Math.min(1,a[2]*0.8),1);r.clear(r.COLOR_BUFFER_BIT);return}if(!JF.g2)JF.g2=jfcv.getContext('2d');const o=JF.g2;if(!o)return;
+  const cs=c=>`rgb(${c.map(v=>Math.round(jfC(0,255,v*255))).join(',')})`;const g=o.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,cs([(0.13+(0.55*a0[0]-0.13)*k)*b*(1-deep)+glow[0]*deep,(0.21+(0.52*a0[1]-0.21)*k)*b*(1-deep)+glow[1]*deep,(0.46+(0.5*a0[2]-0.46)*k)*b*(1-deep)+glow[2]*deep]));g.addColorStop(0.45,cs(a.map(v=>v*0.9)));g.addColorStop(1,cs(a2));o.fillStyle=g;o.fillRect(0,0,w,h)}catch(e){}}
 function jfFrame(dt){const now=performance.now();JF.dt=dt;const k=jfSize();
   JF.dtA+=dt;JF.dtN++;if(JF.dtN>=40){const m=JF.dtA/JF.dtN;if(m>0.042&&JF.ss>0.24)JF.ss=Math.max(0.24,JF.ss-0.06);else if(m<0.022&&JF.ss<0.55)JF.ss+=0.03;JF.dtA=0;JF.dtN=0}
   JF.boost*=Math.exp(-dt*1.1);JF.dyaw=JF.dyaw*Math.exp(-dt*8)||0;
+  const last=JFK[JFK.length-1][0];
   if(!JF.end){
-    if(JF.hold){if(jfHoldDone(now)){JF.hold=0;JF.capOff=now+1200;if(JF.cp>=JFCP.length)jfEnd()}}
+    if(JF.hold){if(jfHoldDone(now)){JF.hold=0;JF.capOff=now+1200}}
     if(JF.capOff&&now>JF.capOff){$('#jfcap').style.opacity=0;JF.capOff=0}
-    JF.rate=JF.hold?3:35*(1+JF.boost);
-    if(!JF.hold||JF.cp<JFCP.length){JF.t+=dt*JF.rate}
-    if(JF.cp<JFCP.length&&JF.t>=JFCP[JF.cp].t){JF.t=JFCP[JF.cp].t;jfCap(JF.cp);JF.cp++}
-    if(JF.cp>=JFCP.length)JF.t=Math.min(JF.t,JFT[JFT.length-1][0])}
+    JF.rate=JF.hold?0.3:(1+JF.boost);
+    JF.t=Math.min(last,JF.t+dt*JF.rate);
+    if(JF.cp<JFCP.length&&JF.t>=JFCP[JF.cp].t){JF.t=Math.max(JF.t,JFCP[JF.cp].t);jfCap(JF.cp);JF.cp++}
+    if(JF.cp>=JFCP.length&&!JF.hold&&JF.t>=last-0.01)jfEnd()}
   else if(now-JF.endT>2400&&$('#jfend').hidden)jfShowEnd();
-  JF.rt+=dt;const s=jfAt(JF.t),z=s.f-23.1;JF.x+=dt*(JF.hold?3:JF.rate)*jfWind(s.P)*0.00012;
-  if(!JF.end&&JF.t>1230&&JF.t<1760){JF.flN-=dt;if(JF.flN<0){jfFlash(false);JF.flN=2.5+Math.random()*4}}
+  JF.rt+=dt;const dp=jfDepth(JF.t),s=jfAt(dp.D),up=dp.up&&!JF.end,z=Math.min(150,s.D-23.1),deep=jfDeepK(s.P),glow=jfGlow(s),met=jfMet(s.D);
+  JF.x+=dt*(JF.hold?0.3:JF.rate)*jfWind(s.P)*0.004;
+  // 雷：浅い雷（パチパチ）と、水の雲の大きな雷
+  if(!JF.end){const sv=jfWin(s.D,20,24,44,50);if(sv>0){JF.spN-=dt*sv;if(JF.spN<0){jfSpark(false);JF.spN=0.25+Math.random()*0.6}}
+    const bv=jfWin(s.D,55,62,96,104);if(bv>0){JF.bgN-=dt*bv;if(JF.bgN<0){jfSpark(true);JF.bgN=1.6+Math.random()*2.2}}}
   if(JF.fl>0){JF.fl*=Math.exp(-dt*7);if(JF.fl2>0){JF.fl2-=dt;if(JF.fl2<=0)JF.fl=Math.max(JF.fl,1.1)}if(JF.fl<0.01)JF.fl=0}
-  if(JF.snd&&Snd.ctx){try{JF.snd.g.gain.setTargetAtTime(JF.end?0:Math.min(0.5,0.05+s.v/500)*(1+JF.boost*0.3),Snd.ctx.currentTime,0.3)}catch(e){}}
+  // ゆれ（押し上げられる時と、大きな雷）
+  const shk=Math.max(up?5*k:0,JF.shake);JF.shake*=Math.exp(-dt*5);
+  if(shk>0.3){const tr=`translate(${((Math.random()-0.5)*shk/k).toFixed(1)}px,${((Math.random()-0.5)*shk/k).toFixed(1)}px)`;jfcv.style.transform=tr;jfov.style.transform=tr}else if(jfcv.style.transform){jfcv.style.transform='';jfov.style.transform=''}
+  if(JF.snd&&Snd.ctx){try{const c=Snd.ctx.currentTime,S=JF.snd,rv=jfWin(s.D,50,58,98,108);
+    S.w.g.gain.setTargetAtTime(JF.end?0:Math.min(0.55,(up?0.4:0.05+(s.D>156?0.05:s.v/500))*(1+JF.boost*0.3))*(1-deep*0.7),c,0.3);
+    S.r.g.gain.setTargetAtTime(JF.end?0:0.22*rv,c,0.4);S.u.g.gain.setTargetAtTime(JF.end?0:0.6*deep,c,0.6)}catch(e){}}
   if(JF.dragged||JF.rt>9)$('#jfhint').style.opacity=0;
-  const G=jfGL(),sun=jfSun(z),E=jfExp(sun),lamp=Math.max(0,Math.min(1,(z-35)/25));
+  const G=jfGL(),sun=jfSun(z),E=jfExp(sun)*(1-deep)+deep,lamp=jfC(0,1,(z-35)/25);
   if(G){const g=G.g,u=G.u;try{g.viewport(0,0,jfcv.width,jfcv.height);g.uniform2f(u.uR,jfcv.width,jfcv.height);g.uniform1f(u.uZ,z);g.uniform1f(u.uT,JF.rt);g.uniform1f(u.uX,JF.x);g.uniform1f(u.uYaw,JF.yaw);g.uniform1f(u.uPit,JF.pit);
-    g.uniform1f(u.uFl,JF.fl);g.uniform1f(u.uLamp,lamp);g.uniform1f(u.uE,E);g.uniform3f(u.uFp,JF.fp[0],JF.fp[1],JF.fp[2]);g.drawArrays(g.TRIANGLES,0,3)}catch(e){}}
-  else jfFallback(z);
-  jfDraw2D(s,z,now,k);jfHud(s,z,now)}
+    g.uniform1f(u.uFl,JF.fl);g.uniform1f(u.uLamp,lamp);g.uniform1f(u.uE,E);g.uniform3f(u.uFp,JF.fp[0],JF.fp[1],JF.fp[2]);g.uniform1f(u.uDeep,deep);g.uniform1f(u.uMet,met);g.uniform3f(u.uGlow,glow[0],glow[1],glow[2]);g.drawArrays(g.TRIANGLES,0,3)}catch(e){}}
+  else jfFallback(z,deep,glow);
+  jfDraw2D(s,z,now,k,up,glow);if(!JF.end)jfHud(s,now,up)}
 {const E=$('#jf');
   E.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,a,#jfend'))return;JF.drag={x:e.clientX,y:e.clientY};try{E.setPointerCapture(e.pointerId)}catch(er){}});
   E.addEventListener('pointermove',e=>{const d=JF.drag;if(!d||!JF.on)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;
