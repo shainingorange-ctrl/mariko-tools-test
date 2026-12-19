@@ -80,18 +80,18 @@ body.kid #gnd{font-size:13px}
 #landTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#landTxt a{color:inherit}
 #jumpTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#jumpTxt a,#lend a,#orb a{color:inherit}
 #jfBtn{display:block;margin:8px auto 2px;border-color:#ffb36b;color:#ffd2a6}#jfBtn[hidden]{display:none}
-#jf{position:fixed;inset:0;z-index:8;background:#000;color:#fff;opacity:1;transition:opacity .8s;touch-action:none;user-select:none;-webkit-user-select:none}
-#jf.fade{opacity:0;pointer-events:none}
-#jfgl,#jfov{position:absolute;inset:0;width:100%;height:100%}#jfov{pointer-events:none}
+#jf,#bf{position:fixed;inset:0;z-index:8;background:#000;color:#fff;opacity:1;transition:opacity .8s;touch-action:none;user-select:none;-webkit-user-select:none}
+#jf.fade,#bf.fade{opacity:0;pointer-events:none}
+#jfgl,#jfov,#bfov{position:absolute;inset:0;width:100%;height:100%}#jfov,#bfov{pointer-events:none}
 #jfhud{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 14px);font-size:13px;line-height:1.6;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6);pointer-events:none;font-variant-numeric:tabular-nums}
 #jfhud b{font-size:19px}#jfhud small{font-size:11px;color:#ffd9a0;margin-left:6px}
-#jfcap{position:absolute;left:16px;right:16px;top:40%;text-align:center;transition:opacity .6s;opacity:0;pointer-events:none;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.7)}
-#jfcap b{display:block;font-size:21px}#jfcap span{display:block;font-size:14px;line-height:1.6;margin-top:6px;color:#eef1ff}
-#jfhint{position:absolute;left:20px;right:20px;top:62%;text-align:center;font-size:14px;color:#ffe2b8;transition:opacity 1s;pointer-events:none;text-shadow:0 1px 3px #000}
-#jfend{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 70px);background:rgba(12,16,34,.92);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.7}
-#jfend small{display:block;font-size:12px;color:#c9cfe6;margin-top:8px;line-height:1.6}#jfend .lsrc{font-size:12px;color:var(--mute);margin-top:6px}#jfend a{color:inherit}
-#jfend .row{display:flex;gap:10px;justify-content:center;margin-top:10px}
-#jfx{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);background:rgba(0,0,0,.35)}
+#jfcap,#bfcap{position:absolute;left:16px;right:16px;top:40%;text-align:center;transition:opacity .6s;opacity:0;pointer-events:none;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.7)}
+#jfcap b,#bfcap b{display:block;font-size:21px}#jfcap span,#bfcap span{display:block;font-size:14px;line-height:1.6;margin-top:6px;color:#eef1ff}
+#jfhint,#bfhint{position:absolute;left:20px;right:20px;top:62%;text-align:center;font-size:14px;color:#ffe2b8;transition:opacity 1s;pointer-events:none;text-shadow:0 1px 3px #000}
+#jfend,#bfend{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 70px);background:rgba(12,16,34,.92);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.7}
+#jfend small,#bfend small{display:block;font-size:12px;color:#c9cfe6;margin-top:8px;line-height:1.6}#jfend .lsrc,#bfend .lsrc{font-size:12px;color:var(--mute);margin-top:6px}#jfend a,#bfend a{color:inherit}
+#jfend .row,#bfend .row{display:flex;gap:10px;justify-content:center;margin-top:10px}
+#jfx,#bfx{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);background:rgba(0,0,0,.35)}
 #launch{position:fixed;inset:0;z-index:8;background:#000;opacity:1;transition:opacity .8s;color:#fff}
 #launch.fade{opacity:0;pointer-events:none}
 #lc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -117,7 +117,7 @@ body.kid #orb .osrc{display:none}
 .lab.hxl{font-size:12px;padding:4px 6px}
 #hxNote{margin:6px 18px 0;font-size:14px;line-height:1.6;color:#ffd6b0;text-align:center}
 #coreBtn{align-self:center;margin:8px 0 0;border-color:#ff9a4a;color:#ffb070}
-#bhThrow{align-self:center;margin:8px 0 0;border-color:#c7a2ff;color:#dcc4ff}
+#bhThrow{align-self:center;margin:8px 0 0;border-color:#c7a2ff;color:#dcc4ff}#bfBtn{align-self:center;margin:8px 0 0;border-color:#ffb38a;color:#ffd6c2}#bfBtn[hidden]{display:none}
 #bhPick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 12px 0}#bhPick[hidden]{display:none}#bhPick .pill{min-height:40px}
 #coreBtn[hidden]{display:none}
 [hidden]{display:none!important}
@@ -235,6 +235,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   <button id="coreBtn" class="pill" hidden>中をのぞく</button>
   <p id="cutNote" hidden></p>
   <button id="bhThrow" class="pill" hidden>なげこんでみる</button>
+  <button id="bfBtn" class="pill" hidden>ブラックホールのでき方を見る</button>
   <div id="bhPick" hidden></div>
   <button id="sizeBtn" class="pill"><span class="sza">大きさくらべ</span><span class="szk">おおきさ くらべ</span></button>
   <button id="more">くわしく見る</button>
@@ -260,6 +261,9 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
 <div id="jf" hidden><canvas id="jfgl"></canvas><canvas id="jfov"></canvas><div id="jfhud"></div><div id="jfcap"><b></b><span></span></div><p id="jfhint"></p>
   <div id="jfend" hidden><p></p><p class="lsrc" id="jfsrc"></p><div class="row"><button id="jfagain" class="pill">もういちど</button><button id="jfout" class="pill">とじる</button></div></div>
   <button id="jfx" class="pill">とじる</button></div>
+<div id="bf" hidden><canvas id="bfov"></canvas><div id="bfcap"><b></b><span></span></div><p id="bfhint"></p>
+  <div id="bfend" hidden><p></p><p class="lsrc" id="bfsrc"></p><div class="row"><button id="bfagain" class="pill">もういちど</button><button id="bfout" class="pill">とじる</button></div></div>
+  <button id="bfx" class="pill">とじる</button></div>
 <div id="orb" hidden><div id="orbInfo"></div><div class="row"><button id="orbFast" class="pill">早送り ×60</button><button id="orbBack" class="pill">地球にもどる</button></div>
   <p class="osrc">高さと速さの出典：<a id="osrc1" target="_blank" rel="noopener">NASA</a>・<a id="osrc2" target="_blank" rel="noopener">ケネディ宇宙センター</a>。1周の時間は高さ420kmとして計算した約93分です。</p></div>
 <div id="start">
@@ -285,7 +289,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
 const $=s=>document.querySelector(s);
 const failMsg=()=>{const b=$('#go');if(b&&b.disabled)b.textContent='うまく準備できませんでした。ページを開き直してください'};
 addEventListener('error',failMsg);setTimeout(failMsg,25000);
-const SRC={nasaN:'https://science.nasa.gov/neptune/facts',nssdcN:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html',huesoN:'https://arxiv.org/abs/2111.15494',aplinN:'https://arxiv.org/abs/1907.07151',eosD:'https://eos.org/articles/diamonds-really-do-rain-on-neptune-experiments-conclude',supI:'https://physicstoday.aip.org/news/ice-giant-interiors-support-superionic-water',nettN:'https://arxiv.org/abs/1207.2309',junoL:'https://www.jpl.nasa.gov/news/shallow-lightning-and-mushballs-reveal-ammonia-to-nasas-juno-scientists/',becker:'https://www.nature.com/articles/s41586-020-2532-1',guillot:'https://arxiv.org/pdf/2012.14316v1.pdf',swri:'https://www.missionjuno.swri.edu/jupiter/the-interior/',galp:'https://science.nasa.gov/mission/galileo-jupiter-atmospheric-probe',galt:'https://nssdc.gsfc.nasa.gov/planetary/galileo_probe_time.html',galq:'https://astro.sci.muni.cz/pub/galileo/first_science_summary.html',seiff:'https://scilit.com/publications/6b0a667f02c25225fbbd3003a586a7e2',atk:'https://ui.adsabs.harvard.edu/abs/1997Natur.388..649A/abstract',jfact:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html',ostx:'https://openstax.org/books/astronomy-2e/pages/11-3-atmospheres-of-the-giant-planets',
+const SRC={bfImg:'https://imagine.gsfc.nasa.gov/educators/blackholes/imagine/page4.html',bfCha:'https://www.nasa.gov/missions/chandra/nasas-chandra-reveals-stars-inner-conflict-before-explosion/',bfHub:'https://science.nasa.gov/missions/hubble/collapsing-star-gives-birth-to-a-black-hole/',nasaN:'https://science.nasa.gov/neptune/facts',nssdcN:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html',huesoN:'https://arxiv.org/abs/2111.15494',aplinN:'https://arxiv.org/abs/1907.07151',eosD:'https://eos.org/articles/diamonds-really-do-rain-on-neptune-experiments-conclude',supI:'https://physicstoday.aip.org/news/ice-giant-interiors-support-superionic-water',nettN:'https://arxiv.org/abs/1207.2309',junoL:'https://www.jpl.nasa.gov/news/shallow-lightning-and-mushballs-reveal-ammonia-to-nasas-juno-scientists/',becker:'https://www.nature.com/articles/s41586-020-2532-1',guillot:'https://arxiv.org/pdf/2012.14316v1.pdf',swri:'https://www.missionjuno.swri.edu/jupiter/the-interior/',galp:'https://science.nasa.gov/mission/galileo-jupiter-atmospheric-probe',galt:'https://nssdc.gsfc.nasa.gov/planetary/galileo_probe_time.html',galq:'https://astro.sci.muni.cz/pub/galileo/first_science_summary.html',seiff:'https://scilit.com/publications/6b0a667f02c25225fbbd3003a586a7e2',atk:'https://ui.adsabs.harvard.edu/abs/1997Natur.388..649A/abstract',jfact:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html',ostx:'https://openstax.org/books/astronomy-2e/pages/11-3-atmospheres-of-the-giant-planets',
   moonw:'https://science.nasa.gov/moon/weather-on-the-moon/',titan:'https://www.planetary.org/articles/what-would-it-be-like-to-stand-on-the-surface-of-titan',bhfall:'https://science.nasa.gov/universe/black-holes/supermassive-black-holes/new-nasa-black-hole-visualization-takes-viewers-beyond-the-brink/',bhtde:'https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/',bhastro:'https://www.astronomy.com/science/ask-astro-can-an-observer-ever-see-something-fall-into-a-black-hole/',
   iss:'https://www.nasa.gov/international-space-station/space-station-facts-and-figures/',
   kscf:'https://www.kennedyspacecenter.com/the-20-most-frequently-asked-questions-about-the-international-space-station/',
@@ -1348,7 +1352,7 @@ function bhClear(){BHT.list.forEach(bhFree);BHT.list.length=0}
 function bhNote(o,j){if(o!==BHT.list[BHT.list.length-1])return;const c=BHC[j];const t=$('#fnote');t.innerHTML='';const b=document.createElement('b');b.textContent=KIDM?o.kn:o.an;t.appendChild(b);
  t.appendChild(document.createTextNode(KIDM?c[1]:c[0]));$('#toast').classList.remove('show');t.classList.add('show');clearTimeout(fnT);fnT=setTimeout(()=>t.classList.remove('show'),KIDM?6500:7000);
  if(KIDM&&Snd.on)playVoice(c[2],0,true)}
-function bhSet(){const b=$('#bhThrow'),p=$('#bhPick');const on=bhOn();b.hidden=!on;b.textContent=KIDM?'なげこんで みる':'なげこんでみる';b.setAttribute('aria-pressed',BHT.open&&on);
+function bhSet(){const b=$('#bhThrow'),p=$('#bhPick');const on=bhOn();{const fb=$('#bfBtn');if(fb){fb.hidden=!on;fb.textContent=KIDM?'ブラックホールの できかた':'ブラックホールのでき方を見る'}}b.hidden=!on;b.textContent=KIDM?'なげこんで みる':'なげこんでみる';b.setAttribute('aria-pressed',BHT.open&&on);
  if(!on){BHT.open=false}p.hidden=!(on&&BHT.open);if(p.childElementCount!==BHK.length){p.innerHTML='';BHK.forEach((k,j)=>{const x=document.createElement('button');x.className='pill';x.dataset.k=j;p.appendChild(x)})}
  p.querySelectorAll('button').forEach(x=>{const k=BHK[+x.dataset.k];x.textContent=KIDM?k[2]:k[1]})}
 function bhThrow(j){if(!BHW[curWorld]||curWorld!==D[cur].id||warping)return;const k=BHK[j];if(BHT.list.length>=5)bhFree(BHT.list.shift());
@@ -2919,6 +2923,86 @@ const JPN={id:'n',S:NFS,rad:NRAD,K:[[0,0],[8,28],[16,44],[24,60],[32,76],[40,91]
 
 $('#jfagain').addEventListener('click',()=>{try{vStop()}catch(e){}jfOpen(JP.id)});
 $('#jfBtn').addEventListener('click',()=>jfOpen(LD&&LD.id==='neptune'?'n':'j'));
+/* ---------- ブラックホールができるまで：NASA（Imagine the Universe・チャンドラ・ハッブル）をもとに ---------- */
+// 太陽の10倍以上の重さの星（NASA Imagine the Universe）。中は玉ねぎのような層で、鉄の芯が太陽の約1.4倍を超えるとつぶれる（NASA チャンドラ 2025）
+// つぶれるのは1秒足らず、温度は1000億度を超える（NASA Imagine the Universe）。爆発せずに消えた星 N6946-BH1（ハッブル 2017）
+const BFS="#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform vec2 uR;uniform float uT,uPh,uFl;\nfloat h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\nfloat vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1.0,0.0)),f.x),mix(h21(i+vec2(0.0,1.0)),h21(i+vec2(1.0,1.0)),f.x),f.y);}\nfloat fb2(vec2 p){float s=0.0,a=0.5;for(int i=0;i<5;i++){s+=a*vn2(p);p=p*2.03+vec2(1.7,9.2);a*=0.5;}return s;}\nfloat ss(float a,float b,float x){return smoothstep(a,b,x);}\nvec3 stars(vec2 p){vec3 c=vec3(0.0);for(int L=0;L<3;L++){float sc=40.0+float(L)*55.0;vec2 g=p*sc;vec2 i=floor(g),f=fract(g)-0.5;float h=h21(i+float(L)*17.0);\n  if(h>0.92){vec2 o=vec2(h21(i+3.1),h21(i+7.7))-0.5;float d=length(f-o*0.7);float tw=0.7+0.3*sin(uT*2.0+h*40.0);float b=(h-0.92)/0.08;\n   c+=mix(vec3(0.7,0.8,1.0),vec3(1.0,0.85,0.7),h21(i+1.3))*b*tw*exp(-d*d*180.0)*1.6;}}return c;}\nvec3 neb(vec2 p){float n=fb2(p*1.6+vec2(3.0,1.0));float m=fb2(p*2.7-vec2(uT*0.01,0.0));return vec3(0.10,0.05,0.18)*n*n*1.4+vec3(0.02,0.06,0.12)*m;}\nvec3 shell(vec2 q,float rr,float a){float d=length(q);float ang=atan(q.y,q.x);\n  float n=fb2(vec2(ang*2.2,d*6.0)+vec2(0.0,a*0.3));float n2=fb2(q*7.0+3.0);\n  float w=0.04+0.1*a;float band=exp(-pow((d-rr)/w,2.0))*(0.4+1.2*n);float inner=(1.0-ss(rr*0.3,rr,d))*0.25*n2;\n  vec3 col=mix(vec3(1.0,0.35,0.25),vec3(0.35,1.0,0.55),ss(0.35,0.65,n));col=mix(col,vec3(0.45,0.6,1.0),ss(0.55,0.85,n2));\n  return col*(band*1.6+inner);}\nfloat starR(float ph){float R0=ph<1.0?0.16:mix(0.16,0.42,ss(1.0,2.0,ph));float k=ss(4.2,4.95,ph);\n  if(ph>=7.0)return ph<7.8?0.38*(1.0-ss(7.5,7.78,ph)):0.0;return ph<5.0?mix(R0,0.0,k*k):0.0;}\nvoid main(){vec2 p=(gl_FragCoord.xy*2.0-uR)/uR.y;vec2 c=vec2(0.0,0.12);vec2 q=p-c;float ph=uPh;float d=length(q);\n  float m=ph<7.0?ss(5.6,6.2,ph)*(1.0-ss(6.9,7.0,ph)):ss(7.7,8.0,ph);\n  float rs=0.055*m,re=0.14*m;vec2 sq=q;if(m>0.001)sq=q*(1.0-re*re/max(d*d,1e-4));\n  vec2 sp=sq+c;vec3 col=stars(sp)+neb(sp);\n  if(ph>5.0&&ph<7.0){float sa=ph-5.0;float rr=0.06+0.85*pow(clamp(sa/1.5,0.0,1.0),0.6);float br=(1.0-ss(0.2,2.0,sa)*0.7)*(1.0-ss(6.8,7.0,ph));col+=shell(sq,rr,sa)*br;}\n  float Rs=starR(ph);\n  if(Rs>0.002){float r=d/Rs;vec3 tint=ph<7.0?mix(vec3(0.7,0.85,1.0)*1.35,vec3(1.0,0.42,0.18),ss(1.0,2.0,ph)):vec3(1.0,0.42,0.18);\n    float bright=ph>=7.0?1.0+2.5*ss(7.1,7.35,ph)*(1.0-ss(7.4,7.6,ph)):1.0+1.5*ss(4.4,4.9,ph);\n    if(r<1.0){float mu=sqrt(1.0-r*r);float g=fb2(q/Rs*5.0+vec2(uT*0.05,0.0));vec3 sc=tint*(0.45+0.55*mu)*(0.8+0.4*g)*bright;\n      float cut=ss(2.0,2.35,ph)*(1.0-ss(3.9,4.2,ph))*(ph<7.0?1.0:0.0);\n      if(cut>0.0&&q.x>0.0&&q.y<0.0){float fe=ph<3.0?0.08+0.07*ss(2.6,3.0,ph):0.15;\n        vec3 lc=r>0.62?vec3(0.85,0.25,0.12):r>0.45?vec3(1.0,0.85,0.3):r>0.33?vec3(0.45,0.95,0.45):r>0.24?vec3(0.35,0.85,1.0):r>fe?vec3(0.55,0.5,1.0):vec3(0.9,0.9,0.88)*(1.0+0.5*sin(uT*8.0)*ss(3.0,3.4,ph));\n        float e=min(min(abs(r-0.62),abs(r-0.45)),min(min(abs(r-0.33),abs(r-0.24)),abs(r-fe)));lc*=1.0-0.45*exp(-pow(e*Rs/0.004,2.0));\n        sc=mix(sc,lc*(0.75+0.25*mu),cut);}\n      col=sc;}\n    else col+=tint*bright*0.5*exp(-(r-1.0)*4.0);}\n  if(ph>4.2&&ph<5.1){float k=ss(4.2,4.9,ph);col+=vec3(1.0,0.9,0.8)*exp(-d*d/(0.0004+0.002*(1.0-k)))*k*2.0;}\n  col+=vec3(1.0,0.95,0.9)*uFl*exp(-d*d*2.0)*1.5+vec3(1.0)*uFl*0.25;\n  if(m>0.001){if(d<rs)col=vec3(0.0);else col+=vec3(1.0,0.85,0.6)*exp(-pow((d-rs*1.5)/(0.006+0.004*m),2.0))*0.9*m;}\n  col=col/(1.0+col*0.35);col=pow(col,vec3(0.9));gl_FragColor=vec4(col,1.0);}\n";
+const BFK=[[0,0],[8,1],[16,2],[24,2.6],[32,3.4],[40,4.2],[44,5.0],[50,5.6],[56,6.2],[66,7.0],[74,7.6],[80,8.0],[84,8.0]];
+const BFCP=[
+ {t:0,v:'bf-0',k:['たいようの 25ばいの おもさの ほし','おもい ほしほど、はやく もえつきるんだ'],a:['太陽の約25倍の重さの星','ブラックホールになるのは、太陽の10倍以上の重さの星です（NASA）。重い星ほど、燃料を早く使いきります。']},
+ {t:8,v:'bf-1',k:['ふくらんで、まっかな ほしに なった','すいそが へってくると、そとがわが おおきく ふくらむよ'],a:['赤色超巨星になる','水素が少なくなると、外側がふくらんで、赤い大きな星になります。']},
+ {t:16,v:'bf-2',k:['なかは たまねぎみたい','そとから すいそ、ヘリウム、たんそ、さんそ、ケイそ。まんなかに てつが たまっていくよ'],a:['中は玉ねぎのような層','外側は水素、内側へ行くほどヘリウム、炭素、酸素、ケイ素と重いものになり、中心に鉄ができていきます（NASA チャンドラ）。']},
+ {t:32,v:'bf-3',k:['てつは もう もえない','ほしを ささえる ちからが、なくなっちゃう'],a:['鉄はもう燃えない','鉄からは、燃えて力を出すことができません。鉄の芯が太陽の約1.4倍より重くなると、自分の重さを支えられなくなります。']},
+ {t:40,v:'bf-4',k:['いっきに つぶれる！','1びょうも かからないで、まんなかが ぎゅっと つぶれるよ'],a:['1秒もかからずにつぶれる','芯は1秒足らずでつぶれ、温度は1000億度を超えます（NASA）。']},
+ {t:44,v:'bf-5',fl:1,k:['ドカーン！ ちょうしんせい','そとがわが はねかえって、ふきとぶよ。ほしの なかで できた ものが、うちゅうに ちらばるんだ'],a:['超新星爆発','落ちてきた外側の層がはね返されて、星は吹き飛びます。星の中でできた元素が、宇宙にまき散らされます。']},
+ {t:56,v:'bf-6',k:['まんなかに ブラックホールが できた','おもすぎて、ひかりも でられない。うしろの ほしが ゆがんで みえるよ'],a:['中心にブラックホールができる','とても重い星では、つぶれた芯を中性子でも支えきれず、ブラックホールになります（NASA）。光も出られず、まわりの光は曲げられます。']},
+ {t:66,v:'bf-7',k:['ばくはつ しないで きえちゃう ほしも あるよ','2009ねんに ひかって、2015ねんには みえなく なった ほしが あるんだ'],a:['爆発せずに消えた星 N6946-BH1','2200万光年先、太陽の約25倍の星が2009年に明るくなった後、2015年には見えなくなりました。爆発せずにブラックホールになったと考えられています（ハッブル）。重い星の1〜3割はこうなるという見積もりもあります。']}];
+const BF={on:false,t:0,rt:0,boost:0,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,fl:0,gl:undefined,drag:null,dragged:false,snd:null};
+const bfov=$('#bfov'),bfo=bfov.getContext('2d');
+function bfPh(t){let i=0;while(i<BFK.length-2&&BFK[i+1][0]<=t)i++;const a=BFK[i],b=BFK[i+1],k=jfC(0,1,(t-a[0])/(b[0]-a[0]));return a[1]+(b[1]-a[1])*k}
+const bfS=(a,b,x)=>{const t=jfC(0,1,(x-a)/(b-a));return t*t*(3-2*t)};
+function bfR(ph){const R0=ph<1?0.16:0.16+(0.42-0.16)*bfS(1,2,ph),k=bfS(4.2,4.95,ph);if(ph>=7)return ph<7.8?0.38*(1-bfS(7.5,7.78,ph)):0;return ph<5?R0*(1-k*k):0}
+function bfGL(){if(BF.gl!==undefined){if(BF.gl&&JF.cur!==BF.gl){const G=BF.gl,g=G.g;try{g.useProgram(G.pr);g.bindBuffer(g.ARRAY_BUFFER,G.b);g.enableVertexAttribArray(G.loc);g.vertexAttribPointer(G.loc,2,g.FLOAT,false,0,0)}catch(e){}JF.cur=G}return BF.gl}BF.gl=null;
+  try{const g=JF.raw||jfcv.getContext('webgl',{antialias:false,depth:false,alpha:false})||jfcv.getContext('experimental-webgl');if(!g)return null;JF.raw=g;
+    const sh=(ty,src)=>{const o=g.createShader(ty);g.shaderSource(o,src);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)){try{console.warn(g.getShaderInfoLog(o))}catch(e){}return null}return o};
+    const vs=sh(g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}'),fs=sh(g.FRAGMENT_SHADER,BFS);if(!vs||!fs)return null;
+    const pr=g.createProgram();g.attachShader(pr,vs);g.attachShader(pr,fs);g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))return null;
+    const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+    g.useProgram(pr);const loc=g.getAttribLocation(pr,'p');g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,2,g.FLOAT,false,0,0);
+    const u={};['uR','uT','uPh','uFl'].forEach(n=>u[n]=g.getUniformLocation(pr,n));BF.gl={g,pr,u,b,loc};JF.cur=BF.gl}catch(e){BF.gl=null}
+  return BF.gl}
+function bfSize(){const k=Math.min(window.devicePixelRatio||1,2),W=innerWidth,H=innerHeight,s=BF.ss||0.5;
+  const w=Math.max(80,Math.round(W*s)),h=Math.max(120,Math.round(H*s));if(jfcv.width!==w||jfcv.height!==h){jfcv.width=w;jfcv.height=h}
+  const ow=Math.round(W*k),oh=Math.round(H*k);if(bfov.width!==ow||bfov.height!==oh){bfov.width=ow;bfov.height=oh}return k}
+function bfBoom(){const S=Snd;if(!S.ctx||!S.on||!S.dry)return;try{const c=S.ctx,len=c.sampleRate*3,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+  const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=160;const g=c.createGain();g.gain.value=1.2;s.connect(f);f.connect(g);g.connect(S.dry);s.start()}catch(e){}}
+function bfOpen(){if(JF.on)return;try{jumpClose();jumpSet()}catch(e){}if(cutId)closeCut();autoTour=false;$('#auto').setAttribute('aria-pressed',false);
+  if(KIDM)vPre(BFCP.map(c=>c.v).concat(['bf-end']));
+  Object.assign(BF,{on:true,t:0,rt:0,boost:0,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,fl:0,drag:null,dragged:false,ss:0.5,dtA:0,dtN:0});
+  const E=$('#bf');try{E.insertBefore(jfcv,bfov)}catch(e){}jfcv.style.transform='';E.hidden=false;E.classList.remove('fade');$('#bfend').hidden=true;$('#bfcap').style.opacity=0;
+  $('#bfhint').textContent=KIDM?'ゆびで したへ なぞると、はやく すすむよ':'下へなぞると早く進みます';$('#bfhint').style.opacity=1;bfSize();bfGL();
+  try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}}
+function bfClose(){if(!BF.on)return;BF.on=false;try{vStop();Snd.duck(false)}catch(e){}const E=$('#bf');E.classList.add('fade');
+  setTimeout(()=>{if(!BF.on){E.hidden=true;try{$('#jf').insertBefore(jfcv,jfov)}catch(e){}}},800);autoTimer=performance.now()}
+function bfCap(i){const c=BFCP[i],x=KIDM?c.k:c.a;$('#bfcap b').textContent=x[0];$('#bfcap span').textContent=x[1];$('#bfcap').style.opacity=1;BF.capT=performance.now();BF.hold=1;
+  if(c.fl){BF.fl=1.6;bfBoom()}if(KIDM&&Snd.on)playVoice(c.v,150)}
+function bfHoldDone(now){const el=now-BF.capT;if(el>14000)return true;if(BF.boost>1.2&&el>1500)return true;if(KIDM&&Snd.on)return el>3000&&!vA;return el>4800}
+function bfShowEnd(){const p=$('#bfend');p.hidden=false;
+  p.querySelector('p').innerHTML=KIDM?'おもい ほしが いのちを おえる とき、ブラックホールが うまれるんだ。<br>ばくはつで ちらばった ものから、また あたらしい ほしが うまれるよ。'
+   :'太陽の10倍以上の重さの星が燃えつきると、芯がつぶれてブラックホールができます。超新星爆発でまき散らされたものは、次の星や惑星の材料になります。<br><small>星の大きさ・色・時間の早さは、見やすくするための想像です。本当は長い長い時間をかけて進み、最後につぶれるのは1秒足らず。どれくらい重い星がブラックホールになるのかの境目は、まだはっきり分かっていません。爆発とブラックホールのまわりの見え方も想像です。</small>';
+  $('#bfsrc').innerHTML=KIDM?'':'出典：'+[['bfImg','NASA Imagine the Universe'],['bfCha','NASA チャンドラ（星の中の層）'],['bfHub','NASA ハッブル（消えた星）']].map(x=>`<a href="${SRC[x[0]]}" target="_blank" rel="noopener">${x[1]}</a>`).join('・');
+  if(KIDM&&Snd.on)playVoice('bf-end',200,true)}
+// 2Dの重ね絵：玉ねぎの層の名前
+function bfDraw2D(ph,k){const w=bfov.width,h=bfov.height,o=bfo;o.clearRect(0,0,w,h);
+  const cut=bfS(2,2.35,ph)*(1-bfS(3.9,4.2,ph))*(ph<7?1:0);if(cut>0.02){const Rs=bfR(ph),sc=h/2,cx=w/2,cy=h/2-0.12*sc,fe=ph<3?0.08+0.07*bfS(2.6,3,ph):0.15;
+    const L=[[0.81,KIDM?'すいそ':'水素','#ff8a5a'],[0.535,KIDM?'ヘリウム':'ヘリウム','#ffd75a'],[0.39,KIDM?'たんそ':'炭素','#7ff07f'],[0.285,KIDM?'さんそ':'酸素','#6fd9ff'],[(0.24+fe)/2,KIDM?'ケイそ':'ケイ素','#a59bff'],[fe*0.5,KIDM?'てつ':'鉄','#f0f0ea']];
+    o.save();o.globalAlpha=cut;o.font=`700 ${Math.round(13*k)}px sans-serif`;o.textBaseline='middle';o.textAlign='left';
+    const lx=cx+Rs*sc*1.08+8*k;L.forEach((m,i)=>{const a=-Math.PI/4,px=cx+Math.cos(a)*m[0]*Rs*sc,py=cy-Math.sin(a)*m[0]*Rs*sc,ly=cy+Rs*sc*0.08+i*20*k;
+      o.strokeStyle='rgba(255,255,255,0.55)';o.lineWidth=1*k;o.beginPath();o.moveTo(px,py);o.lineTo(lx-4*k,ly);o.stroke();o.fillStyle='rgba(0,0,0,0.6)';o.fillText(m[1],lx+1*k,ly+1*k);o.fillStyle=m[2];o.fillText(m[1],lx,ly)});
+    o.restore()}}
+function bfFallback(ph){try{const w=jfcv.width,h=jfcv.height;if(JF.raw){const r=JF.raw;r.viewport(0,0,w,h);r.clearColor(0.02,0.02,0.05,1);r.clear(r.COLOR_BUFFER_BIT)}
+  const o=bfo,W=bfov.width,H=bfov.height,R=bfR(ph)*H/2;if(R>1){o.fillStyle=ph<1.5?'#bcd2ff':'#e8743a';o.beginPath();o.arc(W/2,H/2-0.12*H/2,R,0,Math.PI*2);o.fill()}}catch(e){}}
+function bfFrame(dt){const now=performance.now(),k=bfSize();
+  BF.dtA+=dt;BF.dtN++;if(BF.dtN>=40){const m=BF.dtA/BF.dtN;if(m>0.042&&BF.ss>0.25)BF.ss=Math.max(0.25,BF.ss-0.06);else if(m<0.022&&BF.ss<0.6)BF.ss+=0.03;BF.dtA=0;BF.dtN=0}
+  BF.boost*=Math.exp(-dt*1.1);const last=BFK[BFK.length-1][0];
+  if(!BF.end){if(BF.hold&&bfHoldDone(now)){BF.hold=0;BF.capOff=now+1200}
+    if(BF.capOff&&now>BF.capOff){$('#bfcap').style.opacity=0;BF.capOff=0}
+    BF.t=Math.min(last,BF.t+dt*(BF.hold?0.3:1+BF.boost));
+    if(BF.cp<BFCP.length&&BF.t>=BFCP[BF.cp].t){BF.t=Math.max(BF.t,BFCP[BF.cp].t);bfCap(BF.cp);BF.cp++}
+    if(BF.cp>=BFCP.length&&!BF.hold&&BF.t>=last-0.01){BF.end=1;BF.endT=now}}
+  else if(now-BF.endT>1200&&$('#bfend').hidden)bfShowEnd();
+  BF.rt+=dt;if(BF.fl>0){BF.fl*=Math.exp(-dt*2.2);if(BF.fl<0.01)BF.fl=0}
+  if(BF.dragged||BF.rt>8)$('#bfhint').style.opacity=0;
+  const ph=bfPh(BF.t),G=bfGL();
+  if(G){const g=G.g,u=G.u;try{g.viewport(0,0,jfcv.width,jfcv.height);g.uniform2f(u.uR,jfcv.width,jfcv.height);g.uniform1f(u.uT,BF.rt);g.uniform1f(u.uPh,ph);g.uniform1f(u.uFl,BF.fl);g.drawArrays(g.TRIANGLES,0,3)}catch(e){}bfDraw2D(ph,k)}
+  else{bfo.clearRect(0,0,bfov.width,bfov.height);bfFallback(ph);bfDraw2D(ph,k)}}
+{const E=$('#bf');
+  E.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,a,#bfend'))return;BF.drag={y:e.clientY};try{E.setPointerCapture(e.pointerId)}catch(er){}});
+  E.addEventListener('pointermove',e=>{const d=BF.drag;if(!d||!BF.on)return;const dy=e.clientY-d.y;d.y=e.clientY;if(dy>0)BF.boost=Math.min(4,BF.boost+dy/Math.max(400,innerHeight)*9);if(Math.abs(dy)>6)BF.dragged=true});
+  const up=()=>{BF.drag=null};E.addEventListener('pointerup',up);E.addEventListener('pointercancel',up)}
+$('#bfx').addEventListener('click',bfClose);$('#bfout').addEventListener('click',bfClose);
+$('#bfagain').addEventListener('click',()=>{try{vStop()}catch(e){}BF.on=false;bfOpen()});
+$('#bfBtn').addEventListener('click',bfOpen);
 
 
 /* ---------- ロケットと離れたあと：船が宇宙ステーションに着くまで ---------- */
@@ -3449,6 +3533,7 @@ function frame(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;simT+=dt;
   if(LCH.on){lchFrame(dt);return}
   if(JF.on){jfFrame(dt);return}
+  if(BF.on){bfFrame(dt);return}
   mapNote();
   // 品質の自動調整
   // 品質の自動調整（準備中・ワープ中・一瞬の引っかかりは数えない。重かった細かさには戻さない）
