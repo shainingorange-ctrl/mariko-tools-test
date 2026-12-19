@@ -190,6 +190,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
 #szTxt{margin:4px 0 0;font-size:15px;line-height:1.65}body.kid #szTxt{font-size:17px}
 #szPlay{margin:6px 0 0;border-color:var(--cyan);color:var(--cyan)}#szPlay[hidden]{display:none}
 #szNav{display:flex;gap:10px;justify-content:space-between;padding:6px 12px calc(env(safe-area-inset-bottom) + 12px)}#szNav .pill{flex:1;min-height:48px;font-size:16px}#szNav .pill:disabled{opacity:.35}
+#glost{position:fixed;inset:0;z-index:30;display:grid;place-content:center;gap:16px;padding:24px;text-align:center;background:var(--bg);color:var(--ink)}#glost[hidden]{display:none}#glost button{font:inherit;font-size:18px;padding:12px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:#1d2a4a;color:#fff}
 #err{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center;background:var(--bg);z-index:9}
 @media(prefers-reduced-motion:reduce){#sheet,#start,#toast{transition:none}}
 @media(min-width:900px){#sheet{left:auto;right:16px;bottom:16px;border-radius:20px;border-bottom:1px solid var(--line);width:420px;max-height:calc(100vh - 100px)}}
@@ -276,7 +277,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
     <p class="small">大きさと距離は、見やすいようにぎゅっと縮めています。本当の比率だと、惑星は点にも見えないほど小さく、遠くなります。星の表面は、本物の地図や写真をもとに似せて描いた絵です（プロキシマbだけは想像図です）。数字と説明はNASA・JAXAなどの公開資料をもとにしています。</p>
   </div>
 </div>
-<div id="err"><p>この端末では3Dの表示が使えませんでした。ブラウザを新しくするか、別のブラウザで開いてみてください。</p></div>
+<div id="glost" hidden><p>スマホが つかれて、えが とまっちゃった。<br>したの ボタンで ひらきなおしてね。</p><button id="glostBtn" type="button">もういちど ひらく</button></div><div id="err"><p>この端末では3Dの表示が使えませんでした。ブラウザを新しくするか、別のブラウザで開いてみてください。</p></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -474,6 +475,7 @@ try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'hig
 const maxDPR=Math.min(window.devicePixelRatio||1,2);
 let dpr=Math.min(maxDPR,1.5);
 renderer.setPixelRatio(dpr);
+try{canvas.addEventListener('webglcontextlost',e=>{try{e.preventDefault()}catch(x){}try{vStop();Snd.duck(false)}catch(x){}const g=document.getElementById('glost');if(g)g.hidden=false},false);document.getElementById('glostBtn').addEventListener('click',()=>{try{location.reload()}catch(e){}})}catch(e){}
 renderer.setSize(innerWidth,innerHeight,false);
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.03,30000);
@@ -1622,13 +1624,16 @@ $('#kquiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(k===kd.c){b.classList.add('ok');if(!kstamps.includes(d.id)){kstamps.push(d.id);try{localStorage.setItem(KSTKEY,JSON.stringify(kstamps))}catch(e){}refreshStamps();toast(`スタンプ ${kstamps.length}/${D.length}`)}
     $('#kquiz .res').textContent='せいかい！';Snd.chime(true);if(Snd.on)playVoice('ok',500)}
   else{b.classList.add('ng');all[kd.c].classList.add('ok');$('#kquiz .res').textContent=`こたえは「${kd.a[kd.c][1]}」です。`;Snd.chime(false);if(Snd.on)playVoice('ng',400)}});
-const VOICE=true;let vA=null,vQ=[];const vC={};
-function vGet(n){let a=vC[n];if(!a){a=new Audio('audio/'+n+'.mp3');try{a.preload='auto'}catch(e){}vC[n]=a}return a}
-function vPre(l){if(!VOICE)return;l.forEach(n=>{try{vGet(n)}catch(e){}})}
+const VOICE=true;let vA=null,vQ=[];const vC={},vOrd=[];let vList=[];
+// 声は一度に18本まで持つ（スマホで音の入れ物が増えすぎると、絵が止まることがある）
+function vTrim(){let k=0;while(vOrd.length>18&&k<vOrd.length){const o=vOrd[k],b=vC[o];if(b===vA||vQ.some(q=>q.n===o)){k++;continue}vOrd.splice(k,1);delete vC[o];try{b.onended=b.onerror=null;b.pause();b.removeAttribute('src');b.load()}catch(e){}}}
+function vGet(n){let a=vC[n];if(!a){a=new Audio('audio/'+n+'.mp3');try{a.preload='auto'}catch(e){}vC[n]=a}const i=vOrd.indexOf(n);if(i>=0)vOrd.splice(i,1);vOrd.push(n);vTrim();return a}
+function vAhead(n){const i=vList.indexOf(n);if(i<0)return;for(let j=1;j<=4&&i+j<vList.length;j++){try{vGet(vList[i+j])}catch(e){}}}
+function vPre(l){if(!VOICE)return;vList=l.slice();l.slice(0,6).forEach(n=>{try{vGet(n)}catch(e){}});if(window.fetch)l.slice(6).forEach(n=>{try{fetch('audio/'+n+'.mp3').catch(()=>{})}catch(e){}})}
 function vStop(){vQ=[];try{if(vA){vA.onended=vA.onerror=null;vA.pause()}}catch(e){}vA=null}
 function vNext(a){if(vA!==a)return;vA=null;const nx=vQ.shift();if(nx)vStart(nx.n,nx.cb);else Snd.duck(false)}
 let vT=0;function vSlow(){if(vA){const d=vA.duration,lim=(isFinite(d)&&d>0?d*1000+2500:12000);if(performance.now()-vT>lim){vNext(vA);return 1}}return KIDM&&vQ.length?0.35:1}
-function vStart(n,cb){if(cb)try{cb()}catch(e){}try{const a=vGet(n);vA=a;vT=performance.now();Snd.duck(true);a.onended=a.onerror=()=>vNext(a);try{a.currentTime=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>vNext(a))}catch(e){vA=null;Snd.duck(false)}}
+function vStart(n,cb){if(cb)try{cb()}catch(e){}try{const a=vGet(n);vA=a;vAhead(n);vT=performance.now();Snd.duck(true);a.onended=a.onerror=()=>vNext(a);try{a.currentTime=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>vNext(a))}catch(e){vA=null;Snd.duck(false)}}
 function playVoice(n,delay,q,cb){if(!VOICE){if(cb)cb();return}const f=()=>{if(q&&vA&&!vA.ended){vQ.push({n,cb});if(vQ.length>2){const o=vQ.shift();if(o.cb)try{o.cb()}catch(e){}}return}vStop();vStart(n,cb)};if(delay)setTimeout(f,delay);else f()}
 function setKid(on){KIDM=on;try{localStorage.setItem('uchuu-tabi-kid',on?'1':'0')}catch(e){}document.body.classList.toggle('kid',on);$('#kid').setAttribute('aria-pressed',on);
   destsEl.querySelectorAll('button').forEach(b=>{const d=D[+b.dataset.i];b.textContent=on?KID[d.id].n:d.name});
@@ -1930,7 +1935,7 @@ function l3GroundTex(N,S,coast,near){const c=document.createElement('canvas');c.
 function l3Ground(){const coast=l3Coast();
   const mk=(S,N,near,ro)=>{const t=l3GroundTex(N,S,coast,near);const m=new THREE.Mesh(new THREE.PlaneGeometry(S,S),new THREE.MeshLambertMaterial({map:t,depthWrite:false,transparent:true}));
     m.rotation.x=-Math.PI/2;m.renderOrder=ro;L3.W.add(m);return m};
-  L3.gBig=mk(240000,2048,false,-3);L3.gNear=mk(6000,1024,true,-2)}
+  L3.gBig=mk(240000,L3LOW?1024:2048,false,-3);L3.gNear=mk(6000,1024,true,-2)}
 
 // ---------- 発射台 ----------
 function l3Lattice(){const c=document.createElement('canvas');c.width=32;c.height=32;const g=c.getContext('2d');g.strokeStyle='#fff';g.lineWidth=3;
@@ -2188,9 +2193,11 @@ function l3Build(){if(L3.built)return;L3.built=true;
   l3Props();
   L3.puffTex=l3PuffTex();L3.cloudSys=l3PuffSys(400,L3.puffTex,4);L3.smkSys=l3PuffSys(760,L3.puffTex,5);L3.clouds=l3Clouds();
   l3Sky()}
+const L3LOW=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent||'')||(typeof screen!=='undefined'&&Math.min(screen.width||9999,screen.height||9999)<900);
+function l3Free(V){const f=o=>{o.traverse(c=>{if(c.geometry)try{c.geometry.dispose()}catch(e){}const ms=c.material?(Array.isArray(c.material)?c.material:[c.material]):[];ms.forEach(m=>{try{if(m.map)m.map.dispose();m.dispose()}catch(e){}})})};try{f(V.W);f(V.R)}catch(e){}}
 const L3VK=['W','R','gBig','gNear','fuji','ever','trench','s1','s2','pay','fair','srb','le9','le5','nose','arm'];
 function l3Veh(){const id=LV.id;L3.VB=L3.VB||{};for(const k in L3.VB)L3.S.remove(L3.VB[k].W,L3.VB[k].R);
-  let V=L3.VB[id];if(!V){L3.W=new THREE.Group();L3.R=new THREE.Group();L3.nose=null;L3.arm=null;L3.fair=[];L3.srb=[];
+  let V=L3.VB[id];if(!V){for(const k in L3.VB){l3Free(L3.VB[k]);delete L3.VB[k]}L3.W=new THREE.Group();L3.R=new THREE.Group();L3.nose=null;L3.arm=null;L3.fair=[];L3.srb=[];
     l3Ground();if(id==='f9'){l3PadF9();l3RocketF9()}else{l3Pad();l3Rocket()}l3Mounts();V={};for(const k of L3VK)V[k]=L3[k];L3.VB[id]=V}
   Object.assign(L3,V);L3.S.add(L3.W,L3.R)}
 function l3Reset(){L3.R.children.forEach(o=>{if(o.userData.p0){o.position.copy(o.userData.p0);o.quaternion.copy(o.userData.q0);o.visible=true}});
