@@ -80,18 +80,18 @@ body.kid #gnd{font-size:13px}
 #landTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#landTxt a{color:inherit}
 #jumpTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#jumpTxt a,#lend a,#orb a{color:inherit}
 #jfBtn{display:block;margin:8px auto 2px;border-color:#ffb36b;color:#ffd2a6}#jfBtn[hidden]{display:none}
-#jf,#bf{position:fixed;inset:0;z-index:8;background:#000;color:#fff;opacity:1;transition:opacity .8s;touch-action:none;user-select:none;-webkit-user-select:none}
-#jf.fade,#bf.fade{opacity:0;pointer-events:none}
-#jfgl,#jfov,#bfov{position:absolute;inset:0;width:100%;height:100%}#jfov,#bfov{pointer-events:none}
+#jf,#bf,#rb{position:fixed;inset:0;z-index:8;background:#000;color:#fff;opacity:1;transition:opacity .8s;touch-action:none;user-select:none;-webkit-user-select:none}
+#jf.fade,#bf.fade,#rb.fade{opacity:0;pointer-events:none}
+#jfgl,#jfov,#bfov,#rbov{position:absolute;inset:0;width:100%;height:100%}#jfov,#bfov{pointer-events:none}
 #jfhud{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 14px);font-size:13px;line-height:1.6;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6);pointer-events:none;font-variant-numeric:tabular-nums}
 #jfhud b{font-size:19px}#jfhud small{font-size:11px;color:#ffd9a0;margin-left:6px}
 #jfcap,#bfcap{position:absolute;left:16px;right:16px;top:40%;text-align:center;transition:opacity .6s;opacity:0;pointer-events:none;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.7)}
 #jfcap b,#bfcap b{display:block;font-size:21px}#jfcap span,#bfcap span{display:block;font-size:14px;line-height:1.6;margin-top:6px;color:#eef1ff}
 #jfhint,#bfhint{position:absolute;left:20px;right:20px;top:62%;text-align:center;font-size:14px;color:#ffe2b8;transition:opacity 1s;pointer-events:none;text-shadow:0 1px 3px #000}
-#jfend,#bfend{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 70px);background:rgba(12,16,34,.92);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.7}
-#jfend small,#bfend small{display:block;font-size:12px;color:#c9cfe6;margin-top:8px;line-height:1.6}#jfend .lsrc,#bfend .lsrc{font-size:12px;color:var(--mute);margin-top:6px}#jfend a,#bfend a{color:inherit}
-#jfend .row,#bfend .row{display:flex;gap:10px;justify-content:center;margin-top:10px}
-#jfx,#bfx{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);background:rgba(0,0,0,.35)}
+#jfend,#bfend,#rbmsg{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 70px);background:rgba(12,16,34,.92);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.7}
+#jfend small,#bfend small,#rbmsg small{display:block;font-size:12px;color:#c9cfe6;margin-top:8px;line-height:1.6}#jfend .lsrc,#bfend .lsrc,#rbmsg .lsrc{font-size:12px;color:var(--mute);margin-top:6px}#jfend a,#bfend a,#rbmsg a{color:inherit}
+#jfend .row,#bfend .row,#rbmsg .row{display:flex;gap:10px;justify-content:center;margin-top:10px}
+#jfx,#bfx,#rbx{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);background:rgba(0,0,0,.35)}
 #launch{position:fixed;inset:0;z-index:8;background:#000;opacity:1;transition:opacity .8s;color:#fff}
 #launch.fade{opacity:0;pointer-events:none}
 #lc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -117,7 +117,7 @@ body.kid #orb .osrc{display:none}
 .lab.hxl{font-size:12px;padding:4px 6px}
 #hxNote{margin:6px 18px 0;font-size:14px;line-height:1.6;color:#ffd6b0;text-align:center}
 #coreBtn{align-self:center;margin:8px 0 0;border-color:#ff9a4a;color:#ffb070}
-#bhThrow{align-self:center;margin:8px 0 0;border-color:#c7a2ff;color:#dcc4ff}#bfBtn{align-self:center;margin:8px 0 0;border-color:#ffb38a;color:#ffd6c2}#bfBtn[hidden]{display:none}#bf #bfcap{top:64%}#bf #bfhint{top:86%}
+#bhThrow{align-self:center;margin:8px 0 0;border-color:#c7a2ff;color:#dcc4ff}#bfBtn{align-self:center;margin:8px 0 0;border-color:#ffb38a;color:#ffd6c2}#bfBtn[hidden]{display:none}#bf #bfcap{top:64%}#rbpanel{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:rgba(12,16,34,.9);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:8px}#rbpanel[hidden],#rbmsg[hidden]{display:none}#rbpanel .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#rbpanel .rbl{min-width:76px;font-size:14px;color:#ffe2b8}#rbpanel [data-k]{min-width:44px;padding:6px 10px}#rbgo{justify-self:center;font-size:18px;padding:10px 26px;border-color:#ff9d6b;color:#ffd2b8}#rbmsg b{display:block;font-size:19px}#rbmsg span{display:block;margin-top:4px}#bf #bfhint{top:86%}
 #bhPick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 12px 0}#bhPick[hidden]{display:none}#bhPick .pill{min-height:40px}
 #coreBtn[hidden]{display:none}
 [hidden]{display:none!important}
@@ -222,7 +222,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   <button id="voice" class="pill kidonly" hidden>▶ よんでもらう</button>
   <button id="ringBtn" class="pill" hidden>輪の中に入る</button>
   <button id="rocketBtn" class="pill" hidden>ロケットで宇宙へ</button>
-  <div id="rocketPick" hidden><button id="lpH3" class="pill">種子島から：H3ロケット（補給船・人は乗っていません）</button><button id="lpF9" class="pill">アメリカから：ファルコン9（4人が乗っています）</button></div>
+  <div id="rocketPick" hidden><button id="lpH3" class="pill">種子島から：H3ロケット（補給船・人は乗っていません）</button><button id="lpF9" class="pill">アメリカから：ファルコン9（4人が乗っています）</button><button id="lpRB" class="pill">自分でロケットを組み立てる</button></div>
   <button id="jumpBtn" class="pill" hidden>ここでジャンプしたら</button>
   <div id="jumpBox" hidden><canvas id="jc"></canvas><p id="jumpTxt"></p></div>
   <button id="landBtn" class="pill" hidden>ここに降りたら</button>
@@ -261,6 +261,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
 <div id="jf" hidden><canvas id="jfgl"></canvas><canvas id="jfov"></canvas><div id="jfhud"></div><div id="jfcap"><b></b><span></span></div><p id="jfhint"></p>
   <div id="jfend" hidden><p></p><p class="lsrc" id="jfsrc"></p><div class="row"><button id="jfagain" class="pill">もういちど</button><button id="jfout" class="pill">とじる</button></div></div>
   <button id="jfx" class="pill">とじる</button></div>
+<div id="rb" hidden><canvas id="rbov"></canvas><div id="rbpanel"><div class="row"><span class="rbl" data-l="st">だん</span><button class="pill" data-k="st" data-v="1">1</button><button class="pill" data-k="st" data-v="2">2</button><button class="pill" data-k="st" data-v="3">3</button></div><div class="row"><span class="rbl" data-l="fu">ねんりょう</span><button class="pill" data-k="fu" data-v="s">すくない</button><button class="pill" data-k="fu" data-v="m">ふつう</button><button class="pill" data-k="fu" data-v="l">おおい</button></div><div class="row"><span class="rbl" data-l="ne">エンジン</span><button class="pill" data-k="ne" data-v="1">1</button><button class="pill" data-k="ne" data-v="3">3</button><button class="pill" data-k="ne" data-v="5">5</button><button class="pill" data-k="ne" data-v="9">9</button></div><div class="row"><span class="rbl" data-l="nb">ブースター</span><button class="pill" data-k="nb" data-v="0">なし</button><button class="pill" data-k="nb" data-v="2">2</button><button class="pill" data-k="nb" data-v="4">4</button></div><button id="rbgo" class="pill">はっしゃ！</button></div><div id="rbmsg" hidden><b></b><span></span><p class="lsrc" id="rbnote"></p><div class="row"><button id="rbagain" class="pill">もういちど つくる</button><button id="rbout" class="pill">とじる</button></div></div><button id="rbx" class="pill">とじる</button></div>
 <div id="bf" hidden><canvas id="bfov"></canvas><div id="bfcap"><b></b><span></span></div><p id="bfhint"></p>
   <div id="bfend" hidden><p></p><p class="lsrc" id="bfsrc"></p><div class="row"><button id="bfagain" class="pill">もういちど</button><button id="bfout" class="pill">とじる</button></div></div>
   <button id="bfx" class="pill">とじる</button></div>
@@ -289,7 +290,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
 const $=s=>document.querySelector(s);
 const failMsg=()=>{const b=$('#go');if(b&&b.disabled)b.textContent='うまく準備できませんでした。ページを開き直してください'};
 addEventListener('error',failMsg);setTimeout(failMsg,25000);
-const SRC={bfImg:'https://imagine.gsfc.nasa.gov/educators/blackholes/imagine/page4.html',bfCha:'https://www.nasa.gov/missions/chandra/nasas-chandra-reveals-stars-inner-conflict-before-explosion/',bfHub:'https://science.nasa.gov/missions/hubble/collapsing-star-gives-birth-to-a-black-hole/',nasaN:'https://science.nasa.gov/neptune/facts',nssdcN:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html',huesoN:'https://arxiv.org/abs/2111.15494',aplinN:'https://arxiv.org/abs/1907.07151',eosD:'https://eos.org/articles/diamonds-really-do-rain-on-neptune-experiments-conclude',supI:'https://physicstoday.aip.org/news/ice-giant-interiors-support-superionic-water',nettN:'https://arxiv.org/abs/1207.2309',junoL:'https://www.jpl.nasa.gov/news/shallow-lightning-and-mushballs-reveal-ammonia-to-nasas-juno-scientists/',becker:'https://www.nature.com/articles/s41586-020-2532-1',guillot:'https://arxiv.org/pdf/2012.14316v1.pdf',swri:'https://www.missionjuno.swri.edu/jupiter/the-interior/',galp:'https://science.nasa.gov/mission/galileo-jupiter-atmospheric-probe',galt:'https://nssdc.gsfc.nasa.gov/planetary/galileo_probe_time.html',galq:'https://astro.sci.muni.cz/pub/galileo/first_science_summary.html',seiff:'https://scilit.com/publications/6b0a667f02c25225fbbd3003a586a7e2',atk:'https://ui.adsabs.harvard.edu/abs/1997Natur.388..649A/abstract',jfact:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html',ostx:'https://openstax.org/books/astronomy-2e/pages/11-3-atmospheres-of-the-giant-planets',
+const SRC={rbF9:'https://en.wikipedia.org/wiki/Falcon_9',rbDv:'https://en.wikipedia.org/wiki/Delta-v_budget',bfImg:'https://imagine.gsfc.nasa.gov/educators/blackholes/imagine/page4.html',bfCha:'https://www.nasa.gov/missions/chandra/nasas-chandra-reveals-stars-inner-conflict-before-explosion/',bfHub:'https://science.nasa.gov/missions/hubble/collapsing-star-gives-birth-to-a-black-hole/',nasaN:'https://science.nasa.gov/neptune/facts',nssdcN:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html',huesoN:'https://arxiv.org/abs/2111.15494',aplinN:'https://arxiv.org/abs/1907.07151',eosD:'https://eos.org/articles/diamonds-really-do-rain-on-neptune-experiments-conclude',supI:'https://physicstoday.aip.org/news/ice-giant-interiors-support-superionic-water',nettN:'https://arxiv.org/abs/1207.2309',junoL:'https://www.jpl.nasa.gov/news/shallow-lightning-and-mushballs-reveal-ammonia-to-nasas-juno-scientists/',becker:'https://www.nature.com/articles/s41586-020-2532-1',guillot:'https://arxiv.org/pdf/2012.14316v1.pdf',swri:'https://www.missionjuno.swri.edu/jupiter/the-interior/',galp:'https://science.nasa.gov/mission/galileo-jupiter-atmospheric-probe',galt:'https://nssdc.gsfc.nasa.gov/planetary/galileo_probe_time.html',galq:'https://astro.sci.muni.cz/pub/galileo/first_science_summary.html',seiff:'https://scilit.com/publications/6b0a667f02c25225fbbd3003a586a7e2',atk:'https://ui.adsabs.harvard.edu/abs/1997Natur.388..649A/abstract',jfact:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html',ostx:'https://openstax.org/books/astronomy-2e/pages/11-3-atmospheres-of-the-giant-planets',
   moonw:'https://science.nasa.gov/moon/weather-on-the-moon/',titan:'https://www.planetary.org/articles/what-would-it-be-like-to-stand-on-the-surface-of-titan',bhfall:'https://science.nasa.gov/universe/black-holes/supermassive-black-holes/new-nasa-black-hole-visualization-takes-viewers-beyond-the-brink/',bhtde:'https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/',bhastro:'https://www.astronomy.com/science/ask-astro-can-an-observer-ever-see-something-fall-into-a-black-hole/',
   iss:'https://www.nasa.gov/international-space-station/space-station-facts-and-figures/',
   kscf:'https://www.kennedyspacecenter.com/the-20-most-frequently-asked-questions-about-the-international-space-station/',
@@ -1494,7 +1495,7 @@ function hxSet(){const b=$('#hxBtn');if(!b)return;const g=D[cur].id==='galaxy',o
   nt.hidden=!on||!HX.info;nt.textContent=KIDM?HXT.k:HXT.r;
   const pk=$('#hxPick');pk.hidden=!on;if(on){const nm=KIDM?['ぜんぶ','すい','きん','ち','か','もく','ど','てん','かい']:['全部','水','金','地','火','木','土','天','海'];
     pk.innerHTML=nm.map((t,k)=>{const c=k?'#'+new THREE.Color(hxP[k-1].cc).getHexString():'';return `<button data-k="${k-1}" class="${HX.sel===k-1?'on':''}"${c?` style="border-color:${c};color:${HX.sel===k-1?'#0a0d1c':c}${HX.sel===k-1?';background:'+c:''}"`:''}>${t}</button>`}).join('')}}
-function ringBtnSet(){hxSet();try{bhSet()}catch(e){}try{landSet()}catch(e){}try{const rb=$('#rocketBtn');rb.hidden=D[cur].id!=='earth';rb.textContent=KIDM?'ロケットで うちゅうへ':'ロケットで宇宙へ';if(rb.hidden)$('#rocketPick').hidden=true;$('#lpH3').textContent=KIDM?'たねがしまから（にもつの ふね）':'種子島から：H3ロケット（補給船・人は乗っていません）';$('#lpF9').textContent=KIDM?'アメリカから（4にんが のってる）':'アメリカから：ファルコン9（4人が乗っています）';jumpSet();if(ORB.on){orbBtns();ORB.hud=0;ORB.hudS=''}}catch(e){}const b=$('#ringBtn');b.hidden=D[cur].id!=='saturn';b.textContent=focus==='ringin'?(KIDM?'どせいに もどる':'土星にもどる'):(KIDM?'わの なかに はいる':'輪の中に入る')}
+function ringBtnSet(){hxSet();try{bhSet()}catch(e){}try{landSet()}catch(e){}try{const rb=$('#rocketBtn');rb.hidden=D[cur].id!=='earth';rb.textContent=KIDM?'ロケットで うちゅうへ':'ロケットで宇宙へ';if(rb.hidden)$('#rocketPick').hidden=true;$('#lpH3').textContent=KIDM?'たねがしまから（にもつの ふね）':'種子島から：H3ロケット（補給船・人は乗っていません）';$('#lpF9').textContent=KIDM?'アメリカから（4にんが のってる）':'アメリカから：ファルコン9（4人が乗っています）';$('#lpRB').textContent=KIDM?'じぶんで ロケットを つくる':'自分でロケットを組み立てる';jumpSet();if(ORB.on){orbBtns();ORB.hud=0;ORB.hudS=''}}catch(e){}const b=$('#ringBtn');b.hidden=D[cur].id!=='saturn';b.textContent=focus==='ringin'?(KIDM?'どせいに もどる':'土星にもどる'):(KIDM?'わの なかに はいる':'輪の中に入る')}
 const ease=t=>t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function applyFlight(k){
   const f=flight;const e=ease(k);posOf(f.id,tmpV);
@@ -3003,6 +3004,91 @@ function bfFrame(dt){const now=performance.now(),k=bfSize();
 $('#bfx').addEventListener('click',bfClose);$('#bfout').addEventListener('click',bfClose);
 $('#bfagain').addEventListener('click',()=>{try{vStop()}catch(e){}BF.on=false;bfOpen()});
 $('#bfBtn').addEventListener('click',bfOpen);
+/* ---------- ロケットをつくろう：ロケットの式で、飛べるかどうかを計算する ---------- */
+// エンジン1基の力と燃料の量はファルコン9に合わせた目安（1段目：エンジン9基で合計7607kN・燃料約396t、2段目：燃料約93t）
+// 地球を回るには、空気と重力で失う分を入れて秒速約9.3〜10km（ここでは9.4km）。月へはそこから約3.2km
+const RB={on:false,st:2,fu:'m',ne:9,nb:0,mode:'build',T:0,res:null,parts:[],smoke:[],said:{}};
+const rbov=$('#rbov'),rbo=rbov.getContext('2d');
+const RBF={s:200,m:400,l:600};
+function rbCalc(){const F1=RBF[RB.fu],F=[F1,F1*0.25,F1*0.0625].slice(0,RB.st),dry=[F[0]*0.05+RB.ne*0.5].concat(F.slice(1).map(f=>f*0.05+0.5)),ve=[2900,3400,3400];
+  let m=F.reduce((a,b)=>a+b,0)+dry.reduce((a,b)=>a+b,0)+13+RB.nb*110;const m0=m,T=RB.ne*845+RB.nb*2000,twr=T/(m*9.81);let dv=0;const seg=[];
+  if(RB.nb){const d=2600*Math.log(m/(m-RB.nb*100));dv+=d;seg.push({k:'b',d});m-=RB.nb*110}
+  for(let i=0;i<F.length;i++){const d=ve[i]*Math.log(m/(m-F[i]));dv+=d;seg.push({k:'s'+i,d});m-=F[i]+dry[i]}
+  const r=twr<1?'heavy':dv<2000?'sky':dv<9400?'sub':dv<12600?'orbit':'moon';return{twr,dv,m0,seg,r}}
+function rbSet(){$('#rbpanel').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(RB[b.dataset.k])===b.dataset.v));
+  const L=KIDM?{st:'だん',fu:'ねんりょう',ne:'エンジン',nb:'ブースター',s:'すくない',m:'ふつう',l:'おおい',go:'はっしゃ！',n0:'なし'}:{st:'段',fu:'燃料',ne:'エンジン',nb:'ブースター',s:'少ない',m:'ふつう',l:'多い',go:'発射！',n0:'なし'};
+  $('#rbpanel').querySelectorAll('.rbl').forEach(e=>e.textContent=L[e.dataset.l]);$('#rbpanel').querySelectorAll('[data-k=fu]').forEach(b=>b.textContent=L[b.dataset.v]);
+  const n0=$('#rbpanel [data-k=nb][data-v="0"]');if(n0)n0.textContent=L.n0;$('#rbgo').textContent=L.go}
+function rbOpen(){if(JF.on||BF.on||LCH.on)return;try{$('#rocketPick').hidden=true}catch(e){}autoTour=false;$('#auto').setAttribute('aria-pressed',false);
+  if(KIDM)vPre(['rb-0','rb-heavy','rb-sub','rb-orbit','rb-moon','rb-sep']);
+  Object.assign(RB,{on:true,mode:'build',T:0,res:null,parts:[],smoke:[]});const E=$('#rb');E.hidden=false;E.classList.remove('fade');$('#rbmsg').hidden=true;$('#rbpanel').hidden=false;rbSet();
+  try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}if(KIDM&&Snd.on)playVoice('rb-0',300)}
+function rbClose(){if(!RB.on)return;RB.on=false;try{vStop();Snd.duck(false)}catch(e){}const E=$('#rb');E.classList.add('fade');setTimeout(()=>{if(!RB.on)E.hidden=true},800);autoTimer=performance.now()}
+function rbGo(){RB.res=rbCalc();RB.mode='fly';RB.T=0;RB.parts=[];RB.smoke=[];RB.said={};$('#rbpanel').hidden=true;$('#rbmsg').hidden=true;
+  const r=RB.res,n=r.seg.length;RB.burn=n*3;RB.top=r.r==='sky'?2+8*r.dv/2000:r.r==='sub'?100+900*Math.pow((r.dv-2000)/7400,2):r.r==='orbit'?400:400;
+  try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}}
+// ロケットの絵（下の段から。drop＝もう外した数。ブースターがあれば最初に外れる）
+function rbRocket(o,x,y,k,drop,sc){const s=k*sc,F1=RBF[RB.fu],H1=150*Math.pow(F1/400,0.6)*s,W=30*s,Hs=[H1,H1*0.45,H1*0.22].slice(0,RB.st);
+  const bOn=RB.nb&&drop<1,i0=Math.max(0,drop-(RB.nb?1:0));let yy=y;
+  if(i0<Hs.length){const n=i0===0?RB.ne:1,cnt=Math.min(n,9),bw=Math.min(W/Math.min(cnt,5),9*s);o.fillStyle='#555';
+    for(let j=0;j<cnt;j++){const row=j<5?0:1,rc=row?cnt-5:Math.min(cnt,5),cx=x+(j-(row?5:0)-(rc-1)/2)*bw,bt=yy+(7+row*4)*s;o.beginPath();o.moveTo(cx-bw*0.3,yy);o.lineTo(cx+bw*0.45,bt);o.lineTo(cx-bw*0.45,bt);o.lineTo(cx+bw*0.3,yy);o.fill()}}
+  if(bOn){const bh=H1*0.75,bw=12*s;for(let i=0;i<RB.nb;i++){const sd=i%2?1:-1,off=(W/2+bw/2+(i>1?bw:0))*sd;o.fillStyle=i>1?'#e8e2d6':'#f7f2e8';o.fillRect(x+off-bw/2,yy-bh,bw,bh);o.beginPath();o.moveTo(x+off-bw/2,yy-bh);o.lineTo(x+off,yy-bh-bw*1.2);o.lineTo(x+off+bw/2,yy-bh);o.fill()}}
+  for(let i=i0;i<Hs.length;i++){const hh=Hs[i];o.fillStyle=['#f4f4f2','#ececea','#e4e4e2'][i];o.fillRect(x-W/2,yy-hh,W,hh);o.fillStyle='rgba(0,0,0,0.25)';o.fillRect(x-W/2,yy-hh,W*0.18,hh);o.fillStyle='#222';o.fillRect(x-W/2,yy-hh,W,2*s);yy-=hh}
+  o.fillStyle='#e9eef5';o.beginPath();o.moveTo(x-W/2,yy);o.lineTo(x-W*0.35,yy-22*s);o.lineTo(x,yy-34*s);o.lineTo(x+W*0.35,yy-22*s);o.lineTo(x+W/2,yy);o.fill();o.fillStyle='#2a3448';o.fillRect(x-4*s,yy-20*s,8*s,5*s);return yy-34*s}
+function rbY(h){return Math.log10(1+Math.max(0,h))}
+function rbFrame(dt){if(!RB.on)return;const k=Math.min(window.devicePixelRatio||1,2),W=innerWidth,H=innerHeight;if(rbov.width!==Math.round(W*k)||rbov.height!==Math.round(H*k)){rbov.width=Math.round(W*k);rbov.height=Math.round(H*k)}
+  const o=rbo,w=rbov.width,h=rbov.height;o.clearRect(0,0,w,h);RB.T+=dt;
+  if(RB.mode==='build'){const g=o.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0b1838');g.addColorStop(1,'#1c3a6a');o.fillStyle=g;o.fillRect(0,0,w,h);o.fillStyle='#3a3f48';o.fillRect(0,h*0.56,w,h*0.44);
+    const sc=Math.min(1.6,h*0.5/(150*Math.pow(RBF[RB.fu]/400,0.6)*k*1.9+60*k));rbRocket(o,w/2,h*0.56,k,0,sc);
+    const r=rbCalc();o.font=`700 ${Math.round(13*k)}px sans-serif`;o.textAlign='center';o.fillStyle='#ffe2b8';
+    o.fillText(KIDM?`おもさ ${Math.round(r.m0)}トン`:`重さ 約${Math.round(r.m0)}t（ふね13tを含む）`,w/2,h*0.06+8*k);return}
+  // 飛ぶ
+  const r=RB.res,T=RB.T,cd=2.2;let alt=0,fall=0,stg=0;
+  if(r.r==='heavy'){alt=0}
+  else{const tb=Math.max(0,T-cd),up=RB.burn+2,hp=RB.top;
+    if(tb<up){const q=tb/up;alt=hp*q*q*(3-2*q)*(r.r==='orbit'||r.r==='moon'?1:1)}else if(r.r==='sky'||r.r==='sub'){const q=Math.min(1,(tb-up)/4);alt=hp*(1-q*q);fall=1}else alt=hp;
+    stg=Math.min(r.seg.length,Math.floor(tb/3))}
+  // 切りはなし
+  if(r.r!=='heavy'){const tb=T-cd;for(let i=1;i<=r.seg.length-1;i++){if(tb>i*3&&!RB.said['s'+i]){RB.said['s'+i]=1;RB.parts.push({x:w/2,y:h*0.62,vy:0,vx:(Math.random()-0.5)*40*k,life:3});if(KIDM&&Snd.on&&i===1)playVoice('rb-sep',0,true)}}}
+  // 空
+  const sp=jfC(0,1,rbY(alt)/rbY(80)),top=[Math.round(110*(1-sp)),Math.round(170*(1-sp)),Math.round(235*(1-sp)+12*sp)],bot=[Math.round(170*(1-sp)),Math.round(210*(1-sp)),Math.round(250*(1-sp)+20*sp)];
+  const g=o.createLinearGradient(0,0,0,h);g.addColorStop(0,`rgb(${top})`);g.addColorStop(1,`rgb(${bot})`);o.fillStyle=g;o.fillRect(0,0,w,h);
+  if(sp>0.5){o.fillStyle=`rgba(255,255,255,${Math.min(1,(sp-0.5)*1.6)})`;for(let i=1;i<=90;i++){o.fillRect(((i*0.618034)%1)*w,((i*0.3819)%1)*h,1.5*k,1.5*k)}}
+  const ry=h*0.62,S=h*0.42;
+  // 目じるし（富士山・飛行機・宇宙・宇宙ステーション）
+  o.font=`${Math.round(12*k)}px sans-serif`;o.textAlign='left';
+  [[3.776,KIDM?'ふじさん':'富士山 3776m'],[10,KIDM?'ひこうき':'旅客機 約10km'],[100,KIDM?'ここから うちゅう':'宇宙 100km'],[400,KIDM?'うちゅうステーション':'宇宙ステーション 約400km']].forEach(m=>{const y=ry-(rbY(m[0])-rbY(alt))*S;if(y>-20&&y<h+20){o.strokeStyle='rgba(255,255,255,0.45)';o.setLineDash([6*k,6*k]);o.beginPath();o.moveTo(0,y);o.lineTo(w,y);o.stroke();o.setLineDash([]);o.fillStyle='#fff';o.fillText(m[1],10*k,y-6*k)}});
+  // 地面
+  const gy=ry+(rbY(alt))*S;if(gy<h){o.fillStyle='#3a3f48';o.fillRect(0,gy,w,h-gy);o.fillStyle='#555b66';o.fillRect(w/2-50*k,gy-6*k,100*k,6*k)}
+  // 地球（まわれた時）
+  if((r.r==='orbit'||r.r==='moon')&&T-cd>RB.burn+2){const q=jfC(0,1,(T-cd-RB.burn-2)/2);o.fillStyle=`rgba(60,120,210,${q})`;o.beginPath();o.arc(w/2,h*1.9,h*1.15,0,Math.PI*2);o.fill();o.strokeStyle=`rgba(150,200,255,${q*0.8})`;o.lineWidth=4*k;o.stroke()}
+  if(r.r==='moon'&&T-cd>RB.burn+4){const q=jfC(0,1,(T-cd-RB.burn-4)/2);o.fillStyle=`rgba(220,220,210,${q})`;o.beginPath();o.arc(w*0.82,h*0.14,26*k,0,Math.PI*2);o.fill()}
+  // 煙・切りはなした部品
+  for(const p of RB.parts){p.vy+=180*k*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;p.life-=dt;o.fillStyle='rgba(230,230,228,0.9)';o.fillRect(p.x-8*k,p.y,16*k,40*k)}RB.parts=RB.parts.filter(p=>p.life>0);
+  const burning=r.r!=='heavy'&&T>cd&&T-cd<RB.burn,shake=(r.r==='heavy'&&T>cd)||burning&&T-cd<3?(Math.random()-0.5)*4*k:0;
+  if(T>cd*0.6&&(burning||r.r==='heavy')&&RB.smoke.length<140)for(let i=0;i<3;i++)RB.smoke.push({x:w/2+(Math.random()-0.5)*30*k,y:ry+10*k,vx:(Math.random()-0.5)*80*k,vy:(Math.random()*30+20)*k,r:8*k,a:0.6});
+  for(const s of RB.smoke){s.x+=s.vx*dt;s.y+=s.vy*dt+ (alt>0.05&&r.r!=='heavy'?90*k*dt*(1+alt):0);s.r+=14*k*dt;s.a-=0.25*dt;o.fillStyle=`rgba(235,235,232,${Math.max(0,s.a)})`;o.beginPath();o.arc(s.x,s.y,s.r,0,Math.PI*2);o.fill()}RB.smoke=RB.smoke.filter(s=>s.a>0&&s.y<h+50);
+  // ロケット（まわれた後はふねだけ横へ）
+  let x=w/2+shake,yb=ry;const orbOn=(r.r==='orbit'||r.r==='moon')&&T-cd>RB.burn+2;
+  if(orbOn){const q=T-cd-RB.burn-2;x=w/2+Math.sin(q*0.6)*w*0.3;yb=ry-20*k;if(r.r==='moon'&&q>2){x+=(q-2)*w*0.12;yb-=(q-2)*h*0.1}}
+  const dropN=r.r==='heavy'?0:Math.min(r.seg.length-1,stg)+(orbOn?9:0);
+  const flame=burning||r.r==='heavy'&&T>cd;if(flame&&!orbOn){o.fillStyle=r.r==='heavy'?'rgba(255,170,70,0.7)':'rgba(255,190,80,0.95)';o.beginPath();o.moveTo(x-10*k,yb+8*k);o.lineTo(x,yb+(r.r==='heavy'?30:60+Math.random()*25)*k);o.lineTo(x+10*k,yb+8*k);o.fill()}
+  if(orbOn){o.fillStyle='#e9eef5';o.beginPath();o.moveTo(x-12*k,yb);o.lineTo(x,yb-24*k);o.lineTo(x+12*k,yb);o.fill()}else rbRocket(o,x,yb,k,dropN,0.8);
+  // たかさ
+  o.font=`700 ${Math.round(15*k)}px sans-serif`;o.textAlign='right';o.fillStyle='#fff';const at=alt<1?Math.round(alt*1000)+'m':Math.round(alt)+'km';o.fillText((KIDM?'たかさ ':'高さ（目安） ')+at,w-12*k,40*k);
+  if(T<cd){o.font=`700 ${Math.round(48*k)}px sans-serif`;o.textAlign='center';o.fillText(String(3-Math.floor(T/cd*3)),w/2,h*0.3)}
+  // おわり
+  const tEnd=r.r==='heavy'?cd+3:r.r==='sky'||r.r==='sub'?cd+RB.burn+2+4.5:cd+RB.burn+2+(r.r==='moon'?6:3.5);
+  if(T>tEnd&&$('#rbmsg').hidden)rbShow(r)}
+function rbShow(r){const M=$('#rbmsg');M.hidden=false;const kd=KIDM,dv=(r.dv/1000).toFixed(1);
+  const K={heavy:['おもすぎて うごかない！','エンジンを ふやすか、ねんりょうを へらしてみよう'],sky:['そらまでは いったけど…','うちゅうには とどかなかった。ねんりょうか だんを ふやしてみよう'],sub:['うちゅうに とどいた！ でも おちてきちゃった','ちきゅうを まわるには、もっと はやさが いるよ。だんを ふやすと、からっぽの タンクを すてて かるく なれるよ'],orbit:['やったね！ ちきゅうを まわれたよ','ほんものの ファルコン9も、2だんで ちきゅうを まわるよ'],moon:['すごい！ つきまで いける はやさ！','アポロの ロケットも 3だん だったよ']}[r.r];
+  const A={heavy:['重すぎて持ち上がらない',`押す力が重さの${r.twr.toFixed(2)}倍。1倍より大きくないと浮きません。エンジンを増やすか、燃料を減らします。`],sky:['宇宙に届かない',`出せる速さは秒速${dv}km。`],sub:['宇宙には届いたが、落ちてくる',`出せる速さは秒速${dv}km。地球を回るには秒速約9.4km（空気と重力で失う分を含む）が必要です。段を増やすと、空のタンクを捨てて軽くなれます。`],orbit:['地球を回れた',`出せる速さは秒速${dv}km（地球を回るのに約9.4km）。本物のファルコン9も2段です。`],moon:['月まで行ける速さ',`出せる速さは秒速${dv}km。地球を回る約9.4kmに、月へ向かう約3.2kmを足した分を超えました。アポロのサターンVも3段でした。`]}[r.r];
+  const x=kd?K:A;M.querySelector('b').textContent=x[0];M.querySelector('span').textContent=x[1];
+  $('#rbnote').innerHTML=kd?'':'<small>ロケットの式で計算した目安です。エンジン1基の力と燃料の量はファルコン9（1段目：エンジン9基・燃料約396t、2段目：燃料約93t）に合わせ、ふねは13t。ブースターは本物と違い、先に燃えて先に外れる形にしています。高さは見やすくした目安です。</small><br>出典：'+[['rbF9','ファルコン9（Wikipedia）'],['rbDv','地球を回る・月へ行く速さ（Wikipedia）']].map(x=>`<a href="${SRC[x[0]]}" target="_blank" rel="noopener">${x[1]}</a>`).join('・');
+  if(KIDM&&Snd.on)playVoice(r.r==='sky'?'rb-sub':'rb-'+r.r,100)}
+$('#rbpanel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;RB[k]=k==='fu'?v:+v;rbSet()});
+$('#rbgo').addEventListener('click',rbGo);$('#rbagain').addEventListener('click',()=>{RB.mode='build';$('#rbmsg').hidden=true;$('#rbpanel').hidden=false;try{vStop()}catch(e){}});
+$('#rbx').addEventListener('click',rbClose);$('#rbout').addEventListener('click',rbClose);$('#lpRB').addEventListener('click',rbOpen);
 
 
 /* ---------- ロケットと離れたあと：船が宇宙ステーションに着くまで ---------- */
@@ -3534,6 +3620,7 @@ function frame(now){
   if(LCH.on){lchFrame(dt);return}
   if(JF.on){jfFrame(dt);return}
   if(BF.on){bfFrame(dt);return}
+  if(RB.on){rbFrame(dt);return}
   mapNote();
   // 品質の自動調整
   // 品質の自動調整（準備中・ワープ中・一瞬の引っかかりは数えない。重かった細かさには戻さない）
