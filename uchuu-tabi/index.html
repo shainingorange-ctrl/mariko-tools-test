@@ -290,7 +290,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
 const $=s=>document.querySelector(s);
 const failMsg=()=>{const b=$('#go');if(b&&b.disabled)b.textContent='うまく準備できませんでした。ページを開き直してください'};
 addEventListener('error',failMsg);setTimeout(failMsg,25000);
-const SRC={nasaS:'https://science.nasa.gov/saturn/facts/',nssdcS:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html',esaS:'https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens/Facts_about_Saturn',mousisS:'https://arxiv.org/abs/1404.4811',sromS:'https://arxiv.org/abs/1502.05893',satEvo:'https://arxiv.org/abs/2205.06914',guilS:'https://arxiv.org/abs/astro-ph/9907402',mankS:'https://arxiv.org/abs/2104.13385',cnesS:'https://cnes.fr/en/saturn',cassF:'https://www.jpl.nasa.gov/news/cassini-spacecraft-makes-its-final-approach-to-saturn',nasaU:'https://science.nasa.gov/uranus/facts/',nssdcU:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html',irwU:'https://www.jpl.nasa.gov/news/what-uranus-cloud-tops-have-in-common-with-rotten-eggs/',rbF9:'https://en.wikipedia.org/wiki/Falcon_9',rbDv:'https://en.wikipedia.org/wiki/Delta-v_budget',bfImg:'https://imagine.gsfc.nasa.gov/educators/blackholes/imagine/page4.html',bfCha:'https://www.nasa.gov/missions/chandra/nasas-chandra-reveals-stars-inner-conflict-before-explosion/',bfHub:'https://science.nasa.gov/missions/hubble/collapsing-star-gives-birth-to-a-black-hole/',nasaN:'https://science.nasa.gov/neptune/facts',nssdcN:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html',huesoN:'https://arxiv.org/abs/2111.15494',aplinN:'https://arxiv.org/abs/1907.07151',eosD:'https://eos.org/articles/diamonds-really-do-rain-on-neptune-experiments-conclude',supI:'https://physicstoday.aip.org/news/ice-giant-interiors-support-superionic-water',nettN:'https://arxiv.org/abs/1207.2309',junoL:'https://www.jpl.nasa.gov/news/shallow-lightning-and-mushballs-reveal-ammonia-to-nasas-juno-scientists/',becker:'https://www.nature.com/articles/s41586-020-2532-1',guillot:'https://arxiv.org/pdf/2012.14316v1.pdf',swri:'https://www.missionjuno.swri.edu/jupiter/the-interior/',galp:'https://science.nasa.gov/mission/galileo-jupiter-atmospheric-probe',galt:'https://nssdc.gsfc.nasa.gov/planetary/galileo_probe_time.html',galq:'https://astro.sci.muni.cz/pub/galileo/first_science_summary.html',seiff:'https://scilit.com/publications/6b0a667f02c25225fbbd3003a586a7e2',atk:'https://ui.adsabs.harvard.edu/abs/1997Natur.388..649A/abstract',jfact:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html',ostx:'https://openstax.org/books/astronomy-2e/pages/11-3-atmospheres-of-the-giant-planets',
+const SRC={msfcS:'https://solarscience.msfc.nasa.gov/interior.shtml',pspS:'https://science.nasa.gov/blogs/parker-solar-probe/2024/12/27/nasas-parker-solar-probe-reports-successful-closest-approach-to-sun/',nasaS:'https://science.nasa.gov/saturn/facts/',nssdcS:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html',esaS:'https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens/Facts_about_Saturn',mousisS:'https://arxiv.org/abs/1404.4811',sromS:'https://arxiv.org/abs/1502.05893',satEvo:'https://arxiv.org/abs/2205.06914',guilS:'https://arxiv.org/abs/astro-ph/9907402',mankS:'https://arxiv.org/abs/2104.13385',cnesS:'https://cnes.fr/en/saturn',cassF:'https://www.jpl.nasa.gov/news/cassini-spacecraft-makes-its-final-approach-to-saturn',nasaU:'https://science.nasa.gov/uranus/facts/',nssdcU:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html',irwU:'https://www.jpl.nasa.gov/news/what-uranus-cloud-tops-have-in-common-with-rotten-eggs/',rbF9:'https://en.wikipedia.org/wiki/Falcon_9',rbDv:'https://en.wikipedia.org/wiki/Delta-v_budget',bfImg:'https://imagine.gsfc.nasa.gov/educators/blackholes/imagine/page4.html',bfCha:'https://www.nasa.gov/missions/chandra/nasas-chandra-reveals-stars-inner-conflict-before-explosion/',bfHub:'https://science.nasa.gov/missions/hubble/collapsing-star-gives-birth-to-a-black-hole/',nasaN:'https://science.nasa.gov/neptune/facts',nssdcN:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html',huesoN:'https://arxiv.org/abs/2111.15494',aplinN:'https://arxiv.org/abs/1907.07151',eosD:'https://eos.org/articles/diamonds-really-do-rain-on-neptune-experiments-conclude',supI:'https://physicstoday.aip.org/news/ice-giant-interiors-support-superionic-water',nettN:'https://arxiv.org/abs/1207.2309',junoL:'https://www.jpl.nasa.gov/news/shallow-lightning-and-mushballs-reveal-ammonia-to-nasas-juno-scientists/',becker:'https://www.nature.com/articles/s41586-020-2532-1',guillot:'https://arxiv.org/pdf/2012.14316v1.pdf',swri:'https://www.missionjuno.swri.edu/jupiter/the-interior/',galp:'https://science.nasa.gov/mission/galileo-jupiter-atmospheric-probe',galt:'https://nssdc.gsfc.nasa.gov/planetary/galileo_probe_time.html',galq:'https://astro.sci.muni.cz/pub/galileo/first_science_summary.html',seiff:'https://scilit.com/publications/6b0a667f02c25225fbbd3003a586a7e2',atk:'https://ui.adsabs.harvard.edu/abs/1997Natur.388..649A/abstract',jfact:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html',ostx:'https://openstax.org/books/astronomy-2e/pages/11-3-atmospheres-of-the-giant-planets',
   moonw:'https://science.nasa.gov/moon/weather-on-the-moon/',titan:'https://www.planetary.org/articles/what-would-it-be-like-to-stand-on-the-surface-of-titan',bhfall:'https://science.nasa.gov/universe/black-holes/supermassive-black-holes/new-nasa-black-hole-visualization-takes-viewers-beyond-the-brink/',bhtde:'https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/',bhastro:'https://www.astronomy.com/science/ask-astro-can-an-observer-ever-see-something-fall-into-a-black-hole/',
   iss:'https://www.nasa.gov/international-space-station/space-station-facts-and-figures/',
   kscf:'https://www.kennedyspacecenter.com/the-20-most-frequently-asked-questions-about-the-international-space-station/',
@@ -2622,7 +2622,7 @@ function landDraw(){LD.raf=0;if(!LD.on)return;LD.raf=requestAnimationFrame(landD
 function landSuitSet(){const n=$('#landSuit');if(!n)return;n.querySelectorAll('button').forEach(x=>{const on=(+x.dataset.s===1)===LD.suit;x.setAttribute('aria-pressed',on);x.textContent=x.dataset.s==='1'?(KIDM?'うちゅうふく あり':'宇宙服あり'):(KIDM?'うちゅうふく なし':'宇宙服なし')})}
 function landSet(){landSuitSet();const b=$('#landBtn'),id=D[cur].id,ok=!!LAND[id]&&!ORB.on;b.hidden=!ok;if(LD.on&&(!ok||LD.id!==id))landClose();
   b.textContent=LD.on?(KIDM?'とじる':'降りたらをとじる'):(KIDM?'ここに おりたら？':'ここに降りたら');$('#landBox').hidden=!LD.on;
-  if(LD.on)$('#landTxt').innerHTML=landText(LD.id);{const jb=$('#jfBtn');if(jb){const JT={jupiter:['もくせいの あらしに おちてみる','木星の嵐の中へ落ちてみる'],saturn:['どせいの なかに とびこんでみる','土星の中へ落ちてみる'],uranus:['てんのうせいに とびこんでみる','天王星の中へ落ちてみる'],neptune:['かいおうせいに とびこんでみる','海王星の中へ落ちてみる']}[LD.id];jb.hidden=!(LD.on&&JT);if(JT)jb.textContent=KIDM?JT[0]:JT[1]}}}
+  if(LD.on)$('#landTxt').innerHTML=landText(LD.id);{const jb=$('#jfBtn');if(jb){const JT={jupiter:['もくせいの あらしに おちてみる','木星の嵐の中へ落ちてみる'],saturn:['どせいの なかに とびこんでみる','土星の中へ落ちてみる'],uranus:['てんのうせいに とびこんでみる','天王星の中へ落ちてみる'],neptune:['かいおうせいに とびこんでみる','海王星の中へ落ちてみる'],sun:['たいようの なかに とびこんでみる','太陽の中へ落ちてみる']}[LD.id];jb.hidden=!(LD.on&&JT);if(JT)jb.textContent=KIDM?JT[0]:JT[1]}}}
 function landOpen(){try{jumpClose();jumpSet()}catch(e){}LD.on=true;LD.id=D[cur].id;LD.t0=performance.now();landSet();if(KIDM&&Snd.on)playVoice('land-'+LD.id+(LD.suit?'-s':'-n'),300);if(!LD.raf)LD.raf=requestAnimationFrame(landDraw)}
 function landClose(){LD.on=false;if(LD.raf){cancelAnimationFrame(LD.raf);LD.raf=0}const b=$('#landBox');if(b)b.hidden=true;const lb=$('#landBtn');if(lb)lb.textContent=KIDM?'ここに おりたら？':'ここに降りたら'}
 $('#landBtn').addEventListener('click',()=>{if(LD.on)landClose();else landOpen();landSet()});
@@ -2683,7 +2683,7 @@ function jfHot(T){const K=T+273,t=K/100;let r,g,b;
   else{r=jfC(0,1,329.7*Math.pow(t-60,-0.1332)/255);g=jfC(0,1,288.12*Math.pow(t-60,-0.0755)/255);b=1}return[r,g,b]}
 // 深い所の光（22気圧で0、1000気圧で1）
 function jfDeepK(P){if(JP.DeepK)return JP.DeepK(P);return jfC(0,1,(Math.log10(P)-Math.log10(22))/(3-Math.log10(22)))}
-function jfGlow(s){const dk=jfDeepK(s.P),c=jfHot(s.T),I=Math.pow(dk,1.6)*(0.8+0.12*jfC(0,1,Math.log(Math.max(1,s.T)/1000)/Math.log(20)));return c.map(v=>v*I)}
+function jfGlow(s){if(JP.Glow)return JP.Glow(s);const dk=jfDeepK(s.P),c=jfHot(s.T),I=Math.pow(dk,1.6)*(0.8+0.12*jfC(0,1,Math.log(Math.max(1,s.T)/1000)/Math.log(20)));return c.map(v=>v*I)}
 function jfMet(D){if(JP.Met)return JP.Met(D);return jfC(0,1,(Math.log(D)-Math.log(9000))/(Math.log(23830)-Math.log(9000)))}
 function jfGL(){JF.gls=JF.gls||{};const key=JP.id;if(key in JF.gls){const G=JF.gls[key];if(G&&JF.cur!==G){try{G.g.useProgram(G.pr);G.g.bindBuffer(G.g.ARRAY_BUFFER,G.b);G.g.enableVertexAttribArray(G.loc);G.g.vertexAttribPointer(G.loc,2,G.g.FLOAT,false,0,0)}catch(e){}JF.cur=G}return G}JF.gls[key]=null;
   try{const g=JF.raw||jfcv.getContext('webgl',{antialias:false,depth:false,alpha:false})||jfcv.getContext('experimental-webgl');if(!g)return null;JF.raw=g;
@@ -2746,7 +2746,7 @@ function jfShowEnd(){const p=$('#jfend');p.hidden=false;if(JP.endF){JP.endF(p);i
    :'ガリレオ探査機が実際に測れたのは、いちばん上のほんの少し（中心までの0.2％）。ジュノーの電波でも1％足らずです。その下は、重さや磁場の測定と計算から考えられている姿です。<br><small>雲の上から22気圧までの深さ・気温・気圧はガリレオの記録を計算でつないだもの（ガリレオは乾いた場所に落ちたので、嵐の中では少し違うはずです）。雷・ひょう・雨・上昇気流はジュノーの観測と研究から。雲の形、光の色、ひょうの大きさ、時間の早さは想像です。22気圧から1000気圧までの深さ（約600km）は目安として計算したもの。その下の深さ・気圧・気温は、ジュノーのチームが示す層の数字のあいだを計算でつないでいます。木星の中まで落ちていくことは、本当はできません。</small>';
   $('#jfsrc').innerHTML=KIDM?'':'出典：'+[['galp','NASA ガリレオ突入機'],['galt','NSSDC 突入の時刻表'],['seiff','Seiff ほか 1998'],['atk','Atkinson ほか 1997'],['junoL','JPL 浅い雷とマッシュボール（2020）'],['becker','Becker ほか 2020'],['guillot','Guillot ほか 2020'],['swri','SwRI ジュノー 木星の中'],['jfact','NSSDC 木星データ表'],['suit','NASA 宇宙服の基本']].map(x=>`<a href="${SRC[x[0]]}" target="_blank" rel="noopener">${x[1]}</a>`).join('・');
   if(KIDM&&Snd.on)playVoice('jf-end2',200,true)}
-function jfNum(v){v=Math.round(v);if(v<10000)return String(v);let m=Math.floor(v/10000),r=Math.round((v%10000)/1000)*1000;if(r>=10000){m++;r=0}return m+(KIDM?'まん':'万')+(r&&m<100?r:'')}
+function jfNum(v){v=Math.round(v);if(v<10000)return String(v);if(v>=1e8){const q=v/1e8;return(q>=10?String(Math.round(q)):q.toFixed(1))+(KIDM?'おく':'億')}let m=Math.floor(v/10000),r=Math.round((v%10000)/1000)*1000;if(r>=10000){m++;r=0}return m+(KIDM?'まん':'万')+(r&&m<100?r:'')}
 function jfHud(s,now,up){if(now-JF.hudT<160)return;JF.hudT=now;const deep=s.D>JP.meas+0.1,w=jfWind(s.P),kmh=Math.round(w*3.6/10)*10,T=Math.round(s.T),air=s.P<10?s.P.toFixed(1):jfNum(s.P);
   const tc=T<0?'#a8d4ff':T<50?'#fff':T<121?'#ffd08a':T<3000?'#ff8a78':'#d8e4ff',tt=(T<0?'−':'')+jfNum(Math.abs(T)),dkm=s.D<JP.meas+0.1?s.D.toFixed(1):s.D<1000?String(Math.round(s.D/10)*10):jfNum(s.D),pc=Math.round(s.D/JP.rad*1000)/10;
   const mv=up?(KIDM?'うえへ びょうそく 50m':'上へ押し上げられる 秒速50m'):deep?(KIDM?`まんなかまで ${pc<1?pc.toFixed(1):Math.round(pc)}%`:`中心までの ${pc<1?pc.toFixed(1):Math.round(pc)}%`):(KIDM?`したへ びょうそく ${Math.round(s.v)}m`:`落ちる速さ 秒速${Math.round(s.v)}m`);
@@ -2814,10 +2814,10 @@ function jfDraw2D(s,z,now,k,up,glow){const w=jfov.width,h=jfov.height,o=jfo,D=s.
   o.restore();
   o.save();o.translate(ax+Math.cos(an)*(L*0.72),ay+Math.sin(an)*(L*0.72));o.rotate(an);const sw=0.15*m,sh=0.07*m;o.translate(0,-0.045*m);
   o.fillStyle=C(60,64,72);o.fillRect(-sw/2-0.008*m,-sh/2-0.008*m,sw+0.016*m,sh+0.016*m);o.fillStyle='#0b1418';o.fillRect(-sw/2,-sh/2,sw,sh);o.strokeStyle='rgba(140,220,255,0.6)';o.lineWidth=1.2*k;o.strokeRect(-sw/2,-sh/2,sw,sh);
-  const st=up?'↑ 50 m/s':D>JP.meas+0.1?`${Math.round(s.T)}℃`:'↓ '+Math.round(s.v)+' m/s';
+  const st=up?'↑ 50 m/s':D>JP.meas+0.1?`${s.T<1e5?Math.round(s.T):jfNum(s.T)}℃`:'↓ '+Math.round(s.v)+' m/s';
   o.fillStyle=up?'#ffd28f':'#8fe3ff';o.font=`700 ${Math.round(sh*0.46)}px sans-serif`;o.textAlign='center';o.textBaseline='middle';o.fillText(st,0,sh*0.04);o.restore()}
   // 想像の札（ガリレオより下）
-  if(D>JP.meas+0.1){const tx=KIDM?'ここから さきは そうぞう':'ここから先は想像（計算と予想）';o.font=`700 ${Math.round(12*k)}px sans-serif`;const tw=o.measureText(tx).width,bx=w/2,by=h*0.16;
+  if(D>JP.meas+0.1&&!JP.noBan){const tx=KIDM?'ここから さきは そうぞう':'ここから先は想像（計算と予想）';o.font=`700 ${Math.round(12*k)}px sans-serif`;const tw=o.measureText(tx).width,bx=w/2,by=h*0.16;
     o.fillStyle='rgba(0,0,0,0.5)';o.beginPath();if(o.roundRect)o.roundRect(bx-tw/2-10*k,by-11*k,tw+20*k,22*k,11*k);else o.rect(bx-tw/2-10*k,by-11*k,tw+20*k,22*k);o.fill();
     o.strokeStyle='rgba(255,179,90,0.8)';o.lineWidth=1.2*k;o.stroke();o.fillStyle='#ffd2a6';o.textAlign='center';o.textBaseline='middle';o.fillText(tx,bx,by)}
   // 右はしの深さのものさし（上の半分は雲の中、下の半分は中心まで）
@@ -2979,7 +2979,7 @@ function suCut(C){return function(o,w,h,k,e){const cx=w/2,cy=h*0.3,R=Math.min(w*
   o.font=`700 ${Math.round(12*k)}px sans-serif`;o.textBaseline='middle';o.fillStyle='#fff';o.textAlign='right';o.fillText(KIDM?C.tl[0]:C.tl[1],cx-6*k,cy-R-12*k);
   o.textAlign='left';o.font=`${Math.round(11*k)}px sans-serif`;
   C.lb.forEach(m=>{const s=KIDM?m[2]:m[3];o.fillStyle='rgba(0,0,0,0.6)';const tx=cx+R*m[0],ty=cy-R*m[1];o.fillText(s,tx+1*k,ty+1*k);o.fillStyle='#fff';o.fillText(s,tx,ty)});
-  if(pq>=1){o.font=`700 ${Math.round(12*k)}px sans-serif`;o.fillStyle='#ffd2a6';o.textAlign='center';o.fillText(KIDM?'ここから したは そうぞう':'ここから下は想像',cx,cy+R+(C.ring?30:16)*k)}
+  if(pq>=1){o.font=`700 ${Math.round(12*k)}px sans-serif`;o.fillStyle='#ffd2a6';o.textAlign='center';o.fillText(C.foot?(KIDM?C.foot[0]:C.foot[1]):(KIDM?'ここから したは そうぞう':'ここから下は想像'),cx,cy+R+(C.ring?30:16)*k)}
   o.restore()}}
 function suSrc(L){$('#jfsrc').innerHTML=KIDM?'':'出典：'+L.map(x=>`<a href="${SRC[x[0]]}" target="_blank" rel="noopener">${x[1]}</a>`).join('・')}
 function sEnd(p){p.querySelector('p').innerHTML=KIDM?'どせいの なかに はいった たんさきは、まだ ないんだ。カッシーニは さいごに どせいに とびこんで、くもの うえで もえつきたよ。<br>どせいは とても かるくて、おおきな おふろが あったら、みずに うくんだって。'
@@ -3025,8 +3025,37 @@ const JPU={id:'u',S:UFS,rad:URAD,K:[[0,0],[8,25],[16,57],[24,77],[32,107],[40,18
     tl:['ボイジャーの でんぱは ここまで','ボイジャーの電波はここまで'],lb:[[0.22,0.9,'くもと ガス','雲とガス'],[0.2,0.5,'あつい みずの うみ','熱い水の層'],[0.08,0.08,'いわの しん','岩の芯']]}),endF:uEnd,
   marks:()=>[[57,KIDM?'しろいくも':'メタンの雲'],[77,'ボイジャー'],[107,KIDM?'くさいくも':'硫化水素の雲'],[623,KIDM?'おゆのあめ':'水の雲'],[5830,KIDM?'あついうみ':'熱い水の層'],[13200,KIDM?'ダイヤモンド':'ダイヤモンドの雨'],[URAD,KIDM?'まんなか':'中心']]};
 const JPM={n:JPN,s:JPS,u:JPU};
+/* ---------- 太陽の中へ：NASAの太陽の層の数字をもとにした「もしも」の旅 ---------- */
+// 表面（光球）約5500℃・厚さ約400km（NASA）、表面の密度約0.0000002g/cm³・5700K（NASA MSFC）
+// 対流層の底は深さ約20万km・約200万℃、放射層は約700万℃〜約200万℃・密度約20〜0.2g/cm³、中心核は中心から約17万5000km、中心約1500万℃・約150g/cm³（NASA MSFC・NASA）
+// 対流層の中の温度は、表面から底まで深さに比例するとした目安。気圧は温度と密度から計算した目安（表面は平均分子量1.3、内側は電離した0.6〜0.85）
+const HRAD=696000;
+const HDEEP=[[1,0.07,5700],[400,0.1,6400],[200000,6e7,2.27e6],[521000,1.4e10,7.27e6],[HRAD,2.2e11,1.53e7]];
+function hAt(D){let[P,T]=D<400?[0.07*Math.pow(0.1/0.07,D/400),5700+700*D/400]:suDeep(HDEEP,D);if(D>=400&&D<200000)T=6400+(2.27e6-6400)*(D-400)/199600;return{D,P,T:T-273.15,v:0}}
+const HCP=[
+ {t:0,v:'hf-0',k:['たいように とびこんだよ','ひょうめんは 5500ど。ほんものの うちゅうふくは ちかづく まえに とけちゃうから、もしもの ふくで いくよ'],a:['太陽の表面「光球」（約5500℃）','見えている太陽の表面は約5500℃、厚さは約400kmです（NASA）。本物の宇宙服や探査機はずっと手前でもたないので、ここからは「もしも」の服です。']},
+ {t:8,v:'hf-1',k:['つぶつぶの もよう','あつい ガスが まんなかで わきあがって、ふちで さめて しずんでるよ'],a:['粒状斑','表面は明るい粒と暗い境目の模様。粒の真ん中で熱いガスが湧き上がり、境目で冷えて沈みます。下の対流層の動きが表面に見えているものです。']},
+ {t:16,v:'hf-2',k:['ひょうめんの したに もぐったよ','ここから したの ひかりは、そとまで とどかない。だから そとからは みえないんだ'],a:['光球の下へ','光球が「見える表面」なのは、それより下から出た光が外まで届かないからです。ここから下を外から見ることはできません。']},
+ {t:32,v:'hf-3',k:['ぐつぐつ わきあがる','あつい ガスが うえへ、さめた ガスが したへ。おなべの おゆみたいに うごいてるよ'],a:['対流層（深さ約20万kmまで）','熱いガスのかたまりが上へ昇り、冷えると沈む動きで熱を運んでいます（NASA MSFC）。']},
+ {t:48,v:'hf-4',k:['200まんど！','たいりゅうそうの いちばん そこに きたよ'],a:['対流層の底（深さ約20万km・約200万℃）','ここまで来ると約200万℃（NASA MSFC）。']},
+ {t:64,v:'hf-5',k:['たいようの じしゃくが うまれる ところ','ここで たいようの じしゃくの ちからが つくられてると かんがえられてるよ'],a:['境目の層（タコクライン）','対流層と放射層の境目の薄い層。太陽の磁場はここで生まれると考えられています（NASA MSFC）。']},
+ {t:80,v:'hf-6',k:['ひかりの まいご','ひかりは ぶつかって ばかり。まんなかから そとへ でるまで、17まんねんも かかるんだ'],a:['放射層','中心で生まれたエネルギーが対流層のてっぺんまで届くのに、約17万年かかります（NASA）。温度は約700万℃から約200万℃まで下がっていきます（NASA MSFC）。']},
+ {t:95,v:'hf-7',k:['ちゅうしんかくに はいった','すいそが くっついて ヘリウムに なる ところ。これが たいようの ひかりの もとだよ'],a:['中心核（中心から約17万5000km）','水素がくっついてヘリウムになる核融合で、太陽のエネルギーが生まれます（NASA MSFC）。']},
+ {t:110,v:'hf-8',k:['まんなかに ついた…','1500まんど！ きんの 8ばいも おもい ガスだよ'],a:['中心（約1500万℃）','中心は約1500万℃。1立方センチに約150gで、金の約8倍の重さです（NASA）。']}];
+function hGlow(s){const D=s.D,k=jfC(0,1,Math.log(1+D/400)/Math.log(1+HRAD/400)),a=[1.0,0.62,0.22],b=[1.0,0.86,0.55],c=[1.0,0.96,0.85];
+  const m=k<0.5?a.map((v,i)=>v+(b[i]-v)*k*2):b.map((v,i)=>v+(c[i]-v)*(k-0.5)*2);return m.map(v=>v*(0.95+0.25*k))}
+function hEnd(p){p.querySelector('p').innerHTML=KIDM?'たいようの なかに はいった たんさきは ないんだ。いちばん ちかくまで いったのは、パーカー・ソーラー・プローブ。<br>たいようの なかの ようすは、かがくしゃが けいさんで しらべてるんだ。'
+   :'太陽の中に入った探査機はありません。いちばん近づいたのはパーカー・ソーラー・プローブで、2024年12月24日に表面から約610万kmを通りました（NASA）。<br><small>温度・密度・層の深さはNASA（太陽の基本・マーシャル宇宙飛行センターの太陽の内部）。空気の重さ（気圧）は、その温度と密度から計算した目安です。光の色、落ちる速さ、時間の早さは想像です。</small>';
+  suSrc([['sun','NASA 太陽'],['msfcS','NASA MSFC 太陽の内部'],['pspS','NASA パーカー・ソーラー・プローブ（2024年12月）'],['suit','NASA 宇宙服の基本']])}
+const JPH={id:'h',S:NFS,rad:HRAD,K:[[0,0],[8,300],[16,1500],[24,6000],[32,30000],[40,100000],[48,200000],[56,215000],[64,235000],[72,330000],[80,420000],[88,480000],[95,521000],[103,600000],[110,690000],[116,695500]],CP:HCP,meas:0.01,logD:300,rulM:200000,noBan:true,endV:'hf-end',
+  rainW:[1e9,1e9,1e9,1e9],hailW:[1e9,1e9,1e9,1e9],spW:null,bgW:null,wv:0.002,
+  At:hAt,Wind:()=>0,Sun:()=>1,Alb:()=>[1,0.8,0.5],Amt:()=>0,DeepK:()=>1,Met:()=>0,zv:()=>150,Glow:hGlow,
+  cut:suCut({top:[[0,'#ffe9a0'],[0.5,'#ffc04a'],[1,'#ff9a30']],lay:[[0.97,'#ff9a3c'],[0.713,'#ffc65a'],[0.25,'#fff0b0']],glow:0.5,foot:['ほんとうは まぶしくて みえないよ','中の様子は観測をもとにした計算'],
+    tl:['ここから とびこんだ','ここから飛びこんだ'],lb:[[0.3,0.86,'ぐつぐつの そう','対流層'],[0.22,0.5,'ひかりの まいごの そう','放射層'],[0.06,0.12,'ちゅうしんかく','中心核']]}),endF:hEnd,
+  marks:()=>[[400,KIDM?'ひょうめん':'光球'],[200000,KIDM?'200まんど':'対流層の底'],[521000,KIDM?'ちゅうしんかく':'中心核'],[HRAD,KIDM?'まんなか':'中心']]};
+JPM.h=JPH;
 $('#jfagain').addEventListener('click',()=>{try{vStop()}catch(e){}jfOpen(JP.id)});
-$('#jfBtn').addEventListener('click',()=>jfOpen(LD&&({neptune:'n',saturn:'s',uranus:'u'})[LD.id]||'j'));
+$('#jfBtn').addEventListener('click',()=>jfOpen(LD&&({neptune:'n',saturn:'s',uranus:'u',sun:'h'})[LD.id]||'j'));
 /* ---------- ブラックホールができるまで：NASA（Imagine the Universe・チャンドラ・ハッブル）をもとに ---------- */
 // 太陽の10倍以上の重さの星（NASA Imagine the Universe）。中は玉ねぎのような層で、鉄の芯が太陽の約1.4倍を超えるとつぶれる（NASA チャンドラ 2025）
 // つぶれるのは1秒足らず、温度は1000億度を超える（NASA Imagine the Universe）。爆発せずに消えた星 N6946-BH1（ハッブル 2017）
