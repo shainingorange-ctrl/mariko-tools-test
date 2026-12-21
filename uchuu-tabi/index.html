@@ -290,7 +290,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
 const $=s=>document.querySelector(s);
 const failMsg=()=>{const b=$('#go');if(b&&b.disabled)b.textContent='うまく準備できませんでした。ページを開き直してください'};
 addEventListener('error',failMsg);setTimeout(failMsg,25000);
-const SRC={moonN:'https://science.nasa.gov/moon/facts/',hammer:'https://science.nasa.gov/resource/the-apollo-15-hammer-feather-drop/',ceresN:'https://science.nasa.gov/dwarf-planets/ceres/facts/',plutoSky:'https://www.nasa.gov/image-article/plutos-blue-sky/',rbS:'https://www.redbull.com/int-en/one-jump-eight-records-scientific-achievement',glennE:'https://www.grc.nasa.gov/www/k-12/airplane/atmosmet.html',ozN:'https://spaceplace.nasa.gov/stratosphere/en/',nasaV:'https://science.nasa.gov/venus/facts/',nssdcV:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html',esaV:'https://www.esa.int/Science_Exploration/Space_Science/Venus_Express/Greenhouse_effect_clouds_and_winds',esaV2:'https://www.esa.int/Science_Exploration/Space_Science/Venus_Express/Acid_clouds_and_lightning',landisV:'https://ntrs.nasa.gov/api/citations/20030067857/downloads/20030067857.pdf',venera13:'https://en.wikipedia.org/wiki/Venera_13',nasaM:'https://science.nasa.gov/mars/facts/',nssdcM:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html',glennM:'https://www.grc.nasa.gov/www/k-12/airplane/atmosmrm.html',marsSky:'https://science.nasa.gov/solar-system/planets/mars/what-does-a-sunrise-sunset-look-like-on-mars/',m2020:'https://www.jpl.nasa.gov/news/press_kits/mars_2020/landing/mission/',msfcS:'https://solarscience.msfc.nasa.gov/interior.shtml',pspS:'https://science.nasa.gov/blogs/parker-solar-probe/2024/12/27/nasas-parker-solar-probe-reports-successful-closest-approach-to-sun/',nasaS:'https://science.nasa.gov/saturn/facts/',nssdcS:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html',esaS:'https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens/Facts_about_Saturn',mousisS:'https://arxiv.org/abs/1404.4811',sromS:'https://arxiv.org/abs/1502.05893',satEvo:'https://arxiv.org/abs/2205.06914',guilS:'https://arxiv.org/abs/astro-ph/9907402',mankS:'https://arxiv.org/abs/2104.13385',cnesS:'https://cnes.fr/en/saturn',cassF:'https://www.jpl.nasa.gov/news/cassini-spacecraft-makes-its-final-approach-to-saturn',nasaU:'https://science.nasa.gov/uranus/facts/',nssdcU:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html',irwU:'https://www.jpl.nasa.gov/news/what-uranus-cloud-tops-have-in-common-with-rotten-eggs/',rbF9:'https://en.wikipedia.org/wiki/Falcon_9',rbDv:'https://en.wikipedia.org/wiki/Delta-v_budget',bfImg:'https://imagine.gsfc.nasa.gov/educators/blackholes/imagine/page4.html',bfCha:'https://www.nasa.gov/missions/chandra/nasas-chandra-reveals-stars-inner-conflict-before-explosion/',bfHub:'https://science.nasa.gov/missions/hubble/collapsing-star-gives-birth-to-a-black-hole/',nasaN:'https://science.nasa.gov/neptune/facts',nssdcN:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html',huesoN:'https://arxiv.org/abs/2111.15494',aplinN:'https://arxiv.org/abs/1907.07151',eosD:'https://eos.org/articles/diamonds-really-do-rain-on-neptune-experiments-conclude',supI:'https://physicstoday.aip.org/news/ice-giant-interiors-support-superionic-water',nettN:'https://arxiv.org/abs/1207.2309',junoL:'https://www.jpl.nasa.gov/news/shallow-lightning-and-mushballs-reveal-ammonia-to-nasas-juno-scientists/',becker:'https://www.nature.com/articles/s41586-020-2532-1',guillot:'https://arxiv.org/pdf/2012.14316v1.pdf',swri:'https://www.missionjuno.swri.edu/jupiter/the-interior/',galp:'https://science.nasa.gov/mission/galileo-jupiter-atmospheric-probe',galt:'https://nssdc.gsfc.nasa.gov/planetary/galileo_probe_time.html',galq:'https://astro.sci.muni.cz/pub/galileo/first_science_summary.html',seiff:'https://scilit.com/publications/6b0a667f02c25225fbbd3003a586a7e2',atk:'https://ui.adsabs.harvard.edu/abs/1997Natur.388..649A/abstract',jfact:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html',ostx:'https://openstax.org/books/astronomy-2e/pages/11-3-atmospheres-of-the-giant-planets',
+const SRC={marsMoons:'https://science.nasa.gov/mars/moons/facts',mmx:'https://www.esa.int/ESA_Multimedia/Images/2026/10/MMX_lifts_off_to_Mars_s_moon_Phobos',moonN:'https://science.nasa.gov/moon/facts/',hammer:'https://science.nasa.gov/resource/the-apollo-15-hammer-feather-drop/',ceresN:'https://science.nasa.gov/dwarf-planets/ceres/facts/',plutoSky:'https://www.nasa.gov/image-article/plutos-blue-sky/',rbS:'https://www.redbull.com/int-en/one-jump-eight-records-scientific-achievement',glennE:'https://www.grc.nasa.gov/www/k-12/airplane/atmosmet.html',ozN:'https://spaceplace.nasa.gov/stratosphere/en/',nasaV:'https://science.nasa.gov/venus/facts/',nssdcV:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html',esaV:'https://www.esa.int/Science_Exploration/Space_Science/Venus_Express/Greenhouse_effect_clouds_and_winds',esaV2:'https://www.esa.int/Science_Exploration/Space_Science/Venus_Express/Acid_clouds_and_lightning',landisV:'https://ntrs.nasa.gov/api/citations/20030067857/downloads/20030067857.pdf',venera13:'https://en.wikipedia.org/wiki/Venera_13',nasaM:'https://science.nasa.gov/mars/facts/',nssdcM:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html',glennM:'https://www.grc.nasa.gov/www/k-12/airplane/atmosmrm.html',marsSky:'https://science.nasa.gov/solar-system/planets/mars/what-does-a-sunrise-sunset-look-like-on-mars/',m2020:'https://www.jpl.nasa.gov/news/press_kits/mars_2020/landing/mission/',msfcS:'https://solarscience.msfc.nasa.gov/interior.shtml',pspS:'https://science.nasa.gov/blogs/parker-solar-probe/2024/12/27/nasas-parker-solar-probe-reports-successful-closest-approach-to-sun/',nasaS:'https://science.nasa.gov/saturn/facts/',nssdcS:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html',esaS:'https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens/Facts_about_Saturn',mousisS:'https://arxiv.org/abs/1404.4811',sromS:'https://arxiv.org/abs/1502.05893',satEvo:'https://arxiv.org/abs/2205.06914',guilS:'https://arxiv.org/abs/astro-ph/9907402',mankS:'https://arxiv.org/abs/2104.13385',cnesS:'https://cnes.fr/en/saturn',cassF:'https://www.jpl.nasa.gov/news/cassini-spacecraft-makes-its-final-approach-to-saturn',nasaU:'https://science.nasa.gov/uranus/facts/',nssdcU:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html',irwU:'https://www.jpl.nasa.gov/news/what-uranus-cloud-tops-have-in-common-with-rotten-eggs/',rbF9:'https://en.wikipedia.org/wiki/Falcon_9',rbDv:'https://en.wikipedia.org/wiki/Delta-v_budget',bfImg:'https://imagine.gsfc.nasa.gov/educators/blackholes/imagine/page4.html',bfCha:'https://www.nasa.gov/missions/chandra/nasas-chandra-reveals-stars-inner-conflict-before-explosion/',bfHub:'https://science.nasa.gov/missions/hubble/collapsing-star-gives-birth-to-a-black-hole/',nasaN:'https://science.nasa.gov/neptune/facts',nssdcN:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html',huesoN:'https://arxiv.org/abs/2111.15494',aplinN:'https://arxiv.org/abs/1907.07151',eosD:'https://eos.org/articles/diamonds-really-do-rain-on-neptune-experiments-conclude',supI:'https://physicstoday.aip.org/news/ice-giant-interiors-support-superionic-water',nettN:'https://arxiv.org/abs/1207.2309',junoL:'https://www.jpl.nasa.gov/news/shallow-lightning-and-mushballs-reveal-ammonia-to-nasas-juno-scientists/',becker:'https://www.nature.com/articles/s41586-020-2532-1',guillot:'https://arxiv.org/pdf/2012.14316v1.pdf',swri:'https://www.missionjuno.swri.edu/jupiter/the-interior/',galp:'https://science.nasa.gov/mission/galileo-jupiter-atmospheric-probe',galt:'https://nssdc.gsfc.nasa.gov/planetary/galileo_probe_time.html',galq:'https://astro.sci.muni.cz/pub/galileo/first_science_summary.html',seiff:'https://scilit.com/publications/6b0a667f02c25225fbbd3003a586a7e2',atk:'https://ui.adsabs.harvard.edu/abs/1997Natur.388..649A/abstract',jfact:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html',ostx:'https://openstax.org/books/astronomy-2e/pages/11-3-atmospheres-of-the-giant-planets',
   moonw:'https://science.nasa.gov/moon/weather-on-the-moon/',titan:'https://www.planetary.org/articles/what-would-it-be-like-to-stand-on-the-surface-of-titan',bhfall:'https://science.nasa.gov/universe/black-holes/supermassive-black-holes/new-nasa-black-hole-visualization-takes-viewers-beyond-the-brink/',bhtde:'https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/',bhastro:'https://www.astronomy.com/science/ask-astro-can-an-observer-ever-see-something-fall-into-a-black-hole/',
   iss:'https://www.nasa.gov/international-space-station/space-station-facts-and-figures/',
   kscf:'https://www.kennedyspacecenter.com/the-20-most-frequently-asked-questions-about-the-international-space-station/',
@@ -375,11 +375,11 @@ const D=[
  luca:'少しずつ離れていくのに、ずっとこっちを向いている。律儀な衛星ですよ。',
  q:{q:'月は1年にどれくらい地球から離れている？',a:['約4mm','約4cm','約4m'],c:1},src:['moon','NASA 月について5つのこと']},
 {id:'mars',name:'火星',en:'Mars',world:'solar',tag:'さびた砂でおおわれた、赤い惑星',
- data:[['直径','6792km'],['1日','約24.6時間'],['1年','687日'],['平均気温','約-65℃']],
+ data:[['直径','6792km'],['1日','約24.6時間'],['1年','687日'],['平均気温','約-65℃'],['衛星','2個（フォボス・ダイモス）']],
  text:'赤く見えるのは、岩や砂にふくまれる鉄がさびているからです。昔は水が流れていたあとが見つかっていて、生き物の手がかりが探されています。',
- facts:['1日の長さは約24.6時間で、地球とほとんど同じです。','太陽系でいちばん大きな火山オリンポス山があり、高さはエベレストの2倍以上あります。','マリネリス峡谷は長さ約4000kmで、アメリカのグランドキャニオンの約9倍です。'],
+ facts:['1日の長さは約24.6時間で、地球とほとんど同じです。','太陽系でいちばん大きな火山オリンポス山があり、高さはエベレストの2倍以上あります。','マリネリス峡谷は長さ約4000kmで、アメリカのグランドキャニオンの約9倍です。','小さな月が2つ。フォボス（長い所で約27km）は火星の地面から約6000kmを1日に3回まわり、少しずつ近づいています。5000万年以内に火星にぶつかるか、くだけて輪になると考えられています。2026年10月20日には、JAXAの探査機MMXが種子島からH3ロケットで打ち上がり、フォボスの砂を持ち帰りに向かっています。'],
  luca:'空はほこりで赤くかすんで見えるそうですよ。',
- q:{q:'火星が赤く見える理由は？',a:['鉄のさび','溶岩の熱','赤い植物'],c:0},src:['mars','NASA 火星の事実']},
+ q:{q:'火星が赤く見える理由は？',a:['鉄のさび','溶岩の熱','赤い植物'],c:0},src:['mars','NASA 火星の事実','marsMoons','NASA 火星の月','mmx','ESA MMXの打ち上げ']},
 {id:'ceres',name:'小惑星帯',en:'Asteroid belt',world:'solar',tag:'火星と木星のあいだの、岩のかけらの通り道',
  data:[['場所','火星と木星のあいだ'],['いちばん大きい','ケレス（準惑星）'],['ケレスの発見','1801年']],
  text:'火星と木星のあいだには、たくさんの小惑星が回る「小惑星帯」があります。いちばん大きなケレスは準惑星で、2015年から探査機ドーンが近くを回って調べました。',
@@ -888,6 +888,18 @@ const charon=new THREE.Mesh(new THREE.SphereGeometry(0.21,48,24),new THREE.MeshB
 texJobs.push(()=>{const t=moonTex(512,256,(g,w,h)=>{g.fillStyle='#8d8a86';g.fillRect(0,0,w,h);speckle(g,w,h,1100,['#6d6a67','#a9a5a0','#5f5c59'],1,5);
   const gr=g.createLinearGradient(0,0,0,h*0.3);gr.addColorStop(0,'rgba(120,60,40,0.95)');gr.addColorStop(0.6,'rgba(120,70,50,0.6)');gr.addColorStop(1,'rgba(120,70,50,0)');g.fillStyle=gr;g.fillRect(0,0,w,h*0.3)});
  charon.material=planetMat(t,{amb:0.03,dk:0})});
+// 火星の月：フォボスとダイモス（形はでこぼこの岩。大きさと距離は見やすく変えてある）
+function lumpyGeo(r,sx,sy,sz,sd){const g=new THREE.IcosahedronGeometry(r,4),p=g.attributes.position,v=new THREE.Vector3();
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();const n=1+0.13*Math.sin(v.x*3.1+sd)*Math.cos(v.y*2.7-sd)+0.08*Math.sin(v.z*5.3+v.x*2.2+sd*2)-0.1*Math.max(0,Math.cos(v.x*4.0+v.z*3.0+sd*3)-0.7)*3;
+  p.setXYZ(i,v.x*r*sx*n,v.y*r*sy*n,v.z*r*sz*n)}g.computeVertexNormals();return g}
+const marsMoons=new THREE.Group();P.mars.mesh.parent.add(marsMoons);
+const phobosPivot=new THREE.Group(),deimosPivot=new THREE.Group();marsMoons.add(phobosPivot,deimosPivot);deimosPivot.rotation.y=2.2;
+const phobos=new THREE.Mesh(lumpyGeo(0.12,1.25,0.82,1.0,1.3),new THREE.MeshBasicMaterial({color:0x6e625a}));phobos.position.set(2.5,0,0);phobosPivot.add(phobos);
+const deimos=new THREE.Mesh(lumpyGeo(0.075,1.2,0.85,1.0,4.1),new THREE.MeshBasicMaterial({color:0x8a7c70}));deimos.position.set(4.6,0,0);deimosPivot.add(deimos);
+{const ring=(R,a)=>{const pts=[];for(let k=0;k<=96;k++){const t=k/96*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(t)*R,0,Math.sin(t)*R))}return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xffc0a0,transparent:true,opacity:a,depthWrite:false}))};
+ marsMoons.add(ring(2.5,0.16),ring(4.6,0.12))}
+texJobs.push(()=>{for(const[m,b,c]of[[phobos,'#5e544d',['#3f3833','#7a6e64','#4c443e']],[deimos,'#7d7166',['#5d544c','#9a8d80','#6b6158']]]){
+ const t=moonTex(256,128,(g,w,h)=>{g.fillStyle=b;g.fillRect(0,0,w,h);speckle(g,w,h,500,c,1,4)});m.material=planetMat(t,{amb:0.04,dk:0})}});
 // 土星の輪
 const RV=`varying vec3 vL;varying vec3 vW;varying vec3 vN;void main(){vL=position;vN=normalize((modelMatrix*vec4(0.0,0.0,1.0,0.0)).xyz);vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const RF=`uniform float inRing;uniform float rin;uniform float rout;uniform vec3 sunPos;uniform vec3 center;uniform float pR;varying vec3 vL;varying vec3 vW;varying vec3 vN;
@@ -1122,7 +1134,7 @@ function cutPart(id){
   if(id==='moon')return{mesh:moon,par:moonPivot,pos:moon.position,R:0.36,hide:[]};
   if(id==='ceres')return{mesh:ceres,par:ceresHolder,R:0.35,hide:[]};
   if(id==='proxima')return{mesh:proxStar,par:prox,R:3,hide:[proxGlow,proxGlow2]};
-  const p=P[id];return{mesh:p.mesh,par:p.holder,R:p.r,hide:id==='earth'?[cloud,p.shell]:id==='neptune'?[p.shell,tritonTilt]:id==='pluto'?[p.shell,charonPivot]:[p.shell]};
+  const p=P[id];return{mesh:p.mesh,par:p.holder,R:p.r,hide:id==='earth'?[cloud,p.shell]:id==='neptune'?[p.shell,tritonTilt]:id==='pluto'?[p.shell,charonPivot]:id==='mars'?[p.shell,marsMoons]:[p.shell]};
 }
 let cutId=null,cutPending=null,cutZoom=0,noteOpen=false;
 const cutU={time:{value:0}},cutBuilt={},cutQ=new THREE.Quaternion(),cutTq=new THREE.Quaternion();
@@ -1421,7 +1433,7 @@ function addLabel(world,obj,text,dest,r){const el=document.createElement('div');
   if(dest)el.addEventListener('click',e=>{e.stopPropagation();go(D.findIndex(d=>d.id===dest))});LABELS.push({world,obj,el,dest,r:r||0,t0:text});}
 addLabel('solar',sunMesh,'太陽','sun',8);
 PL.forEach(p=>addLabel('solar',p.holder,D.find(d=>d.id===p.id).name,p.id,p.r));
-addLabel('solar',moon,'月','moon',0.36);addLabel('solar',triton,'トリトン',null,0.2);LABELS[LABELS.length-1].near=40;addLabel('solar',charon,'カロン',null,0.21);LABELS[LABELS.length-1].near=16;addLabel('solar',ceresHolder,'小惑星帯','ceres',0.35);addLabel('solar',voy,'ボイジャー1号','voyager',0.6);
+addLabel('solar',moon,'月','moon',0.36);addLabel('solar',triton,'トリトン',null,0.2);LABELS[LABELS.length-1].near=40;addLabel('solar',charon,'カロン',null,0.21);LABELS[LABELS.length-1].near=16;addLabel('solar',phobos,'フォボス',null,0.12);LABELS[LABELS.length-1].near=14;addLabel('solar',deimos,'ダイモス',null,0.08);LABELS[LABELS.length-1].near=16;addLabel('solar',ceresHolder,'小惑星帯','ceres',0.35);addLabel('solar',voy,'ボイジャー1号','voyager',0.6);
 addLabel('proxima',proxStar,'プロキシマ・ケンタウリ',null,3);addLabel('proxima',proxBH,'プロキシマb',null,0.9);addLabel('proxima',bodies.alphaA.obj,'アルファ・ケンタウリAとB',null,4);
 addLabel('orion',ori,'トラペジウム',null,4);
 addLabel('gaiabh',gStar,'となりの星（太陽に似た星）',null,1.1);
@@ -2730,7 +2742,7 @@ function jfSpark(big){const w=jfov.width,h=jfov.height,k=Math.min(window.deviceP
 function jfOpen(pid){JP=JPM[pid]||JPJ;try{jumpClose();jumpSet()}catch(e){}if(cutId)closeCut();
   autoTour=false;$('#auto').setAttribute('aria-pressed',false);
   JF.CP=KIDM&&JP.CPk?JP.CPk:JP.CP;if(KIDM)vPre(JF.CP.map(c=>c.v).concat([JP.endV]));
-  Object.assign(JF,{on:true,t:0,rt:0,boost:0,yaw:0,pit:-0.28,fl:0,fl2:0,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,x:0,spN:0.6,bgN:1.5,shake:0,hudT:0,drag:null,dragged:false});jfParts();
+  Object.assign(JF,{on:true,t:0,rt:0,boost:0,yaw:0,pit:-0.28,fl:0,fl2:0,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,x:0,spN:0.6,bgN:1.5,shake:0,hudT:0,drag:null,dragged:false,mx:null});jfParts();
   const E=$('#jf');E.hidden=false;E.classList.remove('fade');$('#jfend').hidden=true;$('#jfcap').style.opacity=0;
   $('#jfhint').textContent=KIDM?'ゆびで したへ なぞると、はやく おちるよ。よこに なぞると、まわりを みられるよ':'下へなぞると早く落ちます。横になぞると見まわせます';$('#jfhint').style.opacity=1;
   $('#jfx').textContent='とじる';jfSize();jfGL();
@@ -2798,6 +2810,7 @@ function jfDraw2D(s,z,now,k,up,glow){const w=jfov.width,h=jfov.height,o=jfo,D=s.
   if(JF.end){const e=(now-JF.endT)/1000;if(e<1.6){for(let i=0;i<220;i++){o.fillStyle=`rgba(${Math.random()<0.5?'230,230,230':'20,20,20'},${0.25+0.5*Math.min(1,e)})`;o.fillRect(Math.random()*w,Math.random()*h,(2+Math.random()*30)*k,(1+Math.random()*3)*k)}}
     o.fillStyle=`rgba(0,0,0,${Math.min(0.95,Math.max(0,(e-1.0)/1.2))})`;o.fillRect(0,0,w,h);jfCut(o,w,h,k,e);return}
   o.drawImage(jfVig(),0,0);
+  if(JP.fx)JP.fx(o,w,h,k,s,dt,now);
   // うで（宇宙服の左うで。手首の画面に、深さか速さ）
   {const m=Math.min(w*1.2,h),bb=0.4+0.6*lit,C=(r,g,b,a)=>deep>0?`rgba(${Math.round(Math.min(255,r*bb*(1-deep)+r*glow[0]*1.2*deep))},${Math.round(Math.min(255,g*bb*(1-deep)+g*glow[1]*1.2*deep))},${Math.round(Math.min(255,b*bb*(1-deep)+b*glow[2]*1.2*deep))},${a==null?1:a})`:`rgba(${Math.round(r*bb)},${Math.round(g*bb)},${Math.round(b*bb)},${a==null?1:a})`;
   const ax=-0.06*m,ay=h+0.10*m,wx=0.30*m,wy=h-0.20*m,dx=wx-ax,dy=wy-ay,L=Math.hypot(dx,dy),an=Math.atan2(dy,dx);
@@ -3049,7 +3062,7 @@ function hEnd(p){p.querySelector('p').innerHTML=KIDM?'たいようの なかに 
   suSrc([['sun','NASA 太陽'],['msfcS','NASA MSFC 太陽の内部'],['pspS','NASA パーカー・ソーラー・プローブ（2024年12月）'],['suit','NASA 宇宙服の基本']])}
 const JPH={id:'h',S:NFS,rad:HRAD,K:[[0,0],[8,300],[16,1500],[24,6000],[32,30000],[40,100000],[48,200000],[56,215000],[64,235000],[72,330000],[80,420000],[88,480000],[95,521000],[103,600000],[110,690000],[116,695500]],CP:HCP,meas:0.01,logD:300,rulM:200000,noBan:true,endV:'hf-end',
   rainW:[1e9,1e9,1e9,1e9],hailW:[1e9,1e9,1e9,1e9],spW:null,bgW:null,wv:0.002,
-  At:hAt,Wind:()=>0,Sun:()=>1,Alb:()=>[1,0.8,0.5],Amt:()=>0,DeepK:()=>1,Met:()=>0,zv:()=>150,Glow:hGlow,
+  At:hAt,Wind:()=>0,Sun:()=>1,Alb:()=>[1,0.8,0.5],Amt:()=>0,DeepK:()=>1,Met:D=>jfC(0,1,D/HRAD),zv:D=>D/HRAD*600,Glow:hGlow,
   cut:suCut({top:[[0,'#ffe9a0'],[0.5,'#ffc04a'],[1,'#ff9a30']],lay:[[0.97,'#ff9a3c'],[0.713,'#ffc65a'],[0.25,'#fff0b0']],glow:0.5,foot:['ほんとうは まぶしくて みえないよ','中の様子は観測をもとにした計算'],
     tl:['ここから とびこんだ','ここから飛びこんだ'],lb:[[0.3,0.86,'ぐつぐつの そう','対流層'],[0.22,0.5,'ひかりの まいごの そう','放射層'],[0.06,0.12,'ちゅうしんかく','中心核']]}),endF:hEnd,
   marks:()=>[[400,KIDM?'ひょうめん':'光球'],[200000,KIDM?'200まんど':'対流層の底'],[521000,KIDM?'ちゅうしんかく':'中心核'],[HRAD,KIDM?'まんなか':'中心']]};
@@ -3194,6 +3207,43 @@ JPMo.sp=1.3;JPMo.CPk=KQ('o',[[0,'つきに おりるよ','ひるでも そらは
 JPMe.sp=1.3;JPMe.CPk=KQ('x',[[0,'すいせいに おりるよ','たいようが おおきい！'],[8,'そらは まっくら','くうきが ほとんど ないんだ'],[16,'どんどん はやく なる',''],[32,'ロケットで ブレーキ！',''],[54,'すいせいに ついた！','ひるは 430ど']]);
 JPCe.sp=1.3;JPCe.CPk=KQ('c',[[0,'ケレスに おりるよ','ちいさな ほしだよ'],[10,'ふわーっと ゆっくり','おもさは 35ぶんの 1'],[20,'しろく ひかる ばしょ','しおが のこってるんだ'],[30,'ちょっとだけ ブレーキ',''],[52,'ケレスに ついた！','したには こおりが いっぱい']]);
 JPPl.sp=1.3;JPPl.CPk=KQ('p',[[0,'めいおうせいに おりるよ','そらに あおい もや'],[8,'ゆっくり おちる',''],[16,'さむい さむい','マイナス 232ど'],[28,'ロケットで ブレーキ！',''],[50,'めいおうせいに ついた！','ハートの もようの ところ']]);
+// 火星：砂あらし・パラシュート・ロケットの火・着地の砂（2Dの重ね絵。想像で描いたもの）
+function marsFx(o,w,h,k,s,dt,now){const a=s.alt==null?99:s.alt;let X=JF.mx;if(!X){X=JF.mx={st:[],ds:[],ch:0,chT:0,rel:0,relT:0};for(let i=0;i<90;i++)X.st.push({x:Math.random(),y:Math.random(),d:0.4+Math.random()*0.9,l:0.5+Math.random()})}
+  const t=now/1000;
+  // 砂あらし（高さ約12〜28km）
+  const sw=jfC(0,1,(a-12)/3)*jfC(0,1,(28-a)/3);
+  if(sw>0){o.fillStyle=`rgba(175,95,55,${(0.32*sw).toFixed(3)})`;o.fillRect(0,0,w,h);
+    o.lineCap='round';for(const p of X.st){p.x+=(0.55+p.d*0.9)*dt*(1+JF.boost*0.5);p.y-=0.12*p.d*dt;if(p.x>1.05){p.x-=1.1;p.y=Math.random()}if(p.y<-0.05)p.y+=1.1;
+      o.strokeStyle=`rgba(${200+Math.round(p.d*30)},${120+Math.round(p.d*25)},${70+Math.round(p.d*15)},${(0.5*sw*p.d).toFixed(3)})`;o.lineWidth=(1+p.d*2.2)*k;o.beginPath();o.moveTo(p.x*w,p.y*h);o.lineTo(p.x*w-0.09*w*p.l*p.d,p.y*h+0.012*h);o.stroke()}
+    const g=o.createRadialGradient(w*0.5,h*0.45,h*0.1,w*0.5,h*0.45,h*0.8);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(120,55,30,${(0.35*sw).toFixed(3)})`);o.fillStyle=g;o.fillRect(0,0,w,h)}
+  // パラシュート（高さ11kmで開いて、2.1kmで切り離す）
+  if(a<11&&!X.ch){X.ch=1;X.chT=t;JF.shake=Math.max(JF.shake,9*k)}
+  if(a<2.1&&X.ch&&!X.rel){X.rel=1;X.relT=t;JF.shake=Math.max(JF.shake,6*k)}
+  if(X.ch){const op=jfC(0,1,(t-X.chT)/0.6),fly=X.rel?(t-X.relT):0,al=X.rel?jfC(0,1,1-fly/1.8):1;
+    if(al>0){const cx=w*0.5+Math.sin(t*0.9)*w*0.03,cy=h*(0.13-fly*0.35),R=w*0.44*(0.35+0.65*op),H=h*0.13*(0.35+0.65*op);
+      o.save();o.globalAlpha=al;
+      o.strokeStyle='rgba(235,230,220,0.55)';o.lineWidth=1.1*k;o.beginPath();for(let i=0;i<=8;i++){const x=cx-R+2*R*i/8;o.moveTo(x,cy+H*0.15);o.lineTo(w*0.5,h*(0.36-fly*0.35))}o.stroke();
+      for(let i=0;i<12;i++){const a0=Math.PI+Math.PI*i/12,a1=Math.PI+Math.PI*(i+1)/12;o.fillStyle=i%2?'#f2efe8':'#e0662a';o.beginPath();o.moveTo(cx,cy-H*0.1);
+        o.lineTo(cx+Math.cos(a0)*R,cy-Math.sin(a0)*H*-1+H*0.15);o.lineTo(cx+Math.cos(a1)*R,cy-Math.sin(a1)*H*-1+H*0.15);o.closePath();o.fill()}
+      o.strokeStyle='rgba(60,30,20,0.4)';o.lineWidth=1.5*k;o.beginPath();o.ellipse(cx,cy+H*0.15,R,H*0.25,0,0,Math.PI);o.stroke();o.restore()}}
+  // ロケットの火（2.1kmから下）
+  if(a<2.1&&a>0.003){const fk=0.85+0.15*Math.sin(t*37)+0.1*Math.sin(t*23);
+    for(const sx of[-1,1]){const bx=w*(0.5+sx*0.3),by=h*0.78,L=h*(0.22+0.05*fk)*(a<0.05?0.6:1),W=w*0.11;
+      const g=o.createLinearGradient(bx,by,bx,by+L);g.addColorStop(0,'rgba(255,255,240,0.95)');g.addColorStop(0.25,'rgba(255,190,90,0.85)');g.addColorStop(0.7,'rgba(255,110,40,0.45)');g.addColorStop(1,'rgba(255,80,30,0)');
+      o.fillStyle=g;o.beginPath();o.moveTo(bx-W*0.5,by);o.quadraticCurveTo(bx-W*0.8*fk,by+L*0.5,bx,by+L);o.quadraticCurveTo(bx+W*0.8*fk,by+L*0.5,bx+W*0.5,by);o.closePath();o.fill();
+      o.fillStyle='rgba(150,190,255,0.7)';o.beginPath();o.ellipse(bx,by+L*0.12,W*0.18,L*0.12,0,0,Math.PI*2);o.fill()}
+    const gg=o.createRadialGradient(w*0.5,h,0,w*0.5,h,h*0.6);gg.addColorStop(0,'rgba(255,150,70,0.35)');gg.addColorStop(1,'rgba(255,150,70,0)');o.fillStyle=gg;o.fillRect(0,0,w,h);
+    JF.shake=Math.max(JF.shake,2.2*k)}
+  // 着地の近くで、火が砂を吹き飛ばす
+  const kick=jfC(0,1,(0.5-a)/0.45);
+  if(kick>0||X.ds.length){if(kick>0&&a>0.003)for(let i=0;i<Math.round(6*kick);i++){const sx=Math.random()<0.5?-1:1;X.ds.push({x:0.5+sx*(0.05+Math.random()*0.2),y:1.02,vx:sx*(0.25+Math.random()*0.6),vy:-(0.05+Math.random()*0.25),r:6+Math.random()*16,l:1})}
+    for(const p of X.ds){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-dt*0.8);p.vy*=Math.exp(-dt*0.8);p.r+=dt*22;p.l-=dt*(a<0.003?0.35:0.25)}
+    X.ds=X.ds.filter(p=>p.l>0).slice(-260);
+    for(const p of X.ds){o.fillStyle=`rgba(165,95,60,${(0.28*p.l).toFixed(3)})`;o.beginPath();o.arc(p.x*w,p.y*h,p.r*k,0,Math.PI*2);o.fill()}}}
+JPMa.fx=marsFx;
+JPMa.CP.splice(JPMa.CP.findIndex(c=>c.t>26),0,{t:26,v:'mf-7',k:['すなあらし！','ほし ぜんぶを おおう ことも あるよ'],a:['砂あらし（想像）','大きな砂あらしは、火星の年で約3年に1度、星全体をおおって太陽をかくします。風は強くても時速100kmくらいです（NASA）。ここでは、その中を落ちる想像です。']});
+JPMa.CPk=KQ('m',[[0,'かせいの そらから とびおりるよ','くうきが とても うすい'],[16,'すなの いろの そら',''],[26,'すなあらし！','ほし ぜんぶを おおう ことも あるよ'],[40,'パラシュート ひらいた！','でも まだ はやい'],[64,'ロケットで ブレーキ！',''],[84,'そっと おりるよ','すなが まいあがる'],[98,'かせいに ついた！','あかい すなの せかい']]);
+const HSS="#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform vec2 uR;uniform float uZ,uT,uX,uYaw,uPit,uFl,uLamp,uE,uDeep,uMet;uniform vec3 uFp,uGlow;\nfloat h3(vec3 p){p=fract(p*0.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}\nfloat vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);\n float a=h3(i),b=h3(i+vec3(1.0,0.0,0.0)),c=h3(i+vec3(0.0,1.0,0.0)),d=h3(i+vec3(1.0,1.0,0.0)),e=h3(i+vec3(0.0,0.0,1.0)),g=h3(i+vec3(1.0,0.0,1.0)),k=h3(i+vec3(0.0,1.0,1.0)),l=h3(i+vec3(1.0,1.0,1.0));\n return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(mix(e,g,f.x),mix(k,l,f.x),f.y),f.z);}\nfloat fb(vec3 p){float s=0.0,a=0.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=0.5;}return s;}\nfloat fb2(vec3 p){return 0.5*vn(p)+0.25*vn(p*2.03+vec3(1.7,9.2,3.1));}\n// \u592a\u967d\u306e\u4e2d\uff1auMet\uff1d\u6df1\u3055\u306e\u5272\u5408\uff080\uff1d\u8868\u9762\u30011\uff1d\u4e2d\u5fc3\uff09\u3001uZ\uff1d\u843d\u3061\u305f\u8ddd\u96e2\uff08\u6a21\u69d8\u304c\u6d41\u308c\u308b\uff09\nvec3 pal(float k,float n){\n vec3 cool=mix(vec3(0.75,0.13,0.0),vec3(1.05,0.45,0.04),smoothstep(0.1,0.6,k));\n vec3 hot=mix(vec3(1.5,0.85,0.22),vec3(1.7,1.5,1.05),smoothstep(0.35,0.9,k));\n return mix(cool,hot,smoothstep(0.25,0.8,n));}\nvoid main(){vec2 uv=(gl_FragCoord.xy*2.0-uR)/uR.y;\n float cy=cos(uYaw),sy=sin(uYaw),cp=cos(uPit),sp=sin(uPit);\n vec3 f=vec3(sy*cp,sp,-cy*cp),r=normalize(vec3(cy,0.0,sy)),u=cross(r,f);\n vec3 d=normalize(f*1.35+r*uv.x+u*uv.y);\n float k=clamp(uMet,0.0,1.0);\n vec3 o=vec3(uX,-uZ,0.0);\n float sc=mix(2.2,0.9,smoothstep(0.0,0.3,k))*mix(1.0,0.75,smoothstep(0.3,0.5,k));\n float rise=mix(1.6,0.25,smoothstep(0.25,0.4,k));\n float boil=1.0-smoothstep(0.28,0.36,k);\n vec3 col=vec3(0.0);float tr=1.0,t=0.3;\n for(int i=0;i<10;i++){float dt=t*0.3+0.3;vec3 p=o+d*(t+dt*0.5);\n  vec3 q=p*sc+vec3(0.0,uT*rise,uT*0.1);\n  float n=smoothstep(0.28,0.72,fb(q));\n  float ln=1.0-abs(vn(q*1.6+vec3(0.0,uT*0.3,0.0))*2.0-1.0);ln=ln*ln;ln=ln*ln;ln=ln*ln;\n  n*=1.0-0.75*ln*mix(0.5,1.0,boil);\n  float a=1.0-exp(-(1.3+0.9*n)*dt);\n  vec3 c=pal(k,n)*(0.55+1.1*n);\n  // \u3072\u304b\u308a\u306e \u307e\u3044\u3054\uff1a\u653e\u5c04\u5c64\u3067\u5149\u306e\u3064\u3076\u304c\u3001\u3076\u3064\u304b\u308a\u306a\u304c\u3089\u6563\u3089\u3070\u308b\n  float ph=smoothstep(0.3,0.42,k)*(1.0-smoothstep(0.8,0.9,k));\n  vec3 gp=p*2.0+vec3(uT*1.7,-uT*1.3,uT*0.9),g=floor(gp),fr=fract(gp)-0.5;float hh=h3(g);\n  vec3 off=vec3(h3(g+3.1),h3(g+7.7),h3(g+1.9))-0.5;\n  c+=ph*step(0.86,hh)*exp(-dot(fr-off*0.6,fr-off*0.6)*50.0)*vec3(3.2,3.0,2.4);\n  c+=uFl*exp(-length(p-o-uFp)*0.35)*vec3(1.0,0.95,0.8)*5.0;\n  col+=tr*a*c;tr*=1.0-a;t+=dt;if(tr<0.03)break;}\n col+=tr*pal(k,0.6)*1.1;\n // \u4e2d\u5fc3\u6838\uff1a\u3068\u304d\u3069\u304d\u767d\u3044\u5149\u304c\u3072\u308d\u304c\u308b\uff08\u6838\u878d\u5408\u306e\u60f3\u50cf\uff09\n float cr=smoothstep(0.74,0.85,k);\n float pul=pow(max(0.0,sin(uT*2.3)),12.0)+0.6*pow(max(0.0,sin(uT*3.7+1.3)),16.0);\n col+=cr*vec3(0.5,0.45,0.35)+cr*pul*vec3(0.8,0.95,1.5);\n // \u8868\u9762\u306e\u3059\u3050\u4e0a\uff1a\u4e0a\u3092\u898b\u308b\u3068\u9ed2\u3044\u5b87\u5b99\u3068\u30b3\u30ed\u30ca\n float sky=(1.0-smoothstep(0.0,0.01,k))*smoothstep(0.05,0.35,d.y);\n col=mix(col,vec3(0.06,0.02,0.01)+vec3(1.0,0.5,0.15)*0.35*exp(-d.y*3.0),sky);\n col=vec3(1.0)-exp(-col*1.15);\n col+=uFl*0.25;\n gl_FragColor=vec4(col,1.0);}\n";JPH.S=HSS;
 $('#jfagain').addEventListener('click',()=>{try{vStop()}catch(e){}jfOpen(JP.id)});
 $('#jfBtn').addEventListener('click',()=>jfOpen(LD&&({neptune:'n',saturn:'s',uranus:'u',sun:'h',venus:'v',mars:'m',earth:'e',moon:'o',mercury:'x',ceres:'c',pluto:'p'})[LD.id]||'j'));
 /* ---------- ブラックホールができるまで：NASA（Imagine the Universe・チャンドラ・ハッブル）をもとに ---------- */
@@ -3907,7 +3957,7 @@ function frame(now){
   if(!ORB.on)cloud.rotation.y+=dt*0.015;
   if(earthMat&&curWorld==='solar'){const eu=earthMat.uniforms;P.earth.holder.getWorldPosition(labelV);const kk=labelV.distanceTo(camera.position)/1.3;
    const fd=ORB.on?0.75:0.42+0.58*THREE.MathUtils.smoothstep(kk,1.7,4.2);cloudU.fade.value=fd;eu.cFade.value=fd;cloudU.detail.value=eu.detail.value;
-   eu.cOff.value=(((P.earth.mesh.rotation.y-cloud.rotation.y)/(Math.PI*2))%1+1)%1}moonPivot.rotation.y+=dt*0.06;if(!ORB.on)tritonPivot.rotation.y-=dt*0.07;charonPivot.rotation.y=P.pluto.mesh.rotation.y;belt.rotation.y+=dt*0.004;ceres.rotation.y+=dt*0.1;
+   eu.cOff.value=(((P.earth.mesh.rotation.y-cloud.rotation.y)/(Math.PI*2))%1+1)%1}moonPivot.rotation.y+=dt*0.06;if(!ORB.on)tritonPivot.rotation.y-=dt*0.07;charonPivot.rotation.y=P.pluto.mesh.rotation.y;phobosPivot.rotation.y+=dt*0.35;deimosPivot.rotation.y+=dt*0.09;belt.rotation.y+=dt*0.004;ceres.rotation.y+=dt*0.1;
   voy.rotation.z=Math.sin(simT*0.2)*0.04;
   // 輪と大気
   P.saturn.holder.getWorldPosition(ringU.center.value);
