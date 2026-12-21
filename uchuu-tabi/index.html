@@ -2729,17 +2729,17 @@ function jfSpark(big){const w=jfov.width,h=jfov.height,k=Math.min(window.deviceP
     JF.bolts.push({m,br:[],life:0.18,max:0.18,w:0.45,c:[170,205,255],big:0});const a=JF.yaw+(x0/w-0.5)*1.4;JF.fp=[Math.sin(a)*3,(0.5-y0/h)*2,-Math.cos(a)*3];JF.fl=Math.max(JF.fl,0.45);jfBurst(false)}}
 function jfOpen(pid){JP=JPM[pid]||JPJ;try{jumpClose();jumpSet()}catch(e){}if(cutId)closeCut();
   autoTour=false;$('#auto').setAttribute('aria-pressed',false);
-  if(KIDM)vPre(JP.CP.map(c=>c.v).concat([JP.endV]));
+  JF.CP=KIDM&&JP.CPk?JP.CPk:JP.CP;if(KIDM)vPre(JF.CP.map(c=>c.v).concat([JP.endV]));
   Object.assign(JF,{on:true,t:0,rt:0,boost:0,yaw:0,pit:-0.28,fl:0,fl2:0,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,x:0,spN:0.6,bgN:1.5,shake:0,hudT:0,drag:null,dragged:false});jfParts();
   const E=$('#jf');E.hidden=false;E.classList.remove('fade');$('#jfend').hidden=true;$('#jfcap').style.opacity=0;
   $('#jfhint').textContent=KIDM?'ゆびで したへ なぞると、はやく おちるよ。よこに なぞると、まわりを みられるよ':'下へなぞると早く落ちます。横になぞると見まわせます';$('#jfhint').style.opacity=1;
   $('#jfx').textContent='とじる';jfSize();jfGL();
   try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}jfSound(true)}
 function jfClose(){if(!JF.on)return;JF.on=false;jfSound(false);try{vStop();Snd.duck(false)}catch(e){}jfcv.style.transform='';jfov.style.transform='';const E=$('#jf');E.classList.add('fade');setTimeout(()=>{if(!JF.on)E.hidden=true},800);autoTimer=performance.now();try{landSet()}catch(e){}}
-function jfCap(i){const c=JP.CP[i],x=KIDM?c.k:c.a;$('#jfcap b').textContent=x[0];$('#jfcap span').textContent=x[1];$('#jfcap').style.opacity=1;JF.capT=performance.now();JF.hold=1;
-  if(c.fl)jfSpark(true);if(c.sp){jfSpark(false);jfSpark(false)}if(KIDM&&Snd.on)playVoice(c.v,150)}
+function jfCap(i){const c=JF.CP[i],x=KIDM?c.k:c.a;$('#jfcap b').textContent=x[0];$('#jfcap span').textContent=x[1];$('#jfcap').style.opacity=1;JF.capT=performance.now();JF.hold=1;
+  if(c.fl)jfSpark(true);if(c.sp){jfSpark(false);jfSpark(false)}if(c.sh)JF.shake=Math.max(JF.shake,c.sh*jfSize());if(KIDM&&Snd.on)playVoice(c.v,150)}
 function jfHoldDone(now){const el=now-JF.capT;if(el>14000)return true;if(JF.boost>1.2&&el>1500)return true;
-  if(KIDM&&Snd.on)return el>3000&&!vA;return el>4800}
+  if(KIDM&&Snd.on)return el>2500&&!vA;return el>3800}
 function jfEnd(){JF.end=1;JF.endT=performance.now()}
 function jfShowEnd(){const p=$('#jfend');p.hidden=false;if(JP.endF){JP.endF(p);if(KIDM&&Snd.on)playVoice(JP.endV,200,true);return}
   p.querySelector('p').innerHTML=KIDM?'ほんとうに はかれたのは、いちばん うえの ほんの すこしだけ。そこから したは、かがくしゃの よそうだよ。<br>まんなかの ひみつは、まだ だれも しらないんだ。'
@@ -2836,10 +2836,10 @@ function jfFrame(dt){const now=performance.now();JF.dt=dt;const k=jfSize();
   if(!JF.end){
     if(JF.hold){if(jfHoldDone(now)){JF.hold=0;JF.capOff=now+1200}}
     if(JF.capOff&&now>JF.capOff){$('#jfcap').style.opacity=0;JF.capOff=0}
-    JF.rate=JF.hold?0.3:(1+JF.boost);
-    JF.t=Math.min(last,JF.t+dt*JF.rate);
-    if(JF.cp<JP.CP.length&&JF.t>=JP.CP[JF.cp].t){JF.t=Math.max(JF.t,JP.CP[JF.cp].t);jfCap(JF.cp);JF.cp++}
-    if(JF.cp>=JP.CP.length&&!JF.hold&&JF.t>=last-0.01)jfEnd()}
+    const sp=JP.sp||1,CL=JF.CP;JF.rate=JF.hold?0.5*sp:(sp+JF.boost);
+    let tn=Math.min(last,JF.t+dt*JF.rate);if(JF.hold&&JF.cp<CL.length)tn=Math.min(tn,Math.max(JF.t,CL[JF.cp].t-0.01));JF.t=tn;
+    if(JF.cp<CL.length&&JF.t>=CL[JF.cp].t){JF.t=Math.max(JF.t,CL[JF.cp].t);jfCap(JF.cp);JF.cp++}
+    if(JF.cp>=CL.length&&!JF.hold&&JF.t>=last-0.01)jfEnd()}
   else if(now-JF.endT>2400&&$('#jfend').hidden)jfShowEnd();
   JF.rt+=dt;const dp=jfDepth(JF.t),s=jfAt(dp.D),up=dp.up&&!JF.end,z=JP.zv?JP.zv(s.D):Math.min(150,s.D-23.1),deep=jfDeepK(s.P),glow=jfGlow(s),met=jfMet(s.D);
   JF.x+=dt*(JF.hold?0.3:JF.rate)*jfWind(s.P)*(JP.wv||0.004);
@@ -3180,6 +3180,20 @@ const JPPl=aiMk({id:'p',S:"#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp fl
   end:p=>{p.querySelector('p').innerHTML=KIDM?'めいおうせいは とても とおくて さむい ほし。うすい くうきは、たいようから とおざかると こおって ゆきに なるかも しれないんだ。':'冥王星の薄い空気は、太陽から遠ざかると凍って雪のように降るかもしれません（NASA）。<br><small>落ちる速さは自由落下の計算（空気はとても薄いので考えていません）、ロケットでブレーキをかける高さはこのページで決めたもの。</small>';suSrc([['pluto','NASA 冥王星'],['plutoSky','NASA 冥王星の青い空'],['suit','NASA 宇宙服の基本']])},
   marks:[[4,KIDM?'ロケット':'ブレーキ'],[5,KIDM?'じめん':'地面']]});
 JPM.o=JPMo;JPM.x=JPMe;JPM.c=JPCe;JPM.p=JPPl;
+// かえちゃんモードの短い字幕と、落ちる早さ
+const KQ=(id,L)=>L.map((x,i)=>Object.assign({t:x[0],v:id+'q-'+i,k:[x[1],x[2]]},x[3]||{}));
+JPJ.sp=2.4;JPJ.CPk=KQ('j',[[0,'パラシュートが ひらいたよ','もくせいの くもの うえだよ'],[13,'パチパチ！ かみなり','ちいさい かみなりだよ',{sp:1}],[19,'ひょうが ふってきた！','どろどろの ひょうだよ'],[25,'うわっ！ ふきあげられる！','したから すごい かぜ'],[53,'ドーン！ おおきな かみなり','',{fl:1}],[74,'ここから さきは そうぞう','だれも はかったことが ない'],[110,'まんなかに ちかづいた…','2まんど！']]);
+JPN.sp=2.4;JPN.CPk=KQ('n',[[0,'かいおうせいに とびこんだよ','あおい くもの うえだよ'],[8,'かぜが はやい！','しんかんせんの 6ばい'],[32,'くさい くも！','たまごの においだよ'],[56,'ピカッ！ かみなり…かも','',{fl:1}],[64,'おゆの あめ！','230どの あめだよ'],[90,'ダイヤモンドの あめ！','ふってるかも しれないよ'],[110,'まんなかに ついた…','5000ど！']]);
+JPS.sp=2.4;JPS.CPk=KQ('s',[[0,'どせいに とびこんだよ','そらに わっかが みえるよ'],[8,'かぜが はやい！','じそく 1800キロ'],[48,'ピカッ！ かみなり！','',{fl:1}],[80,'ヘリウムの あめ！','ふうせんの ガスの あめ'],[90,'すいそが きんぞくに なった！',''],[110,'まんなかに ついた…','1まん2せんど！']]);
+JPU.sp=2.4;JPU.CPk=KQ('u',[[0,'てんのうせいに とびこんだよ','よこだおしで まわる ほし'],[8,'さむい！','マイナス 224ど'],[48,'ピカッ！ かみなり…かも','',{fl:1}],[56,'おゆの あめ！','250どの あめだよ'],[84,'ダイヤモンドの あめ！','ふってるかも しれないよ'],[110,'まんなかに ついた…','5000どより あつい！']]);
+JPH.sp=2.4;JPH.CPk=KQ('h',[[0,'たいように とびこんだよ','ひょうめんは 5500ど',{fl:1}],[8,'つぶつぶの もよう','あつい ガスが わいてるよ'],[32,'ぐつぐつ わきあがる！','おなべの おゆ みたい',{sh:4,sp:1}],[48,'200まんど！','どんどん あつく なる',{fl:1}],[80,'ひかりの まいご','そとに でるまで 17まんねん'],[110,'まんなかに ついた…','1500まんど！',{fl:1,sh:6}]]);
+JPE.sp=2.3;JPE.CPk=KQ('e',[[0,'そらの うえから とびおりるよ','ほんとうに とんだ ひとが いるんだ'],[16,'おとより はやい！','じそく 1357キロ'],[40,'ひこうきの たかさ','マイナス 50ど'],[56,'くもに はいるよ',''],[72,'ふじさんの たかさ',''],[88,'パラシュート！','ぐんと ゆっくり'],[106,'ちゃくち！ おかえり','']]);
+JPV.sp=2.2;JPV.CPk=KQ('v',[[0,'きんせいに とびこむよ','ぶあつい くもの うえ'],[8,'かぜが はやい！','じそく 360キロ'],[16,'きいろい くも','りゅうさんの こわい くも'],[40,'くもを ぬけた！','うすぐらい せかい'],[72,'ゆっくり ふわふわ','くうきが おもいんだ'],[90,'ちゃくち！ 464ど','なまりも とける あつさ']]);
+JPMa.sp=2.2;JPMa.CPk=KQ('m',[[0,'かせいの そらから とびおりるよ','くうきが とても うすい'],[16,'すなの いろの そら',''],[40,'パラシュート ひらいた！','でも まだ はやい'],[64,'ロケットで ブレーキ！',''],[84,'そっと おりるよ','ひもで つりさげて'],[98,'かせいに ついた！','あかい すなの せかい']]);
+JPMo.sp=1.3;JPMo.CPk=KQ('o',[[0,'つきに おりるよ','ひるでも そらは まっくら'],[8,'どんどん はやく なる','くうきの ブレーキが ないんだ'],[16,'ハンマーと はね','いっしょに おちるよ'],[32,'ロケットで ブレーキ！',''],[54,'つきに ついた！','おもさは 6ぶんの 1']]);
+JPMe.sp=1.3;JPMe.CPk=KQ('x',[[0,'すいせいに おりるよ','たいようが おおきい！'],[8,'そらは まっくら','くうきが ほとんど ないんだ'],[16,'どんどん はやく なる',''],[32,'ロケットで ブレーキ！',''],[54,'すいせいに ついた！','ひるは 430ど']]);
+JPCe.sp=1.3;JPCe.CPk=KQ('c',[[0,'ケレスに おりるよ','ちいさな ほしだよ'],[10,'ふわーっと ゆっくり','おもさは 35ぶんの 1'],[20,'しろく ひかる ばしょ','しおが のこってるんだ'],[30,'ちょっとだけ ブレーキ',''],[52,'ケレスに ついた！','したには こおりが いっぱい']]);
+JPPl.sp=1.3;JPPl.CPk=KQ('p',[[0,'めいおうせいに おりるよ','そらに あおい もや'],[8,'ゆっくり おちる',''],[16,'さむい さむい','マイナス 232ど'],[28,'ロケットで ブレーキ！',''],[50,'めいおうせいに ついた！','ハートの もようの ところ']]);
 $('#jfagain').addEventListener('click',()=>{try{vStop()}catch(e){}jfOpen(JP.id)});
 $('#jfBtn').addEventListener('click',()=>jfOpen(LD&&({neptune:'n',saturn:'s',uranus:'u',sun:'h',venus:'v',mars:'m',earth:'e',moon:'o',mercury:'x',ceres:'c',pluto:'p'})[LD.id]||'j'));
 /* ---------- ブラックホールができるまで：NASA（Imagine the Universe・チャンドラ・ハッブル）をもとに ---------- */
