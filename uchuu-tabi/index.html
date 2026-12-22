@@ -80,18 +80,18 @@ body.kid #gnd{font-size:13px}
 #landTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#landTxt a{color:inherit}
 #jumpTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#jumpTxt a,#lend a,#orb a{color:inherit}
 #jfBtn{display:block;margin:8px auto 2px;border-color:#ffb36b;color:#ffd2a6}#jfBtn[hidden]{display:none}
-#jf,#bf,#rb{position:fixed;inset:0;z-index:8;background:#000;color:#fff;opacity:1;transition:opacity .8s;touch-action:none;user-select:none;-webkit-user-select:none}
-#jf.fade,#bf.fade,#rb.fade{opacity:0;pointer-events:none}
-#jfgl,#jfov,#bfov,#rbov{position:absolute;inset:0;width:100%;height:100%}#jfov,#bfov{pointer-events:none}
+#jf,#bf,#rb,#bl{position:fixed;inset:0;z-index:8;background:#000;color:#fff;opacity:1;transition:opacity .8s;touch-action:none;user-select:none;-webkit-user-select:none}
+#jf.fade,#bf.fade,#rb.fade,#bl.fade{opacity:0;pointer-events:none}
+#jfgl,#jfov,#bfov,#rbov,#blcv{position:absolute;inset:0;width:100%;height:100%}#jfov,#bfov{pointer-events:none}
 #jfhud{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 14px);font-size:13px;line-height:1.6;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6);pointer-events:none;font-variant-numeric:tabular-nums}
 #jfhud b{font-size:19px}#jfhud small{font-size:11px;color:#ffd9a0;margin-left:6px}
-#jfcap,#bfcap{position:absolute;left:16px;right:16px;top:40%;text-align:center;transition:opacity .6s;opacity:0;pointer-events:none;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.7)}
-#jfcap b,#bfcap b{display:block;font-size:21px}#jfcap span,#bfcap span{display:block;font-size:14px;line-height:1.6;margin-top:6px;color:#eef1ff}
-#jfhint,#bfhint{position:absolute;left:20px;right:20px;top:62%;text-align:center;font-size:14px;color:#ffe2b8;transition:opacity 1s;pointer-events:none;text-shadow:0 1px 3px #000}
-#jfend,#bfend,#rbmsg{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 70px);background:rgba(12,16,34,.92);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.7}
-#jfend small,#bfend small,#rbmsg small{display:block;font-size:12px;color:#c9cfe6;margin-top:8px;line-height:1.6}#jfend .lsrc,#bfend .lsrc,#rbmsg .lsrc{font-size:12px;color:var(--mute);margin-top:6px}#jfend a,#bfend a,#rbmsg a{color:inherit}
-#jfend .row,#bfend .row,#rbmsg .row{display:flex;gap:10px;justify-content:center;margin-top:10px}
-#jfx,#bfx,#rbx{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);background:rgba(0,0,0,.35)}
+#jfcap,#bfcap,#blcap{position:absolute;left:16px;right:16px;top:40%;text-align:center;transition:opacity .6s;opacity:0;pointer-events:none;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.7)}
+#jfcap b,#bfcap b,#blcap b{display:block;font-size:21px}#jfcap span,#bfcap span,#blcap span{display:block;font-size:14px;line-height:1.6;margin-top:6px;color:#eef1ff}
+#jfhint,#bfhint,#blhint{position:absolute;left:20px;right:20px;top:62%;text-align:center;font-size:14px;color:#ffe2b8;transition:opacity 1s;pointer-events:none;text-shadow:0 1px 3px #000}
+#jfend,#bfend,#blend,#rbmsg{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 70px);background:rgba(12,16,34,.92);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.7}
+#jfend small,#bfend small,#blend small,#rbmsg small{display:block;font-size:12px;color:#c9cfe6;margin-top:8px;line-height:1.6}#jfend .lsrc,#bfend .lsrc,#blend .lsrc,#rbmsg .lsrc{font-size:12px;color:var(--mute);margin-top:6px}#jfend a,#bfend a,#blend a,#rbmsg a{color:inherit}
+#jfend .row,#bfend .row,#blend .row,#rbmsg .row{display:flex;gap:10px;justify-content:center;margin-top:10px}
+#jfx,#bfx,#rbx,#blx{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);background:rgba(0,0,0,.35)}
 #launch{position:fixed;inset:0;z-index:8;background:#000;opacity:1;transition:opacity .8s;color:#fff}
 #launch.fade{opacity:0;pointer-events:none}
 #lc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -117,7 +117,7 @@ body.kid #orb .osrc{display:none}
 .lab.hxl{font-size:12px;padding:4px 6px}
 #hxNote{margin:6px 18px 0;font-size:14px;line-height:1.6;color:#ffd6b0;text-align:center}
 #coreBtn{align-self:center;margin:8px 0 0;border-color:#ff9a4a;color:#ffb070}
-#bhThrow{align-self:center;margin:8px 0 0;border-color:#c7a2ff;color:#dcc4ff}#bfBtn{align-self:center;margin:8px 0 0;border-color:#ffb38a;color:#ffd6c2}#bfBtn[hidden]{display:none}#bf #bfcap{top:64%}#rbpanel{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:rgba(12,16,34,.9);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:8px}#rbpanel[hidden],#rbmsg[hidden]{display:none}#rbpanel .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#rbpanel .rbl{min-width:76px;font-size:14px;color:#ffe2b8}#rbpanel [data-k]{min-width:44px;padding:6px 10px}#rbgo{justify-self:center;font-size:18px;padding:10px 26px;border-color:#ff9d6b;color:#ffd2b8}#rbmsg b{display:block;font-size:19px}#rbmsg span{display:block;margin-top:4px}#bf #bfhint{top:86%}
+#bhThrow{align-self:center;margin:8px 0 0;border-color:#c7a2ff;color:#dcc4ff}#bfBtn{align-self:center;margin:8px 0 0;border-color:#ffb38a;color:#ffd6c2}#bfBtn[hidden]{display:none}#blBtn{align-self:center;margin:8px 0 0;border-color:#ffd27a;color:#ffe9b8}#blBtn[hidden]{display:none}#bf #bfcap{top:64%}#bl #blcap{top:60%}#bl #blhint{top:86%}#rbpanel{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:rgba(12,16,34,.9);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:8px}#rbpanel[hidden],#rbmsg[hidden]{display:none}#rbpanel .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#rbpanel .rbl{min-width:76px;font-size:14px;color:#ffe2b8}#rbpanel [data-k]{min-width:44px;padding:6px 10px}#rbgo{justify-self:center;font-size:18px;padding:10px 26px;border-color:#ff9d6b;color:#ffd2b8}#rbmsg b{display:block;font-size:19px}#rbmsg span{display:block;margin-top:4px}#bf #bfhint{top:86%}
 #bhPick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 12px 0}#bhPick[hidden]{display:none}#bhPick .pill{min-height:40px}
 #coreBtn[hidden]{display:none}
 [hidden]{display:none!important}
@@ -236,6 +236,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   <p id="cutNote" hidden></p>
   <button id="bhThrow" class="pill" hidden>なげこんでみる</button>
   <button id="bfBtn" class="pill" hidden>ブラックホールのでき方を見る</button>
+  <button id="blBtn" class="pill" hidden>まわりが光るわけ</button>
   <div id="bhPick" hidden></div>
   <button id="sizeBtn" class="pill"><span class="sza">大きさくらべ</span><span class="szk">おおきさ くらべ</span></button>
   <button id="more">くわしく見る</button>
@@ -262,6 +263,9 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   <div id="jfend" hidden><p></p><p class="lsrc" id="jfsrc"></p><div class="row"><button id="jfagain" class="pill">もういちど</button><button id="jfout" class="pill">とじる</button></div></div>
   <button id="jfx" class="pill">とじる</button></div>
 <div id="rb" hidden><canvas id="rbov"></canvas><div id="rbpanel"><div class="row"><span class="rbl" data-l="st">だん</span><button class="pill" data-k="st" data-v="1">1</button><button class="pill" data-k="st" data-v="2">2</button><button class="pill" data-k="st" data-v="3">3</button></div><div class="row"><span class="rbl" data-l="fu">ねんりょう</span><button class="pill" data-k="fu" data-v="s">すくない</button><button class="pill" data-k="fu" data-v="m">ふつう</button><button class="pill" data-k="fu" data-v="l">おおい</button></div><div class="row"><span class="rbl" data-l="ne">エンジン</span><button class="pill" data-k="ne" data-v="1">1</button><button class="pill" data-k="ne" data-v="3">3</button><button class="pill" data-k="ne" data-v="5">5</button><button class="pill" data-k="ne" data-v="9">9</button></div><div class="row"><span class="rbl" data-l="nb">ブースター</span><button class="pill" data-k="nb" data-v="0">なし</button><button class="pill" data-k="nb" data-v="2">2</button><button class="pill" data-k="nb" data-v="4">4</button></div><button id="rbgo" class="pill">はっしゃ！</button></div><div id="rbmsg" hidden><b></b><span></span><p class="lsrc" id="rbnote"></p><div class="row"><button id="rbagain" class="pill">もういちど つくる</button><button id="rbout" class="pill">とじる</button></div></div><button id="rbx" class="pill">とじる</button></div>
+<div id="bl" hidden><canvas id="blcv"></canvas><div id="blcap"><b></b><span></span></div><p id="blhint"></p>
+  <div id="blend" hidden><p></p><p class="lsrc" id="blsrc"></p><div class="row"><button id="blagain" class="pill">もういちど</button><button id="blout" class="pill">とじる</button></div></div>
+  <button id="blx" class="pill">とじる</button></div>
 <div id="bf" hidden><canvas id="bfov"></canvas><div id="bfcap"><b></b><span></span></div><p id="bfhint"></p>
   <div id="bfend" hidden><p></p><p class="lsrc" id="bfsrc"></p><div class="row"><button id="bfagain" class="pill">もういちど</button><button id="bfout" class="pill">とじる</button></div></div>
   <button id="bfx" class="pill">とじる</button></div>
@@ -1365,7 +1369,7 @@ function bhClear(){BHT.list.forEach(bhFree);BHT.list.length=0}
 function bhNote(o,j){if(o!==BHT.list[BHT.list.length-1])return;const c=BHC[j];const t=$('#fnote');t.innerHTML='';const b=document.createElement('b');b.textContent=KIDM?o.kn:o.an;t.appendChild(b);
  t.appendChild(document.createTextNode(KIDM?c[1]:c[0]));$('#toast').classList.remove('show');t.classList.add('show');clearTimeout(fnT);fnT=setTimeout(()=>t.classList.remove('show'),KIDM?6500:7000);
  if(KIDM&&Snd.on)playVoice(c[2],0,true)}
-function bhSet(){const b=$('#bhThrow'),p=$('#bhPick');const on=bhOn();{const fb=$('#bfBtn');if(fb){fb.hidden=!on;fb.textContent=KIDM?'ブラックホールの できかた':'ブラックホールのでき方を見る'}}b.hidden=!on;b.textContent=KIDM?'なげこんで みる':'なげこんでみる';b.setAttribute('aria-pressed',BHT.open&&on);
+function bhSet(){const b=$('#bhThrow'),p=$('#bhPick');const on=bhOn();{const fb=$('#bfBtn');if(fb){fb.hidden=!on;fb.textContent=KIDM?'ブラックホールの できかた':'ブラックホールのでき方を見る'}}{const lb=$('#blBtn');if(lb){lb.hidden=!on;lb.textContent=KIDM?'どうして ひかってるの？':'まわりが光るわけ'}}b.hidden=!on;b.textContent=KIDM?'なげこんで みる':'なげこんでみる';b.setAttribute('aria-pressed',BHT.open&&on);
  if(!on){BHT.open=false}p.hidden=!(on&&BHT.open);if(p.childElementCount!==BHK.length){p.innerHTML='';BHK.forEach((k,j)=>{const x=document.createElement('button');x.className='pill';x.dataset.k=j;p.appendChild(x)})}
  p.querySelectorAll('button').forEach(x=>{const k=BHK[+x.dataset.k];x.textContent=KIDM?k[2]:k[1]})}
 function bhThrow(j){if(!BHW[curWorld]||curWorld!==D[cur].id||warping)return;const k=BHK[j];if(BHT.list.length>=5)bhFree(BHT.list.shift());
@@ -3531,6 +3535,92 @@ function bfFrame(dt){const now=performance.now(),k=bfSize();
 $('#bfx').addEventListener('click',bfClose);$('#bfout').addEventListener('click',bfClose);
 $('#bfagain').addEventListener('click',()=>{try{vStop()}catch(e){}BF.on=false;bfOpen()});
 $('#bfBtn').addEventListener('click',bfOpen);
+/* ---------- ブラックホールのまわりが光るわけ：光が曲がるところを動く絵で ---------- */
+const BLCP=[
+ {k:['どうして ひかってるの？','ブラックホールの まわりは、どうして ひかってるのかな？'],a:['ブラックホールのまわりが光るわけ','ブラックホールそのものは光を出しません。光って見えるのは、まわりのものです。']},
+ {k:['あつい ガスの わっか','まわりには、とっても あつい ガスが ぐるぐる まわってるよ。あついから、ひかってるんだ'],a:['まわるガスの円盤','落ちていくガスが、ブラックホールのまわりに薄くて熱い円盤（降着円盤）をつくり、光ります（NASA）。']},
+ {k:['ひかりは まっすぐ','ひかりは ふつう、まっすぐ すすむよ'],a:['光はふつうまっすぐ進む','そばに重いものがなければ、光はまっすぐ進みます。']},
+ {k:['ひかりが まがる！','ブラックホールの そばを とおると、おもさに ひっぱられて、ひかりが まがっちゃうんだ'],a:['重さで光が曲がる','ブラックホールのそばを通る光は、重力で道すじが曲げられます。上から見た図です。']},
+ {k:['すいこまれる ひかり','ちかすぎる ひかりは、すいこまれて、もう でられないよ'],a:['近すぎる光はもどれない','ある近さより内側に入った光は、すいこまれて出てこられません。']},
+ {k:['うしろの ガスも みえる','うしろに ある ガスの ひかりも、まがって とどくから、うえと したに わっかが みえるんだ'],a:['向こう側のガスも見える','円盤の向こう側から来た光は、上へ曲がってブラックホールの上を越え、下側からの光は下を回って届きます（NASA）。']},
+ {k:['ぐるっと ひかる わけ','だから、ブラックホールの まわりが、ぐるっと ひかって みえるんだよ'],a:['影をふちどる光の輪','何周か回ってから届いた光が、黒い影をふちどる細い光の輪になります（NASA）。']}];
+const BL={on:false,st:0,stT:0,rt:0,end:0,mode:'f',pm:'f',fade:1,lift:1,stars:null};
+const blcv=$('#blcv'),blo=blcv.getContext('2d');
+function blSize(){const k=Math.min(window.devicePixelRatio||1,2),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);if(blcv.width!==w||blcv.height!==h){blcv.width=w;blcv.height=h}return k}
+// 上から見た図の、光の道すじ（ブラックホールの半径を1とした長さ）
+function blPaths(E){const Ds=3.2,b0=2.3,G=b0*b0*(1/E+1/Ds)/2*0.52,tr=(x,y,dx,dy,stopX)=>{const P=[[x,y]];let vx=dx,vy=dy;const n=Math.hypot(vx,vy);vx/=n;vy/=n;
+    for(let i=0;i<3000;i++){const r=Math.hypot(x,y),a=G/(r*r*r);vx-=x*a*0.02;vy-=y*a*0.02;const m=Math.hypot(vx,vy);vx/=m;vy/=m;x+=vx*0.02;y+=vy*0.02;if(i%3===0)P.push([x,y]);if(r<1){P.cap=1;break}if(stopX(x))break}return P};
+  const bend=[2.15,2.3,2.45,-2.15,-2.3,-2.45].map(b=>tr(E,0,-E,b,x=>x<-Ds-0.6).reverse());
+  const cap=[0.25,0.75,-0.55].map(b=>tr(-Ds,0,Ds,b,x=>x>E));
+  return{bend,cap,G}}
+function blOpen(){if(JF.on||BF.on)return;try{jumpClose();jumpSet()}catch(e){}if(cutId)closeCut();autoTour=false;$('#auto').setAttribute('aria-pressed',false);
+  if(KIDM)vPre(BLCP.map((c,i)=>'bl-'+i));
+  Object.assign(BL,{on:true,st:-1,stT:0,rt:0,end:0,mode:'f',pm:'f',fade:1,lift:1});if(!BL.stars)BL.stars=Array.from({length:160},()=>[Math.random(),Math.random(),Math.random()]);
+  const E=$('#bl');E.hidden=false;E.classList.remove('fade');$('#blend').hidden=true;$('#blcap').style.opacity=0;$('#blhint').textContent=KIDM?'がめんを さわると、つぎへ すすむよ':'画面をさわると次へ進みます';$('#blhint').style.opacity=1;blSize();blNext();
+  try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}}
+function blClose(){if(!BL.on)return;BL.on=false;try{vStop();Snd.duck(false)}catch(e){}const E=$('#bl');E.classList.add('fade');setTimeout(()=>{if(!BL.on)E.hidden=true},800);autoTimer=performance.now()}
+function blNext(){if(BL.end)return;if(BL.st>=BLCP.length-1){BL.end=1;$('#blcap').style.opacity=0;blShowEnd();return}
+  BL.st++;BL.stT=BL.rt;const c=BLCP[BL.st],x=KIDM?c.k:c.a;$('#blcap b').textContent=x[0];$('#blcap span').textContent=x[1];$('#blcap').style.opacity=1;
+  const m=BL.st>=2&&BL.st<=4?'s':'f';if(m!==BL.mode){BL.pm=BL.mode;BL.mode=m;BL.fade=0}
+  if(KIDM&&Snd.on)playVoice('bl-'+BL.st,120)}
+function blShowEnd(){const p=$('#blend');p.hidden=false;
+  p.querySelector('p').innerHTML=KIDM?'ブラックホールは まっくら。でも まわりの あつい ガスの ひかりが、まがって とどくから、ぐるっと ひかって みえるんだ。'
+   :'ブラックホールそのものは光りません。まわりの熱いガスの光が重力で曲げられて届くので、黒い影のまわりが光の輪のように見えます。<br><small>図の大きさや色、光の曲がり方は、分かりやすくするための絵です。</small>';
+  $('#blsrc').innerHTML=KIDM?'':'出典：<a href="https://www.nasa.gov/universe/nasa-visualization-shows-a-black-holes-warped-world" target="_blank" rel="noopener">NASA（ブラックホールのゆがんだ見え方）</a>・<a href="https://svs.gsfc.nasa.gov/13326/" target="_blank" rel="noopener">NASA SVS（光の輪）</a>';}
+function blStars(o,w,h,t,a){o.save();for(const s of BL.stars){o.globalAlpha=a*(0.35+0.5*s[2]*(0.7+0.3*Math.sin(t*1.5+s[0]*40)));o.fillStyle='#fff';o.fillRect(s[0]*w,s[1]*h,1+s[2]*1.6,1+s[2]*1.6)}o.restore()}
+// 正面から見たブラックホール。lift が1に近いほど、向こう側の円盤が上へ曲がって見える
+function blFront(o,w,h,k,t,L,al){const R=Math.min(w,h)*0.085,cx=w/2,cy=h*0.34,rx=R*3.1,ry=R*0.55,A=R*1.75,A2=R*1.45;o.save();o.globalAlpha=al;o.lineCap='round';
+  const col=(th,b)=>{const dop=1+0.55*(-Math.cos(th)),fl=0.75+0.25*Math.sin(th*9-t*3);const v=Math.min(1,0.55*dop*fl*b);return `rgba(255,${Math.round(150+90*v)},${Math.round(60+130*v*v)},${v.toFixed(3)})`};
+  const seg=(pts,wd,b)=>{for(let i=1;i<pts.length;i++){o.strokeStyle=col(pts[i][2],b);o.lineWidth=wd;o.beginPath();o.moveTo(pts[i-1][0],pts[i-1][1]);o.lineTo(pts[i][0],pts[i][1]);o.stroke()}};
+  const far=[],near=[],und=[];for(let i=0;i<=90;i++){const th=Math.PI*i/90,x=cx+rx*Math.cos(th),y0=cy-ry*Math.sin(th),dx=x-cx;let y=y0;if(Math.abs(dx)<A){const yt=cy-Math.sqrt(A*A-dx*dx);y=y0+L*(Math.min(yt,y0)-y0)}far.push([x,y,th]);
+    const th2=Math.PI+Math.PI*i/90;near.push([cx+rx*Math.cos(th2),cy-ry*Math.sin(th2),th2])}
+  for(let i=0;i<=60;i++){const dx=-A2+2*A2*i/60;und.push([cx+dx,cy+Math.sqrt(Math.max(0,A2*A2-dx*dx)),Math.PI+Math.acos(dx/A2)])}
+  // 向こう側（上に曲がる）
+  seg(far,R*0.5,0.35);seg(far,R*0.18,1.1);
+  // 下を回る光
+  if(L>0.02){o.globalAlpha=al*L*0.75;seg(und,R*0.22,0.7);seg(und,R*0.07,1.2);o.globalAlpha=al}
+  // 黒い影と光の輪
+  o.fillStyle='#000';o.beginPath();o.arc(cx,cy,R,0,Math.PI*2);o.fill();
+  {const p=0.35+0.65*L*(0.85+0.15*Math.sin(t*3));o.strokeStyle=`rgba(255,235,200,${(p*al).toFixed(3)})`;o.lineWidth=2.2*k;o.beginPath();o.arc(cx,cy,R*1.06,0,Math.PI*2);o.stroke()}
+  // 手前側
+  seg(near,R*0.5,0.4);seg(near,R*0.18,1.2);
+  // まわるガスのつぶ
+  for(let i=0;i<26;i++){const th=(i/26)*Math.PI*2+t*(0.6+0.2*(i%3)),fr=Math.sin(th)>0,x=cx+rx*(0.75+0.25*((i*7)%5)/4)*Math.cos(th),y=cy-ry*(0.75+0.25*((i*7)%5)/4)*Math.sin(th);
+    if(fr&&Math.hypot(x-cx,y-cy)<R*1.05)continue;o.fillStyle='rgba(255,240,210,0.9)';o.beginPath();o.arc(x,y,1.8*k,0,Math.PI*2);o.fill()}
+  o.restore()}
+// 上から見た図：うしろのガス → ブラックホール → 見ている人
+function blSide(o,w,h,k,t,st,stT,al){const R=Math.min(w,h)*0.07,cx=w*0.08+4.2*R,cy=h*0.34,E=Math.min(14,Math.max(5,(w*0.9-cx)/R));if(!BL.P||BL.PE!==E){BL.P=blPaths(E);BL.PE=E}
+  const P=BL.P,X=v=>cx+v[0]*R,Y=v=>cy+v[1]*R,lt=t-stT;o.save();o.globalAlpha=al;o.font=`700 ${Math.round(12*k)}px sans-serif`;o.textAlign='center';o.textBaseline='top';
+  // うしろのガス
+  {const gx=cx-3.2*R,g=o.createRadialGradient(gx,cy,0,gx,cy,R*1.1);g.addColorStop(0,'rgba(255,230,170,1)');g.addColorStop(0.4,'rgba(255,140,60,0.8)');g.addColorStop(1,'rgba(255,90,30,0)');o.fillStyle=g;o.beginPath();o.arc(gx,cy,R*1.1,0,Math.PI*2);o.fill();
+   o.fillStyle='#ffd2a8';o.textBaseline='bottom';o.fillText(KIDM?'うしろの ガス':'向こう側のガス',gx,cy-R*1.25);o.textBaseline='top'}
+  // ブラックホール
+  o.fillStyle='#000';o.strokeStyle='rgba(255,200,150,0.6)';o.lineWidth=1.5*k;o.beginPath();o.arc(cx,cy,R,0,Math.PI*2);o.fill();o.stroke();o.fillStyle='#e8dcff';o.fillText('ブラックホール',cx,cy+R*1.25);
+  // 見ている人の目
+  {const ex=cx+E*R;o.fillStyle='#fff';o.beginPath();o.ellipse(ex,cy,R*0.55,R*0.32,0,0,Math.PI*2);o.fill();o.fillStyle='#3a7bd5';o.beginPath();o.arc(ex-R*0.12,cy,R*0.2,0,Math.PI*2);o.fill();o.fillStyle='#000';o.beginPath();o.arc(ex-R*0.14,cy,R*0.09,0,Math.PI*2);o.fill();
+   o.fillStyle='#cfe3ff';o.fillText(KIDM?'め':'見ている人',ex,cy+R*0.5)}
+  const photon=(pts,u,c,tail)=>{const n=pts.length,i=Math.min(n-1,Math.floor(u*(n-1)));if(u<0||u>1)return;
+    for(let j=Math.max(0,i-tail);j<i;j++){o.strokeStyle=`rgba(${c},${((j-(i-tail))/tail).toFixed(3)})`;o.lineWidth=2.4*k;o.beginPath();o.moveTo(X(pts[j]),Y(pts[j]));o.lineTo(X(pts[j+1]),Y(pts[j+1]));o.stroke()}
+    o.fillStyle=`rgb(${c})`;o.beginPath();o.arc(X(pts[i]),Y(pts[i]),3.2*k,0,Math.PI*2);o.fill()};
+  const guide=(pts,c)=>{o.save();o.setLineDash([4*k,5*k]);o.strokeStyle=`rgba(${c},0.45)`;o.lineWidth=1.2*k;o.beginPath();pts.forEach((v,j)=>j?o.lineTo(X(v),Y(v)):o.moveTo(X(v),Y(v)));o.stroke();o.restore()};
+  if(st===2){const sy=[-3.9,-4.6,-5.3];sy.forEach((y,j)=>{const pts=[];for(let x=-4.2;x<=E+0.5;x+=0.1)pts.push([x,y]);guide(pts,'255,240,200');photon(pts,((lt*0.28+j*0.33)%1),'255,240,200',14)});
+    o.fillStyle='#fff3c8';o.beginPath();o.arc(X([-4.2,-4.6]),Y([-4.2,-4.6]),4*k,0,Math.PI*2);o.fill()}
+  if(st===3){P.bend.forEach((pts,j)=>{guide(pts,'255,220,150');photon(pts,((lt*0.3+j*0.17)%1),'255,230,170',16)})}
+  if(st===4){P.bend.slice(0,2).forEach(pts=>guide(pts,'255,220,150'));P.cap.forEach((pts,j)=>{guide(pts,'255,120,120');const u=(lt*0.35+j*0.3)%1.15;if(u<=1)photon(pts,u,'255,150,140',12)})}
+  o.restore()}
+function blFrame(dt){const k=blSize(),w=blcv.width,h=blcv.height,o=blo;BL.rt+=dt;const t=BL.rt,lt=t-BL.stT;
+  if(!BL.end){const sv=KIDM&&Snd.on,min=BL.st===5?5:3,done=sv?(lt>min&&!vA&&lt>1.2):(lt>(KIDM?6.5:7.5));if(done&&BL.st<BLCP.length-1)blNext();else if(done&&BL.st===BLCP.length-1&&lt>(sv?1.5:5)){BL.end=1;$('#blcap').style.opacity=0;blShowEnd()}}
+  if(lt>6||BL.st>0)$('#blhint').style.opacity=0;
+  BL.fade=Math.min(1,BL.fade+dt*1.8);
+  const tl=BL.st===0?1:BL.st===1?Math.max(0,1-lt/1.4):BL.st===5?jfC(0,1,(lt-0.8)/3.5):BL.st>=6||BL.end?1:0;BL.lift+=(tl-BL.lift)*Math.min(1,dt*3);
+  o.fillStyle='#000';o.fillRect(0,0,w,h);blStars(o,w,h,t,1);
+  const draw=(m,a)=>{if(a<=0.01)return;if(m==='f')blFront(o,w,h,k,t,BL.lift,a);else blSide(o,w,h,k,t,BL.st,BL.stT,a)};
+  if(BL.fade<1)draw(BL.pm,1-BL.fade);draw(BL.mode,BL.fade)}
+{const E=$('#bl');E.addEventListener('click',e=>{if(!BL.on||(e.target.closest&&e.target.closest('button,a,#blend')))return;blNext()})}
+$('#blx').addEventListener('click',blClose);$('#blout').addEventListener('click',blClose);
+$('#blagain').addEventListener('click',()=>{try{vStop()}catch(e){}BL.on=false;blOpen()});
+$('#blBtn').addEventListener('click',blOpen);
+
 /* ---------- ロケットをつくろう：ロケットの式で、飛べるかどうかを計算する ---------- */
 // エンジン1基の力と燃料の量はファルコン9に合わせた目安（1段目：エンジン9基で合計7607kN・燃料約396t、2段目：燃料約93t）
 // 地球を回るには、空気と重力で失う分を入れて秒速約9.3〜10km（ここでは9.4km）。月へはそこから約3.2km
@@ -4147,6 +4237,7 @@ function frame(now){
   if(LCH.on){lchFrame(dt);return}
   if(JF.on){jfFrame(dt);return}
   if(BF.on){bfFrame(dt);return}
+  if(BL.on){blFrame(dt);return}
   if(RB.on){rbFrame(dt);return}
   mapNote();
   // 品質の自動調整
