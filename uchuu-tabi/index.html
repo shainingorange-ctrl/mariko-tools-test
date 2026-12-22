@@ -3320,9 +3320,15 @@ function bfSize(){const k=Math.min(window.devicePixelRatio||1,2),W=innerWidth,H=
   const ow=Math.round(W*k),oh=Math.round(H*k);if(bfov.width!==ow||bfov.height!==oh){bfov.width=ow;bfov.height=oh}return k}
 function bfBoom(){const S=Snd;if(!S.ctx||!S.on||!S.dry)return;try{const c=S.ctx,len=c.sampleRate*3,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
   const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=160;const g=c.createGain();g.gain.value=1.2;s.connect(f);f.connect(g);g.connect(S.dry);s.start()}catch(e){}}
+// つぶれる瞬間：吸いこむ音がふくらんで、最後に「きゅっ」としまる
+function bfSuck(){const S=Snd;if(!S.ctx||!S.on||!S.dry)return;try{const c=S.ctx,t0=c.currentTime,L=0.75,len=Math.floor(c.sampleRate*L),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(220,t0);f.frequency.exponentialRampToValueAtTime(2600,t0+L);
+  const g=c.createGain();g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.9,t0+L-0.04);g.gain.linearRampToValueAtTime(0,t0+L);s.connect(f);f.connect(g);g.connect(S.dry);s.start(t0);s.stop(t0+L+0.05);
+  const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.setValueAtTime(980,t0+L-0.3);o.frequency.exponentialRampToValueAtTime(110,t0+L);
+  og.gain.setValueAtTime(0.0001,t0+L-0.3);og.gain.exponentialRampToValueAtTime(0.5,t0+L-0.2);og.gain.linearRampToValueAtTime(0,t0+L);o.connect(og);og.connect(S.dry);o.start(t0+L-0.3);o.stop(t0+L+0.05)}catch(e){}}
 function bfOpen(){if(JF.on)return;try{jumpClose();jumpSet()}catch(e){}if(cutId)closeCut();autoTour=false;$('#auto').setAttribute('aria-pressed',false);
   if(KIDM)vPre(BFCP.map(c=>c.v).concat(['bf-end','bo-0','bo-1','bo-2','bo-3','bo-4','bo-5']));
-  Object.assign(BF,{on:true,t:0,rt:0,boost:0,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,fl:0,drag:null,dragged:false,ss:0.5,dtA:0,dtN:0,nm:null,tap:null,lab:null});
+  Object.assign(BF,{suck:0,on:true,t:0,rt:0,boost:0,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,fl:0,drag:null,dragged:false,ss:0.5,dtA:0,dtN:0,nm:null,tap:null,lab:null});
   BF.d3=bf3Init();BF.pr=0;const E=$('#bf');if(BF.d3){BF3.yaw=0;BF3.dist=0;BF3.ch=0;BF3.spin=0;bf3Attach(true)}else{try{E.insertBefore(jfcv,bfov)}catch(e){}}jfcv.style.transform='';E.hidden=false;E.classList.remove('fade');$('#bfend').hidden=true;$('#bfcap').style.opacity=0;
   $('#bfhint').textContent=BF.d3?(KIDM?'ゆびで よこに うごかすと、まわるよ。したへ なぞると、はやく すすむよ':'横になぞると回せます。下へなぞると早く進みます'):(KIDM?'ゆびで したへ なぞると、はやく すすむよ':'下へなぞると早く進みます');$('#bfhint').style.opacity=1;bfSize();if(!BF.d3)bfGL();
   try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}}
@@ -3494,7 +3500,7 @@ function bfFrame(dt){const now=performance.now(),k=bfSize();
   else if(now-BF.endT>1200&&$('#bfend').hidden)bfShowEnd();
   BF.rt+=dt;if(BF.fl>0){BF.fl*=Math.exp(-dt*2.2);if(BF.fl<0.01)BF.fl=0}
   if(BF.dragged||BF.rt>8)$('#bfhint').style.opacity=0;
-  const ph=bfPh(BF.t);if(BF.d3){let r=null;try{r=bf3Frame(ph,dt)}catch(e){r=null}if(r){bf3Draw2D(ph,k,r);return}BF.d3=false;bf3Attach(false);try{$('#bf').insertBefore(jfcv,bfov)}catch(e){}}
+  const ph=bfPh(BF.t);if(!BF.suck&&ph>=4.82&&ph<5){BF.suck=1;bfSuck()}if(BF.d3){let r=null;try{r=bf3Frame(ph,dt)}catch(e){r=null}if(r){bf3Draw2D(ph,k,r);return}BF.d3=false;bf3Attach(false);try{$('#bf').insertBefore(jfcv,bfov)}catch(e){}}
   const G=bfGL();
   if(G){const g=G.g,u=G.u;try{g.viewport(0,0,jfcv.width,jfcv.height);g.uniform2f(u.uR,jfcv.width,jfcv.height);g.uniform1f(u.uT,BF.rt);g.uniform1f(u.uPh,ph);g.uniform1f(u.uFl,BF.fl);g.drawArrays(g.TRIANGLES,0,3)}catch(e){}bfDraw2D(ph,k)}
   else{bfo.clearRect(0,0,bfov.width,bfov.height);bfFallback(ph);bfDraw2D(ph,k)}}
