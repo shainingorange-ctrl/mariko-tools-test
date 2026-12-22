@@ -45,7 +45,7 @@ body.kid #fnote{font-size:16px}
 #fold{display:block;flex-shrink:0;margin:-4px auto 0;min-height:34px;padding:0 26px;border:0;background:transparent;color:#c9d2f2;font-size:14px;letter-spacing:.05em}
 #sheet{overflow-y:auto;overscroll-behavior:contain}#sheet>*{flex-shrink:0}#sheet>#body{flex-shrink:1;min-height:0}
 #sheet.mini #hxPick{margin-bottom:2px}
-#sheet.mini #dests,#sheet.mini #tag,#sheet.mini #voice,#sheet.mini #ringBtn,#sheet.mini #rocketBtn,#sheet.mini #rocketPick,#sheet.mini #jumpBtn,#sheet.mini #jumpBox,#sheet.mini #landBtn,#sheet.mini #landBox,#sheet.mini #hxBtn,#sheet.mini #hxSpd,#sheet.mini #hxInfo,#sheet.mini #hxNote,#sheet.mini #coreBtn,#sheet.mini #bhThrow,#sheet.mini #cutNote,#sheet.mini #more,#sheet.mini #body{display:none!important}
+#sheet.mini #dests,#sheet.mini #tag,#sheet.mini #voice,#sheet.mini #ringBtn,#sheet.mini #rocketBtn,#sheet.mini #rocketPick,#sheet.mini #jumpBtn,#sheet.mini #jumpBox,#sheet.mini #landBtn,#sheet.mini #landBox,#sheet.mini #mnBtn,#sheet.mini #hxBtn,#sheet.mini #hxSpd,#sheet.mini #hxInfo,#sheet.mini #hxNote,#sheet.mini #coreBtn,#sheet.mini #bhThrow,#sheet.mini #cutNote,#sheet.mini #more,#sheet.mini #body{display:none!important}
 #sheet.mini .ttl h1{font-size:20px}#sheet.mini .head{padding-bottom:2px}
 #dests button{flex:none;scroll-snap-align:center;min-height:38px;padding:0 13px;border-radius:19px;border:1px solid var(--line);background:transparent;font-size:14px;color:#cfd6ee;white-space:nowrap}
 #dests button.on{background:#fff;color:#0a0d1c;border-color:#fff;font-weight:700}
@@ -80,9 +80,9 @@ body.kid #gnd{font-size:13px}
 #landTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#landTxt a{color:inherit}
 #jumpTxt .jsrc{display:block;font-size:12px;color:var(--mute);margin-top:4px}#jumpTxt a,#lend a,#orb a{color:inherit}
 #jfBtn{display:block;margin:8px auto 2px;border-color:#ffb36b;color:#ffd2a6}#jfBtn[hidden]{display:none}
-#jf,#bf,#rb,#bl{position:fixed;inset:0;z-index:8;background:#000;color:#fff;opacity:1;transition:opacity .8s;touch-action:none;user-select:none;-webkit-user-select:none}
-#jf.fade,#bf.fade,#rb.fade,#bl.fade{opacity:0;pointer-events:none}
-#jfgl,#jfov,#bfov,#rbov,#blcv{position:absolute;inset:0;width:100%;height:100%}#jfov,#bfov{pointer-events:none}
+#jf,#bf,#rb,#bl,#mn{position:fixed;inset:0;z-index:8;background:#000;color:#fff;opacity:1;transition:opacity .8s;touch-action:none;user-select:none;-webkit-user-select:none}
+#jf.fade,#bf.fade,#rb.fade,#bl.fade,#mn.fade{opacity:0;pointer-events:none}
+#jfgl,#jfov,#bfov,#rbov,#blcv,#mncv{position:absolute;inset:0;width:100%;height:100%}#jfov,#bfov{pointer-events:none}
 #jfhud{position:absolute;left:16px;top:calc(env(safe-area-inset-top) + 14px);font-size:13px;line-height:1.6;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6);pointer-events:none;font-variant-numeric:tabular-nums}
 #jfhud b{font-size:19px}#jfhud small{font-size:11px;color:#ffd9a0;margin-left:6px}
 #jfcap,#bfcap,#blcap{position:absolute;left:16px;right:16px;top:40%;text-align:center;transition:opacity .6s;opacity:0;pointer-events:none;text-shadow:0 1px 4px #000,0 0 14px rgba(0,0,0,.7)}
@@ -91,7 +91,7 @@ body.kid #gnd{font-size:13px}
 #jfend,#bfend,#blend,#rbmsg{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 70px);background:rgba(12,16,34,.92);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.7}
 #jfend small,#bfend small,#blend small,#rbmsg small{display:block;font-size:12px;color:#c9cfe6;margin-top:8px;line-height:1.6}#jfend .lsrc,#bfend .lsrc,#blend .lsrc,#rbmsg .lsrc{font-size:12px;color:var(--mute);margin-top:6px}#jfend a,#bfend a,#blend a,#rbmsg a{color:inherit}
 #jfend .row,#bfend .row,#blend .row,#rbmsg .row{display:flex;gap:10px;justify-content:center;margin-top:10px}
-#jfx,#bfx,#rbx,#blx{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);background:rgba(0,0,0,.35)}
+#jfx,#bfx,#rbx,#blx,#mnx{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);background:rgba(0,0,0,.35)}
 #launch{position:fixed;inset:0;z-index:8;background:#000;opacity:1;transition:opacity .8s;color:#fff}
 #launch.fade{opacity:0;pointer-events:none}
 #lc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -117,7 +117,7 @@ body.kid #orb .osrc{display:none}
 .lab.hxl{font-size:12px;padding:4px 6px}
 #hxNote{margin:6px 18px 0;font-size:14px;line-height:1.6;color:#ffd6b0;text-align:center}
 #coreBtn{align-self:center;margin:8px 0 0;border-color:#ff9a4a;color:#ffb070}
-#bhThrow{align-self:center;margin:8px 0 0;border-color:#c7a2ff;color:#dcc4ff}#bfBtn{align-self:center;margin:8px 0 0;border-color:#ffb38a;color:#ffd6c2}#bfBtn[hidden]{display:none}#blBtn{align-self:center;margin:8px 0 0;border-color:#ffd27a;color:#ffe9b8}#blBtn[hidden]{display:none}#bf #bfcap{top:64%}#bl #blcap{top:60%}#bl #blhint{top:86%}#rbpanel{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:rgba(12,16,34,.9);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:8px}#rbpanel[hidden],#rbmsg[hidden]{display:none}#rbpanel .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#rbpanel .rbl{min-width:76px;font-size:14px;color:#ffe2b8}#rbpanel [data-k]{min-width:44px;padding:6px 10px}#rbgo{justify-self:center;font-size:18px;padding:10px 26px;border-color:#ff9d6b;color:#ffd2b8}#rbmsg b{display:block;font-size:19px}#rbmsg span{display:block;margin-top:4px}#bf #bfhint{top:86%}
+#bhThrow{align-self:center;margin:8px 0 0;border-color:#c7a2ff;color:#dcc4ff}#bfBtn{align-self:center;margin:8px 0 0;border-color:#ffb38a;color:#ffd6c2}#bfBtn[hidden]{display:none}#blBtn{align-self:center;margin:8px 0 0;border-color:#ffd27a;color:#ffe9b8}#blBtn[hidden]{display:none}#mnBtn{align-self:center;margin:8px 0 0;border-color:#fff1b0;color:#fff6d0}#mnBtn[hidden]{display:none}#mntime{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 18px);margin:0;font-size:14px;color:#fff6d0;text-shadow:0 1px 3px #000}#mninfo{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 62px);background:rgba(8,12,26,.82);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.6}#mninfo b{display:block;font-size:19px;color:#fff3c4}#mninfo span{display:block}#mninfo small{display:block;font-size:11px;color:#c9cfe6;margin-top:6px;line-height:1.5}#mninfo a{color:inherit}#mnshift{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px;justify-content:center}#bf #bfcap{top:64%}#bl #blcap{top:60%}#bl #blhint{top:86%}#rbpanel{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:rgba(12,16,34,.9);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:8px}#rbpanel[hidden],#rbmsg[hidden]{display:none}#rbpanel .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#rbpanel .rbl{min-width:76px;font-size:14px;color:#ffe2b8}#rbpanel [data-k]{min-width:44px;padding:6px 10px}#rbgo{justify-self:center;font-size:18px;padding:10px 26px;border-color:#ff9d6b;color:#ffd2b8}#rbmsg b{display:block;font-size:19px}#rbmsg span{display:block;margin-top:4px}#bf #bfhint{top:86%}
 #bhPick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 12px 0}#bhPick[hidden]{display:none}#bhPick .pill{min-height:40px}
 #coreBtn[hidden]{display:none}
 [hidden]{display:none!important}
@@ -237,6 +237,7 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   <button id="bhThrow" class="pill" hidden>なげこんでみる</button>
   <button id="bfBtn" class="pill" hidden>ブラックホールのでき方を見る</button>
   <button id="blBtn" class="pill" hidden>まわりが光るわけ</button>
+  <button id="mnBtn" class="pill" hidden>京都から見た今日の月</button>
   <div id="bhPick" hidden></div>
   <button id="sizeBtn" class="pill"><span class="sza">大きさくらべ</span><span class="szk">おおきさ くらべ</span></button>
   <button id="more">くわしく見る</button>
@@ -263,6 +264,9 @@ body.kid .ttl p{font-size:15px;color:#fff;line-height:1.55;margin-top:4px}
   <div id="jfend" hidden><p></p><p class="lsrc" id="jfsrc"></p><div class="row"><button id="jfagain" class="pill">もういちど</button><button id="jfout" class="pill">とじる</button></div></div>
   <button id="jfx" class="pill">とじる</button></div>
 <div id="rb" hidden><canvas id="rbov"></canvas><div id="rbpanel"><div class="row"><span class="rbl" data-l="st">だん</span><button class="pill" data-k="st" data-v="1">1</button><button class="pill" data-k="st" data-v="2">2</button><button class="pill" data-k="st" data-v="3">3</button></div><div class="row"><span class="rbl" data-l="fu">ねんりょう</span><button class="pill" data-k="fu" data-v="s">すくない</button><button class="pill" data-k="fu" data-v="m">ふつう</button><button class="pill" data-k="fu" data-v="l">おおい</button></div><div class="row"><span class="rbl" data-l="ne">エンジン</span><button class="pill" data-k="ne" data-v="1">1</button><button class="pill" data-k="ne" data-v="3">3</button><button class="pill" data-k="ne" data-v="5">5</button><button class="pill" data-k="ne" data-v="9">9</button></div><div class="row"><span class="rbl" data-l="nb">ブースター</span><button class="pill" data-k="nb" data-v="0">なし</button><button class="pill" data-k="nb" data-v="2">2</button><button class="pill" data-k="nb" data-v="4">4</button></div><button id="rbgo" class="pill">はっしゃ！</button></div><div id="rbmsg" hidden><b></b><span></span><p class="lsrc" id="rbnote"></p><div class="row"><button id="rbagain" class="pill">もういちど つくる</button><button id="rbout" class="pill">とじる</button></div></div><button id="rbx" class="pill">とじる</button></div>
+<div id="mn" hidden><canvas id="mncv"></canvas><p id="mntime"></p><div id="mninfo"></div>
+  <div id="mnshift"><button class="pill" data-h="-1">−1じかん</button><button class="pill" data-h="0">いま</button><button class="pill" data-h="1">+1じかん</button></div>
+  <button id="mnx" class="pill">とじる</button></div>
 <div id="bl" hidden><canvas id="blcv"></canvas><div id="blcap"><b></b><span></span></div><p id="blhint"></p>
   <div id="blend" hidden><p></p><p class="lsrc" id="blsrc"></p><div class="row"><button id="blagain" class="pill">もういちど</button><button id="blout" class="pill">とじる</button></div></div>
   <button id="blx" class="pill">とじる</button></div>
@@ -2636,7 +2640,7 @@ function landDraw(){LD.raf=0;if(!LD.on)return;LD.raf=requestAnimationFrame(landD
   let lab;if(L.t==null)lab=kid?'とても つめたい':'とても冷たい';else if(Array.isArray(L.t)){const v=day>0.5?L.t[0]:L.t[1];lab=kid?`${landNum(v)}ど`:`約${landNum(v)}℃`}else lab=kid?`${landNum(L.t)}ど`:`約${landNum(L.t)}℃`;
   g.fillText(lab,Math.min(tx,W-g.measureText(lab).width/2-2*k),H-4*k)}
 function landSuitSet(){const n=$('#landSuit');if(!n)return;n.querySelectorAll('button').forEach(x=>{const on=(+x.dataset.s===1)===LD.suit;x.setAttribute('aria-pressed',on);x.textContent=x.dataset.s==='1'?(KIDM?'うちゅうふく あり':'宇宙服あり'):(KIDM?'うちゅうふく なし':'宇宙服なし')})}
-function landSet(){landSuitSet();const b=$('#landBtn'),id=D[cur].id,ok=!!LAND[id]&&!ORB.on;b.hidden=!ok;if(LD.on&&(!ok||LD.id!==id))landClose();
+function landSet(){landSuitSet();const b=$('#landBtn'),id=D[cur].id,ok=!!LAND[id]&&!ORB.on;b.hidden=!ok;{const mb=$('#mnBtn');if(mb){mb.hidden=!(id==='moon'||id==='earth')||ORB.on;mb.textContent=KIDM?'きょうの つきを みる':'京都から見た今日の月'}}if(LD.on&&(!ok||LD.id!==id))landClose();
   b.textContent=LD.on?(KIDM?'とじる':'降りたらをとじる'):(KIDM?'ここに おりたら？':'ここに降りたら');$('#landBox').hidden=!LD.on;
   if(LD.on)$('#landTxt').innerHTML=landText(LD.id);{const jb=$('#jfBtn');if(jb){const JT={jupiter:['もくせいの あらしに おちてみる','木星の嵐の中へ落ちてみる'],saturn:['どせいの なかに とびこんでみる','土星の中へ落ちてみる'],uranus:['てんのうせいに とびこんでみる','天王星の中へ落ちてみる'],neptune:['かいおうせいに とびこんでみる','海王星の中へ落ちてみる'],sun:['たいようの なかに とびこんでみる','太陽の中へ落ちてみる'],venus:['きんせいに とびおりてみる','金星に飛び降りてみる'],mars:['かせいに とびおりてみる','火星に飛び降りてみる'],earth:['そらの うえから とびおりてみる','空の上から飛び降りてみる'],moon:['つきに とびおりてみる','月に飛び降りてみる'],mercury:['すいせいに とびおりてみる','水星に飛び降りてみる'],ceres:['ケレスに とびおりてみる','ケレスに飛び降りてみる'],pluto:['めいおうせいに とびおりてみる','冥王星に飛び降りてみる']}[LD.id];jb.hidden=!(LD.on&&JT);if(JT)jb.textContent=KIDM?JT[0]:JT[1]}}}
 function landOpen(){try{jumpClose();jumpSet()}catch(e){}LD.on=true;LD.id=D[cur].id;LD.t0=performance.now();landSet();if(KIDM&&Snd.on)playVoice('land-'+LD.id+(LD.suit?'-s':'-n'),300);if(!LD.raf)LD.raf=requestAnimationFrame(landDraw)}
@@ -3621,6 +3625,114 @@ $('#blx').addEventListener('click',blClose);$('#blout').addEventListener('click'
 $('#blagain').addEventListener('click',()=>{try{vStop()}catch(e){}BL.on=false;blOpen()});
 $('#blBtn').addEventListener('click',blOpen);
 
+// ---- 月と太陽の位置（低い精度の式。月は0.3度くらいのずれ）----
+const MN={lat:34.97,lon:135.77};
+function mnJD(ms){return ms/86400000+2440587.5}
+const d2r=Math.PI/180;
+function mnSunMoon(ms){const JD=mnJD(ms),n=JD-2451545,T=n/36525,S=x=>Math.sin(x*d2r),C=x=>Math.cos(x*d2r);
+  const L=280.460+0.9856474*n,g=357.528+0.9856003*n,ls=L+1.915*S(g)+0.020*S(2*g),eps=23.439-0.0000004*n;
+  const lm=218.32+481267.881*T+6.29*S(135.0+477198.87*T)-1.27*S(259.3-413335.36*T)+0.66*S(235.7+890534.22*T)+0.21*S(269.9+954397.74*T)-0.19*S(357.5+35999.05*T)-0.11*S(186.5+966404.03*T);
+  const bm=5.13*S(93.3+483202.02*T)+0.28*S(228.2+960400.89*T)-0.28*S(318.3+6003.15*T)-0.17*S(217.6-407332.21*T);
+  const pm=0.9508+0.0518*C(135.0+477198.87*T)+0.0095*C(259.3-413335.36*T)+0.0078*C(235.7+890534.22*T)+0.0028*C(269.9+954397.74*T);
+  const rm=1/Math.sin(pm*d2r);// 地球の半径を1とした月の距離
+  const ecl=(lam,bet)=>{const x=C(bet)*C(lam),y=C(bet)*S(lam),z=S(bet);return[x,y*C(eps)-z*S(eps),y*S(eps)+z*C(eps)]};
+  const gmst=(280.46061837+360.98564736629*n)%360,lst=(gmst+MN.lon)*d2r,la=MN.lat*d2r;
+  const toLoc=v=>{// 赤道座標 → 東・北・上
+    const x=v[0]*Math.cos(lst)+v[1]*Math.sin(lst),y=-v[0]*Math.sin(lst)+v[1]*Math.cos(lst),z=v[2];// x:子午線, y:東
+    return[y,-x*Math.sin(la)+z*Math.cos(la),x*Math.cos(la)+z*Math.sin(la)]};
+  const ms_=ecl(lm,bm).map(c=>c*rm),obs=[Math.cos(la)*Math.cos(lst),Math.cos(la)*Math.sin(lst),Math.sin(la)];
+  const mt=[ms_[0]-obs[0],ms_[1]-obs[1],ms_[2]-obs[2]],mtn=Math.hypot(...mt);
+  const M=toLoc(mt.map(c=>c/mtn)),Sn=toLoc(ecl(ls,0)),EP=toLoc([0,-S(eps),C(eps)]);
+  let el=((lm-ls)%360+360)%360;return{M,S:Sn,EP,el,dist:mtn*6371,lm,ls}}
+function mnAltAz(v){return{alt:Math.asin(Math.max(-1,Math.min(1,v[2])))/d2r,az:((Math.atan2(v[0],v[1])/d2r)+360)%360}}
+function mnState(ms){const A=mnSunMoon(ms),M=A.M,Sv=A.S;
+  const cosE=M[0]*Sv[0]+M[1]*Sv[1]+M[2]*Sv[2],E=Math.acos(Math.max(-1,Math.min(1,cosE))),i=Math.PI-E,k=(1+Math.cos(i))/2;
+  // 月の見え方：画面の上＝天頂のほう、右＝月に向いたときの右
+  const pr=(T)=>{const d=T.map((c,j)=>c-(T[0]*M[0]+T[1]*M[1]+T[2]*M[2])*M[j]);return d};
+  const Z=[0,0,1],up=pr(Z);let un=Math.hypot(...up);if(un<1e-6){up[0]=0;up[1]=1;up[2]=0;un=1}const U=up.map(c=>c/un);
+  const R=[M[1]*U[2]-M[2]*U[1],M[2]*U[0]-M[0]*U[2],M[0]*U[1]-M[1]*U[0]];
+  const sc=T=>{const d=pr(T);const x=d[0]*R[0]+d[1]*R[1]+d[2]*R[2],y=d[0]*U[0]+d[1]*U[1]+d[2]*U[2],n=Math.hypot(x,y)||1;return[x/n,y/n]};
+  return{alt:mnAltAz(M).alt,az:mnAltAz(M).az,salt:mnAltAz(Sv).alt,saz:mnAltAz(Sv).az,i,k,el:A.el,bl:sc(Sv),np:sc(A.EP),dist:A.dist}}
+// 新月からの日数（月齢）
+function mnAge(ms){let t=ms,el=mnSunMoon(t).el;t-=el/12.19*86400000;for(let j=0;j<6;j++){let e=mnSunMoon(t).el;if(e>180)e-=360;t-=e/12.19*86400000}return(ms-t)/86400000}
+// つぎに満月になる時
+function mnNextFull(ms){let t=ms+(((180-mnSunMoon(ms).el)%360+360)%360)/12.19*86400000;for(let j=0;j<6;j++){const d=180-mnSunMoon(t).el;t+=d/12.19*86400000}return t}
+// その日の月の出・月の入り（京都の時刻、5分ごとに調べる）
+function mnRiseSet(ms){const jst=9*3600000,day0=Math.floor((ms+jst)/86400000)*86400000-jst,h=-0.3,out={rise:null,set:null};let prev=mnState(day0).alt-h;
+  for(let m=5;m<=1440;m+=5){const t=day0+m*60000,a=mnState(t).alt-h;if(prev<0&&a>=0&&out.rise===null)out.rise=t-5*60000*a/(a-prev);if(prev>=0&&a<0&&out.set===null)out.set=t-5*60000*a/(a-prev);prev=a}return out}
+/* ---------- きょうの月：京都で見上げたときの、今の月 ---------- */
+const MNV={on:false,off:0,img:null,data:null,disc:null,discKey:'',rt:0,stars:null};
+const mncv=$('#mncv'),mno=mncv.getContext('2d');
+function mnLoadMap(){if(MNV.data||MNV.img)return;try{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');g.drawImage(im,0,0,1024,512);MNV.data=g.getImageData(0,0,1024,512).data;MNV.discKey=''}catch(e){}};im.src=MAPS.moon;MNV.img=im}catch(e){}}
+const MN16=['きた','ほくほくとう','ほくとう','とうほくとう','ひがし','とうなんとう','なんとう','なんなんとう','みなみ','なんなんせい','なんせい','せいなんせい','にし','せいほくせい','ほくせい','ほくほくせい'];
+const MN16A=['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'];
+const MN8=['きた','ほくとう','ひがし','なんとう','みなみ','なんせい','にし','ほくせい'];
+function mnDir(az,kid){return kid?MN8[Math.round(az/45)%8]:MN16A[Math.round(az/22.5)%16]}
+function mnName(el,kid){const e=el;if(e<12||e>348)return kid?'しんげつ（みえない つき）':'新月';if(e<50)return kid?'みかづき':'三日月';if(e<80)return kid?'ふくらんでいく つき':'上弦の月の前の月';if(e<100)return kid?'はんげつ（じょうげんの つき）':'上弦の月（半月）';
+  if(e<168)return kid?'まんげつに ちかい つき':'満月の前のふくらんだ月';if(e<192)return kid?'まんげつ':'満月';if(e<260)return kid?'かけていく つき':'満月をすぎて欠けていく月';if(e<280)return kid?'はんげつ（かげんの つき）':'下弦の月（半月）';return kid?'ほそくなっていく つき':'細くなっていく月（有明の月）'}
+// 月の円を描く（上が月の北）。光の向きは月から見た太陽の向き
+function mnDisc(st){const key=[Math.round(st.i*200),Math.round(st.bl[0]*50),Math.round(st.bl[1]*50),Math.round(st.np[0]*50),Math.round(st.np[1]*50),!!MNV.data].join(',');if(MNV.disc&&MNV.discKey===key)return MNV.disc;
+  const N=256,c=MNV.disc||document.createElement('canvas');c.width=N;c.height=N;const g=c.getContext('2d'),im=g.createImageData(N,N),D=im.data,px=st.np[0],py=st.np[1];
+  const bx=st.bl[0]*py-st.bl[1]*px,by=st.bl[0]*px+st.bl[1]*py,si=Math.sin(st.i),sx=si*bx,sy=si*by,sz=Math.cos(st.i),M=MNV.data;
+  for(let j=0;j<N;j++)for(let q=0;q<N;q++){const x=(q+0.5)/N*2-1,y=1-(j+0.5)/N*2,r2=x*x+y*y,o=(j*N+q)*4;if(r2>1){D[o+3]=0;continue}const z=Math.sqrt(1-r2);
+    let al=0.62;if(M){const lat=Math.asin(y),lon=Math.atan2(x,z),u=Math.floor(((lon/Math.PI+1)/2)*1024)%1024,v=Math.min(511,Math.floor((0.5-lat/Math.PI)*512));al=M[(v*1024+u)*4]/255}
+    const mu=x*sx+y*sy+z*sz,lit=Math.max(0,Math.min(1,(mu+0.02)/0.07)),b=(0.18+0.95*al)*(0.88+0.12*z),e=0.05*al;
+    const L=lit*b+e;D[o]=Math.min(255,255*L*1.0);D[o+1]=Math.min(255,255*L*0.97);D[o+2]=Math.min(255,255*L*0.9);D[o+3]=Math.round(255*Math.min(1,(1-Math.sqrt(r2))*N*0.5))}
+  g.putImageData(im,0,0);MNV.disc=c;MNV.discKey=key;return c}
+function mnOpen(){try{jumpClose();jumpSet()}catch(e){}autoTour=false;$('#auto').setAttribute('aria-pressed',false);mnLoadMap();MNV.on=true;MNV.off=0;MNV.rt=0;if(!MNV.stars)MNV.stars=Array.from({length:220},()=>[Math.random(),Math.random(),Math.random()]);
+  const E=$('#mn');E.hidden=false;E.classList.remove('fade');mnText()}
+function mnClose(){if(!MNV.on)return;MNV.on=false;const E=$('#mn');E.classList.add('fade');setTimeout(()=>{if(!MNV.on)E.hidden=true},800);autoTimer=performance.now()}
+function mnTime(){return Date.now()+MNV.off*3600000}
+function mnHM(ms){const d=new Date(ms+9*3600000);return d.getUTCHours()+':'+String(d.getUTCMinutes()).padStart(2,'0')}
+function mnMD(ms){const d=new Date(ms+9*3600000);return (d.getUTCMonth()+1)+'がつ'+d.getUTCDate()+'にち'}
+function mnText(){const t=mnTime(),st=mnState(t),kid=KIDM,age=mnAge(t),fu=mnNextFull(t),dd=(fu-t)/86400000,rs=mnRiseSet(t),up=st.alt>-0.3;MNV.st=st;
+  let nx=null;if(!up){const a=mnRiseSet(t),b=mnRiseSet(t+86400000);nx=a.rise&&a.rise>t?a.rise:b.rise}
+  const fist=Math.max(0,Math.round(st.alt/10));const nm=mnName(st.el,kid);
+  $('#mntime').textContent=(kid?mnMD(t)+' ':(new Date(t+9*3600000).getUTCMonth()+1)+'月'+new Date(t+9*3600000).getUTCDate()+'日 ')+mnHM(t)+(kid?'　きょうとの そら':'　京都の空')+(MNV.off?(kid?'（'+(MNV.off>0?'+':'')+MNV.off+'じかん）':'（'+(MNV.off>0?'+':'')+MNV.off+'時間）'):'');
+  let h='';
+  if(kid){h+=`<b>${nm}</b>`;h+=dd<0.6?'<span>きょうは まんげつ！</span>':`<span>まんげつまで あと ${Math.round(dd)}にち</span>`;
+    h+=up?`<span>${mnDir(st.az,true)}の そら、たかさは てを のばして げんこつ ${fist}こぶん</span>`:`<span>いまは しずんでいて みえないよ。${nx?'つぎに のぼるのは '+mnHM(nx)+' ごろ':''}</span>`;
+    h+=`<span>ひかっている ところ ${Math.round(st.k*100)}パーセント</span>`}
+  else{h+=`<b>${nm}</b><span>月齢 ${age.toFixed(1)}・光っている部分 ${Math.round(st.k*100)}%</span>`;
+    h+=up?`<span>方角 ${mnDir(st.az,false)}（${Math.round(st.az)}°）・高さ ${Math.round(st.alt)}°（腕をのばした げんこつ約${fist}こ分）</span>`:`<span>今は地平線の下です。${nx?'次の月の出は '+mnHM(nx)+'ごろ':''}</span>`;
+    h+=`<span>きょうの月の出 ${rs.rise?mnHM(rs.rise):'なし'}・月の入り ${rs.set?mnHM(rs.set):'なし'}・次の満月 ${(new Date(fu+9*3600000).getUTCMonth()+1)}/${new Date(fu+9*3600000).getUTCDate()} ${mnHM(fu)}ごろ</span>`;
+    h+=`<small>ページの中で簡単な式で計算しています。時刻は数分、位置は少しずれることがあります。月の大きさは見やすく大きくしています。確かめるなら <a href="https://eco.mtk.nao.ac.jp/koyomi/dni/" target="_blank" rel="noopener">国立天文台 暦計算室</a>。</small>`}
+  $('#mninfo').innerHTML=h}
+function mnFrame(dt){const k=Math.min(window.devicePixelRatio||1,2),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);if(mncv.width!==w||mncv.height!==h){mncv.width=w;mncv.height=h}
+  MNV.rt+=dt;if(!MNV.tt||MNV.rt-MNV.tt>20){MNV.tt=MNV.rt;mnText()}const st=MNV.st||mnState(mnTime()),o=mno,t=MNV.rt;
+  const up=st.alt>-0.3,faceAz=up?st.az:180,hz=h*0.62,top=h*0.1,fov=100,sa=st.salt;
+  // 空の色（太陽の高さで変わる）
+  const day=jfC(0,1,(sa+4)/10),tw=jfC(0,1,1-Math.abs(sa+3)/9),g=o.createLinearGradient(0,0,0,hz);
+  const mix=(a,b,u)=>a.map((v,i)=>Math.round(v+(b[i]-v)*u)),night=[[6,10,28],[16,24,52]],dayc=[[70,140,220],[170,210,240]],twc=[[30,40,90],[235,140,90]];
+  let c0=mix(night[0],dayc[0],day),c1=mix(night[1],dayc[1],day);c0=mix(c0,twc[0],tw*0.5);c1=mix(c1,twc[1],tw*0.8);
+  g.addColorStop(0,`rgb(${c0})`);g.addColorStop(1,`rgb(${c1})`);o.fillStyle=g;o.fillRect(0,0,w,hz+2);
+  // 星（暗いときだけ）
+  {const sv=jfC(0,1,(-sa-6)/8);if(sv>0.02){o.save();for(const s of MNV.stars){if(s[1]*h>hz)continue;o.globalAlpha=sv*(0.3+0.6*s[2])*(0.75+0.25*Math.sin(t*1.3+s[0]*50));o.fillStyle='#fff';o.fillRect(s[0]*w,s[1]*hz,1+s[2]*1.8*k,1+s[2]*1.8*k)}o.restore()}}
+  // 月の位置：横は向いている方角からのずれ、縦は高さ
+  const daz=((st.az-faceAz+540)%360)-180,mx=w/2+daz/(fov/2)*(w/2),my=hz-(Math.max(-5,st.alt)/90)*(hz-top),R=Math.min(w,h)*0.12;
+  if(up){const disc=mnDisc(st);
+    // まわりのぼんやりした光
+    const gl=o.createRadialGradient(mx,my,R*0.8,mx,my,R*3);gl.addColorStop(0,`rgba(255,250,230,${(0.25*st.k*(1-day*0.7)).toFixed(3)})`);gl.addColorStop(1,'rgba(255,250,230,0)');o.fillStyle=gl;o.fillRect(mx-R*3,my-R*3,R*6,R*6);
+    o.save();o.translate(mx,my);o.rotate(Math.atan2(st.np[0],st.np[1]));o.globalAlpha=1-day*0.35;o.drawImage(disc,-R,-R,R*2,R*2);o.restore();
+    // げんこつの数のめもり
+    {const n=Math.max(0,Math.round(st.alt/10));o.save();o.strokeStyle='rgba(255,255,255,0.35)';o.lineWidth=1.5*k;o.setLineDash([5*k,6*k]);o.beginPath();o.moveTo(w*0.1,hz);o.lineTo(w*0.1,my);o.stroke();o.setLineDash([]);
+     o.font=`700 ${Math.round(14*k)}px sans-serif`;o.fillStyle='#fff';o.textAlign='left';for(let i=1;i<=n&&i<=9;i++){const yy=hz-(i*10/90)*(hz-top);o.beginPath();o.arc(w*0.1,yy,4*k,0,Math.PI*2);o.fill()}
+     o.fillText(KIDM?`げんこつ ${n}こ`:`約${Math.round(st.alt)}°`,w*0.1+8*k,my-4*k);o.restore()}}
+  // 山と家のかげ
+  o.fillStyle='#141a24';o.beginPath();o.moveTo(0,hz);for(let x=0;x<=w;x+=w/40){const u=x/w+faceAz/90;o.lineTo(x,hz-h*0.05*(0.55+0.45*Math.sin(u*5.1)*Math.sin(u*2.3+1)))}o.lineTo(w,h);o.lineTo(0,h);o.fill();
+  o.fillStyle='#0b0f16';for(let i=0;i<9;i++){const x0=w*(i/9),bw=w/9*0.9,bh=h*(0.03+0.025*((i*7)%3));o.fillRect(x0,hz-bh,bw,bh+h);o.beginPath();o.moveTo(x0-bw*0.08,hz-bh);o.lineTo(x0+bw/2,hz-bh-h*0.025);o.lineTo(x0+bw*1.08,hz-bh);o.fill()}
+  o.fillStyle='#070a10';o.fillRect(0,hz,w,h-hz);
+  // 方角のめもり
+  o.save();o.font=`700 ${Math.round(13*k)}px sans-serif`;o.textAlign='center';o.fillStyle='rgba(255,240,200,0.85)';for(let a=0;a<360;a+=45){const d=((a-faceAz+540)%360)-180;if(Math.abs(d)>fov/2)continue;const x=w/2+d/(fov/2)*(w/2);o.fillText(KIDM?MN8[a/45]:MN16A[a/22.5],x,hz+18*k)}o.restore();
+  // 見上げるかえちゃん（うしろすがた）
+  {const cx=w/2,by=h*0.76,s=h*0.085,lean=jfC(0,1,st.alt/80);o.save();o.translate(cx,by);o.fillStyle='#1d2a44';
+   o.beginPath();o.ellipse(0,-s*0.42,s*0.26,s*0.42,0,0,Math.PI*2);o.fill();
+   o.fillStyle='#2a3a5c';o.beginPath();o.arc(0,-s*0.98-lean*s*0.04,s*0.2,0,Math.PI*2);o.fill();
+   o.strokeStyle='#1d2a44';o.lineWidth=s*0.09;o.lineCap='round';o.beginPath();o.moveTo(s*0.2,-s*0.62);o.lineTo(s*0.42,-s*(0.75+0.35*lean));o.stroke();o.beginPath();o.moveTo(-s*0.2,-s*0.62);o.lineTo(-s*0.32,-s*0.3);o.stroke();o.restore()}}
+$('#mnx').addEventListener('click',mnClose);
+$('#mnBtn').addEventListener('click',mnOpen);
+Array.from($('#mnshift').querySelectorAll('[data-h]')).forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const v=+b.dataset.h;MNV.off=v===0?0:MNV.off+v;MNV.tt=0;mnText()}));
+
 /* ---------- ロケットをつくろう：ロケットの式で、飛べるかどうかを計算する ---------- */
 // エンジン1基の力と燃料の量はファルコン9に合わせた目安（1段目：エンジン9基で合計7607kN・燃料約396t、2段目：燃料約93t）
 // 地球を回るには、空気と重力で失う分を入れて秒速約9.3〜10km（ここでは9.4km）。月へはそこから約3.2km
@@ -4238,6 +4350,7 @@ function frame(now){
   if(JF.on){jfFrame(dt);return}
   if(BF.on){bfFrame(dt);return}
   if(BL.on){blFrame(dt);return}
+  if(MNV.on){mnFrame(dt);return}
   if(RB.on){rbFrame(dt);return}
   mapNote();
   // 品質の自動調整
