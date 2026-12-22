@@ -3321,16 +3321,16 @@ function bfSize(){const k=Math.min(window.devicePixelRatio||1,2),W=innerWidth,H=
 function bfBoom(){const S=Snd;if(!S.ctx||!S.on||!S.dry)return;try{const c=S.ctx,len=c.sampleRate*3,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
   const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=160;const g=c.createGain();g.gain.value=1.2;s.connect(f);f.connect(g);g.connect(S.dry);s.start()}catch(e){}}
 function bfOpen(){if(JF.on)return;try{jumpClose();jumpSet()}catch(e){}if(cutId)closeCut();autoTour=false;$('#auto').setAttribute('aria-pressed',false);
-  if(KIDM)vPre(BFCP.map(c=>c.v).concat(['bf-end']));
-  Object.assign(BF,{on:true,t:0,rt:0,boost:0,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,fl:0,drag:null,dragged:false,ss:0.5,dtA:0,dtN:0});
-  const E=$('#bf');try{E.insertBefore(jfcv,bfov)}catch(e){}jfcv.style.transform='';E.hidden=false;E.classList.remove('fade');$('#bfend').hidden=true;$('#bfcap').style.opacity=0;
-  $('#bfhint').textContent=KIDM?'ゆびで したへ なぞると、はやく すすむよ':'下へなぞると早く進みます';$('#bfhint').style.opacity=1;bfSize();bfGL();
+  if(KIDM)vPre(BFCP.map(c=>c.v).concat(['bf-end','bo-0','bo-1','bo-2','bo-3','bo-4','bo-5']));
+  Object.assign(BF,{on:true,t:0,rt:0,boost:0,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,fl:0,drag:null,dragged:false,ss:0.5,dtA:0,dtN:0,nm:null,tap:null,lab:null});
+  BF.d3=bf3Init();BF.pr=0;const E=$('#bf');if(BF.d3){BF3.yaw=0;BF3.dist=0;bf3Attach(true)}else{try{E.insertBefore(jfcv,bfov)}catch(e){}}jfcv.style.transform='';E.hidden=false;E.classList.remove('fade');$('#bfend').hidden=true;$('#bfcap').style.opacity=0;
+  $('#bfhint').textContent=BF.d3?(KIDM?'ゆびで よこに うごかすと、まわるよ。したへ なぞると、はやく すすむよ':'横になぞると回せます。下へなぞると早く進みます'):(KIDM?'ゆびで したへ なぞると、はやく すすむよ':'下へなぞると早く進みます');$('#bfhint').style.opacity=1;bfSize();if(!BF.d3)bfGL();
   try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}}
-function bfClose(){if(!BF.on)return;BF.on=false;try{vStop();Snd.duck(false)}catch(e){}const E=$('#bf');E.classList.add('fade');
+function bfClose(){if(!BF.on)return;BF.on=false;try{vStop();Snd.duck(false)}catch(e){}if(BF.d3)bf3Attach(false);const E=$('#bf');E.classList.add('fade');
   setTimeout(()=>{if(!BF.on){E.hidden=true;try{$('#jf').insertBefore(jfcv,jfov)}catch(e){}}},800);autoTimer=performance.now()}
 function bfCap(i){const c=BFCP[i],x=KIDM?c.k:c.a;$('#bfcap b').textContent=x[0];$('#bfcap span').textContent=x[1];$('#bfcap').style.opacity=1;BF.capT=performance.now();BF.hold=1;
-  if(c.fl){BF.fl=1.6;bfBoom()}if(KIDM&&Snd.on)playVoice(c.v,150)}
-function bfHoldDone(now){const el=now-BF.capT;if(el>14000)return true;if(BF.boost>1.2&&el>1500)return true;if(KIDM&&Snd.on)return el>3000&&!vA;return el>4800}
+  if(c.fl){BF.fl=1.6;bfBoom()}if(KIDM&&Snd.on)playVoice(c.v,150);if(c.v==='bf-2')BF.nm={i:0,hi:-1,nx:performance.now()+(KIDM&&Snd.on?600:2500)}}
+function bfHoldDone(now){const el=now-BF.capT;if(BF.nm&&el<32000&&(BF.nm.i<6||(vA&&!vA.ended)||now<BF.nm.nx))return false;if(el>14000)return true;if(BF.boost>1.2&&el>1500)return true;if(KIDM&&Snd.on)return el>3000&&!vA;return el>4800}
 function bfShowEnd(){const p=$('#bfend');p.hidden=false;
   p.querySelector('p').innerHTML=KIDM?'おもい ほしが いのちを おえる とき、ブラックホールが うまれるんだ。<br>ばくはつで ちらばった ものから、また あたらしい ほしが うまれるよ。'
    :'太陽の10倍以上の重さの星が燃えつきると、芯がつぶれてブラックホールができます。超新星爆発でまき散らされたものは、次の星や惑星の材料になります。<br><small>星の大きさ・色・時間の早さは、見やすくするための想像です。本当は長い長い時間をかけて進み、最後につぶれるのは1秒足らず。どれくらい重い星がブラックホールになるのかの境目は、まだはっきり分かっていません。爆発とブラックホールのまわりの見え方も想像です。</small>';
@@ -3341,28 +3341,164 @@ function bfDraw2D(ph,k){const w=bfov.width,h=bfov.height,o=bfo;o.clearRect(0,0,w
   const cut=bfS(2,2.35,ph)*(1-bfS(3.9,4.2,ph))*(ph<7?1:0);if(cut>0.02){const Rs=bfR(ph),sc=Math.min(w,h)/2,cx=w/2,cy=h/2-0.12*sc,fe=ph<3?0.08+0.07*bfS(2.6,3,ph):0.15;
     const L=[[0.81,KIDM?'すいそ':'水素','#ff8a5a'],[0.535,KIDM?'ヘリウム':'ヘリウム','#ffd75a'],[0.39,KIDM?'たんそ':'炭素','#7ff07f'],[0.285,KIDM?'さんそ':'酸素','#6fd9ff'],[(0.24+fe)/2,KIDM?'ケイそ':'ケイ素','#a59bff'],[fe*0.5,KIDM?'てつ':'鉄','#f0f0ea']];
     o.save();o.globalAlpha=cut;const lx=cx+Rs*sc*1.08+8*k;let fs=13*k;o.font=`700 ${Math.round(fs)}px sans-serif`;const mw=Math.max(...L.map(m=>o.measureText(m[1]).width)),av=w-lx-6*k;if(mw>av)fs=Math.max(8*k,fs*av/mw);
-    o.font=`700 ${Math.round(fs)}px sans-serif`;o.textBaseline='middle';o.textAlign='left';L.forEach((m,i)=>{const a=-Math.PI/4,px=cx+Math.cos(a)*m[0]*Rs*sc,py=cy-Math.sin(a)*m[0]*Rs*sc,ly=cy+Rs*sc*0.08+i*Math.max(16*k,fs*1.5);
-      o.strokeStyle='rgba(255,255,255,0.55)';o.lineWidth=1*k;o.beginPath();o.moveTo(px,py);o.lineTo(lx-4*k,ly);o.stroke();o.fillStyle='rgba(0,0,0,0.6)';o.fillText(m[1],lx+1*k,ly+1*k);o.fillStyle=m[2];o.fillText(m[1],lx,ly)});
+    o.font=`700 ${Math.round(fs)}px sans-serif`;o.textBaseline='middle';o.textAlign='left';const LB=[];L.forEach((m,i)=>{const a=-Math.PI/4,px=cx+Math.cos(a)*m[0]*Rs*sc,py=cy-Math.sin(a)*m[0]*Rs*sc,ly=cy+Rs*sc*0.08+i*Math.max(16*k,fs*1.5);
+      const now=performance.now(),hl=(BF.nm&&BF.nm.hi===i)||(BF.tap&&BF.tap.i===i&&now-BF.tap.t<1600);
+      o.strokeStyle=hl?'rgba(255,255,255,0.95)':'rgba(255,255,255,0.55)';o.lineWidth=(hl?2.2:1)*k;o.beginPath();o.moveTo(px,py);o.lineTo(lx-4*k,ly);o.stroke();
+      if(hl){o.fillStyle=m[2];o.beginPath();o.arc(px,py,4.5*k,0,Math.PI*2);o.fill();o.font=`700 ${Math.round(fs*1.35)}px sans-serif`}
+      o.fillStyle='rgba(0,0,0,0.6)';o.fillText(m[1],lx+1*k,ly+1*k);o.fillStyle=hl?'#ffffff':m[2];o.fillText(m[1],lx,ly);
+      const tw=o.measureText(m[1]).width;LB.push([lx-6*k,ly-Math.max(16*k,fs*1.5)/2,tw+14*k,Math.max(16*k,fs*1.5),i]);if(hl)o.font=`700 ${Math.round(fs)}px sans-serif`});BF.lab=cut>0.3?LB:null;
     o.restore()}}
+/* ---------- ブラックホールができるまで（3D）：星を半分に割って層を見せ、つぶれて、爆発して、ブラックホールが残る ---------- */
+const BF3={S:null,cam:null,ok:false,yaw:0,home:null,next:null,parts:null,dist:0};
+const BF3L=[[0.62,1.0,'#ff8a5a'],[0.45,0.62,'#ffd75a'],[0.33,0.45,'#7ff07f'],[0.24,0.33,'#6fd9ff'],[-1,0.24,'#a59bff'],[0,-1,'#f0f0ea']];
+const BF3N=`float h31(vec3 p){p=fract(p*0.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float vn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+ return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb3(vec3 p){float s=0.0,a=0.5;for(int i=0;i<4;i++){s+=a*vn3(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=0.5;}return s;}
+vec3 lay(float r,float fe){vec3 c=vec3(1.0,0.54,0.35);
+ if(r<0.62)c=vec3(1.0,0.84,0.35);if(r<0.45)c=vec3(0.5,0.94,0.5);if(r<0.33)c=vec3(0.44,0.85,1.0);if(r<0.24)c=vec3(0.65,0.61,1.0);if(r<fe)c=vec3(0.95,0.95,0.92);return c;}
+float edge(float r,float fe){float e=0.0;e=max(e,1.0-smoothstep(0.0,0.008,abs(r-0.62)));e=max(e,1.0-smoothstep(0.0,0.008,abs(r-0.45)));e=max(e,1.0-smoothstep(0.0,0.008,abs(r-0.33)));e=max(e,1.0-smoothstep(0.0,0.008,abs(r-0.24)));e=max(e,1.0-smoothstep(0.0,0.008,abs(r-fe)));return e;}`;
+function bf3Init(){if(BF3.S)return BF3.ok;try{
+  const S=new THREE.Scene();BF3.S=S;BF3.cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.05,3000);
+  // 星空（ブラックホールのまわりで、うしろの星が外へ押しやられて見える）
+  {const n=2600,pos=new Float32Array(n*3),sz=new Float32Array(n),col=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u);pos.set([Math.cos(a)*r*600,u*600,Math.sin(a)*r*600],i*3);sz[i]=0.6+Math.pow(Math.random(),6)*3.4;const t=Math.random();col.set(t<0.2?[0.75,0.82,1]:t<0.85?[1,1,1]:[1,0.85,0.7],i*3)}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('sz',new THREE.BufferAttribute(sz,1));g.setAttribute('cl',new THREE.BufferAttribute(col,3));
+   const u={uBH:{value:new THREE.Vector2(0,0)},uE:{value:0},uAsp:{value:1},uPx:{value:1}};BF3.stU=u;
+   const m=new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    vertexShader:`attribute float sz;attribute vec3 cl;uniform vec2 uBH;uniform float uE,uAsp,uPx;varying vec3 vC;varying float vA;void main(){vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0);vec2 n=p.xy/p.w;vec2 d=n-uBH;d.x*=uAsp;float L=length(d),M=1.0;
+     if(uE>0.0&&p.w>0.0){float L2=L+uE*uE/max(L,1e-4);M=clamp(L2/max(L,1e-4),1.0,3.0);d*=L2/max(L,1e-4);d.x/=uAsp;p.xy=(uBH+d)*p.w;}
+     vC=cl;vA=min(1.0,0.5+0.25*sz);gl_PointSize=sz*uPx*sqrt(M);gl_Position=p;}`,
+    fragmentShader:`varying vec3 vC;varying float vA;void main(){vec2 q=gl_PointCoord-0.5;float a=smoothstep(0.5,0.1,length(q));gl_FragColor=vec4(vC*a*vA,1.0);}`});
+   const P=new THREE.Points(g,m);P.frustumCulled=false;S.add(P)}
+  // 星の表面（割れ目の中は見えないように消す）
+  const sU={uT:{value:0},uD:{value:99},uC:{value:new THREE.Color(1,0.5,0.3)},uA:{value:1},uS:{value:2},uHot:{value:0}};BF3.sU=sU;
+  BF3.star=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),new THREE.ShaderMaterial({uniforms:sU,
+   vertexShader:`varying vec3 vP;varying vec3 vN;varying vec3 vV;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.0);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
+   fragmentShader:BF3N+`uniform float uT,uD,uA,uS,uHot;uniform vec3 uC;varying vec3 vP;varying vec3 vN;varying vec3 vV;
+    void main(){if(vP.x>uD&&vP.z>uD)discard;vec3 q=normalize(vP);float n=fb3(q*uS+vec3(0.0,uT*0.04,uT*0.03));float c=1.0-abs(vn3(q*uS*1.8+uT*0.05)*2.0-1.0);c=pow(c,6.0);
+     float mu=max(0.0,dot(vN,vV));vec3 col=uC*(0.45+0.95*n-0.35*c)*(0.25+0.75*pow(mu,0.45));col+=uC*0.6*pow(1.0-mu,3.0);col=mix(col,vec3(1.6,1.5,1.4),uHot);
+     gl_FragColor=vec4(col*uA,1.0);}`}));S.add(BF3.star);
+  // 割れ目の2つの面（たまねぎの層の断面）
+  const cU={uT:{value:0},uD:{value:99},uR:{value:1},uFe:{value:0.1},uGl:{value:0},uA:{value:1}};BF3.cU=cU;
+  const capM=w=>new THREE.ShaderMaterial({uniforms:cU,side:THREE.DoubleSide,
+   vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+   fragmentShader:BF3N+`uniform float uT,uD,uR,uFe,uGl,uA;varying vec3 vW;void main(){float r=length(vW)/uR;if(r>1.0)discard;`+(w?`if(vW.z<uD-0.001)discard;`:`if(vW.x<uD-0.001)discard;`)+`
+    float n=fb3(vW*2.2/uR+vec3(0.0,uT*0.25,uT*0.15));vec3 c=lay(r,uFe)*(0.55+0.75*n)*(0.85+0.5*(1.0-r));c+=vec3(1.0)*edge(r,uFe)*0.5;
+    float core=1.0-smoothstep(uFe*0.6,uFe,r);c+=vec3(0.8,0.9,1.2)*uGl*core*2.0+vec3(0.6,0.7,1.0)*uGl*exp(-r*6.0);gl_FragColor=vec4(c*uA,1.0);}`});
+  BF3.capX=new THREE.Mesh(new THREE.PlaneGeometry(2,2),capM(1));BF3.capX.rotation.y=Math.PI/2;S.add(BF3.capX);
+  BF3.capZ=new THREE.Mesh(new THREE.PlaneGeometry(2,2),capM(0));S.add(BF3.capZ);
+  // 星の光のもや
+  {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.35,'rgba(255,255,255,0.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+   BF3.glowT=new THREE.CanvasTexture(c);BF3.glow=new THREE.Sprite(new THREE.SpriteMaterial({map:BF3.glowT,color:0xff8a50,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));S.add(BF3.glow)}
+  // 爆発の衝撃の殻
+  const shU={uT:{value:0},uA:{value:0}};BF3.shU=shU;
+  BF3.shell=new THREE.Mesh(new THREE.SphereGeometry(1,64,48),new THREE.ShaderMaterial({uniforms:shU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+   vertexShader:`varying vec3 vP;varying vec3 vN;varying vec3 vV;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.0);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
+   fragmentShader:BF3N+`uniform float uT,uA;varying vec3 vP;varying vec3 vN;varying vec3 vV;void main(){float n=fb3(vP*3.0+uT*0.2);float f=pow(1.0-abs(dot(vN,vV)),2.2);vec3 c=mix(vec3(1.0,0.45,0.25),vec3(0.55,0.75,1.0),n)*(0.3+1.4*n*n);gl_FragColor=vec4(c*f*uA,1.0);}`}));BF3.shell.visible=false;S.add(BF3.shell);
+  // 散らばる、星の中で できたもの（層と同じ色）
+  {const n=6000,dir=new Float32Array(n*3),inf=new Float32Array(n*3),col=new Float32Array(n*3);const C=[[1,0.54,0.35],[1,0.84,0.35],[0.5,0.94,0.5],[0.44,0.85,1],[0.65,0.61,1],[0.95,0.95,0.92]];
+   for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u);dir.set([Math.cos(a)*r,u,Math.sin(a)*r],i*3);const L=Math.random()<0.55?0:Math.random()<0.4?1:Math.floor(2+Math.random()*4);
+    const r0=[0.8,0.53,0.39,0.28,0.18,0.06][L];inf.set([r0,0.6+Math.random()*0.8,0.8+Math.random()*2.2],i*3);col.set(C[L],i*3)}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(dir,3));g.setAttribute('inf',new THREE.BufferAttribute(inf,3));g.setAttribute('cl',new THREE.BufferAttribute(col,3));
+   const u={uR:{value:1},uX:{value:0},uA:{value:0},uPx:{value:1},uT:{value:0}};BF3.pU=u;
+   BF3.parts=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    vertexShader:`attribute vec3 inf;attribute vec3 cl;uniform float uR,uX,uA,uPx,uT;varying vec3 vC;varying float vA;void main(){vec3 d=position;float w=sin(dot(d,vec3(12.9,78.2,37.7))*43.0+uT*0.3)*0.08;
+     vec3 p=d*(inf.x*uR+uX*inf.y*(1.0+w));vec4 q=modelViewMatrix*vec4(p,1.0);vC=cl;vA=uA;gl_PointSize=inf.z*uPx*min(14.0,90.0/max(1.0,-q.z));gl_Position=projectionMatrix*q;}`,
+    fragmentShader:`varying vec3 vC;varying float vA;void main(){vec2 q=gl_PointCoord-0.5;float a=smoothstep(0.5,0.0,length(q));gl_FragColor=vec4(vC*a*vA,1.0);}`}));BF3.parts.frustumCulled=false;BF3.parts.visible=false;S.add(BF3.parts)}
+  // ブラックホール：黒いかげ、まわる円盤、うしろの円盤が曲がって見える光の輪
+  BF3.bh=new THREE.Group();S.add(BF3.bh);
+  BF3.hole=new THREE.Mesh(new THREE.SphereGeometry(1.45,48,32),new THREE.MeshBasicMaterial({color:0x000000}));BF3.bh.add(BF3.hole);
+  const dU={uT:{value:0},uA:{value:1}};BF3.dU=dU;
+  BF3.disk=new THREE.Mesh(new THREE.RingGeometry(1.75,5.6,160,1),new THREE.ShaderMaterial({uniforms:dU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+   vertexShader:`varying vec3 vL;varying vec3 vW;void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+   fragmentShader:BF3N+`uniform float uT,uA;varying vec3 vL;varying vec3 vW;void main(){float r=length(vL.xy),a=atan(vL.y,vL.x);float t=(r-1.75)/3.85;
+    float ag=a+uT*(1.6/r);vec2 rp=vec2(cos(ag),sin(ag))*r;float s=fb3(vec3(rp*1.6,r*3.0+uT*0.05));vec3 tng=normalize(vec3(-vW.z,0.0,vW.x));float dop=1.0+0.75*dot(tng,normalize(cameraPosition-vW));
+    vec3 c=mix(vec3(1.6,1.3,1.0),vec3(1.0,0.35,0.1),smoothstep(0.0,0.7,t))*(0.35+1.1*s)*(1.0-smoothstep(0.6,1.0,t))*smoothstep(0.0,0.05,t);gl_FragColor=vec4(c*dop*dop*uA,1.0);}`}));
+  BF3.disk.rotation.x=-Math.PI/2+0.2;BF3.bh.rotation.z=0.1;BF3.bh.add(BF3.disk);
+  const rU={uT:{value:0},uA:{value:1}};BF3.rU=rU;
+  BF3.ring=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.ShaderMaterial({uniforms:rU,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,
+   vertexShader:`varying vec2 vU;void main(){vU=position.xy;vec4 c=modelViewMatrix*vec4(0.0,0.0,0.0,1.0);c.xy+=position.xy;gl_Position=projectionMatrix*c;}`,
+   fragmentShader:BF3N+`uniform float uT,uA;varying vec2 vU;void main(){float r=length(vU),an=atan(vU.y,vU.x);
+    float ph=exp(-pow((r-1.55)/0.06,2.0))*1.4;float arc=exp(-pow((r-2.05)/0.38,2.0))*pow(abs(vU.y)/max(r,0.001),1.5)*(0.6+0.6*fb3(vec3(an*4.0+uT*0.8,r,0.0)));
+    float sh=step(1.5,r);vec3 c=vec3(1.4,1.05,0.7)*ph+vec3(1.3,0.6,0.25)*arc;gl_FragColor=vec4(c*sh*uA,1.0);}`}));BF3.ring.renderOrder=9;BF3.ring.frustumCulled=false;BF3.bh.add(BF3.ring);
+  BF3.bh.visible=false;
+  // 合わない機械では、前の絵（2D）にもどす
+  let bad=false;const ce=console.error;console.error=function(){try{if(String(arguments[0]).indexOf('WebGLProgram')>=0)bad=true}catch(x){}return ce.apply(console,arguments)};
+  try{renderer.compile(S,BF3.cam)}finally{console.error=ce}BF3.ok=!bad}catch(e){BF3.ok=false}return BF3.ok}
+// 3Dの場面を、星の画面に移して描く（指は星の画面が受け取る）
+function bf3Attach(on){const c=renderer.domElement;try{if(on){if(!BF3.home){BF3.home=c.parentNode;BF3.next=c.nextSibling}$('#bf').insertBefore(c,bfov);c.style.pointerEvents='none'}
+  else if(BF3.home){BF3.home.insertBefore(c,BF3.next);BF3.home=null;c.style.pointerEvents='';BF.pr=0;renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight,false)}}catch(e){}}
+function bf3Frame(ph,dt){const cam=BF3.cam,t=BF.rt,W=innerWidth,H=innerHeight,asp=W/H,px=renderer.getPixelRatio?renderer.getPixelRatio():1;
+  // 星：青白く小さい→赤くふくらむ→半分に割って中を見せる→まんなかがつぶれる
+  const Rb=10*(ph<1?0.16:0.16+0.26*bfS(1,2,ph)),pre=ph<5,fail=ph>=7;
+  const cut=pre?bfS(2,2.35,ph)*(1-bfS(4.55,4.85,ph)):0;
+  const fe=(ph<3?0.08+0.07*bfS(2.6,3,ph):0.15)*(1-0.85*bfS(4.2,4.5,ph));
+  const Rv=pre?Rb*(1-0.1*bfS(4.6,5.0,ph)):fail?bfR(ph)*10:0;
+  const sc=new THREE.Color(0.72,0.83,1.2).lerp(new THREE.Color(1.15,0.42,0.18),pre?bfS(1,2,ph):1);
+  const sA=pre?1:fail?bfS(7,7.08,ph)*(1+1.5*bfS(7.1,7.3,ph)*(1-bfS(7.35,7.5,ph)))*(1-bfS(7.45,7.78,ph)):0;
+  const sv=Rv>0.02&&sA>0.01,D=Rv*(1-cut)*1.05+(cut<0.01?Rv*2:0);
+  BF3.star.visible=sv;if(sv){BF3.star.scale.setScalar(Rv);const u=BF3.sU;u.uT.value=t;u.uD.value=D/Rv;u.uC.value.copy(sc);u.uA.value=sA;u.uS.value=ph<1?4.0:2.2;u.uHot.value=pre?0.55*bfS(4.75,5.0,ph):0}
+  const cv=sv&&cut>0.01;BF3.capX.visible=BF3.capZ.visible=cv;
+  if(cv){const u=BF3.cU;u.uT.value=t;u.uD.value=D;u.uR.value=Rv;u.uFe.value=fe;u.uGl.value=bfS(4.2,4.6,ph);BF3.capX.position.set(D,0,Rv);BF3.capX.scale.set(Rv,Rv,1);BF3.capZ.position.set(Rv,0,D);BF3.capZ.scale.set(Rv,Rv,1)}
+  BF3.glow.visible=sv;if(sv){BF3.glow.scale.setScalar(Rv*(ph<1?3.6:2.7));BF3.glow.material.color.copy(sc).multiplyScalar(0.55*Math.min(1.6,sA)*(1+1.2*(pre?bfS(4.75,5.0,ph):0)))}
+  // 超新星：層の色のつぶが飛び散り、衝撃の殻が広がる
+  const ex=ph>=5&&ph<7,u=ex?jfC(0,1,(ph-5)/2):0;BF3.parts.visible=ex;BF3.shell.visible=ex&&u<0.9;
+  if(ex){const R0=10*0.42,p=BF3.pU;p.uR.value=R0;p.uX.value=30*Math.pow(u,0.55);p.uA.value=Math.min(1,u*14)*(1-0.5*u)*(1-bfS(6.6,7.0,ph));p.uT.value=t;p.uPx.value=px*H/700;
+    BF3.shell.scale.setScalar(R0+36*Math.pow(u,0.6));BF3.shU.uT.value=t;BF3.shU.uA.value=Math.min(1,u*12)*(1-u/0.9)*1.5}
+  // ブラックホール
+  const ba=ph<7?bfS(5.5,6.2,ph)*(1-bfS(6.85,7.0,ph)):bfS(7.7,8.0,ph);BF3.bh.visible=ba>0.01;
+  if(BF3.bh.visible){BF3.dU.uT.value=t;BF3.dU.uA.value=ph<7?ba:0.35*ba;BF3.rU.uT.value=t;BF3.rU.uA.value=ba;BF3.disk.visible=true}
+  // カメラ：割れ目がこちらを向く方から。指で横にまわせる
+  const az=Math.PI/4+0.28*Math.sin(t*0.11)+BF3.yaw,el=0.3-0.08*cut-0.14*ba,tn=Math.tan(22.5*Math.PI/180);
+  let tgtR=pre?4.5:ph<7?5.2+24*bfS(5.0,5.6,ph)*(1-bfS(5.75,6.25,ph)):Math.max(5.2,Rv*1.1);
+  const dist=Math.max(tgtR/(tn*0.48),tgtR/(tn*asp*(0.85-0.23*cut)))+0.5;BF3.dist=BF3.dist?BF3.dist+(dist-BF3.dist)*Math.min(1,dt*1.8):dist;
+  cam.aspect=asp;cam.updateProjectionMatrix();
+  cam.position.set(Math.sin(az)*Math.cos(el)*BF3.dist,Math.sin(el)*BF3.dist,Math.cos(az)*Math.cos(el)*BF3.dist);
+  const rt=new THREE.Vector3(Math.cos(az),0,-Math.sin(az)),vh=BF3.dist*tn,hw=vh*asp;
+  cam.lookAt(new THREE.Vector3(0,-0.22*vh,0).addScaledVector(rt,cut*0.26*hw));cam.updateMatrixWorld();
+  // うしろの星のゆがみ（ブラックホールのまわりで外へ押される）
+  const bp=new THREE.Vector3(0,0,0).project(cam);BF3.stU.uBH.value.set(bp.x,bp.y);BF3.stU.uAsp.value=asp;BF3.stU.uE.value=ba*2.4/(BF3.dist*tn);BF3.stU.uPx.value=px;
+  renderer.setClearColor(0x000000,1);renderer.autoClear=true;renderer.render(BF3.S,cam);
+  // 名前の位置（割れ目の面の上）
+  const an=[];if(cv){const P=new THREE.Vector3();BF3L.forEach((L,i)=>{const m=i===5?fe*0.45:i===4?(fe+0.24)/2:(L[0]+L[1])/2,rr=m*Rv,q=Math.sqrt(Math.max(0,rr*rr-D*D)),th=0.95-0.13*i,vis=jfC(0,1,(rr-D*1.02)/(0.06*Rv));
+    P.set(Math.max(D+0.02,Math.cos(th)*q),Math.sin(th)*q,D);P.project(cam);an.push([(P.x+1)/2,(1-P.y)/2,i===5?jfC(0,1,(0.05*Rv-D)/(0.03*Rv)):vis])})}
+  return{cut,an}}
+// 2Dの重ね絵（3Dのとき）：層の名前と、光
+function bf3Draw2D(ph,k,r){const w=bfov.width,h=bfov.height,o=bfo;o.clearRect(0,0,w,h);
+  if(BF.fl>0){o.fillStyle=`rgba(255,250,240,${Math.min(0.85,BF.fl*0.5).toFixed(3)})`;o.fillRect(0,0,w,h)}
+  const cut=r.cut;if(cut>0.02&&r.an.length===6){const names=KIDM?['すいそ','ヘリウム','たんそ','さんそ','ケイそ','てつ']:['水素','ヘリウム','炭素','酸素','ケイ素','鉄'];
+    o.save();o.globalAlpha=Math.min(1,cut*1.4);const lx=w*0.74;let fs=14*k;o.font=`700 ${Math.round(fs)}px sans-serif`;const mw=Math.max(...names.map(m=>o.measureText(m).width)),av=w-lx-8*k;if(mw>av)fs=Math.max(8*k,fs*av/mw);
+    o.font=`700 ${Math.round(fs)}px sans-serif`;o.textBaseline='middle';o.textAlign='left';const LB=[],gap=Math.max(20*k,fs*1.8),y0=h*0.2,now=performance.now();
+    names.forEach((nm,i)=>{if(r.an[i][2]<0.05)return;o.globalAlpha=Math.min(1,cut*1.4)*r.an[i][2];const px=r.an[i][0]*w,py=r.an[i][1]*h,ly=y0+i*gap,hl=(BF.nm&&BF.nm.hi===i)||(BF.tap&&BF.tap.i===i&&now-BF.tap.t<1600),cl=BF3L[i][2];
+      o.strokeStyle=hl?'rgba(255,255,255,0.95)':'rgba(255,255,255,0.6)';o.lineWidth=(hl?2.2:1.1)*k;o.beginPath();o.moveTo(px,py);o.lineTo(lx-6*k,ly);o.stroke();
+      o.fillStyle=cl;o.beginPath();o.arc(px,py,(hl?5:3)*k,0,Math.PI*2);o.fill();
+      o.font=`700 ${Math.round(hl?fs*1.35:fs)}px sans-serif`;o.fillStyle='rgba(0,0,0,0.65)';o.fillText(nm,lx+1*k,ly+1*k);o.fillStyle=hl?'#ffffff':cl;o.fillText(nm,lx,ly);
+      const tw=o.measureText(nm).width;LB.push([lx-8*k,ly-gap/2,tw+16*k,gap,i])});
+    BF.lab=cut>0.3?LB:null;o.restore()}else BF.lab=null}
 function bfFallback(ph){try{const w=jfcv.width,h=jfcv.height;if(JF.raw){const r=JF.raw;r.viewport(0,0,w,h);r.clearColor(0.02,0.02,0.05,1);r.clear(r.COLOR_BUFFER_BIT)}
   const o=bfo,W=bfov.width,H=bfov.height,sc=Math.min(W,H)/2,R=bfR(ph)*sc;if(R>1){o.fillStyle=ph<1.5?'#bcd2ff':'#e8743a';o.beginPath();o.arc(W/2,H/2-0.12*sc,R,0,Math.PI*2);o.fill()}}catch(e){}}
 function bfFrame(dt){const now=performance.now(),k=bfSize();
-  BF.dtA+=dt;BF.dtN++;if(BF.dtN>=40){const m=BF.dtA/BF.dtN;if(m>0.042&&BF.ss>0.25)BF.ss=Math.max(0.25,BF.ss-0.06);else if(m<0.022&&BF.ss<0.6)BF.ss+=0.03;BF.dtA=0;BF.dtN=0}
+  BF.dtA+=dt;BF.dtN++;if(BF.dtN>=40){const m=BF.dtA/BF.dtN;if(BF.d3){const p0=BF.pr||dpr;if(m>0.042&&p0>0.7){BF.pr=Math.max(0.7,p0-0.2);try{renderer.setPixelRatio(BF.pr);renderer.setSize(innerWidth,innerHeight,false)}catch(e){}}}
+    else if(m>0.042&&BF.ss>0.25)BF.ss=Math.max(0.25,BF.ss-0.06);else if(m<0.022&&BF.ss<0.6)BF.ss+=0.03;BF.dtA=0;BF.dtN=0}
   BF.boost*=Math.exp(-dt*1.1);const last=BFK[BFK.length-1][0];
   if(!BF.end){if(BF.hold&&bfHoldDone(now)){BF.hold=0;BF.capOff=now+1200}
     if(BF.capOff&&now>BF.capOff){$('#bfcap').style.opacity=0;BF.capOff=0}
+    {const N=BF.nm,sv=KIDM&&Snd.on;if(N&&N.i<6&&now>N.nx&&!(sv&&vA&&!vA.ended)){N.hi=N.i;if(sv)playVoice('bo-'+N.i,0);N.i++;N.nx=now+(sv?700:1300)}else if(N&&N.i>=6&&now>N.nx+900)N.hi=-1}
     BF.t=Math.min(last,BF.t+dt*(BF.hold?0.3:1+BF.boost));
     if(BF.cp<BFCP.length&&BF.t>=BFCP[BF.cp].t){BF.t=Math.max(BF.t,BFCP[BF.cp].t);bfCap(BF.cp);BF.cp++}
     if(BF.cp>=BFCP.length&&!BF.hold&&BF.t>=last-0.01){BF.end=1;BF.endT=now}}
   else if(now-BF.endT>1200&&$('#bfend').hidden)bfShowEnd();
   BF.rt+=dt;if(BF.fl>0){BF.fl*=Math.exp(-dt*2.2);if(BF.fl<0.01)BF.fl=0}
   if(BF.dragged||BF.rt>8)$('#bfhint').style.opacity=0;
-  const ph=bfPh(BF.t),G=bfGL();
+  const ph=bfPh(BF.t);if(BF.d3){let r=null;try{r=bf3Frame(ph,dt)}catch(e){r=null}if(r){bf3Draw2D(ph,k,r);return}BF.d3=false;bf3Attach(false);try{$('#bf').insertBefore(jfcv,bfov)}catch(e){}}
+  const G=bfGL();
   if(G){const g=G.g,u=G.u;try{g.viewport(0,0,jfcv.width,jfcv.height);g.uniform2f(u.uR,jfcv.width,jfcv.height);g.uniform1f(u.uT,BF.rt);g.uniform1f(u.uPh,ph);g.uniform1f(u.uFl,BF.fl);g.drawArrays(g.TRIANGLES,0,3)}catch(e){}bfDraw2D(ph,k)}
   else{bfo.clearRect(0,0,bfov.width,bfov.height);bfFallback(ph);bfDraw2D(ph,k)}}
 {const E=$('#bf');
-  E.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,a,#bfend'))return;BF.drag={y:e.clientY};try{E.setPointerCapture(e.pointerId)}catch(er){}});
-  E.addEventListener('pointermove',e=>{const d=BF.drag;if(!d||!BF.on)return;const dy=e.clientY-d.y;d.y=e.clientY;if(dy>0)BF.boost=Math.min(4,BF.boost+dy/Math.max(400,innerHeight)*9);if(Math.abs(dy)>6)BF.dragged=true});
+  E.addEventListener('click',e=>{if(!BF.on||!BF.lab||(e.target.closest&&e.target.closest('button,a,#bfend')))return;const r=bfov.getBoundingClientRect(),x=(e.clientX-r.left)*bfov.width/r.width,y=(e.clientY-r.top)*bfov.height/r.height;
+    const hit=BF.lab.find(b=>x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3]);if(hit){BF.tap={i:hit[4],t:performance.now()};if(Snd.on)playVoice('bo-'+hit[4],0)}});
+  E.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,a,#bfend'))return;BF.drag={x:e.clientX,y:e.clientY};try{E.setPointerCapture(e.pointerId)}catch(er){}});
+  E.addEventListener('pointermove',e=>{const d=BF.drag;if(!d||!BF.on)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;if(BF.d3&&Math.abs(dx)>Math.abs(dy))BF3.yaw-=dx*0.007;else if(dy>0)BF.boost=Math.min(4,BF.boost+dy/Math.max(400,innerHeight)*9);if(Math.abs(dy)>6||Math.abs(dx)>6)BF.dragged=true});
   const up=()=>{BF.drag=null};E.addEventListener('pointerup',up);E.addEventListener('pointercancel',up)}
 $('#bfx').addEventListener('click',bfClose);$('#bfout').addEventListener('click',bfClose);
 $('#bfagain').addEventListener('click',()=>{try{vStop()}catch(e){}BF.on=false;bfOpen()});
