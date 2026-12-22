@@ -3323,7 +3323,7 @@ function bfBoom(){const S=Snd;if(!S.ctx||!S.on||!S.dry)return;try{const c=S.ctx,
 function bfOpen(){if(JF.on)return;try{jumpClose();jumpSet()}catch(e){}if(cutId)closeCut();autoTour=false;$('#auto').setAttribute('aria-pressed',false);
   if(KIDM)vPre(BFCP.map(c=>c.v).concat(['bf-end','bo-0','bo-1','bo-2','bo-3','bo-4','bo-5']));
   Object.assign(BF,{on:true,t:0,rt:0,boost:0,cp:0,hold:0,capT:0,capOff:0,end:0,endT:0,fl:0,drag:null,dragged:false,ss:0.5,dtA:0,dtN:0,nm:null,tap:null,lab:null});
-  BF.d3=bf3Init();BF.pr=0;const E=$('#bf');if(BF.d3){BF3.yaw=0;BF3.dist=0;bf3Attach(true)}else{try{E.insertBefore(jfcv,bfov)}catch(e){}}jfcv.style.transform='';E.hidden=false;E.classList.remove('fade');$('#bfend').hidden=true;$('#bfcap').style.opacity=0;
+  BF.d3=bf3Init();BF.pr=0;const E=$('#bf');if(BF.d3){BF3.yaw=0;BF3.dist=0;BF3.ch=0;BF3.spin=0;bf3Attach(true)}else{try{E.insertBefore(jfcv,bfov)}catch(e){}}jfcv.style.transform='';E.hidden=false;E.classList.remove('fade');$('#bfend').hidden=true;$('#bfcap').style.opacity=0;
   $('#bfhint').textContent=BF.d3?(KIDM?'ゆびで よこに うごかすと、まわるよ。したへ なぞると、はやく すすむよ':'横になぞると回せます。下へなぞると早く進みます'):(KIDM?'ゆびで したへ なぞると、はやく すすむよ':'下へなぞると早く進みます');$('#bfhint').style.opacity=1;bfSize();if(!BF.d3)bfGL();
   try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}}
 function bfClose(){if(!BF.on)return;BF.on=false;try{vStop();Snd.duck(false)}catch(e){}if(BF.d3)bf3Attach(false);const E=$('#bf');E.classList.add('fade');
@@ -3371,12 +3371,15 @@ function bf3Init(){if(BF3.S)return BF3.ok;try{
     fragmentShader:`varying vec3 vC;varying float vA;void main(){vec2 q=gl_PointCoord-0.5;float a=smoothstep(0.5,0.1,length(q));gl_FragColor=vec4(vC*a*vA,1.0);}`});
    const P=new THREE.Points(g,m);P.frustumCulled=false;S.add(P)}
   // 星の表面（割れ目の中は見えないように消す）
-  const sU={uT:{value:0},uD:{value:99},uC:{value:new THREE.Color(1,0.5,0.3)},uA:{value:1},uS:{value:2},uHot:{value:0}};BF3.sU=sU;
+  const sU={uT:{value:0},uD:{value:99},uC:{value:new THREE.Color(1,0.5,0.3)},uA:{value:1},uS:{value:2},uHot:{value:0},uSw:{value:0},uSpin:{value:0}};BF3.sU=sU;
   BF3.star=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),new THREE.ShaderMaterial({uniforms:sU,
    vertexShader:`varying vec3 vP;varying vec3 vN;varying vec3 vV;void main(){vP=position;vec4 w=modelMatrix*vec4(position,1.0);vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
-   fragmentShader:BF3N+`uniform float uT,uD,uA,uS,uHot;uniform vec3 uC;varying vec3 vP;varying vec3 vN;varying vec3 vV;
-    void main(){if(vP.x>uD&&vP.z>uD)discard;vec3 q=normalize(vP);float n=fb3(q*uS+vec3(0.0,uT*0.04,uT*0.03));float c=1.0-abs(vn3(q*uS*1.8+uT*0.05)*2.0-1.0);c=pow(c,6.0);
-     float mu=max(0.0,dot(vN,vV));vec3 col=uC*(0.45+0.95*n-0.35*c)*(0.25+0.75*pow(mu,0.45));col+=uC*0.6*pow(1.0-mu,3.0);col=mix(col,vec3(1.6,1.5,1.4),uHot);
+   fragmentShader:BF3N+`uniform float uT,uD,uA,uS,uHot,uSw,uSpin;uniform vec3 uC;varying vec3 vP;varying vec3 vN;varying vec3 vV;
+    void main(){if(vP.x>uD&&vP.z>uD)discard;vec3 q=normalize(vP);
+     float ag=uSpin*(0.5+1.5*(1.0-q.y*q.y))+uSw*3.0*q.y;float ca=cos(ag),sa=sin(ag);q=vec3(ca*q.x-sa*q.z,q.y,sa*q.x+ca*q.z);
+     float n=fb3(q*uS+vec3(0.0,uT*0.04,uT*0.03));float c=1.0-abs(vn3(q*uS*1.8+uT*0.05)*2.0-1.0);c=pow(c,6.0);
+     float st=1.0-abs(fb3(vec3(q.x*2.0,q.y*7.0,q.z*2.0)*uS*0.6+uT*0.03)*2.0-1.0);st=pow(st,5.0);
+     float mu=max(0.0,dot(vN,vV));vec3 col=uC*(0.45+0.95*n-0.35*c+0.9*uSw*st)*(0.25+0.75*pow(mu,0.45));col+=uC*0.6*pow(1.0-mu,3.0);col=mix(col,vec3(1.6,1.5,1.4),uHot);
      gl_FragColor=vec4(col*uA,1.0);}`}));S.add(BF3.star);
   // 割れ目の2つの面（たまねぎの層の断面）
   const cU={uT:{value:0},uD:{value:99},uR:{value:1},uFe:{value:0.1},uGl:{value:0},uA:{value:1}};BF3.cU=cU;
@@ -3437,9 +3440,10 @@ function bf3Frame(ph,dt){const cam=BF3.cam,t=BF.rt,W=innerWidth,H=innerHeight,as
   const sc=new THREE.Color(0.72,0.83,1.2).lerp(new THREE.Color(1.15,0.42,0.18),pre?bfS(1,2,ph):1);
   const sA=pre?1:fail?bfS(7,7.08,ph)*(1+1.5*bfS(7.1,7.3,ph)*(1-bfS(7.35,7.5,ph)))*(1-bfS(7.45,7.78,ph)):0;
   const sv=Rv>0.02&&sA>0.01,D=Rv*(1-cut)*1.05+(cut<0.01?Rv*2:0);
-  BF3.star.visible=sv;if(sv){BF3.star.scale.setScalar(Rv);const u=BF3.sU;u.uT.value=t;u.uD.value=D/Rv;u.uC.value.copy(sc);u.uA.value=sA;u.uS.value=ph<1?4.0:2.2;u.uHot.value=pre?0.55*bfS(4.75,5.0,ph):0}
+  const sw=pre?bfS(3.3,4.3,ph):0;BF3.ch=(BF3.ch||0)+dt*(1+7*sw);BF3.spin=sw>0?Math.min(6,(BF3.spin||0)+dt*2.2*sw*sw):Math.max(0,(BF3.spin||0)-dt*2);
+  BF3.star.visible=sv;if(sv){BF3.star.scale.setScalar(Rv);const u=BF3.sU;u.uT.value=BF3.ch;u.uSw.value=sw;u.uSpin.value=BF3.spin;u.uD.value=D/Rv;u.uC.value.copy(sc);u.uA.value=sA;u.uS.value=ph<1?4.0:2.2;u.uHot.value=pre?0.55*bfS(4.75,5.0,ph):0}
   const cv=sv&&cut>0.01;BF3.capX.visible=BF3.capZ.visible=cv;
-  if(cv){const u=BF3.cU;u.uT.value=t;u.uD.value=D;u.uR.value=Rv;u.uFe.value=fe;u.uGl.value=bfS(4.2,4.6,ph);BF3.capX.position.set(D,0,Rv);BF3.capX.scale.set(Rv,Rv,1);BF3.capZ.position.set(Rv,0,D);BF3.capZ.scale.set(Rv,Rv,1)}
+  if(cv){const u=BF3.cU;u.uT.value=BF3.ch;u.uD.value=D;u.uR.value=Rv;u.uFe.value=fe;u.uGl.value=bfS(4.2,4.6,ph);BF3.capX.position.set(D,0,Rv);BF3.capX.scale.set(Rv,Rv,1);BF3.capZ.position.set(Rv,0,D);BF3.capZ.scale.set(Rv,Rv,1)}
   BF3.glow.visible=sv;if(sv){BF3.glow.scale.setScalar(Rv*(ph<1?3.6:2.7));BF3.glow.material.color.copy(sc).multiplyScalar(0.55*Math.min(1.6,sA)*(1+1.2*(pre?bfS(4.75,5.0,ph):0)))}
   // 超新星：層の色のつぶが飛び散り、衝撃の殻が広がる
   const ex=ph>=5&&ph<7,u=ex?jfC(0,1,(ph-5)/2):0;BF3.parts.visible=ex;BF3.shell.visible=ex&&u<0.9;
