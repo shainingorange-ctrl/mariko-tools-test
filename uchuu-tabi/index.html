@@ -3338,7 +3338,7 @@ function bfOpen(){if(JF.on)return;try{jumpClose();jumpSet()}catch(e){}if(cutId)c
 function bfClose(){if(!BF.on)return;BF.on=false;try{vStop();Snd.duck(false)}catch(e){}bfHush(false);if(BF.d3)bf3Attach(false);const E=$('#bf');E.classList.add('fade');
   setTimeout(()=>{if(!BF.on){E.hidden=true;try{$('#jf').insertBefore(jfcv,jfov)}catch(e){}}},800);autoTimer=performance.now()}
 function bfCap(i){const c=BFCP[i],x=KIDM?c.k:c.a;$('#bfcap b').textContent=x[0];$('#bfcap span').textContent=x[1];$('#bfcap').style.opacity=1;BF.capT=performance.now();BF.hold=1;
-  if(c.fl){BF.fl=1.6;bfBoom();bfHush(true);if(Snd.ctx&&Snd.on)[86,90,93,98,102].forEach((m,i)=>setTimeout(()=>{try{Snd.bell(m,0.07)}catch(e){}},80+i*90))}if(KIDM&&Snd.on)playVoice(c.v,c.fl?2400:150);if(c.v==='bf-2')BF.nm={i:0,hi:-1,nx:performance.now()+(KIDM&&Snd.on?600:2500)}}
+  if(c.fl){BF.fl=1.6;bfBoom();bfHush(true);try{if(navigator.vibrate)navigator.vibrate([90,50,260])}catch(e){}if(Snd.ctx&&Snd.on)[86,90,93,98,102].forEach((m,i)=>setTimeout(()=>{try{Snd.bell(m,0.07)}catch(e){}},80+i*90))}if(KIDM&&Snd.on)playVoice(c.v,c.fl?2400:150);if(c.v==='bf-2')BF.nm={i:0,hi:-1,nx:performance.now()+(KIDM&&Snd.on?600:2500)}}
 function bfHoldDone(now){const el=now-BF.capT;if(BF.nm&&el<32000&&(BF.nm.i<6||(vA&&!vA.ended)||now<BF.nm.nx))return false;if(el>14000)return true;if(BF.boost>1.2&&el>1500)return true;if(KIDM&&Snd.on)return el>3000&&!vA;return el>4800}
 function bfShowEnd(){const p=$('#bfend');p.hidden=false;
   p.querySelector('p').innerHTML=KIDM?'おもい ほしが いのちを おえる とき、ブラックホールが うまれるんだ。<br>ばくはつで ちらばった ものから、また あたらしい ほしが うまれるよ。'
