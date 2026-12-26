@@ -3452,7 +3452,9 @@ function zkGrid(){const all=finds.length===ZKL.length;ZK.id=null;$('#zkTtl').tex
   $('#zkLead').textContent=all?(KIDM?'ぜんぶ みつけたね！ えを さわると、おはなしするよ':'全部見つけました。絵をさわると、説明が出ます。'):(KIDM?'かげは、まだ みつけて いない もの。さわって みてね':'影は、まだ見つけていないものです。絵をさわると、説明が出ます。');
   $('#zkGrid').innerHTML=ZKL.map(([id,k,a,c])=>{const on=finds.includes(id),s=KIDM?k:a,n=WKO[id].n[KIDM?0:1],t=on?n:(KIDM?'まだ ないしょ':'まだ見つけていない');return `<button class="zkc${on?' on':''}" data-id="${id}" style="--c:${c}" aria-label="${s}：${t}"><span class="zkp"><img src="${ZKI[id][on?0:1]}" alt="">${on?'':'<i>？</i>'}</span><small>${s}</small><b>${on?n:'？？？'}</b></button>`}).join('');
   $('#zkOne').hidden=true;$('#zkAll').hidden=false}
-function zkSay(){playVoice(finds.includes(ZK.id)?'wf-'+ZK.id:'zk-'+ZK.id[0])}
+// まだの物：星の名前のあとに、同じひとこと（声のファイルを増やさないように、二つに分けて使い回す）
+const ZKN={x:'nm-mercury',v:'nm-venus',e:'nm-earth',o:'nm-moon',m:'nm-mars',c:'zk-c',p:'nm-pluto',r:'nm-charon'};
+function zkSay(){if(finds.includes(ZK.id)){playVoice('wf-'+ZK.id);return}playVoice(ZKN[ZK.id[0]]);playVoice('zk-no',0,true)}
 function zkShow(id){const z=ZKL.find(q=>q[0]===id),O=WKO[id],on=finds.includes(id);if(!z)return;ZK.id=id;const P=$('#zkPic');P.className='zkp'+(on?' on':'');P.style.setProperty('--c',z[3]);P.innerHTML=`<img src="${ZKI[id][on?0:1]}" alt="">${on?'':'<i>？</i>'}`;
   $('#zkStar').textContent=KIDM?z[1]:z[2];$('#zkName').textContent=on?O.n[KIDM?0:1]:(KIDM?'まだ みつけて いないよ':'まだ見つけていません');
   $('#zkTxt').textContent=on?(KIDM?O.k:O.a):(KIDM?`${z[1]}に とびおりて、ひかって いる ところまで あるいて いこう`:`${z[2]}に飛び降りて歩くと、空へのびる光が見えます。その下にあります。`);
