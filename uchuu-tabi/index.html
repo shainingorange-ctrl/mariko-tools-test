@@ -5111,9 +5111,6 @@ const GTX={col:{t:['からだの いろを えらんでね','色を選ぶ'],a:'�
  rec:{t:['きんいろの レコードを えらんでね','金色のレコードを選ぶ'],a:'地球の音や写真、55の言葉のあいさつが入っています。',o:{real:['ほんものの え','本物の模様'],fish:['おさかな','魚'],train:['しんかんせん','新幹線'],leaf:['もみじ','もみじ']}}};
 const GTOFF={col:[0,0,0],dish:[0,5,0],pow:[-5,0,0],arm:[2,0,-6],cam:[4,0,5],rec:[2.2,0,5]};
 Object.assign(GT,{mode:'build',st:0,d:{},pc:{},t:0,T:0,cp:0,rate:1,skip:0,yaw:0,pit:0,by:0.6,bp:0.32,last:0,q:0.62,dA:0,dN:0,capT:0,hold:0,fl:[0,0,0],drag:null,cvP:null,cvN:null,pack:null,said:{}});
-const GTKEY='uchuu-tabi-probe';
-function gtLoad(){try{const o=JSON.parse(localStorage.getItem(GTKEY)||'null');if(o&&typeof o==='object'&&GPK.every(k=>GPO[k].includes(o[k]))){const d={};GPK.forEach(k=>d[k]=o[k]);return d}}catch(e){}return null}
-function gtSave(){try{localStorage.setItem(GTKEY,JSON.stringify(GT.d))}catch(e){}}
 // 声：この旅の声は一つのファイルにまとめてある（audio/gt-voices.json）
 const gtB={};let gtVN=0;
 function gtPack(){if(GT.pack)return GT.pack;if(!window.fetch)return GT.pack=Promise.resolve(false);return GT.pack=fetch('audio/gt-voices.json').then(r=>r.ok?r.json():Promise.reject()).then(o=>{for(const k in o){const b=atob(o[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);gtB[k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}))}return true}).catch(()=>{GT.pack=null;return false})}
@@ -5131,7 +5128,7 @@ function gtThumb(k,o,cv){const n=168;try{const d=Object.assign({},GT.d,{[k]:o});
     cam.position.copy(c).addScaledVector(dir.normalize(),D);cam.lookAt(c);const par=g.parent,ps=g.position.clone();g.position.set(0,0,0);GT.TS.add(g);const H=g.children.filter(h=>h.material.isShaderMaterial);H.forEach(h=>h.visible=false);renderer.setRenderTarget(GT.tr);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(GT.TS,cam);const px=new Uint8Array(n*n*4);renderer.readRenderTargetPixels(GT.tr,0,0,n,n,px);renderer.setRenderTarget(null);renderer.setClearColor(0x000000,1);H.forEach(h=>h.visible=true);GT.TS.remove(g);if(par)par.add(g);g.position.copy(ps);
     const x=cv.getContext('2d'),im=x.createImageData(n,n);for(let y=0;y<n;y++)im.data.set(px.subarray((n-1-y)*n*4,(n-y)*n*4),y*n*4);x.putImageData(im,0,0)}catch(e){try{renderer.setRenderTarget(null);renderer.setClearColor(0x000000,1)}catch(x){}}}
 function gtShow(k,fly){const o=GT.pc[k];if(o)GT.pg.remove(o.g);delete GT.pc[k];if(!GT.d[k])return;const g=gtPiece(k,GT.d);g.position.set(0,0,0);g.scale.set(1,1,1);GT.pg.add(g);GT.pc[k]={g,t:fly?0:9,hit:!fly}}
-function gtPick(k,o){const first=!GT.d[k];GT.d[k]=o;if(k==='col')GPK.forEach(q=>gtShow(q,q==='col'));else gtShow(k,true);GT.last=performance.now();if(GPK.every(q=>GT.d[q]))gtSave();gtOpts();if(!first&&KIDM){}}
+function gtPick(k,o){const first=!GT.d[k];GT.d[k]=o;if(k==='col')GPK.forEach(q=>gtShow(q,q==='col'));else gtShow(k,true);GT.last=performance.now();gtOpts();if(!first&&KIDM){}}
 function gtOpts(){const k=GPK[GT.st];$('#gtOpt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===GT.d[k]));$('#gtNext').disabled=!!k&&!GT.d[k]}
 function gtStep(i,quiet){GT.st=i;const k=GPK[i],K=KIDM?0:1,O=$('#gtOpt'),B=$('#gtTtl');GT.last=0;
   if(k){B.querySelector('b').textContent=GTX[k].t[K];B.querySelector('span').textContent=K?GTX[k].a:'';O.innerHTML=GPO[k].map(o=>`<button data-o="${o}" aria-pressed="false"><canvas width="168" height="168"></canvas><i>${GTX[k].o[o][K]}</i>${GPREAL[k]===o?`<small>${K?'本物と同じ':'ほんものと おなじ'}</small>`:''}</button>`).join('');O.hidden=false;O.dataset.n=GPO[k].length;O.scrollLeft=0;GPO[k].forEach((o,j)=>{const c=O.querySelectorAll('canvas')[j];if(c)gtThumb(k,o,c)})}
@@ -5141,7 +5138,7 @@ function gtStep(i,quiet){GT.st=i;const k=GPK[i],K=KIDM?0:1,O=$('#gtOpt'),B=$('#g
 function gtOpen(){if(JF.on||BF.on||LCH.on||RB.on||BL.on||MNV.on||warping)return;try{jumpClose();jumpSet()}catch(e){}if(cutId)closeCut();autoTour=false;$('#auto').setAttribute('aria-pressed',false);try{vStop()}catch(e){}
   GT.on=true;const E=$('#gt');E.hidden=false;E.classList.remove('fade');try{GT.cvP=canvas.parentNode;GT.cvN=canvas.nextSibling;E.insertBefore(canvas,E.firstChild)}catch(e){GT.cvP=null}gtPack();
   try{gtInit(renderer);gtScene()}catch(e){try{console.warn(e)}catch(x){}GT.on=false;gtClose(true);toast(KIDM?'ごめんね、この スマホでは ひらけなかったよ':'この端末では表示できませんでした');return}
-  try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}GT.d=gtLoad()||{};gtBuild()}
+  try{if(Snd.ctx&&Snd.ctx.state!=='running')Snd.ctx.resume()}catch(e){}GT.d={};gtBuild()}
 function gtBuild(){GT.mode='build';GT.T=0;GT.by=0.6;GT.bp=0.32;$('#gtend').hidden=true;$('#gtcap').style.opacity=0;$('#gtHud').hidden=true;$('#gtSun').hidden=true;$('#gthint').style.opacity=0;$('#gtGo').hidden=true;$('#gtBuild').hidden=false;$('#gtx').textContent=KIDM?'とじる':'閉じる';GPK.forEach(k=>gtShow(k,false));gtStep(GPK.every(k=>GT.d[k])?6:0)}
 function gtClose(quick){GT.on=false;gtVN++;try{vStop();Snd.duck(false)}catch(e){}try{renderer.setRenderTarget(null);renderer.autoClear=true;if(GT.cvP)GT.cvP.insertBefore(canvas,GT.cvN);GT.cvP=null}catch(e){}const E=$('#gt');E.classList.add('fade');if(quick===true)E.hidden=true;else setTimeout(()=>{if(!GT.on)E.hidden=true},800);autoTimer=performance.now()}
 function gtFly(){GT.mode='fly';GT.t=0;GT.cp=0;GT.skip=0;GT.yaw=GT.pit=0;GT.last=0;GT.rate=1;GT.capOff=0;GT.capT=0;$('#gtBuild').hidden=true;$('#gtend').hidden=true;$('#gtHud').hidden=false;$('#gtGo').hidden=false;$('#gtGo').textContent=KIDM?'つぎへ ›':'次へ ›';$('#gthint').textContent=KIDM?'ゆびで なぞると、まわりを みられるよ':'なぞると見まわせます';$('#gthint').style.opacity=1;try{vStop();Snd.whoosh()}catch(e){}}
@@ -5187,7 +5184,7 @@ function gtProbe(dt,fly,P,col,orb,bw,bh,E){const pc=GT.pcam,g=GT.pg,r=renderer;p
     GT.key.color.copy(col);GT.key.intensity=1.05;GT.key.position.set(-1.6,2.6,1.6).applyQuaternion(C.quaternion);GT.rim.position.set(2.5,-1.2,-2.2).applyQuaternion(C.quaternion);if(orb)GT.key.position.set(0.5,1.8,2).applyQuaternion(C.quaternion)}
   pc.updateProjectionMatrix();pc.updateMatrixWorld();const ac=r.autoClear;r.autoClear=false;r.clearDepth();r.render(GT.PS,pc);r.autoClear=ac}
 function gtBtnSet(){const b=$('#gtBtn');if(!b)return;const id=D[cur].id;b.hidden=!(id==='galaxy'||id==='voyager');b.textContent=KIDM?'たんさきを つくって ぎんがの たび':'探査機を作って、銀河を旅する';if(!b.hidden&&KIDM&&Snd.on)gtPack()}
-$('#gtBtn').addEventListener('click',gtOpen);$('#gtx').addEventListener('click',()=>gtClose());$('#gtout').addEventListener('click',()=>gtClose());$('#gtagain').addEventListener('click',()=>{gtBuild();gtStep(0)});$('#gtre').addEventListener('click',gtFly);
+$('#gtBtn').addEventListener('click',gtOpen);$('#gtx').addEventListener('click',()=>gtClose());$('#gtout').addEventListener('click',()=>gtClose());$('#gtagain').addEventListener('click',()=>{GT.d={};gtBuild()});$('#gtre').addEventListener('click',gtFly);
 $('#gtPrev').addEventListener('click',()=>gtStep(GT.st>=6?0:Math.max(0,GT.st-1)));$('#gtNext').addEventListener('click',()=>{if(GT.st>=6)gtFly();else if(GT.d[GPK[GT.st]])gtStep(GT.st+1)});
 $('#gtOpt').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&GT.st<6)gtPick(GPK[GT.st],b.dataset.o)});
 $('#gtGo').addEventListener('click',()=>{if(GT.mode!=='fly')return;if(GT.cp>=GTCP.length||GT.t>=GTOT&&GT.cp>10)gtEnd();else{GT.skip=1;GT.hold=0;$('#gtcap').style.opacity=0;gtVN++;try{vStop();Snd.duck(false)}catch(e){}}});
